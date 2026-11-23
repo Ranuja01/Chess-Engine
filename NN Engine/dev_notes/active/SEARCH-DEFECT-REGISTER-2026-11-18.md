@@ -639,3 +639,6 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
     gives). Depth 15.8 vs 15.9 (registered 0 … −0.05: **borderline, slightly larger**), time per move 0.212 vs 0.213, NPS
     +0.1%. Endgame z ≈ +1.6: the hygiene rule's self-play half is met on the venue where it fires. The UHO not-harmful leg
     (2,000 g, registered −3 … +8) started 10:57; the reading is the owner's. Log `q292.log`.
+16. **Owner 11-23 ~11:10 on S2-5: mode 3 goes into the hygiene confirmation bundle** ("bundling it is probably the best to
+    get a put together outcome from it"). The direct mode 3 vs mode 1 match under restart=on stays a **backup item** (run
+    it if the bundle reads badly and S2-5 is the suspect, or if the tuning pass wants the form settled first).

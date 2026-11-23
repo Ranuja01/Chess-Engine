@@ -642,3 +642,11 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
 16. **Owner 11-23 ~11:10 on S2-5: mode 3 goes into the hygiene confirmation bundle** ("bundling it is probably the best to
     get a put together outcome from it"). The direct mode 3 vs mode 1 match under restart=on stays a **backup item** (run
     it if the bundle reads badly and S2-5 is the suspect, or if the tuning pass wants the form settled first).
+17. **#292 DONE (UHO leg 11-23 10:57 → 16:40): S2-2 arm 3 not harmful from ordinary openings — +5.7 (95% −5.5 … +17.0),
+    INSIDE the registered −3 … +8; z ≈ +0.99.** UHO, 10+0.1, 2,000 g (seeds 292601-292607): +637 −604 =759, 50.8%,
+    pentanomial [77, 218, 381, 243, 81]; chunks 49.8 / 47.5 / 53.7 / 48.5 / 53.5 / 50.2 / last 200 53.5, all clean (0
+    warnings, stalls, forfeits). Per move: depth 11.5 vs 11.5, nodes 340,746 vs 341,733 (−0.3%), mean time 0.225 vs 0.226 s,
+    NPS +0.2%. **S2-2 arm 3 is hygiene-ELIGIBLE** (both self-play legs z > −1: endgame +1.6, UHO +1.0; neither reaches +2σ,
+    so it ships only inside the confirmation bundle on the pooled outside z > −1). Eligible list now S2-3, S2-6, S2-5 mode
+    3, S2-2 arm 3 (+ #293 / #294 if eligible). Arms 1 / 8 alone stay unread (no reason to split a not-harmful pair). Log
+    `q292.log`.

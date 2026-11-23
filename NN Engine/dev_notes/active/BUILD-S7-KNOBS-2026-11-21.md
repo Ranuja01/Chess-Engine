@@ -48,6 +48,10 @@ Only `_queue_277.sh` parsed `[sweep2]` so far (already run).
   `g_qroot_lazy` feeds only `g_lazy_qstore`).
 - The `[sweep2]` line gains, at its end: `decay_interval=` (S2-5 mode 3's liveness read), `qdelta_check=`,
   `q_underpromo=`.
+- **Speed, measured on an idle box (11-23 16:41-16:47, default bench, ABBA ×3, g77pgo = A, s7pgo = B):** s7 mean 27,834 ms
+  vs g77 28,017 ms = **−0.65%** (rounds −1.15 / +0.2 / −1.0%; ≈ 1.6σ, unresolved); both 254 / 35,922,538 every run. The
+  build's one-sample −4.3% (31,852 vs 33,266, 11-21) came from a loaded box (the owner gaming). **No separate speed ship:**
+  the guard rides into production with the next build made from this code. Log `/e/chess_data/gap_1123.log`.
 
 ### 3. `DECAY_FIX` 0-3, `DECAY_MG` (S2-5)
 - h:222-234 (`DECAY_INTERVAL_BASE` 35000 constexpr, `DECAY_INTERVAL = DECAY_INTERVAL_BASE`, the two knobs); read

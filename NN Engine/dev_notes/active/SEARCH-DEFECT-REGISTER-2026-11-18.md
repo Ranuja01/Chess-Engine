@@ -683,3 +683,20 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
     `wsl-crash-1795545891-*`, 11-24 13:44): leg 294213 ps stopped at 120 games, the replay completed 250 without a crash ⇒ not
     deterministic under -concurrency 3. The re-test trigger of item 18 has FIRED (crashes 11-21 16:26, 11-23 23:31 + 23:33,
     11-24 13:44). Log `q294.log`.
+    **The four SF1.1 crashes are one bug in SF1.1** (gdb on the four core dumps, 11-24; the binary is not stripped): SIGSEGV
+    in `Position::see(Square, Square)` called from `MovePicker::score_evasions` (3) or `score_captures` (1), at the
+    least-valuable-attacker loop `for (pt = PAWN; !(attackers & pieces_of_color_and_type(c, pt)); pt++)` (SF1.1
+    `position.cpp:1650`, whose own comment says it "looks potentially infinite, but it isn't"; its `assert(pt < KING)` is
+    compiled out). The index register read 34,950: the loop ran far past KING, so `attackers` held a bit of colour `c` that
+    no piece type of `c` covers, i.e. SF1.1's board was already inconsistent or `c` invalid. That matches the #293 crash
+    depending on the process's earlier games rather than on the opening. Root cause inside SF1.1 not established. Rate
+    about 1 per 2,000 SF1.1 games; replayed legs cost time only. A deterministic one costs a seed pair (once in 4). Options
+    for the owner (the judge is theirs): leave it; or a guarded copy of SF1.1 (the loop stops at KING) that changes no game
+    in which the loop ends normally.
+20. **#295 LAUNCHED 11-24 16:52 (gates 16:52-16:56, long leg from 16:56): S2-33(b), the TM iteration cap.** Script header
+    = the registration (LONG leg cap `TM_ITER_CAP=300,TM_ITER_FLOOR=100` vs the count-only form `TM_ITER_CAP=-300` = today's
+    moves, 60+0.6, both sides counted, 300 g; SHORT leg cap vs gen 7.7, 10+0.1, 2,000 g; liveness = fires or would-fires >
+    0; registered: fires 1-5 per 1,000 moves, < 20% of would-fires change the move, short −3 … +3; not hygiene (two
+    constants) ⇒ the reads go to the owner with a proposed rule). Gates: bench identical in both TM forms (no soft limit in
+    bench). Two aborted launches first (logs `q295_abort1.log`, `q295_abort2.log`): fastchess `-log engine=true` with a
+    wrapped engine fails the uciok handshake; dropped (memory `fastchess-log-engine-breaks-wrapped-engines`).

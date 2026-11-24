@@ -650,3 +650,21 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
     so it ships only inside the confirmation bundle on the pooled outside z > −1). Eligible list now S2-3, S2-6, S2-5 mode
     3, S2-2 arm 3 (+ #293 / #294 if eligible). Arms 1 / 8 alone stay unread (no reason to split a not-harmful pair). Log
     `q292.log`.
+18. **#293 DONE (11-23 17:04 → 11-24 04:38): the sweep-3 hygiene bundle (`HYG_FIX=31`: S2-8, S2-11, S2-16, S2-17, S2-32) vs
+    gen 7.7 — −4.7 (95% −16.6 … +7.2), NEUTRAL; hygiene z −0.77 ⇒ ELIGIBLE (just). The registered centre MISSED LOW**
+    (registered −2 … +8, centre +3). s7pgo, gates equal (WAC 257 / 35,665,589, game12 11/12 2,864,498). UHO 10+0.1, 2,001 g
+    (seeds 2931-2938; the evening block and the owner's gaming held timed work 20:50 → 02:37): +613 −641 =747, 49.3%,
+    pentanomial [104, 225, 355, 226, 90]; chunks 49.7 / 51.3 / 51.3 / **45.2** / 44.4 (80, cut at 20:50) / 52.3 / 49.3 /
+    43.9 (106); 0 warnings, stalls, forfeits. Per move: depth 11.4 vs 11.4, nodes 318,240 vs 317,053 (+0.4%, registered ±3%
+    inside), time 0.225 vs 0.225 s. Outside legs played during the holds (INFORMATION ONLY): SF18 2 seeds pooled hy − ctl
+    **+3.6 pp ± 5.1, z +1.39** (293111 71.8 vs 67.2, 293112 65.2 vs 62.6); SF1.1 no shared seed (293211 hy 50.6%, 293212 ctl
+    41.4%). The two instruments lean opposite ways, both inside noise. **For the confirmation bundle:** by the rule it is
+    eligible; it is the bundle's weakest member (self-play −4.7 while S2-2 arm 3 / S2-5 mode 3 read +5 … +8), so if the
+    bundle reads badly, leave-one-out starts here (with a dilution control). The parts are not separable from this run.
+    **Judge-harness incident:** SF1.1 crashed at the start of game 5 of leg 293211 ctl on BOTH attempts (146 s, 134 s; two
+    WSL crash dumps `wsl-crash-*_stockfish-1.1-11.dmp` in `%TEMP%\wsl-crashes`), straight after game 4, a fifty-move-rule
+    draw; the hy arm's game 5 (same opening) ran fine, so the trigger is in SF1.1's process state, not the opening. Other
+    legs hold 7-22 fifty-move draws each with no crash, so the fifty-move draw alone is not the trigger. Leg given up (the
+    queue's rule). Re-test trigger: a second SF1.1 crash anywhere ⇒ reproduce it (replay game 4 then game 5 against SF1.1
+    under fastchess) before the end-of-phase timed SF1.1 session. Log `q293.log`, leg log
+    `/e/chess_data/fastchess/s11_q293_s293211_ctl.log`.

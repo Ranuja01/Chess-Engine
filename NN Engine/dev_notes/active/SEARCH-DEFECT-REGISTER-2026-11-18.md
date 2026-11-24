@@ -668,3 +668,18 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
     queue's rule). Re-test trigger: a second SF1.1 crash anywhere ⇒ reproduce it (replay game 4 then game 5 against SF1.1
     under fastchess) before the end-of-phase timed SF1.1 session. Log `q293.log`, leg log
     `/e/chess_data/fastchess/s11_q293_s293211_ctl.log`.
+19. **#294 DONE (11-24 04:38 → 14:45): S2-4 + S2-10, the pre-search trio (`PS_SCOUT_FIX=1,PS_TT_PROBE_FIX=1,PS_TT_FLAG_FIX=1`)
+    vs gen 7.7 — self-play +7.5 (95% −4.0 … +19.0), NEUTRAL, z +1.28; outside judges pooled −0.90 pp ± 3.14, z −0.56 ⇒
+    HYGIENE-ELIGIBLE on BOTH halves. The registered self-play range MISSED HIGH** (registered −8 … +6, centre −1; S2-4 alone
+    read −5.0 in #284). s7pgo, gates equal (WAC 253 / 35,467,310, game12 9/12 2,235,693). UHO 10+0.1, 2,000 g (seeds
+    2941-2947): +650 −607 =743, 51.1%, pentanomial [78, 228, 355, 251, 88]; chunks 51.0 / 51.5 / 49.0 / 52.0 / 52.3 / 51.5 /
+    last 200 49.8, all clean. Per move: depth 11.7 vs 11.7 (registered 0 … +0.1 inside), nodes 366,942 vs 368,263 (−0.4%;
+    registered −1 … −4%, a smaller saving than predicted), time 0.225 vs 0.226 s. Outside, at equal nodes, run because z > −1
+    (S2-4's open question): SF18 3 seeds 64.9 vs 63.7% **+1.13 pp ± 4.24, z +0.52** (294111 +3.8, 294112 −3.0, 294113 +2.6);
+    SF1.1 3 seeds 42.6 vs 45.5% **−2.93 pp ± 4.40, z −1.31** (294211 −8.0, 294212 +3.6, 294213 −4.4). **S2-4's #284 outside
+    read (z −2.64 on one seed each) does not recur in the trio form**: pooled −0.56, inside the registered "> −1". SF1.1 leans
+    against it on 2 of 3 seeds (the #284 shape, weaker); one SF1.1 lean is not a verdict (the confirmation bundle re-reads it
+    pooled). ⇒ the trio joins the confirmation bundle (owner's yes at the bundle). **Third SF1.1 crash** (dump
+    `wsl-crash-1795545891-*`, 11-24 13:44): leg 294213 ps stopped at 120 games, the replay completed 250 without a crash ⇒ not
+    deterministic under -concurrency 3. The re-test trigger of item 18 has FIRED (crashes 11-21 16:26, 11-23 23:31 + 23:33,
+    11-24 13:44). Log `q294.log`.

@@ -759,3 +759,35 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
       refusals, age 41% (overlapping), EXACT 4%; no bit is empty, and a split would be a constant / form sweep the 11-19 rule
       leaves for the tuning pass. A FORM item: the +2σ rule. S2-7 + S2-18 run as **`PV_FIX=3`** (hygiene: one right form, no
       constant), although 3 == 1 in bench: the side rule completes the invariant and costs nothing once the rows are reset.
+23. **#295 DONE (11-24 16:52 → 11-25 06:14, 13.35 h of which 2.43 h held): S2-33(b), the TM iteration cap
+    (`TM_ITER_CAP=300,TM_ITER_FLOOR=100`), MEETS ITS PROPOSAL RULE on all three conditions.** SHORT leg, cap (s7pgo, counted)
+    vs gen 7.7 (g77pgo, uncounted), UHO 10+0.1, 2,000 g (seeds 29601, 29603-29608; s29602 was cut by the 22:58 gaming pause
+    and replayed): +605 −630 =765, 49.4%, **−4.3 (95% −15.6 … +6.9), NEUTRAL, z −0.76** (not harmful if > −1), pentanomial
+    [90, 222, 378, 243, 67]; chunks 48.7 / 49.0 / 50.0 / 48.5 / 49.2 / 50.7 / last 200 49.8, all clean (0 warnings, stalls,
+    forfeits, unfinished). The point estimate sits just below the registered −3 … +3 (centre 0); the interval holds it.
+    - Fires: cap 270 on 132,391 moves (**2.04 / 1,000**, registered 1-5: inside). Time per searched move 0.227 vs 0.227 s
+      (registered unchanged: inside), median 0.182 vs 0.183, p95 0.569 vs 0.567, max 1.918 vs 1.809.
+    - ⚠️ **The counted side ran slower: NPS 1,583,358 vs 1,627,893 (−2.7%), nodes per move 359,091 vs 369,469, depth 11.6 vs
+      11.7.** The same s7pgo binary uncounted matched g77pgo in #294 (NPS 1,630,407 vs 1,629,463), and in the long leg, where
+      both sides were counted, NPS was equal. So the cost is the counting harness on one side only: `option.Debug=true`
+      routes every engine diagnostic print to stderr (`uci_main.cpp` set_debug), which the uncounted side skips (the
+      mechanism is read, not ablated). By the ~70 Elo per time doubling rule that is a handicap of about −2 … −3 Elo inside
+      the −4.3. The verdict does not need the correction; the lesson for later legs: **count both sides or neither when
+      the read is a not-harmful Elo.**
+    - The three conditions (registered 11-24): short z −0.76 > −1 ✅ · long z +2.02 > −1 ✅ · would-fires that changed the
+      move 12 of 96 = 12% < 20% ✅. **Proposal to the owner:** the cap becomes a default (two constants, so the owner's yes,
+      not the hygiene rule). It is a clock-only change, separate from the search items. Recommended: it goes into the gen 7.8
+      build with the confirmation bundle, with `TM_ITER_CAP=300,TM_ITER_FLOOR=100` on BOTH arms of that bundle's confirmation
+      games so the bundle's read is not confounded by it. The constants wait for the tuning pass (11-19 rule).
+    Log `q295.log`.
+24. **#296 STARTED 11-25 06:14:35** (S2-29 `TT_REPL_FIX=7` on s8pgo vs gen 7.7; the script header holds the registration).
+    Every gate equal (default 254 / 35,922,538 == g77pgo; TT_REPL_FIX=7 255 / 35,772,598 and game12 9/12 2,459,565 == the s8
+    build; v1 250 / 35,310,778; preflight 0 warnings). Self-play from 06:17 (seed 2961); the next timed hold is the 20:50
+    evening block, cutoff Thu 10:40. Both sides run s8pgo uncounted (no item-23 asymmetry).
+25. **#297 QUEUED 11-25 ~06:50 behind #296: S2-7 + S2-18, `PV_FIX=3` on s8pgo vs gen 7.7, HYGIENE** (`selfplay/_queue_297.sh`,
+    from #296's script; the header holds the registration). Gates: PV_FIX=3 == the s8 build's 248 / 36,044,794 and game12 8/12
+    2,580,879. Self-play seeds 2971+, 2,000 g; the outside judges (SF18 297111-3, SF1.1 297211-3) run when self-play z > −1.
+    **Registered:** self-play −6 … +6, centre 0 (the fix reaches play only through move ordering: the root PV feeds
+    moveFrequency, and the stale tail is another subtree's line, which can still order well, so either sign); nodes per move
+    −1 … +2%, depth −0.1 … +0.05 ply, time unchanged; outside pooled z > −1 ⇒ joins the confirmation bundle. z ≤ −1 ⇒ parked
+    with a re-test trigger (the bundle shipped, or a change to how moveFrequency is fed from the PV).

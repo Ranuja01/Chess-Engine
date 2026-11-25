@@ -809,3 +809,23 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
     validates hash moves (`move_is_legal`) and clears its TT at `ucinewgame`, so a plain TT collision is not the cause; the
     root cause stays unknown and is not chased. ⇒ a UCI proxy around the unchanged SF1.1 binary (`selfplay/sf11_guard.py`):
     on a crash it restarts SF1.1, replays the options and the position, re-sends the pending `go`, and logs the crash.
+    Its check, `selfplay/_side_sf11_guard_check.sh` (unit kills; raw vs guarded transparency; fault injection, raw vs
+    guarded), waits for #297's self-play read. A queue uses the guard only once `/mnt/e/chess_data/sf11_guard/APPROVED`
+    exists, written after the check is read.
+28. **#298 QUEUED 11-25 15:31 behind #297 and the guard check: the HYGIENE CONFIRMATION BUNDLE vs gen 7.7, s8pgo, with
+    `TM_ITER_CAP=300,TM_ITER_FLOOR=100` on BOTH arms** (owner 11-25: "yeah sounds good"). The script header
+    (`selfplay/_queue_298.sh`) holds the registration. Members: S2-3 `SV2_FUT_BOUND=1`, S2-6 `ROOT_M0_CUT=1`, S2-5
+    `DECAY_FIX=3`, S2-2 `QPREC_FIX=3`, the sweep-3 set `HYG_FIX=31`, the pre-search trio
+    (`PS_SCOUT_FIX=1,PS_TT_PROBE_FIX=1,PS_TT_FLAG_FIX=1`), and S2-7 + S2-18 `PV_FIX=3` only if #297 clears both halves
+    (decided from `q297.log` at start, printed).
+    - Gates: each member alone must equal its own queue's recorded WAC value and differ from default. The TM cap alone
+      must equal default. The bundle must differ from default, and the bundle + TM cap must equal the bundle (its WAC and
+      game12 values are recorded at start).
+    - Registered:
+      - self-play −4 … +14, centre +6 (the members' own point reads sum to ≈ +18, discounted for selection and for
+        antagonism on shared pruning and root paths);
+      - nodes per move −2 … +2%, depth −0.1 … +0.1, time unchanged;
+      - outside pooled z > −1, centre +0.5 pp.
+    - Both halves ⇒ the owner's yes ⇒ the gen 7.8 build (the bundle + the TM cap as defaults). Otherwise nothing ships, and
+      leave-one-out with a dilution control starts at `HYG_FIX=31`.
+    - Self-play seeds 2981+, judges 298111-3 (SF18) and 298211-3 (SF1.1). Log `q298.log`.

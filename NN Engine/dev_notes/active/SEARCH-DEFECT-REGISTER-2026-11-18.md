@@ -700,3 +700,62 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
     constants) ⇒ the reads go to the owner with a proposed rule). Gates: bench identical in both TM forms (no soft limit in
     bench). Two aborted launches first (logs `q295_abort1.log`, `q295_abort2.log`): fastchess `-log engine=true` with a
     wrapped engine fails the uciok handshake; dropped (memory `fastchess-log-engine-breaks-wrapped-engines`).
+21. **#295 LONG leg DONE (11-24 16:56 → 22:08, 300 g, 0 warnings / stalls / forfeits / unfinished): every registered
+    behaviour read held.** Cap vs the count-only form (= today's moves), 60+0.6 UHO, seeds 29501-29503:
+    - Score (information only): +93 −69 =138, **+27.9 (95% +0.8 … +55.2)**, z +2.02, pentanomial [8, 27, 57, 49, 9];
+      chunks 53.0 / 57.0 / 52.0%. A larger gain than a TM change is expected to carry on 300 g; the short leg decides.
+    - Fires: cap side 98 on 20,310 moves (**4.83 / 1,000**, registered 1-5); count side would-fire 96 on 20,322
+      (4.72 / 1,000), **12 of 96 (12%) changed the move** (registered < 20%), 1.27 s past the cap per would-fire.
+    - Time per searched move: mean 1.359 vs 1.373 s (**−1.0%**, registered 0 … −3%), p95 3.387 vs 3.502 (−3.3%), max
+      11.63 vs 12.35 (registered: below the count side's). Depth 14.5 both, NPS equal.
+    - Hard cuts 179 (cap side, includes its 98 fires) vs 117: 81 non-cap cuts against 117, so the cap pre-empts some
+      hard-limit cuts.
+    The owner asked for the 20:50 block to run (q295.go set 18:59); gaming.pause from 22:58 held the short leg after its
+    first chunk (s29601: 300 g, 86-94-120, 48.67%).
+22. **The s8 test build (11-25 00:14-00:39 under the owner's gaming pause, `selfplay/_build_s8.sh`, log
+    `/mnt/e/chess_data/build_s8.log`): `chess_engine_uci_s8pgo` + the counter build `chess_engine_uci_cnt8`.** New knobs, both
+    default 0 (search_engine.h beside HYG_FIX): **`TT_REPL_FIX`** (S2-29; bits 1 an EXACT result replaces a deeper same-position
+    entry, 2 a result fewer than `TT_REPL_SLACK` 4 plies shallower does, 4 an entry from an earlier search is replaced; a
+    `gen` byte in TTEntry's padding, `static_assert` 32 bytes) and **`PV_FIX`** (bit 1 S2-7: `pvChildReset` empties the
+    child's PV row before every child search: root, `sv2::score_move` entry, pre-search; bit 2 S2-18: the minimizer writes its
+    row on a move above alpha in its own frame, at the ply-1 node and in sv2 negamax). Counters (FIXCNT build only):
+    TTSCNT, PVCNT. **Every gate passed:** default 254 / 35,922,538 == g77pgo, game12 7/12 2,412,001 == g77pgo, v1 250 /
+    35,310,775, the five s7 bundle knobs reproduce exactly, cnt8 default identical. Bench time (gaming box, one sample): s8
+    39.7 s, g77 37.8, s7 40.2 (s7 read −0.65% vs g77 on an idle box, so this order is load; not a gate).
+
+    | knob | WAC d10 | Δ nodes | game12 | registered | read |
+    |---|---|---|---|---|---|
+    | TT_REPL_FIX=1 | 253 / 35,794,151 | −0.36% | 7/12 2,412,566 | −2 … +2% | inside |
+    | TT_REPL_FIX=2 | 255 / 35,811,570 | −0.31% | 9/12 2,459,565 | −4 … +4% | inside |
+    | TT_REPL_FIX=3 | 255 / 35,772,598 | −0.42% | 9/12 2,459,565 | −4 … +4% | inside |
+    | TT_REPL_FIX=4 | identical | 0 | identical | equal by design (bench) | as designed |
+    | TT_REPL_FIX=7 | = 3 | −0.42% | = 3 | −4 … +4% | inside |
+    | PV_FIX=1 | **248** / 36,044,794 | +0.34% | 8/12 2,580,879 | live, −3 … +3% | inside (WAC −6) |
+    | PV_FIX=2 | 257 / 35,314,069 | −1.69% | 9/12 2,490,919 | may equal; ±2% | live, inside |
+    | PV_FIX=3 | = PV_FIX=1 exactly | +0.34% | = 1 | −3 … +3% | inside |
+
+    Counts, WAC d10 bench (TT cleared per position), cnt8 default:
+    - **S2-29:** 8,681,109 stores, 4,314,864 for the position the slot holds; today's rule keeps a deeper entry on
+      **228,268 = 5.3%** of those (registered 5-30%: inside, low). Of the kept: within 4 plies **92.0%** (registered > 50%),
+      new result EXACT 2.9% (< 15%), a different bound kind **8.8%** (registered 20-60%: **miss, below**), from an earlier
+      search 0 (by design).
+    - **S2-7:** 1,838,808 PV copies, **977,904 = 53.2% take a stale row** (registered 1-20%: **miss, far above**), 3.2 moves
+      per stale copy; **31.0% of completed iterations** end with a stale tail in pv_table[0] (registered 10-50%: inside), 7.0%
+      of root-PV moves (13,578 → 12,624 clean). **PV_FIX=1: stale 0, iterations with a stale tail 0** (bench and replay): the
+      self-check holds, and its root PVs are 12,606 moves, the clean count to within 0.1%.
+    - **S2-18:** the minimizer's fail-low writes 834,123 (> 0, registered: fires) and cut no-writes 1,340,012; but **PV_FIX=3 ==
+      PV_FIX=1 to the node**: once the rows are reset, the side rule never changes pv_table[0] in bench (copies 1.85 M →
+      2.34 M, root PV identical). S2-18 alone (PV_FIX=2) moves the bench only through the stale rows it stops writing.
+    - The script's REPLAY (one process playing both sides at d9) is VOID for the age count: the UCI layer clears every cache
+      when the side to move changes between two searches (`uci_main.cpp` cmd_go, `g_last_side`), so its TT never held an
+      earlier search's entry (kept_old 0 is the harness). Re-counted in game conditions by `selfplay/_side_s8_age.sh`
+      (cnt8 vs cnt8 through fastchess at depth 9: each process plays one side).
+    - **Game conditions (`_side_s8_age.sh`, 00:41-00:45, 8 games per setting at depth 9, log `build_s8/age.log`):** default:
+      same-position stores 5,996,614, kept **7.63%**; of the kept: within 4 plies **93.4%**, EXACT 4.4%, **from an earlier
+      search 40.9%** (registered 10-50%: inside), a different bound kind 11.3%. PV copies 4,144,982, stale **54.3%**;
+      iterations with a stale root tail 29.7%; root-PV moves 11.4% stale. PV_FIX=1: stale 0 and 0 iterations (the self-check
+      holds in games). TT_REPL_FIX=7: today's rule would still have kept 5.27% of same-position stores.
+    - **Forms chosen (the counts' job):** S2-29 runs as **`TT_REPL_FIX=7`**, SF18's whole rule. The slack covers 93% of the
+      refusals, age 41% (overlapping), EXACT 4%; no bit is empty, and a split would be a constant / form sweep the 11-19 rule
+      leaves for the tuning pass. A FORM item: the +2σ rule. S2-7 + S2-18 run as **`PV_FIX=3`** (hygiene: one right form, no
+      constant), although 3 == 1 in bench: the side rule completes the invariant and costs nothing once the rows are reset.

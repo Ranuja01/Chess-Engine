@@ -3361,6 +3361,30 @@ namespace Config
     inline constexpr int HYG_QCACHE_ZERO = 4;
     inline constexpr int HYG_Q_FIFTY = 8;
     inline constexpr int HYG_Q_UNDERPROMO = 16;
+    // TT_REPL_FIX (S2-29): when a store for the SAME position may replace a deeper entry. Today a same-position entry is kept
+    // whenever it is deeper than the new result, so a deep entry whose bound no longer cuts blocks every shallower fresh result
+    // (every reduced scout of a position the last iteration searched in full). SF18's TTEntry::save also replaces on each of
+    // the three conditions below. A different position always takes the slot (unchanged). 0 = byte-identical. A FORM item
+    // (+2σ rule); the counts (FIXCNT build, TTSCNT line) pick the bits. Result: untested.
+    // 1: an EXACT result replaces a deeper entry. 2: a result fewer than TT_REPL_SLACK plies shallower replaces. 4: an entry
+    //    stored by an earlier search (another root position) is replaced.
+    inline int TT_REPL_FIX = 0;
+    inline constexpr int TT_REPL_EXACT = 1;
+    inline constexpr int TT_REPL_NEAR = 2;
+    inline constexpr int TT_REPL_AGE = 4;
+    inline constexpr int TT_REPL_SLACK = 4;   // SF18: `d - DEPTH_ENTRY_OFFSET + 2 * pv > depth8 - 4`, without the PV bonus
+    // PV_FIX (S2-7, S2-18): the triangular PV table. 0 = byte-identical. Hygiene: one right form, no constant (the PV row of a
+    // move holds only the line searched below that move). Result: untested.
+    // 1 (S2-7): the row a child writes is emptied before the child is searched (at the root, and at every sv2::score_move), so a
+    //   child that returns without writing it (a TT hit, a draw, a pruned move, a node where no move improves) cannot hand its
+    //   parent a line left there by another subtree. Today pv_length is cleared once per root pass, and the stale tails reach
+    //   pv_table[0], the `info pv` line and moveFrequency's ordering bonus.
+    // 2 (S2-18): the minimizer writes its PV row on the same condition as the maximizer, a move above alpha in its own frame
+    //   (SF's `value > alpha`: in-window or a cutoff). Today it writes on every improving move below beta, its fail-lows
+    //   included, and not on its cutoffs, so a fail-high root pass copies a refutation line SF would not have.
+    inline int PV_FIX = 0;
+    inline constexpr int PV_FIX_RESET = 1;
+    inline constexpr int PV_FIX_SIDES = 2;
 
     // Graduated verification: re-search the near-miss at depth_limit - this (a
     // shallow re-look) instead of full depth, to cut the cost of a wide VERIFY_MARGIN.

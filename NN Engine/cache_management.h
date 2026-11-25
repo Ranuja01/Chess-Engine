@@ -119,12 +119,18 @@ struct TTEntry {
     int alpha = -9999999; // (dead: written, never read on the live path)
     int beta = 9999999;  // (dead)
     bool valid = false;
+    uint8_t gen = 0;       // g_tt_gen of the search that stored the score (TT_REPL_FIX bit TT_REPL_AGE); sits in padding
 
 	TTEntry() : score(0), depth(0), flag(TTFlag::EXACT) {}
 
     TTEntry(int s, int d, TTFlag f, int a = -9999999, int b = 9999999)
         : score(s), depth(d), flag(f), alpha(a), beta(b) {}
 };
+static_assert(sizeof(TTEntry) == 32, "TTEntry must stay 32 bytes (two per cache line)");
+
+// Search generation: advanced once per root search (get_engine_move), wrapping at 256. Stored with every TT score so the
+// replacement rule can tell an entry left by an earlier search (TT_REPL_FIX bit TT_REPL_AGE).
+inline uint8_t g_tt_gen = 0;
 
 /* struct TTEntry {
     uint64_t key = 0;
@@ -1189,6 +1195,44 @@ inline int tt_score_from_entry(int score, int ply) {
     return score >= 9000000 ? score - ply : score <= -9000000 ? score + ply : score;
 }
 
+// A store for the position the slot already holds replaces its score when the new search is at least as deep, or (TT_REPL_FIX,
+// S2-29) on one of SF18's exceptions to depth preference: the new result is exact, it is fewer than TT_REPL_SLACK plies
+// shallower, or the entry was stored by an earlier search.
+inline bool tt_same_position_replaces(const TTEntry& e, int depth_used, TTFlag flag) {
+    if (e.depth <= depth_used)
+        return true;
+    const int f = Config::TT_REPL_FIX;
+    if (f == 0)
+        return false;
+    return ((f & Config::TT_REPL_EXACT) && flag == TTFlag::EXACT) ||
+           ((f & Config::TT_REPL_NEAR) && depth_used > e.depth - Config::TT_REPL_SLACK) ||
+           ((f & Config::TT_REPL_AGE) && e.gen != g_tt_gen);
+}
+
+// S2-29 counts (counter build only, EXTRA_FLAGS=-DFIXCNT_BUILD; printed as TTSCNT with FIX_COUNT_LOG): stores reaching a slot,
+// those for the position the slot holds, and those today's rule refuses because the entry is deeper, split by which of
+// TT_REPL_FIX's exceptions would have taken them and by whether the new bound differs in kind from the kept one.
+#ifdef FIXCNT_BUILD
+inline long g_cnt_tts_store = 0, g_cnt_tts_same = 0, g_cnt_tts_kept = 0, g_cnt_tts_kept_exact = 0, g_cnt_tts_kept_near = 0,
+            g_cnt_tts_kept_old = 0, g_cnt_tts_kept_flip = 0;
+inline void ttsCount(const TTEntry& e, uint64_t key, int depth_used, TTFlag flag) {
+    ++g_cnt_tts_store;
+    if (!e.valid || e.key != key)
+        return;
+    ++g_cnt_tts_same;
+    if (e.depth <= depth_used)
+        return;
+    ++g_cnt_tts_kept;
+    g_cnt_tts_kept_exact += (flag == TTFlag::EXACT);
+    g_cnt_tts_kept_near += (depth_used > e.depth - Config::TT_REPL_SLACK);
+    g_cnt_tts_kept_old += (e.gen != g_tt_gen);
+    g_cnt_tts_kept_flip += (flag != e.flag);
+}
+#define TTS_COUNT(e, k, d, f) ttsCount(e, k, d, f)
+#else
+#define TTS_COUNT(e, k, d, f) ((void)0)
+#endif
+
 inline void addToSearchEvalCache(uint64_t key, int num_plies, int score, int depth_used, TTFlag flag, int alpha_orig, int beta_orig, uint64_t castling_rights, int ep_square, Move move = Move()) {
 
 	if (g_no_tt_store)
@@ -1211,12 +1255,13 @@ inline void addToSearchEvalCache(uint64_t key, int num_plies, int score, int dep
         size_t idx = updatedKey & g_tt_mask;
         TTEntry& entry = searchEvalCache[idx];
 
+        TTS_COUNT(entry, updatedKey, depth_used, flag);
         if (real_move || (updatedKey != entry.key))
             entry.move = move;
 
-        // Take the slot on a new/colliding key, or replace a same-position entry only
-        // when the new search is equal-or-deeper (depth-preferred).
-        if ((updatedKey != entry.key) || (entry.depth <= depth_used)) {
+        // Take the slot on a new/colliding key, or replace a same-position entry when the new search is equal-or-deeper
+        // (depth-preferred) or on a TT_REPL_FIX exception.
+        if ((updatedKey != entry.key) || tt_same_position_replaces(entry, depth_used, flag)) {
             entry.key = updatedKey;
             entry.score = score;
             entry.depth = depth_used;
@@ -1224,6 +1269,7 @@ inline void addToSearchEvalCache(uint64_t key, int num_plies, int score, int dep
             entry.alpha = alpha_orig;
             entry.beta = beta_orig;
             entry.valid = true;
+            entry.gen = g_tt_gen;
         }
         return;
     }
@@ -1241,11 +1287,12 @@ inline void addToSearchEvalCache(uint64_t key, int num_plies, int score, int dep
             victim = &e;
     }
     TTEntry& entry = *victim;
+    TTS_COUNT(entry, updatedKey, depth_used, flag);
 
     if (real_move || (updatedKey != entry.key))
         entry.move = move;
 
-    if ((updatedKey != entry.key) || (entry.depth <= depth_used)) {
+    if ((updatedKey != entry.key) || tt_same_position_replaces(entry, depth_used, flag)) {
         entry.key = updatedKey;
         entry.score = score;
         entry.depth = depth_used;
@@ -1253,6 +1300,7 @@ inline void addToSearchEvalCache(uint64_t key, int num_plies, int score, int dep
         entry.alpha = alpha_orig;
         entry.beta = beta_orig;
         entry.valid = true;
+        entry.gen = g_tt_gen;
     }
 }
 

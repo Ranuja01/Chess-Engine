@@ -337,6 +337,34 @@ long long qsearchVisits;
 Move pv_table[MAX_PLY][MAX_PLY];
 int pv_length[MAX_PLY];
 
+// S2-7 / S2-18 counts (counter build only; printed as PVCNT with FIX_COUNT_LOG). A row is "written" once updatePV fills it after
+// its last reset point (pvChildReset); a copy from an unwritten, non-empty row is a stale copy. g_pv_stale_from[d] is the first
+// index of row d that came from a stale copy (-1 = none), so a completed iteration can count how much of pv_table[0] is stale.
+#ifdef FIXCNT_BUILD
+bool g_pv_written[MAX_PLY] = {};
+int g_pv_stale_from[MAX_PLY] = {};
+long g_cnt_pv_copies = 0, g_cnt_pv_stale = 0, g_cnt_pv_stale_moves = 0, g_cnt_pv_iters = 0, g_cnt_pv_iters_stale = 0,
+     g_cnt_pv_moves = 0, g_cnt_pv_clean_moves = 0, g_cnt_pv_min_faillow = 0, g_cnt_pv_min_cut_nowrite = 0;
+#define PVCNT_CLEAR() (std::fill(g_pv_written, g_pv_written + MAX_PLY, false), std::fill(g_pv_stale_from, g_pv_stale_from + MAX_PLY, -1))
+#define PVCNT_MIN(faillow_write, cut_nowrite) (g_cnt_pv_min_faillow += (faillow_write), g_cnt_pv_min_cut_nowrite += (cut_nowrite))
+#else
+#define PVCNT_CLEAR() ((void)0)
+#define PVCNT_MIN(faillow_write, cut_nowrite) ((void)0)
+#endif
+
+// The PV row a child at ply cur_depth + 1 writes is emptied before that child is searched (PV_FIX bit PV_FIX_RESET, S2-7), so a
+// child that returns without writing it cannot pass its parent a line another subtree left there.
+static inline void pvChildReset(int cur_depth)
+{
+    if (cur_depth + 1 >= MAX_PLY)
+        return;
+#ifdef FIXCNT_BUILD
+    g_pv_written[cur_depth + 1] = false;
+#endif
+    if (Config::PV_FIX & Config::PV_FIX_RESET)
+        pv_length[cur_depth + 1] = 0;
+}
+
 // Derived node type per ply for the accuracy map: 0 = PV, 1 = CUT, 2 = ALL. Written ONLY under
 // Config::ENABLE_CUTNODE_PROBE at minimizer/maximizer entry, read only by log_shadow_event, so the default
 // build never touches it. See ENABLE_CUTNODE_PROBE in search_engine.h for why a 3-state is needed.
@@ -3405,6 +3433,8 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
         Config::FIX_TT_MATE = env_int("FIX_TT_MATE", Config::FIX_TT_MATE);
         Config::FIX_NULL_LOSS_BETA = env_int("FIX_NULL_LOSS_BETA", Config::FIX_NULL_LOSS_BETA);
         Config::HYG_FIX = env_int("HYG_FIX", Config::HYG_FIX);
+        Config::TT_REPL_FIX = env_int("TT_REPL_FIX", Config::TT_REPL_FIX);
+        Config::PV_FIX = env_int("PV_FIX", Config::PV_FIX);
         Config::VERIFY_RESEARCH_REDUCTION = env_int("VERIFY_RESEARCH_REDUCTION", Config::VERIFY_RESEARCH_REDUCTION);
         Config::SV2_VERIFY_DEEPER = env_int("SV2_VERIFY_DEEPER", Config::SV2_VERIFY_DEEPER);
         Config::SV2_VERIFY_PROMOTE = env_int("SV2_VERIFY_PROMOTE", Config::SV2_VERIFY_PROMOTE);
@@ -4080,6 +4110,7 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
                   << " FIX_MATE_50=" << Config::FIX_MATE_50 << " FIX_TT_R50=" << Config::FIX_TT_R50
                   << " FIX_KILLER_SPLICE=" << Config::FIX_KILLER_SPLICE << " FIX_TT_MATE=" << Config::FIX_TT_MATE
                   << " FIX_NULL_LOSS_BETA=" << Config::FIX_NULL_LOSS_BETA << " HYG_FIX=" << Config::HYG_FIX
+                  << " TT_REPL_FIX=" << Config::TT_REPL_FIX << " PV_FIX=" << Config::PV_FIX
                   << " VERIFY_RESEARCH_REDUCTION=" << Config::VERIFY_RESEARCH_REDUCTION
                   << " ENABLE_OTV=" << Config::ENABLE_OTV
                   << " OTV_MARGIN=" << Config::OTV_MARGIN
@@ -4419,6 +4450,7 @@ MoveData get_engine_move(std::vector<BoardState> &state_history, std::unordered_
 #endif
 
     update_cache(static_cast<int>(state_history.size()));
+    ++g_tt_gen;   // a new search: TT entries stored before this point are an earlier search's (TT_REPL_FIX bit TT_REPL_AGE)
     std::fill(&killerMoves[0][0], &killerMoves[0][0] + 64 * 2, Move{});
     std::fill(&counterMoves[0][0], &counterMoves[0][0] + 64 * 64, Move{});
     std::fill(&g_searchStack[0], &g_searchStack[0] + MAX_PLY, Move{});
@@ -4796,6 +4828,16 @@ MoveData get_engine_move(std::vector<BoardState> &state_history, std::unordered_
             g_tm_cap_would_changed += !(completed_move == iter_start_move);
         }
 
+#ifdef FIXCNT_BUILD
+        {   // S2-7 count: how much of the PV that feeds moveFrequency below came from a stale row
+            const int sf = g_pv_stale_from[0];
+            const bool stale = sf >= 0 && sf < pv_length[0];
+            ++g_cnt_pv_iters;
+            g_cnt_pv_moves += pv_length[0];
+            g_cnt_pv_iters_stale += stale;
+            g_cnt_pv_clean_moves += stale ? sf : pv_length[0];
+        }
+#endif
         bool side = current.turn;
         for (int i = 0; i < pv_length[0]; i++)
         {
@@ -5126,7 +5168,14 @@ MoveData get_engine_move(std::vector<BoardState> &state_history, std::unordered_
                   << " prunes_mated=" << g_cnt_prunes_mated << " splice_hits=" << g_cnt_splice_hits
                   << " splice_swaps=" << g_cnt_splice_swaps << " splice_cap=" << g_cnt_splice_cap
                   << " tt_cuts=" << g_cnt_tt_cuts << " tt_pv=" << g_cnt_tt_pv << " tt_r50=" << g_cnt_tt_r50
-                  << " fifty_mated=" << g_cnt_fifty_mated << std::endl;
+                  << " fifty_mated=" << g_cnt_fifty_mated << std::endl
+                  << "TTSCNT stores=" << g_cnt_tts_store << " same=" << g_cnt_tts_same << " kept=" << g_cnt_tts_kept
+                  << " kept_exact=" << g_cnt_tts_kept_exact << " kept_near=" << g_cnt_tts_kept_near
+                  << " kept_old=" << g_cnt_tts_kept_old << " kept_flip=" << g_cnt_tts_kept_flip << std::endl
+                  << "PVCNT copies=" << g_cnt_pv_copies << " stale=" << g_cnt_pv_stale << " stale_moves=" << g_cnt_pv_stale_moves
+                  << " iters=" << g_cnt_pv_iters << " iters_stale=" << g_cnt_pv_iters_stale << " pv_moves=" << g_cnt_pv_moves
+                  << " pv_clean_moves=" << g_cnt_pv_clean_moves << " min_faillow_writes=" << g_cnt_pv_min_faillow
+                  << " min_cut_nowrite=" << g_cnt_pv_min_cut_nowrite << std::endl;
 #endif
     if (fix_count_log && Config::CORR2)
         std::cerr << "CORR2CNT reads=" << g_corr2_reads << " reads_set=" << g_corr2_reads_set << " updates=" << g_corr2_updates
@@ -5183,6 +5232,7 @@ int alpha_beta(int alpha, int beta, int cur_depth, int depth_limit, std::vector<
 
     std::fill(&pv_table[0][0], &pv_table[0][0] + MAX_PLY * MAX_PLY, Move{});
     std::fill(pv_length, pv_length + MAX_PLY, 0);
+    PVCNT_CLEAR();
 
     if (time_up.load(std::memory_order_relaxed))
     {
@@ -5258,6 +5308,7 @@ int alpha_beta(int alpha, int beta, int cur_depth, int depth_limit, std::vector<
     // std::cout <<"CCC"<< std::endl;
     RootScore entry;
     const int root_nodes_before0 = num_iterations;
+    pvChildReset(cur_depth);
     score = minimizer(cur_depth + 1, depth_limit, alpha, beta, t0, current_search_data.scores[0].second_scores, current_search_data.scores[0].second_moves, entry, state_history, position_count, zobrist, current_search_data.moves_list[0], num_iterations, capture_move, false, false);
     root_nodes_add(current_search_data.moves_list[0], num_iterations - root_nodes_before0);
 
@@ -5601,6 +5652,7 @@ int alpha_beta(int alpha, int beta, int cur_depth, int depth_limit, std::vector<
         // though it were deep.
         int searched_depth = depth_limit - root_r;
 
+        pvChildReset(cur_depth);
         score = minimizer(cur_depth + 1, depth_limit - root_r, alpha, alpha + 1, t0, current_search_data.scores[i].second_scores, current_search_data.scores[i].second_moves, entry, state_history, position_count, zobrist, move, num_iterations, capture_move, false, false);
 
         // Near-miss verify (ROOT_LMR_VERIFY_MARGIN): a reduced scout that fails low by less than the margin is looked at
@@ -5615,6 +5667,7 @@ int alpha_beta(int alpha, int beta, int cur_depth, int depth_limit, std::vector<
                 ++g_root_lmr_verifies;
                 searched_depth = verify_depth;
                 entry = RootScore{};
+                pvChildReset(cur_depth);
                 score = minimizer(cur_depth + 1, verify_depth, alpha, alpha + 1, t0, current_search_data.scores[i].second_scores, current_search_data.scores[i].second_moves, entry, state_history, position_count, zobrist, move, num_iterations, capture_move, false, false);
                 if (score > alpha)
                     ++g_root_lmr_verify_rescued;
@@ -5628,6 +5681,7 @@ int alpha_beta(int alpha, int beta, int cur_depth, int depth_limit, std::vector<
             ++g_root_lmr_researches;
             searched_depth = depth_limit;
             entry = RootScore{};
+            pvChildReset(cur_depth);
             score = minimizer(cur_depth + 1, depth_limit, alpha, alpha + 1, t0, current_search_data.scores[i].second_scores, current_search_data.scores[i].second_moves, entry, state_history, position_count, zobrist, move, num_iterations, capture_move, false, false);
         }
 
@@ -5638,6 +5692,7 @@ int alpha_beta(int alpha, int beta, int cur_depth, int depth_limit, std::vector<
         {
             searched_depth = depth_limit;
             entry = RootScore{};
+            pvChildReset(cur_depth);
             score = minimizer(cur_depth + 1, depth_limit, alpha, beta, t0, current_search_data.scores[i].second_scores, current_search_data.scores[i].second_moves, entry, state_history, position_count, zobrist, move, num_iterations, capture_move, false, false);
         }
 
@@ -7166,8 +7221,11 @@ int minimizer(int cur_depth, int depth_limit, int alpha, int beta, const TimePoi
                 lowest_score = score;
                 best_move = move;
 
-                // Beta improved — update PV
-                if (score > alpha && !is_exact_hit)
+                // Update the PV on a move that is not a fail-low in this minimizer's own frame: below beta, in-window or a
+                // cutoff (SF's rule; PV_FIX bit PV_FIX_SIDES, S2-18). Today: above alpha, i.e. every improving move that is not a
+                // cutoff, the fail-lows included.
+                PVCNT_MIN(score > alpha && score >= beta && !is_exact_hit, score <= alpha && !is_exact_hit);
+                if (((Config::PV_FIX & Config::PV_FIX_SIDES) ? score < beta : score > alpha) && !is_exact_hit)
                     updatePV(move, cur_depth);
             }
 
@@ -8939,6 +8997,7 @@ SearchData reorder_legal_moves(int alpha, int beta, int depth_limit, const TimeP
         moves_list[0].promotion);
 
     make_move(state_history, position_count, moves_list[0], zobrist, capture_move);
+    pvChildReset(0);   // PV_FIX bit PV_FIX_RESET: also in the pre-search, whose PV alpha_beta discards
 
     // Boundary between list 1 (root moves the previous iteration left a real score for) and list 2 (the
     // tail). Move 0 is always searched in full: it seeds alpha for every scout below.
@@ -9027,6 +9086,7 @@ SearchData reorder_legal_moves(int alpha, int beta, int depth_limit, const TimeP
         // std::cout <<"BBB4-2" << std::endl;
 
         make_move(state_history, position_count, move, zobrist, capture_move);
+        pvChildReset(0);
         // std::cout <<"BBB4-3" << std::endl;
         std::vector<int> preliminary_scores;
         std::vector<Move> preliminary_moves;
@@ -9275,6 +9335,7 @@ int pre_minimizer(int cur_depth, int depth_limit, int alpha, int beta, const Tim
             move.promotion);
 
         make_move(state_history, position_count, move, zobrist, capture_move);
+        pvChildReset(cur_depth);   // PV_FIX bit PV_FIX_RESET: also in the pre-search, whose PV alpha_beta discards
 
         BoardState updated_state = state_history.back();
         if (is_repetition(position_count, zobrist, Config::REPETITION_THRESHOLD, updated_state) || fifty_move_draw(updated_state))
@@ -10673,6 +10734,21 @@ inline int reduced_search_depth(int depth_limit, int cur_depth, bool is_in_relav
 
 inline void updatePV(Move move, int cur_depth)
 {
+#ifdef FIXCNT_BUILD
+    {
+        ++g_cnt_pv_copies;
+        const int n = pv_length[cur_depth + 1];
+        if (!g_pv_written[cur_depth + 1] && n > 0)
+        {
+            ++g_cnt_pv_stale;
+            g_cnt_pv_stale_moves += n;
+            g_pv_stale_from[cur_depth] = 1;
+        }
+        else
+            g_pv_stale_from[cur_depth] = (g_pv_written[cur_depth + 1] && g_pv_stale_from[cur_depth + 1] >= 0) ? g_pv_stale_from[cur_depth + 1] + 1 : -1;
+        g_pv_written[cur_depth] = true;
+    }
+#endif
     pv_table[cur_depth][0] = move;
     for (int j = 0; j < pv_length[cur_depth + 1]; ++j)
         pv_table[cur_depth][j + 1] = pv_table[cur_depth + 1][j];

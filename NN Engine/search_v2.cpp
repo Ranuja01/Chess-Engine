@@ -897,10 +897,16 @@ namespace sv2
 			{
 				best_score = score;
 				best_move = move;
-				// The PV is updated on a move that does not fail low in the root frame: above the maximizer's alpha, below the
-				// minimizer's beta (its constant bound here).
-				if ((RootSide ? score > alpha : score < beta) && !is_in_null_search)
-					updatePV(move, cur_depth);
+				// The PV is updated on a move above alpha in this node's frame (in-window or a cutoff, SF's rule). Today's minimizer
+				// instead writes below beta (every non-cutoff improving move, its fail-lows included); PV_FIX bit PV_FIX_SIDES (S2-18)
+				// gives both sides the maximizer's rule.
+				if (!is_in_null_search)
+				{
+					if (!RootSide)
+						PVCNT_MIN(score < beta && score <= alpha, score >= beta);
+					if ((RootSide || (Config::PV_FIX & Config::PV_FIX_SIDES)) ? score > alpha : score < beta)
+						updatePV(move, cur_depth);
+				}
 			}
 			alpha = std::max(alpha, best_score);
 			if (beta <= alpha)
@@ -1048,6 +1054,7 @@ namespace sv2
 #ifdef SV2_MOVE_PROBE
 		++g_sv2_probe.scored;
 #endif
+		pvChildReset(cur_depth);   // before any return below: the child's PV row (PV_FIX bit PV_FIX_RESET, S2-7)
 		if (Config::ENABLE_CONT_HIST_2PLY && cur_depth < MAX_PLY)
 			g_searchStack[cur_depth] = move;   // this node's move, for the 2-ply continuation key
 		bool using_tt = false;

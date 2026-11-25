@@ -829,3 +829,43 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
     - Both halves ⇒ the owner's yes ⇒ the gen 7.8 build (the bundle + the TM cap as defaults). Otherwise nothing ships, and
       leave-one-out with a dilution control starts at `HYG_FIX=31`.
     - Self-play seeds 2981+, judges 298111-3 (SF18) and 298211-3 (SF1.1). Log `q298.log`.
+29. **C7's head count, re-run 11-25 ~18:00: `LMR_SHAPE 1` at `LMR_PRODUCT_DIV 64` is saturated — CONFIRMED.** The 11-20
+    count (`_side_1120_fixed.sh` C) was UNREADABLE, not done. It set the knob but not `Debug`, and the UCI binary sends the
+    engine's stderr nowhere unless `setoption name Debug value true` (`set_debug` in `uci_main.cpp`), so `C_lmr.err` was
+    empty and nobody noticed.
+    - The re-run: g77pgo, game12 d10, `Debug true`, `ENABLE_LMR_COUNTERS=1`, nice 10, one process during the owner's gaming
+      hold (12 s). Bench 7/12 with 2,412,001 nodes == default, so the counters change nothing. Log
+      `/mnt/e/chess_data/side_1120/C_lmr_debug.err`; the counters are cumulative, so the last line is the total over the 12
+      positions.
+    - Child remaining depth at entry, over all 229,398 moves with `do_lmr`: 0: 17,788 · 1: 187,409 (81.7%) · 2: 10,878 ·
+      3: 5,900 · 4: 4,361 · 5+: 3,062. ≤ 1 = 89.4%.
+    - Of the 163,165 moves actually reduced (66,233 got r = 0), at least 85.2% start at remaining depth ≤ 1. That bound puts
+      every unreduced move in buckets 0-1. Registered 11-20: mode at bucket 1 and ≥ 50% at ≤ 1 ⇒ confirmed.
+    - Plies removed grow with the node's depth (r_hist 0 … 7+: 66,233 / 26,857 / 38,734 / 52,563 / 29,106 / 11,699 / 3,764
+      / 442). The table reads "reduce to remaining depth 1" at every depth; the rem − 2 clamp does the work.
+    - The near-miss rule (VERIFY) re-searches 81.5% of reduced scouts at depth − 2: opp 47,597 / 61,822 = 77.0%, root
+      85,423 / 101,343 = 84.3%.
+    - The nodes under those re-searches: 948,853 = 39.3% of the bench.
+    - PVS full re-searches: 787 / 787. The equality is chance; the per-position counts differ.
+    - Reduced fail-highs kept without a re-search: 0 / 0, as gen 7.5's `FIX_RESEARCH` intends.
+    - Near-miss re-searches of unreduced moves: 7,811 / 7,616.
+    - So a reduced move today is a probe at remaining depth 1, then, for about 4 in 5, a second search 2 plies short. Two
+      exceptions:
+      - At remaining depth 3 the reduction is 1 ply and the near-miss rule never fires: `SV2_VERIFY_DEEPER` 1 skips a
+        re-search shallower than the probe.
+      - At remaining depth 4 the near-miss re-search runs at the probe's own depth: an exact repeat in a null window.
+        Uncounted; `SV2_VERIFY_DEEPER=2` is the existing form that skips it.
+    - Side reading, null move (same run): 96% of null children enter at remaining depth 0 (143,656 / 5,599 / 850), so at
+      this depth the null test is a qsearch. Cut rate: 47% in null windows, 57% in PV nodes. Not a defect by itself (SF's R
+      also sends shallow nulls to qsearch); recorded for S5.
+    - **C7 design consequence (nothing run; predictions get registered with the queue).** C7's first question is a FORM
+      question, ahead of the margin grid:
+      - A 2×2: the reduction table (today's saturated product vs a graded one, `LMR_PRODUCT_DIV` large enough that the
+        clamp rarely binds; SF11's /1024 is the natural first value) × the near-miss rule (`VERIFY_MARGIN` 16000 vs 0).
+      - The honest baseline from §6b (cap the reduction at 2 plies, no VERIFY: the same search without the probes) needs a
+        new knob. No cap knob exists, and `LMR_REM_FLOOR_PCT` is a fraction, not a cap.
+      - Order: fixed depth first (WAC and game12 nodes, this histogram per arm, the quiet-threat set), then games.
+      - The constants come after the form is settled (memory `settle-forms-now-tune-constants-near-the-end`):
+        `VERIFY_MARGIN`, `VERIFY_RESEARCH_REDUCTION`, LMP, the futility margins, and the `RFP_MARGIN` grid.
+    - Instrument lesson: a count run through the UCI binary needs `Debug true`, and a count script must check that its
+      counter line exists. An empty .err is a silent null.

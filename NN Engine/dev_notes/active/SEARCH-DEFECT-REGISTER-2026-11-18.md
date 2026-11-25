@@ -800,3 +800,12 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
     a PASS; ≈ 5.1 h saved). **Re-test triggers (registered):** the hygiene bundle shipped (re-run on the new base), or a TT
     size / TT_WAYS change. It leans the right way at about 1.3σ; the S2-29 split (age bit alone, slack alone) stays a
     constant / form question for the tuning pass. Log `q296.log`. #297 started 11:54.
+27. **Owner 11-25 ~12:30, the two calls.** (1) The TM cap: "things look clean here, but if you are looking to go with the
+    hygiene bundle i don't mind" ⇒ **`TM_ITER_CAP=300,TM_ITER_FLOOR=100` goes into the gen 7.8 build with the confirmation
+    bundle**, set on BOTH arms of the bundle's games so the bundle read is not confounded. (2) SF1.1's crashes: the owner asked
+    for a catch-and-restart that still counts crashes, instead of the guarded copy. Found while answering: **a crash kills
+    fastchess itself, not only SF1.1** (#293's leg log ends at "Started game 5 of 250" with no result and no summary;
+    most likely SIGPIPE when fastchess writes to the dead engine), so `-recover` never runs and the whole leg is lost. SF1.1
+    validates hash moves (`move_is_legal`) and clears its TT at `ucinewgame`, so a plain TT collision is not the cause; the
+    root cause stays unknown and is not chased. ⇒ a UCI proxy around the unchanged SF1.1 binary (`selfplay/sf11_guard.py`):
+    on a crash it restarts SF1.1, replays the options and the position, re-sends the pending `go`, and logs the crash.

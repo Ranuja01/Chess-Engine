@@ -784,10 +784,19 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
     Every gate equal (default 254 / 35,922,538 == g77pgo; TT_REPL_FIX=7 255 / 35,772,598 and game12 9/12 2,459,565 == the s8
     build; v1 250 / 35,310,778; preflight 0 warnings). Self-play from 06:17 (seed 2961); the next timed hold is the 20:50
     evening block, cutoff Thu 10:40. Both sides run s8pgo uncounted (no item-23 asymmetry).
-25. **#297 QUEUED 11-25 ~06:50 behind #296: S2-7 + S2-18, `PV_FIX=3` on s8pgo vs gen 7.7, HYGIENE** (`selfplay/_queue_297.sh`,
+25. **#297 QUEUED 11-25 06:20 behind #296: S2-7 + S2-18, `PV_FIX=3` on s8pgo vs gen 7.7, HYGIENE** (`selfplay/_queue_297.sh`,
     from #296's script; the header holds the registration). Gates: PV_FIX=3 == the s8 build's 248 / 36,044,794 and game12 8/12
     2,580,879. Self-play seeds 2971+, 2,000 g; the outside judges (SF18 297111-3, SF1.1 297211-3) run when self-play z > −1.
     **Registered:** self-play −6 … +6, centre 0 (the fix reaches play only through move ordering: the root PV feeds
     moveFrequency, and the stale tail is another subtree's line, which can still order well, so either sign); nodes per move
     −1 … +2%, depth −0.1 … +0.05 ply, time unchanged; outside pooled z > −1 ⇒ joins the confirmation bundle. z ≤ −1 ⇒ parked
     with a re-test trigger (the bundle shipped, or a change to how moveFrequency is fed from the PV).
+26. **#296 DONE (11-25 06:14 → 11:54, 5.66 h): S2-29, TT replacement (`TT_REPL_FIX=7`, SF18's rule) vs gen 7.7 — +7.5 (95%
+    −4.1 … +19.1), NEUTRAL, z +1.27 ⇒ PARKED (a FORM item: +2σ not met).** s8pgo, gates equal (item 24). UHO 10+0.1, 2,000 g
+    (seeds 2961-2967, uninterrupted): +643 −600 =757, 51.1%, pentanomial [78, 229, 361, 236, 96]; chunks 46.8 / 52.2 / 50.7 /
+    50.3 / 54.2 / 51.2 / last 200 52.8, all clean (0 warnings, stalls, forfeits, unfinished). Registered −3 … +12, centre +3:
+    **inside, above the centre**. Per move: nodes 366,640 vs 367,812 (−0.3%, registered −2 … +2% inside), depth 11.7 = 11.7
+    (registered 0 … +0.1 inside), time 0.227 = 0.227 (inside), NPS −0.3%. Outside judges not run (the queue's rule: only after
+    a PASS; ≈ 5.1 h saved). **Re-test triggers (registered):** the hygiene bundle shipped (re-run on the new base), or a TT
+    size / TT_WAYS change. It leans the right way at about 1.3σ; the S2-29 split (age bit alone, slack alone) stays a
+    constant / form question for the tuning pass. Log `q296.log`. #297 started 11:54.

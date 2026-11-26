@@ -829,6 +829,12 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
     - Both halves ⇒ the owner's yes ⇒ the gen 7.8 build (the bundle + the TM cap as defaults). Otherwise nothing ships, and
       leave-one-out with a dilution control starts at `HYG_FIX=31`.
     - Self-play seeds 2981+, judges 298111-3 (SF18) and 298211-3 (SF1.1). Log `q298.log`.
+    - **STARTED 11-26 02:48. `PV_FIX=3` joined (#297 z +1.24, outside pooled z −0.37). Every gate equal.**
+      - Each member's WAC equals its record.
+      - The bundle: WAC 249 / 36,084,605 (+0.45% nodes vs default, −5 solved) and game12 9/12, 2,358,041 (−2.2% nodes,
+        +2 solved). The bundle + TM cap == the bundle.
+      - Preflight clean. SF1.1 legs run guarded (APPROVED; each leg re-checks).
+      - Self-play from 02:54. The evening block is Thu 20:50 to Fri 00:15; the cutoff is Fri 10:40.
 29. **C7's head count, re-run 11-25 ~18:00: `LMR_SHAPE 1` at `LMR_PRODUCT_DIV 64` is saturated — CONFIRMED.** The 11-20
     count (`_side_1120_fixed.sh` C) was UNREADABLE, not done. It set the knob but not `Debug`, and the UCI binary sends the
     engine's stderr nowhere unless `setoption name Debug value true` (`set_debug` in `uci_main.cpp`), so `C_lmr.err` was

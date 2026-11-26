@@ -996,3 +996,43 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
       watchdog + one replay bounds its cost. Instrument fix for the next queue template: a replayed leg keeps the failed
       attempt's log and PGN (`.try1`), and the watchdog saves a process snapshot (state, wait channel) before it kills, as
       the check does.
+32. **Owner 11-26 ~14:15: the phase H leftovers go in before the reduction-form work** ("i suppose its slower this way
+    but more thorough"). The reduction-form 2×2 (D1 / C1 / B) is S5 Stack D (S5-PRUNING-AUDIT §5), so it opens S5 after
+    phase H, not C7. C7's constants wait for the end-tuning pass (memory `settle-forms-now-tune-constants-near-the-end`).
+    - The giants' LMR is already read: `dev_notes/reference/pruning-history-giants-2026-11-13.md` §1.3 (SF19), the Reckless
+      and Triumviratus sections, and our audit §1.8. Gaps: SF15 and SF18, to be read directly before Stack D.
+    - **The s9 build (11-26 14:34-14:54, `selfplay/_build_s9.sh`, log `/mnt/e/chess_data/build_s9.log`): every gate passed.**
+      Default == g78pgo 249 / 36,084,605; v1 250 / 35,310,775; game12 == g78; the gen 7.7 knobs 254 / 35,922,538. New
+      knobs, all default 0:
+
+      | knob | item | WAC | WAC nodes | game12 | replay, 8 openings × 40 plies at 250k nodes |
+      |---|---|---|---|---|---|
+      | `HYG2_FIX=1` | S2-20 | 249 | == | == | **0 of 8 lines differ** |
+      | `HYG2_FIX=2` | S2-21 | 249 | == | == | **0 of 8** |
+      | `HYG2_FIX=4` | S2-19 | 249 | −3.26% | 8/12, −11.3% | 8 of 8 differ, from ply 3 |
+      | `ASP_MATE_FULL=1` | S3-1 | 249 | −0.10% | == | — |
+      | `UNDERPROMO_QUIET=1 / 2 / 3` | S3-20 | 249 / 249 / 250 | −0.14 / +0.49 / −1.62% | 9/12, +1.9 / ±0 / +1.9% | — |
+      | `LMR_RED_CAP=2` | Stack D | 253 | +2.09% | 6/12, −0.2% | — |
+      | `LMR_RED_CAP=2,VERIFY_MARGIN=0` | Stack D arm B | **254** | **−18.73%** | 9/12, −4.3% | — |
+      | `HYG2_FIX=7,ASP_MATE_FULL=1` | the leftover bundle | 249 | −3.36% | 8/12, −11.3% | 8 of 8 |
+
+      - Against the registration:
+        - S2-20 / S2-21 equal at fixed depth, as designed. But the replay prediction ("differ somewhere") MISSED: no
+          line differs in 320 node-limited moves. Liveness is NOT shown; whether they fire needs a counter.
+        - S2-19 MISSED wide (registered −1 … +1%): −3.3% WAC, −11% game12, every replay line differs. Far from narrow.
+        - ASP_MATE_FULL inside (−5 … 0). UNDERPROMO 1 / 2 inside ±1%, 3 MISSED (−1.6%).
+        - LMR_RED_CAP=2 MISSED low (registered +5 … +25%). Arm B MISSED narrowly (registered −20 … −40%).
+      - For Stack D: arm B (today minus the depth-1 probes) solves 254 at −18.7% nodes, against D1's 249 at −16.1%
+        (item 29's table).
+    - **S3-20 `UNDERPROMO_QUIET` is PARKED, not run.** It is a form item (+2σ rule) that moves nodes by ±0.5-1.6%, so a
+      2,000-game run cannot resolve it. Re-test triggers: Stack D's reduction form changes, or an endgame-promotion venue
+      is built (memory `narrow-items-are-judged-where-they-fire`).
+33. **#300 STARTED 11-26 14:57 on s9pgo: the leftover hygiene bundle `HYG2_FIX=7,ASP_MATE_FULL=1` vs gen 7.8**
+    (`selfplay/_queue_300.sh`; the header holds the registration).
+    - Registered:
+      - Self-play −8 … +10, centre +1. Nodes per move −1 … −6%, depth 0 … +0.1, time unchanged.
+      - Outside pooled z > −1, centre 0.
+      - Both halves ⇒ the owner's yes ⇒ the next production build. Otherwise leave-one-out, starting with `HYG2_FIX=4`
+        (S2-19 carries nearly all of the change).
+    - Seeds 3001+, judges 300111-3 and 300211-3 (SF1.1 guarded).
+    - New instruments: the watchdog's process snapshot (`$W/stall_*.txt`) and `.try1` files for a replayed leg.

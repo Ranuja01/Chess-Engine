@@ -908,6 +908,34 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
         `VERIFY_MARGIN`, `VERIFY_RESEARCH_REDUCTION`, LMP, the futility margins, and the `RFP_MARGIN` grid.
     - Instrument lesson: a count run through the UCI binary needs `Debug true`, and a count script must check that its
       counter line exists. An empty .err is a silent null.
+    - **C7 forms at fixed depth, gen 7.8, 11-26 13:50-13:53** (`selfplay/_side_c7_forms_fixed.sh`, log
+      `/mnt/e/chess_data/c7_forms/fixed.log`, histograms per arm in `<arm>.err`; existing knobs, no build). WAC nodes are vs
+      A's 36,084,605; game12 is d10 with the counters on.
+
+      | arm | knobs | WAC | WAC nodes | game12 | near-miss re-searches / reduced scouts | nodes under them |
+      |---|---|---|---|---|---|---|
+      | A | today (DIV 64, VERIFY 16000) | 249 | 36.08M | 9/12 2.36M | 82.0% | 40.6% |
+      | A0 | `VERIFY_MARGIN=0` | 243 | −40.3% | 7/12 −30.8% | 0 | 0 |
+      | C2 | `LMR_PRODUCT_DIV=512` | 249 | −0.7% | 9/12 −7.8% | 77.8% | 34.0% |
+      | D2 | DIV 512, VERIFY 0 | 244 | −34.8% | 7/12 −13.0% | 0 | 0 |
+      | C1 | `LMR_PRODUCT_DIV=1024` | **257** | +12.1% | 8/12 +26.5% | 56.2% | 17.3% |
+      | **D1** | DIV 1024, VERIFY 0 | **249** | **−16.1%** | **9/12 +5.0%** | 0 | 0 |
+
+      - At DIV 1024 the table is graded. Plies removed over reduced scouts, 1 / 2 / 3+: 41% / 43% / 16%, against DIV 64's
+        16% / 24% / 60%. Child remaining depth ≤ 1: 34% of do_lmr moves, against 87% at DIV 64.
+      - DIV 512 is still mostly saturated (r = 3 is its mode).
+      - Against the registration:
+        - A0 −40.3% inside (−25 … −45), its WAC −6 inside.
+        - C1 nodes +12.1% MISSED LOW (+15 … +60); its r ≥ 3 share 16% inside (< 30%); its near-miss share 56% MISSED HIGH
+          (< 30%). With r = 2 the near-miss re-search runs at the probe's own depth (allowed by `SV2_VERIFY_DEEPER` 1), so
+          nearly every r ≥ 2 fail-low is repeated.
+        - D1 −25.1% vs C1 MISSED (−5 … −20).
+        - C2 "between" MISSED: −0.7%, below both DIV 64 and DIV 1024. D2 is between.
+      - Reading (fixed depth only; games decide, memory `node-savings-below-35-percent-are-elo-neutral-dont-scale-from-a-bundle`):
+        - D1, the standard form (SF11's divisor, no near-miss rule), keeps today's WAC at −16% nodes.
+        - C1 solves +8 WAC at +12%.
+        - A0 is today's probes accepted without the second look: −40% nodes, −6 WAC.
+        - The fourth cell, B (cap at 2, no VERIFY), needs the `LMR_RED_CAP` knob.
 30. **#297 self-play DONE (11-25 11:54 → 11-26 01:04; two gaming holds 16:05-19:08 and 20:08-00:27): S2-7 + S2-18
     (`PV_FIX=3`, s8pgo) vs gen 7.7 — +7.5 (95% −4.3 … +19.2), NEUTRAL, HYGIENE z +1.24 ⇒ eligible, outside judges run.**
     - UHO 10+0.1, 2,000 g (seeds 2971-2978): +624 −581 =795, 51.1%, pentanomial [80, 240, 330, 257, 93].

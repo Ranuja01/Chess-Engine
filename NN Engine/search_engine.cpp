@@ -2938,6 +2938,27 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
                     // branch-free merges: exactly the stable sort's order, so the same moves; 1.1% less pinned bench time
                     // (BASELINE_PERF). Set before the start-up read, so SORT_KEYED=0 restores the previous sort.
                     Config::SORT_KEYED = 1;
+                    // ── GEN 7.8: the phase H correctness fixes, each restoring a statable invariant, confirmed together as
+                    // not harmful (hygiene rule, JUDGING-SEARCH-IDEAS §4). The futility fail-soft bound is the futility value
+                    // (S2-3); the root loop cuts after move 0 by its own rule (S2-6); middlegame roots take an explicit history
+                    // decay interval (S2-5); an in-check horizon takes qsearch (S2-2); the sweep-3 set (S2-8, S2-11, S2-16,
+                    // S2-17, S2-32); the pre-search scouts at its own bound and stores honest flags (S2-4, S2-10); stale PV rows
+                    // are cleared (S2-7, S2-18). Plus the time manager's iteration cap (S2-33b): an iteration in which nothing
+                    // has put the best move in doubt stops at 3x the scaled optimum. Bundle vs gen 7.7 (both with the cap):
+                    // self-play +0.9 (95% -10.9 … +12.7) over 2,000 games, SF18 + SF1.1 at equal nodes +1.60 pp (z +1.00)
+                    // (OPTIMIZATION_LOG, #298). Set before the start-up reads, so all of these at 0 restore gen 7.7 exactly
+                    // (254 / 35,922,538).
+                    Config::SV2_FUT_BOUND = 1;
+                    Config::ROOT_M0_CUT = 1;
+                    Config::DECAY_FIX = 3;
+                    Config::QPREC_FIX = 3;
+                    Config::HYG_FIX = 31;
+                    Config::PS_SCOUT_FIX = 1;
+                    Config::PS_TT_PROBE_FIX = 1;
+                    Config::PS_TT_FLAG_FIX = 1;
+                    Config::PV_FIX = 3;
+                    Config::TM_ITER_CAP = 300;
+                    Config::TM_ITER_FLOOR = 100;
                 }
                 // ── V2_PRESET=candidate (2026-10-18, owner's "LAZY SHIP"): the DEVELOPMENT BASE = the official ship + items that
                 // are NOT HARMFUL and positive where they fire but not yet proven alone (narrow-item pool). New items are tested on
@@ -4111,6 +4132,10 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
                   << " FIX_KILLER_SPLICE=" << Config::FIX_KILLER_SPLICE << " FIX_TT_MATE=" << Config::FIX_TT_MATE
                   << " FIX_NULL_LOSS_BETA=" << Config::FIX_NULL_LOSS_BETA << " HYG_FIX=" << Config::HYG_FIX
                   << " TT_REPL_FIX=" << Config::TT_REPL_FIX << " PV_FIX=" << Config::PV_FIX
+                  << " SV2_FUT_BOUND=" << Config::SV2_FUT_BOUND << " ROOT_M0_CUT=" << Config::ROOT_M0_CUT
+                  << " PS_SCOUT_FIX=" << Config::PS_SCOUT_FIX << " PS_TT_PROBE_FIX=" << Config::PS_TT_PROBE_FIX
+                  << " PS_TT_FLAG_FIX=" << Config::PS_TT_FLAG_FIX
+                  << " TM_ITER_CAP=" << Config::TM_ITER_CAP << " TM_ITER_FLOOR=" << Config::TM_ITER_FLOOR
                   << " VERIFY_RESEARCH_REDUCTION=" << Config::VERIFY_RESEARCH_REDUCTION
                   << " ENABLE_OTV=" << Config::ENABLE_OTV
                   << " OTV_MARGIN=" << Config::OTV_MARGIN

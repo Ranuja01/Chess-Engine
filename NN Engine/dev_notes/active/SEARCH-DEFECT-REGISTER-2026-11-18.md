@@ -845,6 +845,26 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
         is a correctness ship that is not harmful, not an Elo ship.
       - Per move: depth 11.8 vs 11.7 (+0.1, the edge of the registered ±0.1); nodes 379,801 vs 378,323 (+0.4%, inside
         ±2%); time 0.225 vs 0.226 s; NPS 1,685,732 vs 1,676,375 (+0.6%).
+    - **#298 DONE 13:07: ✅ CONFIRMED on BOTH halves ⇒ the owner's yes ⇒ the gen 7.8 build** (the bundle + the TM cap as
+      defaults).
+      - Outside pooled, 6 seed pairs: 55.7 vs 54.1%, **+1.60 pp ± 3.15, z +1.00** (registered "> −1", centre +0.5 pp:
+        inside).
+      - SF18, 3 seeds: 64.1 vs 64.7%, −0.67 pp ± 4.21, z −0.31 (298111 +1.6, 298112 +0.6, 298113 −4.2).
+      - SF1.1, 3 seeds: 47.4 vs 43.5%, +3.87 pp ± 4.47, z +1.69 (298211 +10.6, 298212 −0.6, 298213 +1.6).
+      - Time: 10.3 h wall (self-play 5.6 h, judges 4.6 h).
+    - **The guard on real crashes.** It caught two real SIGSEGVs (dumps `wsl-crash-1795711864-*` 11:51:05 and
+      `-1795715951-*` 12:59:11), restarted SF1.1 both times, and gave up 0 times.
+      - The second (leg 298213 ctl) finished all 250 games 8 min later. That's the first leg saved from a real crash.
+      - After the first (leg 298213 bu), the leg played ~17 more games and then stalled at 238 / 250 with every slot
+        idle. The watchdog interrupted it at 12:15 (its first fire in any queue since #280), and the replay finished
+        250 / 250 with no crash.
+      - **Cause of the stall unknown:** the replay overwrote the first attempt's fastchess log and PGN.
+      - Candidates: a second crash whose WSL dump never completed, so the guard waits in `child.wait()` and logs nothing
+        (no third dump exists); a pipe deadlock between the proxy and fastchess; or something unrelated (the 11-21 raw
+        segfault also hung a leg).
+      - Follow-up, registered before running: inject SIGSEGV (not SIGKILL, which skips WSL's dump path) into SF1.1 under
+        fastchess at concurrency 3, raw vs guarded. Also, a queue's leg replay must keep the failed attempt's log and PGN
+        (rename to `.try1`).
 29. **C7's head count, re-run 11-25 ~18:00: `LMR_SHAPE 1` at `LMR_PRODUCT_DIV 64` is saturated — CONFIRMED.** The 11-20
     count (`_side_1120_fixed.sh` C) was UNREADABLE, not done. It set the knob but not `Debug`, and the UCI binary sends the
     engine's stderr nowhere unless `setoption name Debug value true` (`set_debug` in `uci_main.cpp`), so `C_lmr.err` was

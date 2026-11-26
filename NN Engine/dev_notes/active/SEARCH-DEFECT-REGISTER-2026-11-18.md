@@ -956,3 +956,15 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked âœ
     - What the check shows: the guard is transparent; under a kill it turns a forfeit into a real game; and it logs every
       crash. Whether it saves a leg from a real SIGSEGV is shown only by the first real crash under the guard. #298's leg
       lines print "guarded: N crashes caught, M gave up", and the guard sees any child exit, whatever the signal.
+    - **The real-crash check, 11-26 13:40-13:47 (`selfplay/_side_sf11_segv_check.sh`, log
+      `/mnt/e/chess_data/sf11_guard/segv_check.log`, legs in `segv/`):** SIGSEGV (the core-dump path WSL captures) at games 10
+      and 30 of a 60-game leg, g78pgo 250k vs SF1.1 320k, `-concurrency 3`. Both registered predictions held.
+      - R, raw: **fastchess exit 141 (SIGPIPE) 60 s in**, 7 / 60 games in the PGN, no summary. This reproduces the real
+        failure mode, and the "most likely SIGPIPE" of item 27 is now measured. An injected SIGKILL does not trigger it
+        (fastchess survived and scored a forfeit).
+      - G, guarded: **60 / 60 games, 2 CRASH, 0 GAVE UP, no stall** (380 s). 3 new WSL dumps (1 raw + 2 guarded).
+      - â‡’ **The guard stays APPROVED.** It is what keeps an SF1.1 leg alive through a real crash.
+    - The #298 stall (12:00, 9 min after a caught crash) was not reproduced. It stays unexplained, and the queues' 15-min
+      watchdog + one replay bounds its cost. Instrument fix for the next queue template: a replayed leg keeps the failed
+      attempt's log and PGN (`.try1`), and the watchdog saves a process snapshot (state, wait channel) before it kills, as
+      the check does.

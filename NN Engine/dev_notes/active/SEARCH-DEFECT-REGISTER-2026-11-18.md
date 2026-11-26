@@ -891,3 +891,21 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
       - SF18 297111: pv 64.0 / ctl 62.2.
       - SF18 297112: pv 60.8 / ctl 66.0.
       - SF1.1 297211: pv 48.4 / ctl 43.0.
+31. **The SF1.1 guard check DONE (11-26 01:05 → 01:28) ⇒ APPROVED 01:29** (`/mnt/e/chess_data/sf11_guard/APPROVED`;
+    deleting it sends SF1.1 legs back to the raw binary). Log `/mnt/e/chess_data/sf11_guard/check.log`, legs and crash
+    logs alongside. Ran beside #297's node-limited judge legs, no timed game.
+    - F1, one SIGKILL mid-search: a real bestmove (g1f3), 1 CRASH, 0 GAVE UP. As registered.
+    - F2, three kills on one go: bestmove 0000, 3 CRASH, 1 GAVE UP. As registered.
+    - Determinism, raw A vs raw C (20 g each, same seed): SAME.
+    - Transparency, raw A vs guarded B: SAME moves, no crash log written.
+    - D, raw, SF1.1 killed in game 2: **the registration MISSED.** Registered: fastchess itself ends early, as in #293.
+      Observed: fastchess survived and finished 4 / 4, but scored game 2 as a forfeit ("White disconnects", termination
+      abandoned, a loss for SF1.1).
+    - E, guarded, the same kill: 4 / 4 finished. Game 2 ended as a real game (adjudication), and the crash log holds 1
+      CRASH line with the pending `go` and position.
+    - So an injected SIGKILL does not reproduce the real failure. All six real crashes were SIGSEGV with a WSL dump, and
+      each one ended its leg early: #293 with no summary, #294 at 120 g, #297 at 40 g twice. A raw SIGKILL costs one
+      forfeited game.
+    - What the check shows: the guard is transparent; under a kill it turns a forfeit into a real game; and it logs every
+      crash. Whether it saves a leg from a real SIGSEGV is shown only by the first real crash under the guard. #298's leg
+      lines print "guarded: N crashes caught, M gave up", and the guard sees any child exit, whatever the signal.

@@ -3456,6 +3456,10 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
         Config::HYG_FIX = env_int("HYG_FIX", Config::HYG_FIX);
         Config::TT_REPL_FIX = env_int("TT_REPL_FIX", Config::TT_REPL_FIX);
         Config::PV_FIX = env_int("PV_FIX", Config::PV_FIX);
+        Config::HYG2_FIX = env_int("HYG2_FIX", Config::HYG2_FIX);
+        Config::ASP_MATE_FULL = env_int("ASP_MATE_FULL", Config::ASP_MATE_FULL);
+        Config::UNDERPROMO_QUIET = env_int("UNDERPROMO_QUIET", Config::UNDERPROMO_QUIET);
+        Config::LMR_RED_CAP = env_int("LMR_RED_CAP", Config::LMR_RED_CAP);
         Config::VERIFY_RESEARCH_REDUCTION = env_int("VERIFY_RESEARCH_REDUCTION", Config::VERIFY_RESEARCH_REDUCTION);
         Config::SV2_VERIFY_DEEPER = env_int("SV2_VERIFY_DEEPER", Config::SV2_VERIFY_DEEPER);
         Config::SV2_VERIFY_PROMOTE = env_int("SV2_VERIFY_PROMOTE", Config::SV2_VERIFY_PROMOTE);
@@ -4136,6 +4140,8 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
                   << " PS_SCOUT_FIX=" << Config::PS_SCOUT_FIX << " PS_TT_PROBE_FIX=" << Config::PS_TT_PROBE_FIX
                   << " PS_TT_FLAG_FIX=" << Config::PS_TT_FLAG_FIX
                   << " TM_ITER_CAP=" << Config::TM_ITER_CAP << " TM_ITER_FLOOR=" << Config::TM_ITER_FLOOR
+                  << " HYG2_FIX=" << Config::HYG2_FIX << " ASP_MATE_FULL=" << Config::ASP_MATE_FULL
+                  << " UNDERPROMO_QUIET=" << Config::UNDERPROMO_QUIET << " LMR_RED_CAP=" << Config::LMR_RED_CAP
                   << " VERIFY_RESEARCH_REDUCTION=" << Config::VERIFY_RESEARCH_REDUCTION
                   << " ENABLE_OTV=" << Config::ENABLE_OTV
                   << " OTV_MARGIN=" << Config::OTV_MARGIN
@@ -4728,6 +4734,11 @@ MoveData get_engine_move(std::vector<BoardState> &state_history, std::unordered_
                 }
                 g_r1_asp_fail_nodes += num_iterations - r1_nodes_before;
                 g_r1_asp_fail_presearch += g_presearch_nodes - r1_pre_before;
+
+                // ASP_MATE_FULL (S3-1): no widening around the previous score can hold a mate-range value, so a mate-range
+                // fail takes the full window now instead of re-running the pre-search once per resize.
+                if (Config::ASP_MATE_FULL && (score >= 9000000 || score <= -9000000))
+                    attempt = std::max(attempt, Config::ASPIRATION_MAX_WIDENINGS);
 
                 // Out of resizes: take the full window once, which always resolves.
                 if (attempt >= Config::ASPIRATION_MAX_WIDENINGS)
@@ -9052,7 +9063,9 @@ SearchData reorder_legal_moves(int alpha, int beta, int depth_limit, const TimeP
     // std::cout <<"BBB3" << std::endl;
     BoardState updated_state = state_history.back();
     // std::vector<Move> line(pv_table[1], pv_table[1] + pv_length[1]);
-    addToSearchEvalCache(zobrist, state_history.size(), highest_score, (Config::ENABLE_TT_DEPTH_FIX ? depth : depth_limit), root_tt_flag(highest_score, alpha, beta), alpha, beta /* , line */, updated_state.castling_rights, updated_state.ep_square);
+    // HYG2_FIX bit HYG2_PS_TIME (S2-20): a pass cut short by the stop stores nothing.
+    if (!((Config::HYG2_FIX & Config::HYG2_PS_TIME) && time_up.load(std::memory_order_relaxed)))
+        addToSearchEvalCache(zobrist, state_history.size(), highest_score, (Config::ENABLE_TT_DEPTH_FIX ? depth : depth_limit), root_tt_flag(highest_score, alpha, beta), alpha, beta /* , line */, updated_state.castling_rights, updated_state.ep_square);
     unmake_move(state_history, position_count, zobrist);
 
     if (time_up.load(std::memory_order_relaxed))
@@ -9177,7 +9190,9 @@ SearchData reorder_legal_moves(int alpha, int beta, int depth_limit, const TimeP
         // std::cout <<"BBB5-1" << std::endl;
         updated_state = state_history.back();
         // std::vector<Move> line(pv_table[1], pv_table[1] + pv_length[1]);
-        addToSearchEvalCache(zobrist, state_history.size(), score, (Config::ENABLE_TT_DEPTH_FIX ? depth : depth_limit), root_tt_flag(score, alpha, beta), alpha, beta /* , line */, updated_state.castling_rights, updated_state.ep_square);
+        // HYG2_FIX bit HYG2_PS_TIME (S2-20): a pass cut short by the stop stores nothing.
+        if (!((Config::HYG2_FIX & Config::HYG2_PS_TIME) && time_up.load(std::memory_order_relaxed)))
+            addToSearchEvalCache(zobrist, state_history.size(), score, (Config::ENABLE_TT_DEPTH_FIX ? depth : depth_limit), root_tt_flag(score, alpha, beta), alpha, beta /* , line */, updated_state.castling_rights, updated_state.ep_square);
 
         unmake_move(state_history, position_count, zobrist);
 
@@ -9567,6 +9582,12 @@ int pre_minimizer(int cur_depth, int depth_limit, int alpha, int beta, const Tim
 
         unmake_move(state_history, position_count, zobrist);
         zobrist = cur_hash;
+
+        // HYG2_FIX bit HYG2_PS_TIME (S2-20): after the stop every remaining child returns 0, so the minimum and any cutoff
+        // from here on are fake; leave before they reach the scores, killers, histories or the move-cache order. The root
+        // discards a pass cut short (reorder_legal_moves returns the previous data).
+        if ((Config::HYG2_FIX & Config::HYG2_PS_TIME) && time_up.load(std::memory_order_relaxed))
+            return lowest_score;
 
         preliminary_scores.push_back(score);
 

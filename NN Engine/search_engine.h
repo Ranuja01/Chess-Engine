@@ -3385,6 +3385,34 @@ namespace Config
     inline int PV_FIX = 0;
     inline constexpr int PV_FIX_RESET = 1;
     inline constexpr int PV_FIX_SIDES = 2;
+    // HYG2_FIX: the phase H leftover hygiene fixes, one bit each (dev_notes/active/SWEEP3-TRIAGE-2026-11-20.md, FIX-ONLY rows).
+    // 0 = byte-identical. Result: untested for every bit.
+    // 1 (S2-20): the pre-search stops at the stop. After time-up every remaining child returns 0, so pre_minimizer's minimum
+    //   and any cutoff are fake; it returns before they reach the scores, killers, histories or the move-cache order, and
+    //   reorder_legal_moves stores no root entry for a pass cut short. Result-identical for any search that completes; it
+    //   fires once per move of a node-limited game (the outside judges' legs).
+    // 2 (S2-21): a null search cut short by the stop does not become the node's result (the parent would store it). Result-
+    //   identical for complete searches.
+    // 4 (S2-19): the "deeper" rule (SV2_VERIFY_DEEPER) counts a TT answer to the reduced scout at the entry's own depth, so a
+    //   near-miss re-search shallower than that answer no longer replaces it. Narrow: only an entry deeper than the scout but
+    //   not at full depth.
+    inline int HYG2_FIX = 0;
+    inline constexpr int HYG2_PS_TIME = 1;
+    inline constexpr int HYG2_NULL_TIME = 2;
+    inline constexpr int HYG2_TT_DEEPER = 4;
+    // ASP_MATE_FULL (S3-1): an aspiration window that fails with a mate-range score goes straight to the full window. Today it
+    // is widened around the previous score up to ASPIRATION_MAX_WIDENINGS times first, each pass re-running the pre-search,
+    // though no widening around a non-mate score can hold a mate value (ASPIRATION_RECENTER excludes mates). 0 = today.
+    // Result: untested.
+    inline int ASP_MATE_FULL = 0;
+    // UNDERPROMO_QUIET (S3-20): a quiet under-promotion (knight, bishop, rook) treated as a quiet move. Today it takes
+    // (promotion - 1) x 5000 in ordering, level with or above the killers, and is never reduced or pruned (LMR and LMP exempt
+    // every promotion); SF orders and reduces it as a quiet. A FORM item (+2σ rule). 0 = today. Result: untested.
+    // 1: no promotion bonus in ordering (history, killers and counter moves still apply). 2: search v2's LMR and LMP may take
+    //   it (plies 1 and below; the root's own loop is unchanged).
+    inline int UNDERPROMO_QUIET = 0;
+    inline constexpr int UNDERPROMO_ORDER = 1;
+    inline constexpr int UNDERPROMO_REDUCE = 2;
 
     // Graduated verification: re-search the near-miss at depth_limit - this (a
     // shallow re-look) instead of full depth, to cut the cost of a wide VERIFY_MARGIN.
@@ -3609,6 +3637,12 @@ namespace Config
     inline int LMR_SHAPE = 1;
     inline int LMR_PRODUCT_K = 2480;
     inline int LMR_PRODUCT_DIV = 64;
+    // LMR_RED_CAP (S5 Stack D, the LMR-form 2 x 2): the most plies a reduced scout in search v2 may lose, applied after every
+    // adjustment (history, improving, capture chain). 0 = no cap (today). At LMR_PRODUCT_DIV 64 the table is saturated (at
+    // least 85% of reduced scouts start at remaining depth <= 1, register item 29) and the near-miss rule re-searches about
+    // 82% of them 2 plies short, so LMR_RED_CAP=2 with VERIFY_MARGIN=0 is today's search without the depth-1 probes.
+    // Result: untested.
+    inline int LMR_RED_CAP = 0;
 
     // Honest bound flags at the root / preliminary-ordering TT stores. Those four stores
     // (alpha_beta and reorder_legal_moves) hardcode TTFlag::EXACT, which is only correct under

@@ -1343,7 +1343,8 @@ inline void generateLegalMovesReordered(std::vector<Move>& converted_moves, uint
 		if(counterMoves[prevMove.from_square][prevMove.to_square] == cur){
 			counterMoveBonus = 8000;
 		}
-		int promo_bonus = (promotions[i] - 1) * 5000;
+		// UNDERPROMO_QUIET bit UNDERPROMO_ORDER (S3-20): a quiet under-promotion is ordered as a quiet move.
+		int promo_bonus = ((Config::UNDERPROMO_QUIET & Config::UNDERPROMO_ORDER) && promotions[i] < QUEEN) ? 0 : (promotions[i] - 1) * 5000;
 		// 2-ply continuation history: keyed by the move 2 plies back (g_searchStack[ply-2]) x this move.
 		// Gated, default off = byte-identical (the stack is neither pushed nor read when off).
 		int cont2 = 0;
@@ -1529,7 +1530,8 @@ inline int score_quiet(uint8_t from, uint8_t to, uint8_t promo, bool turn, int p
 	int counterMoveBonus = 0;
 	if (counterMoves[prevMove.from_square][prevMove.to_square] == cur)
 		counterMoveBonus = 8000;
-	int promo_bonus = (promo - 1) * 5000;
+	// UNDERPROMO_QUIET bit UNDERPROMO_ORDER (S3-20): kept in sync with the quiet branch above.
+	int promo_bonus = ((Config::UNDERPROMO_QUIET & Config::UNDERPROMO_ORDER) && promo < QUEEN) ? 0 : (promo - 1) * 5000;
 	int cont2 = 0;
 	if (Config::ENABLE_CONT_HIST_2PLY && ply >= 2)
 	{

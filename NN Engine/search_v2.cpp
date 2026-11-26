@@ -342,7 +342,9 @@ namespace sv2
 	                                   const Move &move, const Move &previous_move, std::unordered_map<uint64_t, int> &position_count,
 	                                   uint64_t child_zobrist, const BoardState &cs, int plies, int best_score)
 	{
-		if (capture_move || move.promotion != 1 || currently_in_check || i == 0 || !Config::ENABLE_LMR || !Config::ENABLE_LMP)
+		// UNDERPROMO_QUIET bit UNDERPROMO_REDUCE (S3-20): a quiet under-promotion may be pruned as a quiet move.
+		const bool quiet_kind = move.promotion == 1 || ((Config::UNDERPROMO_QUIET & Config::UNDERPROMO_REDUCE) && move.promotion < QUEEN);
+		if (capture_move || !quiet_kind || currently_in_check || i == 0 || !Config::ENABLE_LMR || !Config::ENABLE_LMP)
 			return false;
 		const int rd = depth_limit - cur_depth;
 		if (rd < 1 || rd > Config::LMP_MAX_DEPTH || i < Config::LMP_BASE + Config::LMP_SCALE * rd * rd)
@@ -631,6 +633,10 @@ namespace sv2
 			g_rep_null_floor = rep_null_floor;
 			if (Config::LAZY_V2_KEEP)
 				g_lazy_ply[g & 2047] = lazy_keep;
+			// HYG2_FIX bit HYG2_NULL_TIME (S2-21): a null search cut short by the stop returns a partial value; it must not
+			// become this node's result (the parent would store it). 0 is the stop's value everywhere (the TT refuses it).
+			if ((Config::HYG2_FIX & Config::HYG2_NULL_TIME) && time_up.load(std::memory_order_relaxed))
+				return 0;
 			if (null_move_score >= beta)
 			{
 				if (Config::ENABLE_LMR_COUNTERS)
@@ -1130,7 +1136,9 @@ namespace sv2
 
 		const bool move_is_check = is_check(updated_state.turn, updated_state.occupied, updated_state.queens | updated_state.rooks, updated_state.queens | updated_state.bishops,
 		                                    updated_state.kings, updated_state.knights, updated_state.pawns, updated_state.occupied_colour[!updated_state.turn]);
-		const bool lmr_eligible = Config::ENABLE_LMR && (i != 0 && !capture_move && !move_is_check && !currently_in_check && move.promotion == 1);
+		// UNDERPROMO_QUIET bit UNDERPROMO_REDUCE (S3-20): a quiet under-promotion may be reduced as a quiet move.
+		const bool quiet_kind = move.promotion == 1 || ((Config::UNDERPROMO_QUIET & Config::UNDERPROMO_REDUCE) && move.promotion < QUEEN);
+		const bool lmr_eligible = Config::ENABLE_LMR && (i != 0 && !capture_move && !move_is_check && !currently_in_check && quiet_kind);
 		const bool guard_pv = Config::PROTECT_PV && (beta - alpha > 1) && i <= Config::PROTECT_MAX_IDX;
 		const bool guard_killer = Config::PROTECT_KILLERS && i <= Config::PROTECT_MAX_IDX &&
 		                          (killerMoves[cur_depth][0] == move || killerMoves[cur_depth][1] == move || counterMoves[previous_move.from_square][previous_move.to_square] == move);
@@ -1288,6 +1296,9 @@ namespace sv2
 						reduced_depth = std::min(floor_depth, depth_limit);
 				}
 			}
+			// LMR_RED_CAP (S5 Stack D): no reduced scout loses more than LMR_RED_CAP plies, after every adjustment.
+			if (Config::LMR_RED_CAP > 0)
+				reduced_depth = std::max(reduced_depth, depth_limit - Config::LMR_RED_CAP);
 			was_reduced = reduced_depth < depth_limit;
 			first_depth = reduced_depth;
 			if (Config::ENABLE_LMR_COUNTERS)
@@ -1303,6 +1314,10 @@ namespace sv2
 				tt_probes++;
 				if (rentry->depth >= (reduced_depth - cur_depth))
 					tt_use<RootSide>(*rentry, score, using_tt, sa, sb, num_iterations, updated_state.halfmove_clock, plies);
+				// HYG2_FIX bit HYG2_TT_DEEPER (S2-19): a TT answer to the scout is as deep as its entry (an entry of depth d
+				// answers a search to cur_depth + d), so the "deeper" rule compares the near-miss depth with that.
+				if ((Config::HYG2_FIX & Config::HYG2_TT_DEEPER) && using_tt)
+					first_depth = std::min(depth_limit, std::max(first_depth, cur_depth + static_cast<int>(rentry->depth)));
 			}
 			if (!using_tt)
 			{

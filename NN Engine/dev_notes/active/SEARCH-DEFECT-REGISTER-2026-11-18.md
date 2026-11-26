@@ -869,3 +869,25 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
         `VERIFY_MARGIN`, `VERIFY_RESEARCH_REDUCTION`, LMP, the futility margins, and the `RFP_MARGIN` grid.
     - Instrument lesson: a count run through the UCI binary needs `Debug true`, and a count script must check that its
       counter line exists. An empty .err is a silent null.
+30. **#297 self-play DONE (11-25 11:54 → 11-26 01:04; two gaming holds 16:05-19:08 and 20:08-00:27): S2-7 + S2-18
+    (`PV_FIX=3`, s8pgo) vs gen 7.7 — +7.5 (95% −4.3 … +19.2), NEUTRAL, HYGIENE z +1.24 ⇒ eligible, outside judges run.**
+    - UHO 10+0.1, 2,000 g (seeds 2971-2978): +624 −581 =795, 51.1%, pentanomial [80, 240, 330, 257, 93].
+    - Chunks: 51.7 / 49.7 / 49.2 / 52.7 / 55.4 (240 g, cut by the pause) / 47.8 / 53.8 (40 g, cut) / 51.5 (200 g). All clean:
+      0 warnings, stalls, forfeits or unfinished games.
+    - The registered −6 … +6 (centre 0) MISSED HIGH, by 1.5. That's the same shape as #294's miss.
+    - Per move: depth 11.6 vs 11.6; nodes 330,375 vs 328,399 (+0.6%); time 0.224 vs 0.224 s; NPS 1,478,075 vs 1,468,314.
+      The fix costs nothing measurable.
+    - **Fifth and sixth SF1.1 crashes, and this time DETERMINISTIC.** Leg 297212 ctl died after game 40 on both attempts
+      (00:08, 00:27), with identical results (12 / 17 / 11) and two dumps (`wsl-crash-1795669691-*`, `-1795670850-*`). The
+      queue gave the leg up, so SF1.1 seed 2 has no control and the pooled outside read uses SF18 seeds 1-3 + SF1.1 seeds 1
+      and 3.
+    - Why it repeats: both attempts ran at `-concurrency 1` (the light hold). At fixed nodes, one process then replays the
+      same game sequence, so SF1.1's state reaches the trigger again. #293's crash, which repeated, was also a light-hold
+      leg; #294's replay at concurrency 3 did not repeat.
+    - ⇒ Without the guard, a light-hold leg's retry is futile; a retry at concurrency 3 usually completes. The guard
+      restarts SF1.1 as a fresh process, so it should clear exactly this case. That's a reason to approve it if its
+      check passes.
+    - Judge legs read so far (information until pooled):
+      - SF18 297111: pv 64.0 / ctl 62.2.
+      - SF18 297112: pv 60.8 / ctl 66.0.
+      - SF1.1 297211: pv 48.4 / ctl 43.0.

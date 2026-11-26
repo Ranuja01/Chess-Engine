@@ -835,6 +835,16 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
         +2 solved). The bundle + TM cap == the bundle.
       - Preflight clean. SF1.1 legs run guarded (APPROVED; each leg re-checks).
       - Self-play from 02:54. The evening block is Thu 20:50 to Fri 00:15; the cutoff is Fri 10:40.
+    - **Self-play DONE 08:33: the bundle vs gen 7.7 (both arms with the TM cap) +0.9 (95% −10.9 … +12.7), NEUTRAL,
+      HYGIENE z +0.15 ⇒ half 1 CONFIRMED.** The outside judges run.
+      - UHO 10+0.1, 2,000 g (seeds 2981-2987): +613 −608 =779, 50.1%, pentanomial [93, 221, 369, 222, 95].
+      - Chunks: 47.5 / 51.8 / 50.8 / 50.7 / 52.3 / 48.0 / 49.5 (200 g). All clean: 0 warnings, stalls, forfeits or
+        unfinished games.
+      - Inside the registered −4 … +14, but 5 below its centre (+6). The members' own point reads (+1.4 / +1.7 / +6.6 /
+        +5.7 / −4.7 / +7.5 / +7.5 ≈ +26) do not add: each was within noise of 0 alone, and together they read 0. So this
+        is a correctness ship that is not harmful, not an Elo ship.
+      - Per move: depth 11.8 vs 11.7 (+0.1, the edge of the registered ±0.1); nodes 379,801 vs 378,323 (+0.4%, inside
+        ±2%); time 0.225 vs 0.226 s; NPS 1,685,732 vs 1,676,375 (+0.6%).
 29. **C7's head count, re-run 11-25 ~18:00: `LMR_SHAPE 1` at `LMR_PRODUCT_DIV 64` is saturated — CONFIRMED.** The 11-20
     count (`_side_1120_fixed.sh` C) was UNREADABLE, not done. It set the knob but not `Debug`, and the UCI binary sends the
     engine's stderr nowhere unless `setoption name Debug value true` (`set_debug` in `uci_main.cpp`), so `C_lmr.err` was

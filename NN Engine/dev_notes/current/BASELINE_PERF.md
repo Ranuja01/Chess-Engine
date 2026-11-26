@@ -14,7 +14,24 @@ Every new production build gets a row in the ledger below, before or at install:
    107.7, SF18 WDL 384.2; OPTIMIZATION_LOG 10-30). Gen 6.5 and the gen 6.6 candidate are search-only. **Owner 11-04: re-run
    it after the full retune steps** (the final retune at the end of the transition arc).
 
-## ⭐⭐⭐⭐⭐ CURRENT ENGINE: v2 gen 7.7 + PGO (2026-11-19 11:07, owner), `chess_engine_uci_g77pgo` (before it: gen 7.6 `g76pgo` 11-17; gen 7.5 `g75pgo` 11-16; gen 7.4 `g74pgo` 11-15; gen 7.3 builds: search v2 interior `g73spgo` 11-14, MOVEGEN_FAST `g73fpgo` 11-13, first build `g73pgo`)
+## ⭐⭐⭐⭐⭐ CURRENT ENGINE: v2 gen 7.8 + PGO (2026-11-26 13:23, owner), `chess_engine_uci_g78pgo` (before it: gen 7.7 `g77pgo` 11-19; gen 7.6 `g76pgo` 11-17; gen 7.5 `g75pgo` 11-16; gen 7.4 `g74pgo` 11-15; gen 7.3 builds: search v2 interior `g73spgo` 11-14, MOVEGEN_FAST `g73fpgo` 11-13, first build `g73pgo`)
+- 11-26: gen 7.8 = the phase H hygiene bundle in the shipped preset: `SV2_FUT_BOUND 1`, `ROOT_M0_CUT 1`, `DECAY_FIX 3`,
+  `QPREC_FIX 3`, `HYG_FIX 31`, `PS_SCOUT_FIX 1`, `PS_TT_PROBE_FIX 1`, `PS_TT_FLAG_FIX 1`, `PV_FIX 3`, plus the TM iteration
+  cap `TM_ITER_CAP 300`, `TM_ITER_FLOOR 100` (clock games only; invisible in bench).
+  - Bench **249 / 36,084,605 / EBF 3.795**. The EBF jump from 3.670 comes with only +0.45% nodes: the printed EBF divides by
+    each position's exit depth, and 5 fewer WAC solves change those (memory `ebf-metric-is-not-comparable`). Not a pruning
+    change.
+  - All eleven at 0 = gen 7.7, 254 / 35,922,538 / 3.670. v1 250 / 35,310,777 (UCI) / 35,310,778 (Cython). game12 d10 9/12,
+    2,358,041 (gen 7.7 7/12, 2,412,001).
+  - Pinned bench ×11 on core 5, g78 / g77 alternating (#299, 13:27-13:37):
+    - Medians: g78 27,423 ms / 1,315,850 nps · g77 26,872 / 1,336,773.
+    - Within-round g78 / g77: time **1.013** (g78 faster in 2 of 11), nps **0.992**. That's 0.45% more bench nodes at 0.8%
+      lower nps.
+  - Real play (#298, UHO 10+0.1 self-play, both arms with the TM cap): nps **1,685,732 vs 1,676,375 (+0.6%)**, depth 11.8 vs
+    11.7, nodes/move 379,801 vs 378,323, time/move 0.225 vs 0.226 s. The WAC bench and real play disagree on the sign
+    (±1%), so speed is unchanged within the layout noise of a PGO rebuild.
+  - Profile `/mnt/e/chess_data/pgo_g78`. Backup `g77pgo`; old .so in `/mnt/e/chess_data/so_backup_g78/`. Queue #299.
+    OPTIMIZATION_LOG 11-26 13:23.
 - 11-19: gen 7.7 = `ENABLE_QSTANDPAT_SEED = true` (C8, the qsearch stand-pat seed) + `SORT_KEYED = 1` (result-identical) in the
   shipped preset. Bench **254 / 35,922,538 / EBF 3.670**; `ENABLE_QSTANDPAT_SEED=0` = gen 7.6. Profile `/mnt/e/chess_data/pgo_g77`.
   Backup `g76pgo`; old .so in `/mnt/e/chess_data/so_backup_g77/`. Queue #278. OPTIMIZATION_LOG 11-19 11:07.

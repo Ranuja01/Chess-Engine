@@ -865,6 +865,9 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked âœ
       - Follow-up, registered before running: inject SIGSEGV (not SIGKILL, which skips WSL's dump path) into SF1.1 under
         fastchess at concurrency 3, raw vs guarded. Also, a queue's leg replay must keep the failed attempt's log and PGN
         (rename to `.try1`).
+    - **SHIPPED as GEN 7.8, 11-26 13:23** (owner: "if its looking clean then sure. We can always keep an eye on it as well
+      of course"). Queue #299: every gate equal, `g78pgo` installed, bench 249 / 36,084,605 / 3.795, backup `g77pgo`.
+      OPTIMIZATION_LOG 11-26 13:23. All eleven knobs at 0 restore gen 7.7. Every later queue is judged against gen 7.8.
 29. **C7's head count, re-run 11-25 ~18:00: `LMR_SHAPE 1` at `LMR_PRODUCT_DIV 64` is saturated â€” CONFIRMED.** The 11-20
     count (`_side_1120_fixed.sh` C) was UNREADABLE, not done. It set the knob but not `Debug`, and the UCI binary sends the
     engine's stderr nowhere unless `setoption name Debug value true` (`set_debug` in `uci_main.cpp`), so `C_lmr.err` was

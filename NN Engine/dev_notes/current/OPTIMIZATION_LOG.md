@@ -4,6 +4,55 @@ Baseline (pre-everything): eval **−56**, **3,144,112** positions, ~**16.7 s**,
 
 > **⚠️ DEPTH-LABEL CONVENTION CHANGED 2026-06-03.** `MAX_DEPTH` is now **literal** — `MAX_DEPTH=10` searches to depth 10. Older commands/notes in this file used the off-by-one convention where the cap was `+1` (the iterative loop used `depth_limit + 1 < MAX_ITERATIVE_DEPTH`), so **a historical `MAX_DEPTH=11` ≡ today's `MAX_DEPTH=10`** ("d10"), `=12`≡`=11`, etc. When re-running any banked command below, subtract one from its `MAX_DEPTH`. New commands use the literal value.
 
+## 🚀 2026-11-26 13:23 — GEN 7.8 SHIPPED (owner: "if its looking clean then sure. We can always keep an eye on it as well of course"): the phase H hygiene bundle + the TM iteration cap
+**What (search, hygiene):** nine correctness fixes as shipped-preset defaults, each restoring a statable invariant with one
+right form and no constant (JUDGING-SEARCH-IDEAS §4; owner 11-20: hygiene ships on "not harmful").
+- `SV2_FUT_BOUND 1` (S2-3): futility's fail-soft bound is the futility value.
+- `ROOT_M0_CUT 1` (S2-6): the root loop cuts after move 0 by its own rule.
+- `DECAY_FIX 3` (S2-5): middlegame roots take an explicit history decay interval (`DECAY_MG` 150,000).
+- `QPREC_FIX 3` (S2-2): an in-check horizon takes qsearch.
+- `HYG_FIX 31`: the sweep-3 set (S2-8, S2-11, S2-16, S2-17, S2-32).
+- `PS_SCOUT_FIX 1`, `PS_TT_PROBE_FIX 1`, `PS_TT_FLAG_FIX 1` (S2-4 + S2-10): the pre-search scouts at its own bound and
+  stores honest flags.
+- `PV_FIX 3` (S2-7 + S2-18): stale PV rows are cleared.
+
+**What (time manager, S2-33b):** `TM_ITER_CAP 300`, `TM_ITER_FLOOR 100`. An iteration in which nothing has put the best move in
+doubt stops at 3× the scaled optimum (clock games only). Its own evidence (#295): short leg −4.3 (z −0.76), 60+0.6 leg z +2.02,
+12% of would-fires changed the move. The owner put it into this build with the bundle (11-25).
+
+Every one is read again at start-up, so all eleven at 0 restore gen 7.7 exactly. The `[toggles]` dump now prints all eleven.
+Id "AlphaUX (v2 gen 7.8)".
+
+**Evidence (#298, the confirmation bundle vs gen 7.7, both arms with the TM cap, s8pgo, fresh seeds):**
+- Self-play 10+0.1 UHO: **2,000 g +613 −608 =779, 50.1%, +0.9 (95% −10.9 … +12.7), z +0.15**, pentanomial
+  [93, 221, 369, 222, 95], 0 forfeits.
+- Per move: depth 11.8 vs 11.7, nodes 379,801 vs 378,323, nps 1,686k vs 1,676k.
+- **SF18 + SF1.1 at equal nodes** (ours 250k; SF18 1,100, SF1.1 320,000), 6 seed pairs × 250 g: **+1.60 pp ± 3.15, z +1.00**.
+  SF18 −0.67 pp (z −0.31), SF1.1 +3.87 pp (z +1.69).
+- Registered: self-play −4 … +14 (centre +6), inside but below centre; outside "> −1", inside.
+- The members' own point reads sum to ≈ +26 and do not add. **A correctness ship, not an Elo ship.**
+- Per item: #280, #283, #290, #292, #293, #294, #297 (register items 12-30).
+
+**Install (#299):**
+- PGO `chess_engine_uci_g78pgo` (profile `/mnt/e/chess_data/pgo_g78`).
+- Gates:
+  - Default 249 / 36,084,605 == s8pgo + bundle + TM cap == `SCRATCH_REUSE=2` == `EVAL_MAT_CACHE=2` == explicit `EvalArm 1`.
+  - All eleven at 0 == gen 7.7 254 / 35,922,538.
+  - v1 250 / 35,310,777. game12 d10 9/12 2,358,041 == s8 + bundle; all off == g77pgo 7/12 2,412,001.
+  - `[toggles]` shows the eleven values.
+- `build_uci/chess_engine_uci` == `g78pgo`, **backup `g77pgo`**.
+- Cython rebuilt (pre-7.8 .so → `/mnt/e/chess_data/so_backup_g78/`): shipped 249 / 36,084,605 / **3.795**, all off
+  254 / 35,922,538 / 3.670, v1 250 / 35,310,778 / 3.784.
+  - The EBF rise is the metric's exit-depth artifact, not pruning (BASELINE_PERF).
+- **Pinned bench ×11 on core 5:** g78 / g77 time 1.013 (faster in 2 of 11), nps 0.992. Real-play nps +0.6% (#298). Speed is
+  unchanged within the noise of a PGO rebuild.
+
+**Watch items (owner: "keep an eye on it"):**
+- The next queues run on gen 7.8, so its SF18 and SF1.1 legs are the monitor.
+- The TM cap's fires appear on the TMCNT line (`Debug true`, `FIX_COUNT_LOG=1`).
+- The SF1.1 crash guard is in use (register item 31). One stall after a caught crash is unexplained, and its real-SIGSEGV
+  check is next.
+
 ## 🚀 2026-11-19 11:07 — GEN 7.7 SHIPPED (owner: "i reckon we can ship and continue on"): the qsearch stand-pat seed `ENABLE_QSTANDPAT_SEED` + `SORT_KEYED 1`
 **What (search, C8):** `Config::ENABLE_QSTANDPAT_SEED = true` in the shipped preset, after the gen 7.6 line, and read again after
 the preset. qsearch seeds its best score with the stand-pat eval (SF's `bestValue = staticEval`), and a futility-pruned capture

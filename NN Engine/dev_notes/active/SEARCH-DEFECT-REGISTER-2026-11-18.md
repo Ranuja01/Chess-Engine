@@ -891,6 +891,14 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
       - SF18 297111: pv 64.0 / ctl 62.2.
       - SF18 297112: pv 60.8 / ctl 66.0.
       - SF1.1 297211: pv 48.4 / ctl 43.0.
+    - **#297 DONE 11-26 02:47 ⇒ hygiene-eligible on BOTH halves, so `PV_FIX=3` joins #298** (printed by #298 at 02:48).
+      - Outside pooled, 5 seed pairs: 55.7 vs 56.4%, **−0.64 pp ± 3.43, z −0.37** (registered "> −1": inside).
+      - SF18, 3 seeds: 61.7 vs 64.3%, −2.53 pp ± 4.28, z −1.16 (297111 +1.8, 297112 −5.2, 297113 −4.2).
+      - SF1.1, 2 seeds: 46.7 vs 44.5%, +2.20 pp ± 5.45, z +0.79 (297211 +5.4, 297213 −1.0). 297212 pv 44.6% is unpaired.
+      - The two judges lean opposite ways, both inside noise, the #293 shape. SF18 alone leans against the fix (2 of 3
+        seeds). If the bundle reads badly outside, PV_FIX is the second leave-one-out candidate after `HYG_FIX=31`.
+      - Time: 14.9 h wall; 7.4 h of it held, all used for judge legs; judges outside held time 1.7 h (≈ 3.4 h saved over
+        the old form).
 31. **The SF1.1 guard check DONE (11-26 01:05 → 01:28) ⇒ APPROVED 01:29** (`/mnt/e/chess_data/sf11_guard/APPROVED`;
     deleting it sends SF1.1 legs back to the raw binary). Log `/mnt/e/chess_data/sf11_guard/check.log`, legs and crash
     logs alongside. Ran beside #297's node-limited judge legs, no timed game.

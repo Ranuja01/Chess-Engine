@@ -1036,3 +1036,37 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
         (S2-19 carries nearly all of the change).
     - Seeds 3001+, judges 300111-3 and 300211-3 (SF1.1 guarded).
     - New instruments: the watchdog's process snapshot (`$W/stall_*.txt`) and `.try1` files for a replayed leg.
+34. **#300 DONE (11-26 14:57 → 11-27 02:04; 5.4 h of gaming hold): the leftover bundle −11.5 (95% −23.2 … +0.3), z −1.91
+    ⇒ NOT CONFIRMED, nothing ships.**
+    - 2,001 g: +583 −649 =769, 48.4%, pentanomial [94, 258, 356, 204, 88].
+    - Chunks: 49.0 / 48.0 / 47.7 / 48.8 / 50.8 / 46.8 / 41.0 (100 g, cut by the pause) / 53.2 (94 g). All clean.
+    - Registered −8 … +10: MISSED LOW.
+    - Per move: depth 11.6 vs 11.6 (registered 0 … +0.1: inside). Nodes 349,754 vs 352,740, **−0.8%** (registered −1 … −6%:
+      MISSED, a smaller saving). Time 0.227 vs 0.227 s. NPS 1,538k vs 1,552k.
+    - The fixed-depth saving (−3% WAC, −11% game12) does not appear in play. This is a quality loss at equal work, not a
+      speed trade.
+    - Outside legs pre-played in the hold (information only): SF18 300111 h2 65.6 vs ctl 67.4; SF1.1 300211 43.6 vs 43.4;
+      pooled −0.80 pp ± 5.43, z −0.29. The guard caught 1 real crash (leg 300211 ctl), and that leg finished. No stall.
+    - **The mechanism, measured (game12 d10, counters on, 11-26 20:25):**
+
+      | | gen 7.8 | with S2-19 | change |
+      |---|---|---|---|
+      | near-miss re-searches | 131,768 | 116,887 | −11.3% |
+      | … opponent's side | 48,625 | 39,503 | −18.8% |
+      | … root side | 83,143 | 77,384 | −6.9% |
+      | nodes under them | 956k | 824k | −13.9% (opponent's side −23.2%, root side −5.7%) |
+      | total nodes | 2.36M | 2.09M | −11.3% |
+
+      S2-19 mostly removes the opponent side's second look at its near-misses. Why that costs games is NOT ablated. The
+      leading reading: the near-miss rule is our real reduction depth (item 29), so the "deeper" rule's reach is a pruning
+      knob tuned with today's reach in place (memory `a-correctness-fix-into-absorbed-tuning-is-not-free`).
+    - **⇒ S2-19 (`HYG2_FIX` bit 4) is PARKED, pending its own read.** #301 runs the bundle without it. Re-test triggers:
+      S5 Stack D (the reduction form and the near-miss rule redesigned together), or `VERIFY_MARGIN` /
+      `VERIFY_RESEARCH_REDUCTION` changed.
+35. **#301 STARTED 11-27 ~02:15: leave-one-out, the bundle WITHOUT S2-19, `HYG2_FIX=3,ASP_MATE_FULL=1` vs gen 7.8**
+    (#300's registered next step; `selfplay/_queue_301.sh`). The members are near-inert at fixed depth and in the replay
+    (S2-20 / S2-21 ==, S3-1 −0.1% WAC), so this is their own hygiene read.
+    - Registered: self-play −6 … +6, centre 0; nodes per move −1 … +1%; outside pooled z > −1.
+    - The reading: if #301 is near 0 and #300 was −11.5, S2-19 carried #300's loss (dilution is not a worry here, since
+      the remaining members barely act).
+    - Seeds 3011+, judges 301111-3 and 301211-3.

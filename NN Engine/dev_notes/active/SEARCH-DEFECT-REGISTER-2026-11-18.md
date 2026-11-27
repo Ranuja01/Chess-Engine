@@ -1070,3 +1070,19 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
     - The reading: if #301 is near 0 and #300 was −11.5, S2-19 carried #300's loss (dilution is not a worry here, since
       the remaining members barely act).
     - Seeds 3011+, judges 301111-3 and 301211-3.
+36. **#301 DONE (11-27 02:06 → 07:51): the bundle without S2-19 −8.0 (95% −18.8 … +2.8), z −1.45 ⇒ NOT CONFIRMED.**
+    - 2,000 g: +592 −638 =770, 48.9%, pentanomial [86, 213, 421, 221, 59]. The last four chunks: 45.3 / 48.7 / 52.2 / 53.3.
+      All clean.
+    - Registered −6 … +6: MISSED LOW.
+    - Per move: depth 11.8 vs 11.8, nodes 378,689 vs 378,315 (+0.1%), time 0.225 vs 0.224 s, NPS 1,681k vs 1,685k. The arm
+      does the same work as the control: its members barely act, as at fixed depth.
+    - **Reading (not a verdict):** #301 does NOT support "S2-19 carried #300's loss". #300 − #301 ≈ −3.5 ± ~16, inside the
+      noise. Three live explanations, none tested:
+      - (a) chance: a true-0 arm reads z ≤ −1.45 about 7% of the time;
+      - (b) the near-inert members act in timed games, where a search can be stopped mid-iteration, in ways the
+        node-limited replay did not show;
+      - (c) a bias in this harness configuration. Both #300 and #301 ran s9pgo on both arms, with the control sending no
+        `Knobs` option, and both read negative at equal work. Memory: "a harness's null is not zero until measured".
+    - Nothing ships. S2-19 stays parked; S2-20, S2-21 and S3-1 are not eligible on this read.
+    - Next, the owner's call (reported 07:55): a harness null (gen 7.8 against itself, the arm sending an explicit
+      no-op `Knobs`, 2,000 g) to separate (c) from (a) / (b), or park all four and move on to the CCRL session.

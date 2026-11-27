@@ -1094,3 +1094,20 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
     - Inside ⇒ no bias shown, and #300 / #301 read as chance or a real timed-only effect.
     - At or below −6 ⇒ a bias of this configuration is likely: #300 / #301 are re-read against it, and future templates
       send a no-op `Knobs` on the control too.
+38. **#302 DONE (11-27 10:44 → 18:01; 1.6 h of gaming hold): the harness null −3.8 (95% −15.0 … +7.3), z −0.68 ⇒ inside the
+    registered −6 … +6: no bias of this configuration shown.**
+    - 2,000 g: +593 −615 =792, pentanomial [77, 235, 400, 209, 79]. Chunks 50.8 / 47.8 / 48.2 / 49.3 / 48.5 / 51.5 /
+      37.5 (20 g) / 51.5 (170 g).
+    - Per move identical: depth 11.5 vs 11.5, nodes 335,961 vs 335,696, NPS equal.
+    - Recorded in INSTRUMENT-MAP §games beside the 11-01 A/A (−5.3). Both A/As lean slightly negative for the first-listed
+      arm; that is not significant.
+    - **Re-reading #300 / #301 against it:**
+      - #301 − null = −4.2 ± ~16 and #300 − null = −7.7 ± ~16. Neither member set is shown to differ from a no-op.
+      - The runs cannot resolve effects below about 10 Elo. The leftovers' true effects are most likely in −10 … +5, not
+        "harmful", but not shown harmless either.
+      - By the rule (each arm vs its own control, z > −1), none is eligible.
+    - Proposed disposition (the owner's call):
+      - PARK all four with triggers: S2-19 → S5 Stack D or the VERIFY constants; S2-20 / S2-21 → the release sweep (they
+        are result-identical at fixed depth; ship there with a counter that proves they fire); S3-1 → the next mate-score
+        work (S2-33 / the mate bundle).
+      - Then the timed SF1.1 CCRL session, which closes phase H.

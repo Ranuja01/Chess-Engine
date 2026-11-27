@@ -1086,3 +1086,11 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
     - Nothing ships. S2-19 stays parked; S2-20, S2-21 and S3-1 are not eligible on this read.
     - Next, the owner's call (reported 07:55): a harness null (gen 7.8 against itself, the arm sending an explicit
       no-op `Knobs`, 2,000 g) to separate (c) from (a) / (b), or park all four and move on to the CCRL session.
+37. **Owner 11-27 ~10:15: "A" ⇒ #302 STARTED ~10:20, a HARNESS NULL for the #300 / #301 configuration**
+    (`selfplay/_queue_302.sh`). Same binary on both arms (s9pgo); the arm sends `Knobs HYG2_FIX=0,ASP_MATE_FULL=0`
+    (#301's knob names at their default values, so both arms play gen 7.8), the control none. Fresh seeds 3021+, self-play
+    only.
+    - Registered: −6 … +6, centre 0; per move identical within noise.
+    - Inside ⇒ no bias shown, and #300 / #301 read as chance or a real timed-only effect.
+    - At or below −6 ⇒ a bias of this configuration is likely: #300 / #301 are re-read against it, and future templates
+      send a no-op `Knobs` on the control too.

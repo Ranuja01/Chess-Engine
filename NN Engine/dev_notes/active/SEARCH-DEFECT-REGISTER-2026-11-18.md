@@ -1142,3 +1142,33 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
         180+1.8 minus 60+0.6 within −40 … +40. Draws 35-55%. Our time per move ≥ 0.85 × SF1.1's. 0-2 crashes caught.
       - Reported as ours ≈ 2760 + diff, with the anchor (±20), the TC / hardware gap (±50) and the statistical 95%
         stated separately.
+    - **Owner 11-27 ~22:00, on the near-miss rule's origin:** "back then it was when we first started working together. I
+      believe the idea was that important items were being skipped and this was a guard. If we can have those same
+      protections but much more efficiently, then that could be very useful". Then: "if removing truly helps that works
+      too. Im not attached to it ... If it is helpful and it makes us unique then all the better". So removal (D1 / B)
+      and a cheaper guard compete on equal terms, and games decide. Added to the plan (before the arm comparison is final):
+      - Measure what it rescues (s10, Saturday evening, fixed depth): a counter of re-checks that change the answer
+        (the interior has none; the root's `[root_lmr]` has verify_rescued), the rescued moves' profile (miss size,
+        check, capture / threat, history rank, move index), and the rescue SET (solved with it, lost without it: WAC 6,
+        game12 2, the Benoni axb5 game the 16000 margin was widened for).
+      - Then cheaper forms judged on keeping those rescues: a narrow margin (existing knob, 1-2 pawns), a signal-gated
+        re-check (a new knob, its signals chosen from the profile), or the protection moved into the reduction (the
+        giants' way; D1 is its first form). The best one or two go to games.
+40. **#303 DONE (11-27 21:32 → 11-28 03:18): D1 `LMR_PRODUCT_DIV=1024,VERIFY_MARGIN=0` vs gen 7.8 +2.6 (95% −9.1 … +14.3),
+    z +0.44 ⇒ NEUTRAL: nothing ships; D1 is a Stack D FINALIST.**
+    - 2,000 g: +622 −607 =771, 50.4%, pentanomial [81, 245, 345, 236, 93]. Chunks 51.3 / 50.8 / 45.5 / 52.2 / 50.7 / 51.7 /
+      50.5 (200 g). 0 warnings, disconnects, forfeits or unfinished games.
+    - Registered −30 … +15, centre −8: inside the band, +10.6 above the centre.
+    - Per move: time identical (0.227 s mean), depth 11.6 vs 11.5 (+0.1, inside −0.1 … +0.3). **Nodes −14.3% (282,811 vs
+      330,173) and NPS −14.5% (1.244M vs 1.455M): MISSED the registered "nodes within ±6%, NPS about equal".**
+    - The same at fixed depth, read in TIME rather than nodes (C7 forms, WAC bench ms): D1 −3.4% time for −16.1% nodes. The
+      other forms: A0 −30% time (−40% nodes), D2 −24%, B −8.1% (−18.7% nodes), C2 −1.3%, C1 +17.5%. So the near-miss
+      rule's TIME cost is far below its node share. Two explanations, neither ablated: (a) the re-search nodes are cheap
+      (they revisit subtrees whose TT and eval-cache entries are warm); (b) D1's graded reductions put more nodes at
+      higher remaining depth, where a node costs more. For the "same protection, cheaper" aim, judge forms on TIME.
+    - Reading: the giants' shape (graded reductions, a reduced fail-low trusted) plays level with today's form at equal
+      time, before any tuning around it. By JUDGING-SEARCH-IDEAS it stays a finalist; finalists are compared after
+      tuning. Re-test triggers: Stack D's tuning pass, the ±1 re-search, or up-front protection terms (reduce checks,
+      threats, good history less).
+    - Next: B (`LMR_RED_CAP=2,VERIFY_MARGIN=0`, s9pgo) after #304; the rescue measurement Saturday evening (s10).
+    - #304 started 03:19: production gate equal, the book read 34,700 openings, guard APPROVED, preflight 0 warnings.

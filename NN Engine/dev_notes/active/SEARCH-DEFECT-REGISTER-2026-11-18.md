@@ -1111,3 +1111,34 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
         are result-identical at fixed depth; ship there with a counter that proves they fire); S3-1 → the next mate-score
         work (S2-33 / the mate bundle).
       - Then the timed SF1.1 CCRL session, which closes phase H.
+39. **Owner 11-27 evening: the leftovers PARKED as proposed in 38** (the owner moved on: "so all of them are neutral or
+    negative? In that case, is the CCRL session just to get an elo idea before we move on"). Phase H's bug list is done;
+    only the CCRL session remains, set for Saturday morning while the owner is out ("a perfect thing to do unattended").
+    S5 opens with Stack D (owner: "We spoke of stack D before so im curious to see that come to life").
+    - **The order as reported 11-27 21:35:** D1 → B → C1 → the winner + the SF-style ±1 re-search (a new knob, coded and
+      built Saturday evening during gaming, fixed-depth reads only) → Stage 2 (1/1024-ply reductions, the SF18 / Reckless
+      form). D1 first because it is the shape every giant runs (a reduced fail-low is trusted); B is closest to ours; C1
+      completes the 2×2 with the near-miss rule.
+    - **#303 STARTED 21:32: D1 (`LMR_PRODUCT_DIV=1024,VERIFY_MARGIN=0`) vs gen 7.8**, s9pgo on both arms (the configuration
+      #302 measured), fresh seeds 3031+, 2,000 g self-play; outside judges (SF18 303111-3, SF1.1 303211-3) only on a PASS.
+      `q303.go` lifts the evening block (the owner was done gaming at 21:29).
+      - The normal (form) ship rule: self-play lower 95% > 0, pooled outside z > −1, SF1.1 not negative, the owner's yes.
+      - Registered: self-play −30 … +15, centre −8 (the engine was tuned around today's form; the near-miss rule's two
+        fixes were worth +38 and +18; A0 costs 6 WAC solves; but D1 keeps every WAC solve at −16% nodes). Per move: nodes
+        within ±6% of the control, depth −0.1 … +0.3 ply. Outside judges, if run: pooled z > −1, centre 0.
+      - Not passing ⇒ nothing ships; D1 is registered as a Stack D finalist with its read (JUDGING-SEARCH-IDEAS), and B
+        runs next.
+      - Parked items to re-test on Stack D's winner: S2-19 (`HYG2_FIX=4`), S3-20 (`UNDERPROMO_QUIET`).
+      - Gates 21:36, all equal: D1 on s9pgo reproduced its C7 read exactly (WAC 249 / 30,286,532, game12 9/12 /
+        2,475,274); both 2×2 corners too. Self-play from 21:36, seed 3031.
+    - **#304 QUEUED 21:37, the CCRL session** (`selfplay/_queue_304.sh`). It waits for #303 to end, then plays production gen
+      7.8 vs SF1.1 at even time: 600 g at 60+0.6, then 150 g at 180+1.8. Book: fishtest's balanced `8moves_v3.pgn`
+      (34,700 openings, downloaded 11-27 to `/mnt/e/chess_data/books/8moves_v3/`), not UHO. SF1.1 runs through the crash
+      guard (Hash 64). Holds: gaming.pause, q304.pause, the evening block unless q304.go. Cutoff Sun 14:00.
+      - Mediocre at time odds is dropped as a second anchor: it scores ~90% at even time, and a time-odds conversion adds
+        an error (~±50) as large as the read it would check.
+      - Registered: 60+0.6 −50, band −130 … +30. The node-calibrated judge (#279: 46% at a 0.78 node ratio; at even time
+        the ratio is ≈ 1.48M / 1.9M nps = 0.77) implies ≈ −30; the Mediocre chain (~2640 on 11-16) implies ≈ −120.
+        180+1.8 minus 60+0.6 within −40 … +40. Draws 35-55%. Our time per move ≥ 0.85 × SF1.1's. 0-2 crashes caught.
+      - Reported as ours ≈ 2760 + diff, with the anchor (±20), the TC / hardware gap (±50) and the statistical 95%
+        stated separately.

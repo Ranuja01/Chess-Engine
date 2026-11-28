@@ -1219,3 +1219,7 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
       "most shallower cases skipped" MISSED (122 of 1,246); both: nodes MISSED (+9.4% vs −5 … +6%). Mixed both ways by base:
       only games can read it. It stays the "winner + ±1" step after B and C1.
     - Times are not readable (the owner gaming doubled bench time); node counts and sets are exact.
+    - **#305 queued 18:04 (waits for "QUEUE 304 DONE|ABORTED"): B vs gen 7.8 on s9pgo, seeds 3051+, the form rule.**
+      Registered in its header: self-play −15 … +20, centre +3; per move nodes −8 … −20%, NPS −12 … +2%, depth 0 … +0.3;
+      judges (on a PASS) pooled z > −1, centre +0.5. New hold: weekend daytime 09:00-20:50 (the box schedule: weekends on
+      the owner's word) unless `q305.go`; judge legs run one game at a time inside it.

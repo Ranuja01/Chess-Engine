@@ -3460,6 +3460,10 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
         Config::ASP_MATE_FULL = env_int("ASP_MATE_FULL", Config::ASP_MATE_FULL);
         Config::UNDERPROMO_QUIET = env_int("UNDERPROMO_QUIET", Config::UNDERPROMO_QUIET);
         Config::LMR_RED_CAP = env_int("LMR_RED_CAP", Config::LMR_RED_CAP);
+        Config::SV2_RESEARCH_ADJ = env_int("SV2_RESEARCH_ADJ", Config::SV2_RESEARCH_ADJ);
+        Config::SV2_DEEPER_MARGIN = env_int("SV2_DEEPER_MARGIN", Config::SV2_DEEPER_MARGIN);
+        Config::SV2_DEEPER_PER_PLY = env_int("SV2_DEEPER_PER_PLY", Config::SV2_DEEPER_PER_PLY);
+        Config::SV2_SHALLOW_MARGIN = env_int("SV2_SHALLOW_MARGIN", Config::SV2_SHALLOW_MARGIN);
         Config::VERIFY_RESEARCH_REDUCTION = env_int("VERIFY_RESEARCH_REDUCTION", Config::VERIFY_RESEARCH_REDUCTION);
         Config::SV2_VERIFY_DEEPER = env_int("SV2_VERIFY_DEEPER", Config::SV2_VERIFY_DEEPER);
         Config::SV2_VERIFY_PROMOTE = env_int("SV2_VERIFY_PROMOTE", Config::SV2_VERIFY_PROMOTE);
@@ -4142,6 +4146,8 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
                   << " TM_ITER_CAP=" << Config::TM_ITER_CAP << " TM_ITER_FLOOR=" << Config::TM_ITER_FLOOR
                   << " HYG2_FIX=" << Config::HYG2_FIX << " ASP_MATE_FULL=" << Config::ASP_MATE_FULL
                   << " UNDERPROMO_QUIET=" << Config::UNDERPROMO_QUIET << " LMR_RED_CAP=" << Config::LMR_RED_CAP
+                  << " SV2_RESEARCH_ADJ=" << Config::SV2_RESEARCH_ADJ << " SV2_DEEPER_MARGIN=" << Config::SV2_DEEPER_MARGIN
+                  << " SV2_DEEPER_PER_PLY=" << Config::SV2_DEEPER_PER_PLY << " SV2_SHALLOW_MARGIN=" << Config::SV2_SHALLOW_MARGIN
                   << " VERIFY_RESEARCH_REDUCTION=" << Config::VERIFY_RESEARCH_REDUCTION
                   << " ENABLE_OTV=" << Config::ENABLE_OTV
                   << " OTV_MARGIN=" << Config::OTV_MARGIN

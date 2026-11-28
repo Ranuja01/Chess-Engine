@@ -1185,3 +1185,37 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
       ABSOLUTE line would have been skipped). It now keys on the `{book}` moves when there is no FEN header; output on an
       EPD-book file (`r303/d1_s3031.pgn`) is identical to the committed version. The fix lands before #304's own end read.
     - Leg 2 (180+1.8, 150 g) started 14:02 (50-game chunks, ~2 h 40 each); 100-130 games before the 20:50 hold, the rest after 00:15 unless `q304.go`.
+42. **s10 (11-28 17:22-18:00, owner gaming, #304 held by gaming.pause at 17:13 after 56 of 150 leg-2 games, +22 −17 =17):
+    the ±1 re-search knob and the near-miss rescue measurement, fixed depth only.**
+    - Code (every new knob default 0, byte-identical): `SV2_RESEARCH_ADJ` (bit 1 deeper when the reduced scout beat the node's
+      best by > `SV2_DEEPER_MARGIN` 240 + `SV2_DEEPER_PER_PLY` 10 × remaining; bit 2 shallower when by < `SV2_SHALLOW_MARGIN` 45;
+      a shallower re-search no deeper than the scout on the scout's window is skipped); the `[sv2_rescue]` profile
+      (ENABLE_LMR_COUNTERS) and `[sv2_resadj]` counts; `BENCH_PER_POS` now prints each position's move and verdict. Build
+      `selfplay/_build_s10.sh` → `chess_engine_uci_s10pgo`; every gate equal (default 249 / 36,084,605 == g78pgo, v1 250 /
+      35,310,775, game12 equal, gen 7.7 knobs 254 / 35,922,538, counters on == off and the old counter lines == g78's, B and
+      D1 == their reads, the ±1 live). The first run's counter gate failed on a script defect (argument order); rerun
+      without rebuilding.
+    - **Rescue profile (WAC d10, default): 2,406,904 near-miss re-searches of reduced scouts, 1,029 end above the bound
+      (0.043%); 2,942 crossed, 1,913 of those taken back by the full-depth promotion.** MISSED the registered 2-10%. By miss
+      size, re-searches / rescues: < 0.5 pawn 7.7% / 52%, < 1 pawn 16% / 81%, < 2 pawns 27% / 92%, < 4 pawns 45% / 98%
+      (registered "≥ 60% of rescues < 0.5 pawn" MISSED at 52%; "< 35% of re-searches" held at 7.7%). Rate multipliers vs the
+      mean: PV node ×5.6 (half the rescues in 14.5% of re-searches), the move makes a threat ×3.3, escapes one ×2.6,
+      positive history ×2.5, early index ×3 vs late (registered "falls with index" held). game12: 131,768 / 101 (0.077%).
+    - **Rescue SET (default vs `VERIFY_MARGIN=0`): WAC 11 positions solved only with the rule (18, 22, 81, 82, 120, 204,
+      208, 214, 231, 256, 284), 5 only without (90, 125, 189, 210, 248); game12 3 (3, 6, 12) and 1 (8).** Both inside the
+      registered 8-14 / 2-8 and ≥ 2.
+    - **Narrow margins keep the in-tree rescues but NOT the positions** (WAC solved · nodes · rescues kept WAC / game12):
+      500: 246 · −34.4% · 4/11, 1/3; 1000: 244 · −21.7% · 4/11, 1/3; 2000: 249 · −15.7% · 7/11, 1/3; 4000: 248 · −10.9% ·
+      9/11, 1/3. MISSED the registered 7-11 / 2-3 (1000) and 9-11 / 3 (2000); nodes inside. The profile's "a 1-2 pawn margin
+      keeps 80-90% of the protection" counted re-searches, not outcomes: ELEGANCE IS NOT EVIDENCE again.
+    - **The protection moved into the reduction keeps more:** B (`LMR_RED_CAP=2,VERIFY_MARGIN=0`) 254 · −18.7% · 9/11, 2/3;
+      D1 249 · −16.1% · 8/11, 1/3. At like node savings B keeps more of the rescue set than any margin. B is next in games
+      (#305) as agreed; a narrow margin is registered as a fallback form (trigger: B and C1 both fail in games).
+    - **±1 at fixed depth** (WAC solved · nodes · game12 · rescues kept): on default bit 1 252 · +8.6% · 7/12 · 10/11, 1/3;
+      bit 2 251 · −3.2% · 7/12 · 11/11, 0/3; both 249 · +9.4% · 7/12; on B 253 · −20.7% · 10/12 (bit 1), 253 · −22.7% · 8/12
+      (bit 2), 251 · −19.9% · 10/12 (both); on D1 254 · −5.2% · 6/12, 254 · −16.8% · 9/12, 246 · −12.9% · 7/12. Registered:
+      bit 1 nodes and solved held, "deeper on 5-30% of full re-searches" MISSED (15,280 deeper vs ~22,100 full re-searches,
+      ~69%: against the node's best so far, an all-node's fail-soft best sits far below alpha); bit 2 nodes and solved held,
+      "most shallower cases skipped" MISSED (122 of 1,246); both: nodes MISSED (+9.4% vs −5 … +6%). Mixed both ways by base:
+      only games can read it. It stays the "winner + ±1" step after B and C1.
+    - Times are not readable (the owner gaming doubled bench time); node counts and sets are exact.

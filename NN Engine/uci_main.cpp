@@ -408,16 +408,20 @@ namespace
             const MoveData md = get_engine_move(g.history, g.counts);
             nodes += md.num_iterations;
             ++n;
-            // BENCH_PER_POS=1: each position's node count, to find where two runs part (e.g. a layout-dependent wobble)
-            if (per_pos)
-                say("info string bench pos " + std::to_string(n) + " nodes " + std::to_string(md.num_iterations));
+            std::string u;
+            bool ok = false;
             if (md.a >= 1)
             {
-                std::string u;
                 u += char('a' + md.a - 1); u += char('0' + md.b); u += char('a' + md.c - 1); u += char('0' + md.d);
                 if (md.promotion >= 2 && md.promotion <= 5) u += "pnbrqk"[md.promotion - 1];
-                for (const std::string &b : best) if (b == u) { ++solved; break; }
+                for (const std::string &b : best) if (b == u) { ok = true; break; }
             }
+            solved += ok;
+            // BENCH_PER_POS=1: each position's node count, move and verdict, to find where two runs part (a layout-dependent
+            // wobble, or the positions one setting solves and another misses)
+            if (per_pos)
+                say("info string bench pos " + std::to_string(n) + " nodes " + std::to_string(md.num_iterations) + " move " +
+                    (u.empty() ? std::string("none") : u) + (ok ? " ok" : " miss"));
         }
         const double sec = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
         Config::ACTIVE = saved;

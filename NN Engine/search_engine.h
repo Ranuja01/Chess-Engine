@@ -3643,6 +3643,17 @@ namespace Config
     // 82% of them 2 plies short, so LMR_RED_CAP=2 with VERIFY_MARGIN=0 is today's search without the depth-1 probes.
     // Result: untested.
     inline int LMR_RED_CAP = 0;
+    // SV2_RESEARCH_ADJ (S5 Stack D, the SF17 / SF18 form): the full-depth re-search of a reduced scout that beat the node's
+    // bound runs one ply deeper when the scout beat the node's best score so far by more than SV2_DEEPER_MARGIN +
+    // SV2_DEEPER_PER_PLY per remaining ply (bit 1), and one ply shallower when by less than SV2_SHALLOW_MARGIN (bit 2); a
+    // shallower re-search no deeper than the scout, on the scout's own window, is skipped and the scout's score stands. Mate
+    // scores are left alone. 0 = today. The constants are SF18's (about 50 + 2 per ply and 9 of its units, with its pawn
+    // about 208) on our pawn of 1000: a first sensible value to settle the form; exact values wait for the tuning pass.
+    // Result: untested.
+    inline int SV2_RESEARCH_ADJ = 0;
+    inline int SV2_DEEPER_MARGIN = 240;
+    inline int SV2_DEEPER_PER_PLY = 10;
+    inline int SV2_SHALLOW_MARGIN = 45;
 
     // Honest bound flags at the root / preliminary-ordering TT stores. Those four stores
     // (alpha_beta and reorder_legal_moves) hardcode TTFlag::EXACT, which is only correct under

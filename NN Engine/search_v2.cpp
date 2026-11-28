@@ -35,7 +35,45 @@ namespace sv2
 	static long g_fh_accepted[2];         // reduced scouts that beat the node's bound for the side to move, kept without a re-search
 	static int g_verify_nest = 0;         // open near-miss re-searches on the current path
 	static bool g_static_cut = false;     // the last child returned through reverse futility (SV2_STATIC_CUT_STORE)
+	static int g_sv2_node_best = 0;       // the node's best score so far, handed to score_move (SV2_RESEARCH_ADJ reads it)
+	static long g_resadj[3];              // SV2_RESEARCH_ADJ: re-searches made one ply deeper, one shallower, skipped (shallower ≤ scout)
 	static inline int hist_bucket(int v) { return std::min(std::max(v, 0), 7); }
+
+	// Near-miss (VERIFY) rescue profile (ENABLE_LMR_COUNTERS; counting only). Every near-miss re-search of a reduced scout is
+	// recorded in [0]; those whose final score beat the node's bound — a move the reduced fail-low alone would have dismissed —
+	// also in [1]. Buckets: miss = the scout's distance below the bound (< 50, 200, 500, 1000, 2000, 4000, 8000, more; pawn =
+	// 1000); red = plies the scout lost; idx = move index (1, 2, 3, 4-5, 6-9, 10-15, 16-24, 25+); rem = the node's remaining
+	// depth; hist = butterfly history (< -8192, -1024, 0, = 0, < 1024, 8192, more, and one spare).
+	struct RescueProfile
+	{
+		long n[2];
+		long miss[2][8], red[2][8], idx[2][8], rem[2][8], hist[2][8];
+		long threat[2];      // the move leaves an enemy piece attacked by a cheaper one that was not before
+		long escape[2];      // the move ends every such attack on the mover's own pieces
+		long pv[2];          // in a node with a window wider than null
+		long crossed;        // the near-miss re-search itself crossed the bound (before any promotion)
+		long overturned;     // ... and SV2_VERIFY_PROMOTE's full-depth search took the cross back
+	};
+	static RescueProfile g_rescue;
+	static inline int miss_bucket(int m)
+	{
+		static constexpr int EDGES[7] = {50, 200, 500, 1000, 2000, 4000, 8000};
+		int b = 0;
+		while (b < 7 && m >= EDGES[b])
+			++b;
+		return b;
+	}
+	static inline int idx_bucket(int i) { return i <= 3 ? std::max(i - 1, 0) : i <= 5 ? 3 : i <= 9 ? 4 : i <= 15 ? 5 : i <= 24 ? 6 : 7; }
+	static inline int history_bucket(int h)
+	{
+		return h < -8192 ? 0 : h < -1024 ? 1 : h < 0 ? 2 : h == 0 ? 3 : h < 1024 ? 4 : h < 8192 ? 5 : 6;
+	}
+	static inline void print_row(const char *name, const long (&row)[2][8])
+	{
+		std::cerr << " " << name << "=";
+		for (int k = 0; k < 8; ++k)
+			std::cerr << (k ? "/" : "") << row[0][k] << ":" << row[1][k];
+	}
 	// Whether the parent writes a child's result to the TT, and at what remaining depth, when the child returned through reverse
 	// futility (SV2_STATIC_CUT_STORE 1: no write; 2: written at depth 1; 3: one ply shallower than searched).
 	static inline bool static_cut_writes(bool static_cut) { return !static_cut || Config::SV2_STATIC_CUT_STORE >= 2; }
@@ -95,6 +133,17 @@ namespace sv2
 		std::cerr << "[sv2_verify] nodes_opp/root=" << g_verify_nodes[0] << "/" << g_verify_nodes[1]
 		          << " unreduced_opp/root=" << g_verify_unreduced[0] << "/" << g_verify_unreduced[1]
 		          << " fh_accepted_opp/root=" << g_fh_accepted[0] << "/" << g_fh_accepted[1] << std::endl;
+		// all:rescued per bucket
+		std::cerr << "[sv2_rescue] verified=" << g_rescue.n[0] << " rescued=" << g_rescue.n[1] << " crossed=" << g_rescue.crossed
+		          << " overturned=" << g_rescue.overturned;
+		print_row("miss", g_rescue.miss);
+		print_row("red", g_rescue.red);
+		print_row("idx", g_rescue.idx);
+		print_row("rem", g_rescue.rem);
+		print_row("hist", g_rescue.hist);
+		std::cerr << " threat=" << g_rescue.threat[0] << ":" << g_rescue.threat[1] << " escape=" << g_rescue.escape[0] << ":" << g_rescue.escape[1]
+		          << " pv=" << g_rescue.pv[0] << ":" << g_rescue.pv[1] << std::endl;
+		std::cerr << "[sv2_resadj] deeper=" << g_resadj[0] << " shallower=" << g_resadj[1] << " skipped=" << g_resadj[2] << std::endl;
 	}
 
 	// Mate scores keep today's form: MATE - plies from the game start, so a shorter mate scores higher.
@@ -840,6 +889,7 @@ namespace sv2
 						make_move(state_history, position_count, move, child_zobrist, capture_move);
 						bool fp = false;
 						g_best_mated = best_score <= -9000000;
+						g_sv2_node_best = best_score;
 						const int vs = score_move<RootSide>(alpha, beta, alpha_orig, beta_orig, (int)i, cur_depth, depth_limit, capture_move, currently_in_check, move,
 						                                    previous_move, position_count, child_zobrist, t0, state_history, current_state, fp, num_iterations, is_in_null_search);
 						unmake_move(state_history, position_count, child_zobrist);
@@ -867,6 +917,7 @@ namespace sv2
 			{
 				SingularExtensionGuard seg(singular_extra > 0);   // bounds a chain of singular extensions by SINGULAR_MAX_EXT
 				g_best_mated = best_score <= -9000000;
+				g_sv2_node_best = best_score;
 				score = score_move<RootSide>(alpha, beta, alpha_orig, beta_orig, (int)i, cur_depth, depth_limit + singular_extra, capture_move, currently_in_check, move,
 				                             previous_move, position_count, zobrist, t0, state_history, current_state, using_fp, num_iterations, is_in_null_search);
 			}
@@ -891,6 +942,7 @@ namespace sv2
 			{
 				VerifyGuard vg(cur_depth, Config::OTV_PLIES);
 				g_best_mated = best_score <= -9000000;
+				g_sv2_node_best = best_score;
 				score = score_move<RootSide>(alpha, beta, alpha_orig, beta_orig, (int)i, cur_depth, depth_limit, capture_move, currently_in_check, move,
 				                             previous_move, position_count, zobrist, t0, state_history, current_state, using_fp, num_iterations, is_in_null_search);
 			}
@@ -1066,6 +1118,7 @@ namespace sv2
 		bool using_tt = false;
 		int score = 0;
 		const bool best_mated = Config::FIX_MATE_GATE && g_best_mated;   // read before anything below can recurse
+		const int node_best = g_sv2_node_best;                            // likewise
 		BoardState updated_state = state_history.back();
 		if (is_repetition(position_count, zobrist, Config::REPETITION_THRESHOLD, updated_state) || fifty_move_draw(updated_state))
 		{
@@ -1382,6 +1435,25 @@ namespace sv2
 			if (vd < first_depth || (Config::SV2_VERIFY_DEEPER >= 2 && vd == first_depth && alpha == sa && beta == sb))
 				research = false;
 		}
+		// SV2_RESEARCH_ADJ (S5 Stack D, the SF17 / SF18 form): a reduced scout that beat the bound is re-searched one ply deeper
+		// when it beat the node's best so far clearly (bit 1), one ply shallower when barely (bit 2). A shallower re-search no
+		// deeper than the scout, on the scout's own window, would repeat it, so it is skipped and the scout's score stands.
+		int research_adj = 0;
+		if (Config::SV2_RESEARCH_ADJ && research && full && was_reduced && std::abs(score) < 9000000 && std::abs(node_best) < 9000000)
+		{
+			const int gain = score - node_best;   // this node's frame
+			if ((Config::SV2_RESEARCH_ADJ & 1) && depth_limit + 2 < MAX_PLY &&
+			    gain > Config::SV2_DEEPER_MARGIN + Config::SV2_DEEPER_PER_PLY * (depth_limit - cur_depth - 1))
+				research_adj = 1;
+			else if ((Config::SV2_RESEARCH_ADJ & 2) && gain < Config::SV2_SHALLOW_MARGIN)
+			{
+				research_adj = -1;
+				if (depth_limit - 1 <= first_depth && alpha == sa && beta == sb)
+					research = false;
+			}
+			if (Config::ENABLE_LMR_COUNTERS && research_adj != 0)
+				++g_resadj[!research ? 2 : (research_adj > 0 ? 0 : 1)];
+		}
 		if (Config::ENABLE_LMR_COUNTERS && was_reduced && !research && (RootSide ? rs >= rb : rs <= ra))
 			++g_fh_accepted[RootSide ? 1 : 0];
 		if (research)
@@ -1396,13 +1468,15 @@ namespace sv2
 			const int verify_nodes_before = num_iterations;
 			if (count_verify)
 				++g_verify_nest;
-			int research_depth = full ? depth_limit : std::max(cur_depth + 1, depth_limit - Config::VERIFY_RESEARCH_REDUCTION);
+			int research_depth = full ? depth_limit + research_adj : std::max(cur_depth + 1, depth_limit - Config::VERIFY_RESEARCH_REDUCTION);
+			const int scout_score = score;
 			g_static_cut = false;
 			score = child_search<RootSide>(cur_depth, research_depth, alpha, beta, t0, state_history, position_count, zobrist, move, num_iterations, capture_move, is_in_null_search);
 			bool static_cut = g_static_cut;
 			g_static_cut = false;
 			if (count_verify && --g_verify_nest == 0)
 				g_verify_nodes[RootSide ? 1 : 0] += num_iterations - verify_nodes_before;
+			const bool verify_crossed = score > alpha;   // the near-miss re-search's own verdict, before any promotion
 			// SV2_VERIFY_PROMOTE: a shallower near-miss re-search that moved the result across a bound (relative to the first
 			// search's outcome) is settled by one search at full depth.
 			if (Config::SV2_VERIFY_PROMOTE && !full && research_depth < depth_limit)
@@ -1417,6 +1491,32 @@ namespace sv2
 					static_cut = g_static_cut;
 					g_static_cut = false;
 				}
+			}
+			// The rescue profile: a reduced scout's near-miss fail-low (this node's frame), and whether the final score beat
+			// the bound.
+			if (count_verify && was_reduced && scout_score <= alpha && !time_up.load(std::memory_order_relaxed))
+			{
+				const int r = score > alpha ? 1 : 0;
+				BoardState before = current_state, after = updated_state;
+				before.turn = !before.turn;   // the opponent's pieces before the move
+				after.turn = !after.turn;     // the mover's pieces after it
+				const bool threat = threatened_by_cheaper(updated_state, false) && !threatened_by_cheaper(before, false);
+				const bool escape = threatened_by_cheaper(current_state, false) && !threatened_by_cheaper(after, false);
+				const int h = historyHeuristics[current_state.turn][move.from_square][move.to_square];
+				for (int k = 0; k <= r; ++k)
+				{
+					++g_rescue.n[k];
+					++g_rescue.miss[k][miss_bucket(alpha - scout_score)];
+					++g_rescue.red[k][hist_bucket(depth_limit - first_depth)];
+					++g_rescue.idx[k][idx_bucket(i)];
+					++g_rescue.rem[k][hist_bucket(depth_limit - cur_depth)];
+					++g_rescue.hist[k][history_bucket(h)];
+					g_rescue.threat[k] += threat;
+					g_rescue.escape[k] += escape;
+					g_rescue.pv[k] += (beta - alpha) > 1;
+				}
+				g_rescue.crossed += verify_crossed;
+				g_rescue.overturned += verify_crossed && !r;
 			}
 			if (cur_depth < research_depth - 1 && static_cut_writes(static_cut))
 			{

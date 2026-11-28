@@ -11,7 +11,9 @@ plies, reason) so diagnostics/_pair_discrimination.py and the venue tools read f
 --blocks N checks whether the ± is honest: per file, Elo ±; between files, chi2 of the run means against their own errors (several
 runs of one configuration should agree within them); within files, consecutive N-pair blocks against the pair variance. A ratio
 near 1 means the pentanomial ± describes the real spread; well above 1 means runs or blocks vary more than it allows.
-Pairs are keyed per file: two runs with different seeds share openings from the same book.
+Pairs are keyed per file: two runs with different seeds share openings from the same book. The key is the start FEN (EPD books)
+or, when the PGN has no FEN header (PGN books), the moves marked {book}; before 2026-11-28 a PGN book left every game on one
+key, so no pair formed and the Elo line was silently missing.
 --roles CP splits games by who started ahead, for venues whose starts carry an edge (transition / capped starts). A pair's edge
 is the mean of the two first searched moves' scores (both from the side to move, one per engine); |edge| ≥ CP gives each game an
 ahead and a behind side, otherwise the pair is level. It reports the ahead side's outcome (win / draw / reversal) when it was p1
@@ -24,6 +26,20 @@ import argparse, collections, csv, math, re, statistics as st
 import chess.pgn
 
 COMMENT = re.compile(r"^\s*(?P<score>[+-]?(?:M?\d+(?:\.\d+)?))?/(?P<depth>\d+)\s+(?P<time>[\d.]+)s(?:.*?n=(?P<nodes>\d+))?")
+
+
+def opening_key(g):
+    # A pair's two games share the start: the FEN header (EPD books), else the book moves (PGN books carry no FEN header).
+    if "FEN" in g.headers:
+        return g.headers["FEN"]
+    moves = []
+    node = g
+    while node.variations:
+        node = node.variation(0)
+        if (node.comment or "").strip() != "book":
+            break
+        moves.append(node.move.uci())
+    return " ".join(moves) or "startpos"
 
 
 def elo(p):
@@ -157,7 +173,7 @@ def main():
         ps = s if p1_white else 1.0 - s
         W += ps == 1.0; L += ps == 0.0; D += ps == 0.5
         term[h.get("Termination", "?")] += 1
-        key = (fi, h.get("FEN", "startpos"))
+        key = (fi, opening_key(g))
         pairs.setdefault(key, []).append(ps)
         node = g
         plies = 0

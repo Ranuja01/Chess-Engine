@@ -1172,3 +1172,16 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
       threats, good history less).
     - Next: B (`LMR_RED_CAP=2,VERIFY_MARGIN=0`, s9pgo) after #304; the rescue measurement Saturday evening (s10).
     - #304 started 03:19: production gate equal, the book read 34,700 openings, guard APPROVED, preflight 0 warnings.
+41. **#304 leg 1 DONE (11-28 03:19 → 14:02): gen 7.8 vs Stockfish 1.1 at even time, 60+0.6, 600 g: −4.6 Elo (95% −28.0 …
+    +18.7) ⇒ AlphaUX ≈ 2755 CCRL 40/15 (statistical 2732 … 2779; plus the anchor ±20 and the TC / hardware gap ±50).**
+    - +205 −213 =182, 49.3%, 300 pairs, pentanomial [41, 57, 106, 61, 35]. Chunks 44.0 / 57.0 / 49.0 / 49.5 / 46.0 / 50.5.
+      Between chunks chi2 5.54 on 5 df (ratio 1.11): the ± describes the real spread. 0 warnings, disconnects, forfeits or
+      unfinished games; the SF1.1 guard caught 0 crashes.
+    - Per move: AlphaUX 1.331 s mean / depth 14.6 / 1.60M nps; SF1.1 1.287 s / 17.7 / 1.86M. Our time ≥ 0.85 × SF1.1's ✓.
+    - Registered −50 (−130 … +30): inside the band, +45 above the centre. Draws 30.3%: **MISSED the registered 35-55%**
+      (fewer draws than predicted; 500 of 600 games ended by adjudication).
+    - Tool defect found and fixed: `selfplay/fastchess_report.py` keyed pairs on the FEN header, which a PGN opening book does
+      not write, so every game of a file shared one key, no pair formed and the Elo line was silently missing (the queue's
+      ABSOLUTE line would have been skipped). It now keys on the `{book}` moves when there is no FEN header; output on an
+      EPD-book file (`r303/d1_s3031.pgn`) is identical to the committed version. The fix lands before #304's own end read.
+    - Leg 2 (180+1.8, 150 g) started 14:02 (50-game chunks, ~2 h 40 each); 100-130 games before the 20:50 hold, the rest after 00:15 unless `q304.go`.

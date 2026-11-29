@@ -40,7 +40,19 @@ both. Id "AlphaUX (v2 gen 7.9)". The root's own near-miss rule (`ROOT_LMR_VERIFY
   nps −10.6% at −10.9% nodes per move: the removed re-searches were cheap shallow nodes.
 
 **Watch items:**
-- The quiet-threat regression set (memory `pruning-quality-is-what-it-leaves-behind`) has not been run on B.
+- ✅ 11-29 13:25, the quiet-threat regression set on B (`diagnostics/_quiet_threat_set.py`, d12 / 14 / 16):
+  - Cells passed: B **2/12**, gen 7.8 4/12. B's corners: the cap alone (`LMR_RED_CAP=2,VERIFY_MARGIN=16000`) 3/12, the
+    rule off alone (`LMR_RED_CAP=0,VERIFY_MARGIN=0`) 5/12.
+  - UNRESOLVABLE. Only 2 of the 4 positions ever pass (qt1117_a / _b fail in every arm), the cells flip with depth, and no
+    part of B is consistently at fault.
+  - Of note: B plays the 11-17 queen trap (qt1117_w24, 24.Qh7) at d14 and d16; gen 7.8 avoids it at d16.
+  - The set needs more positions before it can judge a pruning change.
+  - Registered "B ≥ gen 7.8": MISSED (−2 cells).
+- ✅ 11-29 13:22, STS300 at equal nodes (249,014, Cython; REFERENCE-BENCH-LADDER 11-29):
+  - Gen 7.9 **2106** (70.2%), against gen 7.5's 2111 (11-16) ⇒ SF11 2374 −268, SF1.1 1991 +115.
+  - Gen 7.8 (B off; Cython gate 249 / 36,084,605) 1989, so B reads +117. That is near the instrument's floor (~150 on
+    balanced STS). The yardstick is flat since gen 7.5 while self-play gained ~+77.
+  - Registered predictions: 2100-2170 held; "B +0 … +25 over gen 7.8" MISSED (+117).
 - LAZY-EVAL W1 (`dev_notes/current/LAZY-EVAL.md` §7): a pruning change, so its SF18 equal-node leg (default vs `LAZY_V2=0`,
   fresh seeds, template `selfplay/_queue_192.sh`) is due on gen 7.9.
 - ROOT_SEARCH_MODEL §5: every root row was measured on the older interior; reread the triggers before the next root stage.

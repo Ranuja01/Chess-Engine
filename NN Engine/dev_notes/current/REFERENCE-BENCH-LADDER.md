@@ -264,6 +264,23 @@ unmoved, the option would not be wired to what we assume and every row above wou
 are the ones whose magnitudes most deserve room to move, and `PASSER_V2_MAG`'s wide range is now justified
 as cheap insurance on a never-gamed knob rather than as a high-expectation bet.
 
+## 📈 2026-11-29 — GEN 7.9 AT EQUAL NODES: FLAT SINCE GEN 7.5 (SF11 GAP −268)
+The same instrument as 11-16 below: sts300, the Cython module at gen 7.9 (`V2_PRESET=shipped`, fingerprint 254 / 29,326,311 /
+3.735), `NODE_LIMIT=249014 MAX_DEPTH=64` through the runner's `sts` sub. It is one run per setting and deterministic.
+
+| at 249,014 nodes | STS | gen 7.9 vs it |
+|---|---|---|
+| **v2 gen 7.9** | **2106 (70.2%)** | — |
+| v2 gen 7.8 (`LMR_RED_CAP=0 VERIFY_MARGIN=16000`, Cython gate 249 / 36,084,605) | 1989 (66.3%) | +117 |
+| v2 gen 7.5 (11-16) | 2111 | −5 |
+| SF1.1 | 1991 | **+115** |
+| SF11 | 2374 | **−268** |
+
+- Self-play gained about +77 from gen 7.5 to gen 7.9 (+18.1, +21.9, +0.9, +35.9), while this yardstick moved −5.
+- Gen 7.6-7.8 sat about 120 lower, and B restored it. Both moves are near the instrument's floor (~150 on balanced STS,
+  memory `balanced-sts-noise-floor-confirmed-by-games`).
+- The registered "B +0 … +25 over gen 7.8" missed.
+
 ## 📈 2026-11-16 — GEN 7.5 AT EQUAL NODES: PAST SF1.1, SF11 GAP −685 → −263
 Same instrument as the 09-22 correction below: sts300, the Cython module at gen 7.5 (`V2_PRESET=shipped`, rebuilt 11-16 14:00,
 fingerprint 252 / 35,235,460), `NODE_LIMIT=249014 MAX_DEPTH=64` through the runner's `sts` sub (LONG_FORMAT, no book). One run

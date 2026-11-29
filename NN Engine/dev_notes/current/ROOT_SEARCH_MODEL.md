@@ -93,6 +93,11 @@ No configuration below is rejected for good. Each non-winner has a written re-te
 the start of each search stage. "Untuned" means its margins were not refitted. "Incomplete" means a consumer from §2 has no
 supplier.
 
+⚠️ **2026-11-29: the interior below the root changed under every row here.** Gen 7.9 caps interior reductions at 2 plies
+and drops the interior near-miss re-search (`LMR_RED_CAP 2`, `VERIFY_MARGIN 0`; OPTIMIZATION_LOG 11-29). The root's own
+near-miss rule (`ROOT_LMR_VERIFY_MARGIN`) and every root knob are unchanged, but each row was measured on the older interior.
+Triggers that name an interior pruning or reduction change have fired; reread them before the next root stage.
+
 | config | knobs (on top of defaults) | depth-10 screen (WAC / STS / quiet nodes vs A0) | games | status | re-test trigger |
 |---|---|---|---|---|---|
 | **A0 today** | — | 249 / 2037 / — | — | default | — |

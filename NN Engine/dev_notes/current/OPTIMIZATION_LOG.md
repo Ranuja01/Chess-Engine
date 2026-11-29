@@ -41,6 +41,9 @@ both. Id "AlphaUX (v2 gen 7.9)". The root's own near-miss rule (`ROOT_LMR_VERIFY
 
 **Watch items:**
 - The quiet-threat regression set (memory `pruning-quality-is-what-it-leaves-behind`) has not been run on B.
+- LAZY-EVAL W1 (`dev_notes/current/LAZY-EVAL.md` §7): a pruning change, so its SF18 equal-node leg (default vs `LAZY_V2=0`,
+  fresh seeds, template `selfplay/_queue_192.sh`) is due on gen 7.9.
+- ROOT_SEARCH_MODEL §5: every root row was measured on the older interior; reread the triggers before the next root stage.
 - PARKED items paired with Stack D re-test on its winner: S2-19 (`HYG2_FIX=4`), S3-20 (`UNDERPROMO_QUIET`).
 - Next in Stack D: C1 (`LMR_PRODUCT_DIV=1024` with the rule) vs gen 7.9 (#308, registered −60 … −5), then the ±1
   re-search (`SV2_RESEARCH_ADJ`, s10) on the winner, then Stage 2.

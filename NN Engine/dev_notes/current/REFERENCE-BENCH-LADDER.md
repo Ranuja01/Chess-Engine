@@ -401,3 +401,22 @@ shallow pruning when the mover has only pawns, and extends passed-pawn pushes (s
 ⇒ ≈ +250 Elo vs the same opponent since v1; v2 ≈ 2265-2340 CCRL-40/40-anchored (±100), before any speed / v2-search work.
 Reproduce: `selfplay/_queue_mediocre.sh` (launch via `_launch_detached.sh`); ladder `selfplay/_queue_bench_ladder.sh` /
 `_queue_bench_types.sh`; re-anchor `selfplay/_queue_reanchor.sh`.
+
+## 2026-11-29 — ABSOLUTE ANCHOR: GEN 7.8 vs STOCKFISH 1.1 AT EVEN TIME (queue #304, the end of phase H)
+A one-off baseline (owner 11-28: "its good to have a baseline but afterwards lets get back to real work"). Stockfish 1.1 has
+no CCRL row of its own; 1.01 = 2741 ±22 and 1.2 = 2780 ±17 (CCRL 40/15) ⇒ SF1.1 ≈ 2760 by interpolation. Both engines
+single-thread, fastchess, even time, the balanced book `8moves_v3.pgn`, SF1.1 through `selfplay/sf11_guard.py` (0 crashes).
+
+| TC | games | AlphaUX gen 7.8 | Elo (95%) | ≈ CCRL 40/15 | depth ours / SF1.1 | NPS ours / SF1.1 |
+|---|---|---|---|---|---|---|
+| 60+0.6 | 600 (300 pairs) | +205 −213 =182, 49.3% | **−4.6** (−28.0 … +18.7) | **≈ 2755** (2732 … 2778) | 14.6 / 17.7 | 1.60M / 1.86M |
+| 180+1.8 | 151 (75 pairs) | +60 −44 =47, 55.3% | **+34.9** (−11.9 … +82.9) | **≈ 2794** (2748 … 2842) | 16.2 / 20.6 | 1.51M / 1.84M |
+
+- Each read carries, besides its statistical range, the anchor's ±20 and the TC / hardware gap ±50 (CCRL's 40/15 gives
+  far more time per move than either TC here).
+- The longer TC reads +39.5 better (≈ 0.7σ). The October Mediocre runs leaned the same way (60+0.6 +7, 180+1.8 +61 / 40 g).
+  A lean, not a measurement.
+- Time per move: ours 1.03× / 1.04× SF1.1's (the time manager now spends its share; on 10-24 it spent 0.68× Mediocre's).
+- Since 10-25 (gen 6.1 at 60+0.6: −463 vs SF1.1, a small sample and probably a UHO book): roughly +400 or more at the same TC.
+- Reproduce: `selfplay/_queue_304.sh` (log `/mnt/e/chess_data/q304.log`, PGNs `/mnt/e/chess_data/r304/`); the report is
+  `selfplay/fastchess_report.py` (pairs keyed on the `{book}` moves when a PGN book leaves no FEN header).

@@ -1233,3 +1233,12 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
     - A non-pass registers C1 as a finalist with the trigger "a node saver to pair with"
       (memory `node-increasing-fixes-park-and-pair-later`).
     - Holds as #305 (weekend daytime 09:00-20:50 unless `q306.go`, which the queue clears at its start).
+44. **#304 DONE (11-28 03:19 → 11-29 01:30; play 19.2 h, held 3.0 h for gaming): gen 7.8 vs Stockfish 1.1 at even time.**
+    The end of phase H's absolute read; record in `dev_notes/current/REFERENCE-BENCH-LADDER.md` (2026-11-29).
+    - 60+0.6, 600 g: +205 −213 =182, **−4.6** (95% −28.0 … +18.7) ⇒ **≈ 2755 CCRL 40/15** (2732 … 2778).
+    - 180+1.8, 151 g: +60 −44 =47, **+34.9** (95% −11.9 … +82.9) ⇒ **≈ 2794** (2748 … 2842).
+    - Each also carries the anchor ±20 and the TC / hardware gap ±50. 0 crashes, forfeits, stalls or warnings.
+    - Against the registration: 60+0.6 −50 (−130 … +30) held, 45 above centre; the 180+1.8 minus 60+0.6 difference
+      (−40 … +40) held at its top edge (+39.5); draws 35-55% MISSED LOW at both TCs (30.3%, 31.1%); our time per move
+      ≥ 0.85× SF1.1's held (1.03×, 1.04×).
+    - Owner 11-28: a baseline, then back to real work ⇒ no further absolute-rating sessions unless the owner asks.

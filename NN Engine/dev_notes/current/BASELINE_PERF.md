@@ -14,7 +14,19 @@ Every new production build gets a row in the ledger below, before or at install:
    107.7, SF18 WDL 384.2; OPTIMIZATION_LOG 10-30). Gen 6.5 and the gen 6.6 candidate are search-only. **Owner 11-04: re-run
    it after the full retune steps** (the final retune at the end of the transition arc).
 
-## ⭐⭐⭐⭐⭐ CURRENT ENGINE: v2 gen 7.8 + PGO (2026-11-26 13:23, owner), `chess_engine_uci_g78pgo` (before it: gen 7.7 `g77pgo` 11-19; gen 7.6 `g76pgo` 11-17; gen 7.5 `g75pgo` 11-16; gen 7.4 `g74pgo` 11-15; gen 7.3 builds: search v2 interior `g73spgo` 11-14, MOVEGEN_FAST `g73fpgo` 11-13, first build `g73pgo`)
+## ⭐⭐⭐⭐⭐ CURRENT ENGINE: v2 gen 7.9 + PGO (2026-11-29 11:30, owner), `chess_engine_uci_g79pgo` (before it: gen 7.8 `g78pgo` 11-26; gen 7.7 `g77pgo` 11-19; gen 7.6 `g76pgo` 11-17; gen 7.5 `g75pgo` 11-16; gen 7.4 `g74pgo` 11-15; gen 7.3 builds: search v2 interior `g73spgo` 11-14, MOVEGEN_FAST `g73fpgo` 11-13, first build `g73pgo`)
+- 11-29: gen 7.9 = S5 Stack D form B in the shipped preset: `LMR_RED_CAP 2`, `VERIFY_MARGIN 0` (no reduced scout loses more
+  than 2 plies; no near-miss re-search).
+  - Bench **254 / 29,326,311 / EBF 3.735** (−18.7% nodes, +5 WAC). B off (`LMR_RED_CAP=0,VERIFY_MARGIN=16000`) = gen 7.8,
+    249 / 36,084,605 / 3.795. v1 250 / 35,310,775 (UCI) / 35,310,778 (Cython). game12 d10 9/12, 2,255,909 (gen 7.8 9/12,
+    2,358,041).
+  - Pinned bench ×11 on core 5, g79 / g78 alternating (#307, 11:20-11:30):
+    - Medians: g79 25,335 ms / 1,157,527 nps · g78 27,894 / 1,293,620.
+    - Within-round g79 / g78: time **0.906** (g79 faster in 11 of 11), nps **0.897**. The cut nodes were cheap ones.
+  - Real play (#305, UHO 10+0.1 self-play): nps **1,488,038 vs 1,664,965 (−10.6%)**, depth 11.9 vs 11.7, nodes/move 337,973
+    vs 379,299 (−10.9%), time/move 0.227 vs 0.228 s.
+  - Profile `/mnt/e/chess_data/pgo_g79`. Backup `g78pgo`; old .so in `/mnt/e/chess_data/so_backup_g79/`. Queue #307.
+    OPTIMIZATION_LOG 11-29 11:30.
 - 11-26: gen 7.8 = the phase H hygiene bundle in the shipped preset: `SV2_FUT_BOUND 1`, `ROOT_M0_CUT 1`, `DECAY_FIX 3`,
   `QPREC_FIX 3`, `HYG_FIX 31`, `PS_SCOUT_FIX 1`, `PS_TT_PROBE_FIX 1`, `PS_TT_FLAG_FIX 1`, `PV_FIX 3`, plus the TM iteration
   cap `TM_ITER_CAP 300`, `TM_ITER_FLOOR 100` (clock games only; invisible in bench).

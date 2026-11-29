@@ -4,6 +4,47 @@ Baseline (pre-everything): eval **−56**, **3,144,112** positions, ~**16.7 s**,
 
 > **⚠️ DEPTH-LABEL CONVENTION CHANGED 2026-06-03.** `MAX_DEPTH` is now **literal** — `MAX_DEPTH=10` searches to depth 10. Older commands/notes in this file used the off-by-one convention where the cap was `+1` (the iterative loop used `depth_limit + 1 < MAX_ITERATIVE_DEPTH`), so **a historical `MAX_DEPTH=11` ≡ today's `MAX_DEPTH=10`** ("d10"), `=12`≡`=11`, etc. When re-running any banked command below, subtract one from its `MAX_DEPTH`. New commands use the literal value.
 
+## 🚀 2026-11-29 11:30 — GEN 7.9 SHIPPED (owner: "nice! We can keep going"): S5 Stack D form B, the reduction carries the guard
+**What (search, a FORM ship):** two shipped-preset defaults.
+- `LMR_RED_CAP 2`: no reduced scout loses more than 2 plies. Today's table is saturated (most reduced scouts started at
+  remaining depth ≤ 1).
+- `VERIFY_MARGIN 0`: a reduced move that fails low is trusted; the near-miss re-search (16,000 = 16 pawns, which re-searched
+  ~82% of reduced scouts 2 plies short and carried ~40% of nodes) is off. The protection moves into the reduction itself, the
+  way SF11 / 15 / 18 / 19 and Reckless protect (memory `near-miss-rule-is-a-guard-keep-the-protection-cut-the-cost`).
+
+Both are read again at start-up, so `LMR_RED_CAP=0,VERIFY_MARGIN=16000` restores gen 7.8 exactly. The `[toggles]` dump prints
+both. Id "AlphaUX (v2 gen 7.9)". The root's own near-miss rule (`ROOT_LMR_VERIFY_MARGIN`) is a separate knob, unchanged.
+
+**Evidence (#305, B vs gen 7.8 on s9pgo, fresh seeds 3051+; harness null #302 −3.8):**
+- Self-play 10+0.1 UHO: **2,000 g +719 −513 =768, 55.1%, +35.9 (95% +24.3 … +47.6), z +6.05**, pentanomial
+  [60, 191, 351, 279, 119], 0 forfeits. Chunks (300 g): 58.2 / 51.7 / 54.7 / 57.2 / 54.2 / 54.7 / 55.8 (200 g): all above 50%.
+- Per move: nodes 337,973 vs 379,299 (−10.9%), nps 1,488k vs 1,665k (−10.6%), depth 11.9 vs 11.7, time 0.227 vs 0.228 s.
+- **SF18 + SF1.1 at equal nodes** (ours 250k; SF18 1,100, SF1.1 320,000), 6 seed pairs × 250 g: **+4.73 pp ± 3.12, z +2.97**.
+  SF18 70.5% vs 65.8% (+4.73 pp, z +2.24); SF1.1 49.2% vs 44.5% (+4.73 pp, z +2.10). The crash guard caught 1 SF1.1 crash.
+- Fixed depth: WAC d10 254 vs 249 at −18.7% nodes; game12 9/12 at −4.3%. Of the near-miss rule's rescue set (11 WAC + 3
+  game12 positions solved only with it, s10), B keeps 9 + 2.
+- Registered: self-play −15 … +20, centre +3 — **MISSED HIGH** (the lower bound +24.3 clears the registered top); per move
+  nodes −8 … −20%, nps −12 … +2%, depth 0 … +0.3 all held; outside pooled z > −1 (centre +0.5) held far above.
+- The other Stack D forms: D1 (`LMR_PRODUCT_DIV=1024,VERIFY_MARGIN=0`, #303) +2.6, NEUTRAL, a finalist. Why B beats D1 by
+  ~33 is not measured; only games on the separate parts (the cap alone, the rule off alone) can say.
+
+**Install (#307):**
+- PGO `chess_engine_uci_g79pgo` (profile `/mnt/e/chess_data/pgo_g79`).
+- Gates: default 254 / 29,326,311 == s9pgo + B == `SCRATCH_REUSE=2` == `EVAL_MAT_CACHE=2` == explicit `EvalArm 1`; B off ==
+  gen 7.8 249 / 36,084,605; v1 250 / 35,310,775; game12 d10 9/12 2,255,909 == s9 + B, B off == g78pgo 9/12 2,358,041;
+  `[toggles]` shows both values.
+- `build_uci/chess_engine_uci` == `g79pgo`, **backup `g78pgo`**.
+- Cython rebuilt (pre-7.9 .so → `/mnt/e/chess_data/so_backup_g79/`): shipped 254 / 29,326,311 / **3.735**, B off
+  249 / 36,084,605 / 3.795, v1 250 / 35,310,778 / 3.784.
+- **Pinned bench ×11 on core 5:** g79 / g78 time **0.906** (faster in 11 of 11), nps 0.897 (bench nodes −18.7%). Real-play
+  nps −10.6% at −10.9% nodes per move: the removed re-searches were cheap shallow nodes.
+
+**Watch items:**
+- The quiet-threat regression set (memory `pruning-quality-is-what-it-leaves-behind`) has not been run on B.
+- PARKED items paired with Stack D re-test on its winner: S2-19 (`HYG2_FIX=4`), S3-20 (`UNDERPROMO_QUIET`).
+- Next in Stack D: C1 (`LMR_PRODUCT_DIV=1024` with the rule) vs gen 7.9 (#308, registered −60 … −5), then the ±1
+  re-search (`SV2_RESEARCH_ADJ`, s10) on the winner, then Stage 2.
+
 ## 🚀 2026-11-26 13:23 — GEN 7.8 SHIPPED (owner: "if its looking clean then sure. We can always keep an eye on it as well of course"): the phase H hygiene bundle + the TM iteration cap
 **What (search, hygiene):** nine correctness fixes as shipped-preset defaults, each restoring a statable invariant with one
 right form and no constant (JUDGING-SEARCH-IDEAS §4; owner 11-20: hygiene ships on "not harmful").

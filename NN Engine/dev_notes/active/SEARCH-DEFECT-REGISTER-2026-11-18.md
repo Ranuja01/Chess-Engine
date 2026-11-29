@@ -1247,3 +1247,12 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
       that finished before the stop, a mild selection). The +34.9 leans on those 21 games; without them the two TCs are
       nearly level (−4.6 vs ≈ +11), so the "gains more from time" lean is weaker than the headline.
     - Owner 11-28: a baseline, then back to real work ⇒ no further absolute-rating sessions unless the owner asks.
+45. **GEN 7.9 SHIPPED 11-29 11:30 (#305 PASSED + owner "nice! We can keep going"; #307 install, every gate equal):**
+    gen 7.8 + `LMR_RED_CAP 2, VERIFY_MARGIN 0` in the shipped preset; bench 254 / 29,326,311 / EBF 3.735; pinned bench time
+    0.906 (11 of 11 faster), nps 0.897; backup g78pgo. Record: OPTIMIZATION_LOG 11-29 11:30, BASELINE_PERF.
+    - #305 in full: self-play 2,000 g +35.9 (95% +24.3 … +47.6), z +6.05, all seven chunks above 50%; judges pooled +4.73 pp
+      (z +2.97), SF18 +4.73 (z +2.24), SF1.1 +4.73 (z +2.10). Registered −15 … +20 MISSED HIGH; per move held.
+    - **#306 ended with no games** (its rule: a B pass leaves C1's control to the owner). **#308 (C1 vs gen 7.9) was stopped
+      before its start on the owner's word**: the owner moves to a fresh chat at this clean point, does checks and UI games
+      there, and that chat relaunches #308 afterwards (`bash selfplay/_launch_detached.sh selfplay/_queue_308.sh
+      /mnt/e/chess_data/q308.log`).

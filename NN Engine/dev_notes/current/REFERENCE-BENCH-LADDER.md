@@ -414,6 +414,8 @@ single-thread, fastchess, even time, the balanced book `8moves_v3.pgn`, SF1.1 th
 
 - Each read carries, besides its statistical range, the anchor's ±20 and the TC / hardware gap ±50 (CCRL's 40/15 gives
   far more time per move than either TC here).
+- Per batch at 180+1.8: the three full batches +47 −43 =40 (51.5%, ≈ +11); the two batches cut short by gaming holds
+  (21 g) +13 −1 =7 (79%), with normal NPS for both engines. Without those 21 games the two TCs are nearly level.
 - The longer TC reads +39.5 better (≈ 0.7σ). The October Mediocre runs leaned the same way (60+0.6 +7, 180+1.8 +61 / 40 g).
   A lean, not a measurement.
 - Time per move: ours 1.03× / 1.04× SF1.1's (the time manager now spends its share; on 10-24 it spent 0.68× Mediocre's).

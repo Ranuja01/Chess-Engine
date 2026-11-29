@@ -2959,6 +2959,15 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
                     Config::PV_FIX = 3;
                     Config::TM_ITER_CAP = 300;
                     Config::TM_ITER_FLOOR = 100;
+                    // ── GEN 7.9: the reduction carries the guard (S5 Stack D, form B). No reduced scout loses more than 2
+                    // plies, and a reduced move that fails low is trusted, with no near-miss re-search: the protection the
+                    // near-miss rule gave (it re-searched ~82% of reduced scouts) moves into the reduction itself. At WAC d10
+                    // it keeps 9 of the 11 positions only the rule solved, at -18.7% nodes. vs gen 7.8: self-play +35.9
+                    // (95% +24.3 … +47.6) over 2,000 games; SF18 + SF1.1 at equal nodes +4.73 pp (z +2.97), each judge
+                    // +4.73 pp (OPTIMIZATION_LOG, #305). Set before the start-up
+                    // reads, so LMR_RED_CAP=0,VERIFY_MARGIN=16000 restores gen 7.8 exactly (249 / 36,084,605).
+                    Config::LMR_RED_CAP = 2;
+                    Config::VERIFY_MARGIN = 0;
                 }
                 // ── V2_PRESET=candidate (2026-10-18, owner's "LAZY SHIP"): the DEVELOPMENT BASE = the official ship + items that
                 // are NOT HARMFUL and positive where they fire but not yet proven alone (narrow-item pool). New items are tested on

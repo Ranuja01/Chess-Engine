@@ -1241,4 +1241,9 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
     - Against the registration: 60+0.6 −50 (−130 … +30) held, 45 above centre; the 180+1.8 minus 60+0.6 difference
       (−40 … +40) held at its top edge (+39.5); draws 35-55% MISSED LOW at both TCs (30.3%, 31.1%); our time per move
       ≥ 0.85× SF1.1's held (1.03×, 1.04×).
+    - Per batch, 180+1.8: the three full batches (50 / 50 / 30 g) +47 −43 =40 (51.5%, ≈ +11); the two batches cut short by
+      the owner's gaming holds (6 and 15 g) +13 −1 =7 (79%). Both engines' NPS in the cut batches were normal (AlphaUX 1.47 /
+      1.57M, SF1.1 1.91 / 1.93M), so no sign of a loaded box: most likely a lucky stretch (a cut batch keeps only the games
+      that finished before the stop, a mild selection). The +34.9 leans on those 21 games; without them the two TCs are
+      nearly level (−4.6 vs ≈ +11), so the "gains more from time" lean is weaker than the headline.
     - Owner 11-28: a baseline, then back to real work ⇒ no further absolute-rating sessions unless the owner asks.

@@ -296,7 +296,8 @@ game12 d10 (`bench /mnt/e/chess_data/sv2_speed/game12.txt 10`): gen 7.9 9/12 2,2
 
 ## STATE
 
-- **HEAD** = this doc's commit on `NN-ENgine`. Unpushed: 7 (the 38 before were pushed 11-28 on the owner's word).
+- **HEAD** = this doc's last commit on `NN-ENgine`. Unpushed at handoff: 9 (check with `git rev-list --count @{u}..HEAD`; the 38
+  before them were pushed 11-28 on the owner's word).
 - **Never edit or stage** (the owner's): `dev_notes/active/owner-cpp-ideas.md`, both `config.json`, `graphs/`, `kp_*_fens.txt`,
   the ChessUI submodule, `legacy/`.
   - Leave unstaged: `tablebase_labels_draw.json`, `POT-LINE-OPENING-DESIGN-2026-11-12.md` (the regenerated index now lists it

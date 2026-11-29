@@ -41,7 +41,7 @@ The UI only prints a game's PGN to its terminal, so nothing was saved before 11-
 
 ## Index
 
-All 55 games in `ui_games.new.pgn`, in local play order (the time is when the owner pasted the game, minutes after it ended; the last game was recorded at play time). Settings were recovered from the Claude Code transcripts on 11-18; the Confidence column says for each field whether it was stated for that game, carried from a run of games, inferred, or unknown.
+All 57 games in `ui_games.pgn`, in local play order (the time is when the owner pasted the game, minutes after it ended; the last game was recorded at play time). Settings were recovered from the Claude Code transcripts on 11-18; the Confidence column says for each field whether it was stated for that game, carried from a run of games, inferred, or unknown.
 
 | # | local date/time | AlphaUX build | AlphaUX time | opponent + settings | our side | odds/start | moves | result | confidence | owner's words |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -100,6 +100,8 @@ All 55 games in `ui_games.new.pgn`, in local play order (the time is when the ow
 | 53 | 2026-11-16 20:58 EST | v2 gen 7.5, production UCI binary chess_engine_uci_g75pgo, PRESET=STANDARD with NNEngineUCI() and no clock | STANDARD preset, no clock | chess.com 'world-champion-carlsen' bot (2882 on chess.com's bot scale), untimed | Black | none (standard start) | 34 | win (0-1) | side stated, opponent stated, time stated, build inferred, result stated | ill do one game against the chess.com magnus bot ... id like to see if we can beat it r... |
 | 54 | 2026-11-17 19:45 EST | v2 gen 7.6, production UCI binary chess_engine_uci_g76pgo (shipped 11-17 18:23); no knobs stated | 600 s + 0.6 s clock | Stockfish 1.1 on its own clock, 600 s base (increment inferred 0.6) | White | none (standard start; book to ply 23, French Winawer Poisoned Pawn) | 51 | loss (0-1) | side stated, opponent stated, time inferred, build inferred, result stated | a very interesting opening was taken. We played as white this time ... at ply 57, white... |
 | 55 | 2026-11-18 23:15 EST | gen 7.6 + ENABLE_QSTANDPAT_SEED=1 (recorded at play time) | 600+0.6 | Stockfish 1.1 (600+0.6) | White | standard start | 61 | loss (0-1, AlphaUX resigned at -23.40) | stated (recorded at play time) | We were winning as white but couldn't make a breakthrough and eventually got into a losing |
+| 56 | 2026-11-18 ~23:50 EST | gen 7.6 (production g76pgo; ENABLE_QSTANDPAT_SEED=1 not confirmed) | 900+10 | lichess AI level 7 (lichess default time), relayed by hand | White | standard start | 56 | win (1-0, mate) | side stated; build stated; seed flag unconfirmed; opponent time unknown | clean win. Ply 91: 150 s think reported as 8 nodes/s (S2-33). |
+| 57 | 2026-11-29 12:23 EST | v2 gen 7.9, production g79pgo, shipped defaults (recorded at play time) | BLITZ preset (3.5 s cap per move), no clock | chess.com 'world-champion-carlsen' bot (2882 on chess.com's bot scale), untimed | White | standard start | 113 | draw on the board (dead K+N vs K+P from move 96); site records 0-1 (owner resigned: no draw offer against bots) | stated (recorded at play time) | the game was drawn even though the pgn says its a loss ... the engine seemed to not understand the draw |
 
 ## Old round to new round
 
@@ -160,4 +162,3 @@ All 55 games in `ui_games.new.pgn`, in local play order (the time is when the ow
 | 53 | old 45 |
 | 54 | old 46 |
 | 55 | old 47 (recorded 11-18, verbatim) |
-| 56 | 11-18 ~23:50 | gen 7.6 (production; seed flag not confirmed) | 900+10 | lichess AI level 7 (lichess default time, relayed) | White | start | 56 | 1-0 (mate) | side stated; build stated; seed flag unconfirmed; opp time unknown | clean win. Ply 91: 150 s think reported as 8 nodes/s (S2-33). |

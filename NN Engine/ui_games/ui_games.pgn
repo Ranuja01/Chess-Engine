@@ -1939,3 +1939,128 @@ Kh7 { [%eval #10] d20 42.9M 13.3s [%clk 0:00:32] } 48... Kb3 49. g6
 { [%eval #6] [%clk 0:01:14] } 53... Kc2 54. g8=Q { [%eval #5] [%clk 0:01:24] }
 54... Kb2 55. Qg2+ { [%eval #3] [%clk 0:01:34] } 55... Kc1 56. Qff1#
 { [%clk 0:01:44] } 1-0
+
+[Event "#57 · 11-29 · gen 7.9 (BLITZ) vs chess.com world-champion-carlsen bot · draw (dead K+N vs K+P, resigned on site)"]
+[Site "Chess.com"]
+[Date "2026.11.29"]
+[Round "57"]
+[White "AlphaUX gen 7.9 (BLITZ)"]
+[Black "chess.com world-champion-carlsen bot"]
+[Result "1/2-1/2"]
+[TimeControl "?"]
+[AlphaUXBuild "AlphaUX (v2 gen 7.9), production build_uci/chess_engine_uci = chess_engine_uci_g79pgo (bench 254 / 29,326,311, verified 11-29 12:00); shipped defaults, no knobs; NNEngineUCI(preset BLITZ) via python ChessUI/chess_ui_v2.py, own book on - recorded at play time"]
+[AlphaUXTime "BLITZ preset, no clock: a hard 3.5 s cap per move (a new iteration only if the last took <= 2.0 s)"]
+[OpponentSettings "chess.com 'world-champion-carlsen' bot (2882 on chess.com's bot scale), untimed; moves relayed by hand"]
+[Odds "none (standard start)"]
+[OurSide "White"]
+[Outcome "draw in substance: from 96...Kxf5 a dead K+N vs K+P, which AlphaUX read as +1.88 and kept playing (it avoids repetition when it thinks it is ahead); the owner resigned on chess.com because bot games have no draw offer, so the site records 0-1"]
+[Confidence "side stated (chess.com account ranmal100 is White); opponent stated (untimed inferred); time stated (BLITZ preset); build stated (production binary verified this session); result: the owner's call (draw), site 0-1 by resignation"]
+[OwnerNote "the game was drawn even though the pgn says its a loss. The only way to end the game was to resign as there's no draw offer button ... There were winning chances that even the engine saw but it wasn't able to see them through. Further, the engine seemed to not understand the draw"]
+[Annotations "NAGs ($1 $2 $6) are chess.com's game review, for both sides; { } comments are AlphaUX's own per-move report from the UI terminal (eval in White's view, depth, nodes, think time)"]
+[SiteWhite "ranmal100"]
+[SiteBlack "world-champion-carlsen"]
+[SiteResult "0-1"]
+[SiteTermination "Magnus Carlsen won by resignation"]
+[UTCDate "2026.11.29"]
+[UTCTime "17:22:57"]
+[Timezone "UTC"]
+[StartTime "17:22:57"]
+[EndTime "17:53:05"]
+[EndDate "2026.11.29"]
+[WhiteElo "1268"]
+[BlackElo "2882"]
+[ECO "C94"]
+[Opening "Ruy Lopez, Morphy Defense, Keres-Breyer Defense"]
+[Link "https://www.chess.com/analysis/game/computer/2839087616/review?move=225"]
+[Termination "resigned on chess.com in a dead-drawn K+N vs K+P (no draw offer against bots); recorded as a draw"]
+[Pasted "2026-11-29 ~12:58 EST"]
+[Session "67bae43d"]
+
+{ AlphaUX played White (AlphaUX v2 gen 7.9, production binary g79pgo, shipped defaults; BLITZ preset, 3.5 s per move, no clock) against chess.com 'world-champion-carlsen' bot (2882 on chess.com's bot scale), untimed, from the standard start. Result: a draw on the board (dead K+N vs K+P from move 96); chess.com records 0-1 because the owner resigned, there being no draw offer against bots. Confidence: details in the Confidence tag. }
+1. e4 { book } 1... e5 2. Nf3 { book } 2... Nc6 3. Bb5 { book } 3... a6 4. Ba4
+{ book } 4... Nf6 5. O-O { book } 5... Be7 6. Re1 { book } 6... b5 7. Bb3
+{ book } 7... d6 8. c3 { book } 8... O-O 9. h3 { book } 9... Nb8 10. d4
+{ book } 10... Nbd7 11. Nbd2 { book } 11... Bb7 12. Bc2 { book } 12... Re8 13.
+Nf1 { book } 13... Bf8 14. Ng3 { book } 14... g6 15. a4 { book } 15... c5 16.
+b4 $6 { [%eval 0.50] d11 3.2M 3.5s } 16... Qc7 $2 17. d5
+{ [%eval 0.50] d11 2.0M 3.5s } 17... cxb4 18. cxb4
+{ [%eval 0.39] d14 3.9M 3.5s } 18... Rec8 19. Bd3
+{ [%eval 0.56] d15 3.9M 3.5s } 19... Qc3 20. Bg5 { [%eval 0.55] d14 3.8M 3.0s }
+20... Qxb4 21. Qe2 { [%eval 0.69] d13 2.8M 3.5s } 21... Bg7 22. Bd2
+{ [%eval 0.65] d14 4.3M 3.5s } 22... Qc5 $1 23. Rec1
+{ [%eval 0.56] d14 2.8M 3.5s } 23... Qb6 $1 24. Rxc8+
+{ [%eval 0.57] d15 3.3M 3.5s } 24... Rxc8 25. axb5
+{ [%eval 0.32] d16 4.5M 3.5s } 25... axb5 26. Be3
+{ [%eval 0.29] d15 2.8M 3.5s } 26... Qd8 $6 27. Ra7
+{ [%eval 0.98] d15 3.2M 3.5s } 27... Rb8 28. Bxb5
+{ [%eval 1.31] d14 2.4M 3.5s } 28... Qc8 29. Qb2 { [%eval 1.19] d14 2.5M 3.5s }
+29... Nc5 30. Qb4 { [%eval 1.17] d13 1.5M 3.5s } 30... Bf8 31. Bxc5
+{ [%eval 1.27] d14 3.2M 3.5s } 31... dxc5 32. Qc4
+{ [%eval 1.15] d14 2.7M 3.5s } 32... Bd6 $2 33. Nd2
+{ [%eval 1.15] d14 2.0M 3.5s } 33... Ra8 34. Rxa8
+{ [%eval 0.93] d17 2.9M 3.5s } 34... Qxa8 35. Qc1
+{ [%eval 0.96] d15 4.2M 3.2s } 35... Qa5 $2 36. Nc4 $1
+{ [%eval 1.76] d15 1.8M 3.5s } 36... Qd8 37. Qa3 { [%eval 1.76] d14 2.8M 3.5s }
+37... Bc7 38. Qxc5 { [%eval 2.22] d16 5.2M 3.5s } 38... Bb8 39. f3
+{ [%eval 2.21] d15 2.0M 3.5s } 39... Qc7 40. Qxc7
+{ [%eval 2.05] d17 3.3M 3.5s } 40... Bxc7 41. d6 $6
+{ [%eval 1.66] d16 4.7M 3.3s } 41... Bb8 42. d7 $6
+{ [%eval 1.77] d17 3.9M 3.5s } 42... Bc7 43. Nd6 { [%eval 1.81] d16 2.2M 3.5s }
+43... Ba8 44. Ne8 { [%eval 1.71] d17 3.1M 3.5s } 44... Bd8 $1 45. Nh1 $6
+{ [%eval 1.72] d17 3.0M 3.5s } 45... Kf8 $1 46. Nf2
+{ [%eval 1.70] d17 3.1M 3.5s } 46... Ke7 $1 47. Nxf6
+{ [%eval 1.52] d16 2.0M 3.5s } 47... Kxf6 48. Nd3
+{ [%eval 1.47] d14 1.7M 3.5s } 48... Ke6 49. Bc4+
+{ [%eval 1.06] d14 4.1M 3.5s } 49... Ke7 50. Kf2 { [%eval 0.93] d14 4.1M 2.7s }
+50... f6 51. Bg8 { [%eval 0.79] d14 1.9M 3.5s } 51... h6 52. Bh7
+{ [%eval 0.94] d15 3.9M 3.5s } 52... g5 53. Bf5 { [%eval 0.73] d15 2.8M 3.5s }
+53... Kd6 54. Nb4 { [%eval 0.94] d16 4.9M 3.5s } 54... Bb6+ 55. Kf1 $6
+{ [%eval 1.36] d16 3.4M 3.5s } 55... Bb7 56. Ke2 { [%eval 1.36] d17 5.2M 3.5s }
+56... Kc5 57. Nc2 { [%eval 1.10] d17 3.4M 3.5s } 57... Ba6+ 58. Ke1
+{ [%eval 1.09] d18 5.1M 3.5s } 58... Kd6 59. Nb4 { [%eval 0.92] d17 5.6M 3.0s }
+59... Bc4 60. g4 { [%eval 0.92] d18 6.1M 3.5s } 60... Ba5 61. Kd1
+{ [%eval 0.92] d19 2.1M 3.5s } 61... Bb5 62. Nd5 { [%eval 0.92] d19 4.4M 3.5s }
+62... Bd8 63. Kd2 { [%eval 0.92] d19 4.7M 3.5s } 63... Bxd7 $2 64. Bxd7
+{ [%eval 0.95] d18 2.9M 3.5s } 64... Kxd7 65. Kd3 $6
+{ [%eval 0.97] d21 3.6M 3.5s } 65... Kd6 $1 66. Ne3 $6
+{ [%eval 1.76] d23 7.2M 3.5s } 66... Kc5 67. Nf5 { [%eval 1.76] d23 7.9M 3.5s }
+67... Kb4 68. Nxh6 { [%eval 1.75] d21 3.4M 3.5s } 68... Kc5 69. Nf5
+{ [%eval 1.76] d22 4.4M 3.5s } 69... Kc6 $2 70. Ne3
+{ [%eval 1.76] d23 5.0M 3.5s } 70... Kc5 71. Nd5 { [%eval 1.76] d23 2.5M 3.5s }
+71... Kb5 $1 72. Nc3+ { [%eval 1.76] d21 3.5M 3.5s } 72... Kc5 73. Ne2
+{ [%eval 1.76] d23 6.6M 3.5s } 73... Ba5 74. Ng3 { [%eval 1.76] d23 3.8M 3.5s }
+74... Bd8 75. Nh5 { [%eval 1.76] d24 5.1M 3.5s } 75... Kb4 76. Ng7
+{ [%eval 1.57] d21 4.1M 3.5s } 76... Bb6 $2 77. Nf5
+{ [%eval 1.58] d21 5.0M 3.5s } 77... Bd8 78. Kd2 { [%eval 1.59] d22 4.7M 3.5s }
+78... Kc4 79. h4 { [%eval 1.59] d21 5.8M 3.5s } 79... gxh4 80. Nxh4
+{ [%eval 1.59] d22 3.5M 3.5s } 80... Kd4 $6 81. Nf5+
+{ [%eval 1.38] d22 4.5M 3.5s } 81... Kc5 82. Kc2 { [%eval 1.29] d22 6.6M 3.5s }
+82... Kc4 83. Nd6+ { [%eval 1.35] d21 4.5M 3.5s } 83... Kd4 84. Kd2
+{ [%eval 1.27] d22 5.3M 3.5s } 84... Ba5+ 85. Ke2 $1
+{ [%eval 1.27] d24 6.0M 2.9s } 85... Bb6 86. Nf5+
+{ [%eval 1.32] d21 4.7M 3.5s } 86... Kc4 87. Ne7 { [%eval 1.46] d23 6.8M 3.5s }
+87... Kd4 88. Kf1 { [%eval 1.29] d22 4.5M 3.5s } 88... Bd8 89. Nc6+
+{ [%eval 1.88] d23 5.6M 3.5s } 89... Ke3 90. Nxd8 $2
+{ [%eval 1.89] d23 4.7M 3.5s } 90... Kxf3 91. Ne6
+{ [%eval 1.89] d25 7.2M 3.5s } 91... Kxg4 92. Kf2
+{ [%eval 1.88] d26 10.8M 3.5s } 92... f5 $1 93. Ng7
+{ [%eval 1.88] d27 8.7M 3.5s } 93... Kf4 94. exf5
+{ [%eval 1.88] d27 10.5M 3.5s } 94... Kg5 $1 95. Kf3
+{ [%eval 1.88] d31 8.9M 3.5s } 95... Kf6 $1 96. Nh5+
+{ [%eval 1.88] d33 9.0M 3.5s } 96... Kxf5 97. Ng3+
+{ [%eval 1.88] d34 7.4M 3.5s } 97... Kg5 98. Ke4 { [%eval 1.88] d34 4.7M 3.5s }
+98... Kf6 99. Nf5 { [%eval 1.88] d35 11.3M 3.5s } 99... Ke6 100. Ne3
+{ [%eval 1.88] d35 9.6M 3.5s } 100... Kd6 101. Nc4+
+{ [%eval 1.88] d30 13.4M 2.9s } 101... Ke6 102. Nb6
+{ [%eval 1.88] d35 6.1M 3.5s } 102... Kd6 103. Na4
+{ [%eval 1.88] d32 14.5M 3.5s } 103... Ke6 104. Nc5+
+{ [%eval 1.88] d34 3.4M 3.5s } 104... Kf6 105. Nd3
+{ [%eval 1.88] d34 8.2M 3.5s } 105... Ke6 106. Nb4
+{ [%eval 1.88] d35 1.5M 3.5s } 106... Kf6 107. Na6
+{ [%eval 1.88] d30 13.7M 3.5s } 107... Ke6 108. Nc7+
+{ [%eval 1.88] d36 14.6M 3.5s } 108... Kd6 109. Nd5
+{ [%eval 1.88] d34 0.0M 3.5s (25,739 nodes at d34 in 3.5 s: the report is of an instant TT-fed iteration; the time went into an unreported one, likely register S2-33, as game 56's ply 91) }
+109... Ke6 110. Nc3 { [%eval 1.79] d26 12.0M 3.5s } 110... Kd6 111. Na2
+{ [%eval 1.88] d31 16.7M 3.5s } 111... Ke6 112. Nc1
+{ [%eval 1.79] d26 12.8M 3.5s } 112... Kf6 113. Ne2
+{ [%eval 1.79] d26 16.0M 3.5s } 113... Ke6 1/2-1/2

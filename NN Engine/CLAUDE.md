@@ -13,7 +13,7 @@ history only), indexes every file with its created / last-updated dates, and say
 | which probe exists (~200 of them) | [`dev_notes/current/DIAGNOSTICS-TOOLKIT.md`](dev_notes/current/DIAGNOSTICS-TOOLKIT.md) |
 | **what a probe can RESOLVE and how it LIES** | [`dev_notes/current/INSTRUMENT-MAP.md`](dev_notes/current/INSTRUMENT-MAP.md) |
 | has this been tried, and was it RESOLVED or just UNREADABLE | memory `KNOWLEDGE-MAP.md` (all 274) — or the `record-check` agent |
-| where the program stands today | memory `eval-v2-rebuild-state` → [`dev_notes/active/SESSION-HANDOFF-2026-10-22.md`](dev_notes/active/SESSION-HANDOFF-2026-10-22.md) |
+| where the program stands today | [`dev_notes/active/SESSION-HANDOFF-2026-11-29.md`](dev_notes/active/SESSION-HANDOFF-2026-11-29.md) → memory `state-2026-11-06-retune-arm-s` (top entries) |
 | the ship record | [`dev_notes/current/OPTIMIZATION_LOG.md`](dev_notes/current/OPTIMIZATION_LOG.md) |
 
 ## Scope

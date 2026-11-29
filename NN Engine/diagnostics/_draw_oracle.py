@@ -28,7 +28,8 @@ Ground truth: the Lichess tablebase HTTP API (authoritative to 7 pieces, no down
 data on disk. Every result is cached to disk, so a re-run costs no network.
 ⚠️ Be a good citizen: modest samples, a small delay, cache everything.
 
-  pyrun diagnostics/_draw_oracle.py [ARM=v1|v2] [N=60] [CASES=a,b] [SEED=] [EDGE=0|1] [SHORT=12] [DELAY=0.25]
+  pyrun diagnostics/_draw_oracle.py [ARM=v1|v2|lone_minor] [N=60] [CASES=a,b] [SEED=] [EDGE=0|1] [SHORT=12] [DELAY=0.25]
+  (ARM=lone_minor: SF11's one-directional generic rule over LM_SIGS -- a false positive is a win for the CAPPED side.)
 
 Exit 0 = no LONG false positive in any case tested. Exit 1 = a rule discards a win beyond the horizon.
 """
@@ -282,6 +283,140 @@ def v2_case(bd):
         if is_white_square(bsq) != is_white_square(promo) and holds:
             return "B_vs_P"
     return None
+
+
+# ---------------------------------------------------------------- ARM=lone_minor (2026-11-29)
+# SF11's generic material rule (material.cpp:198-204): a side with NO pawns and less than a rook of
+# non-pawn material -- a lone minor, or nothing -- gets SCALE_FACTOR_DRAW whenever it is the side ahead.
+# Unlike the draw classes above it is ONE-DIRECTIONAL: it caps only that side, so the other side keeps its
+# whole eval (the pawns can still queen). A false positive is therefore a tablebase WIN FOR THE CAPPED SIDE
+# only; a win for the pawn side is not one. Why now: UI game 57 (11-29), where the engine traded into
+# K+N vs K+P reading +1.88 and threw a won game (EVAL-V2-PARKED-REGISTER, "Lone minor against pawns").
+# v2 already carries this condition as the winnability cap POT_V2_WIN_LONEMINOR (eval_v2.cpp win_scale_adjust:
+# leader with no pawns, no rook or queen, at most one minor; built 10-09, knob 0, never tablebase-checked);
+# lm_capped below mirrors it, so this mode is that cap's correctness check.
+# The lone minor is listed first (WHITE in generation; the tablebase is colour-symmetric).
+LM_SIGS = {
+    "N_v_P":    ([chess.KNIGHT], [chess.PAWN]),
+    "B_v_P":    ([chess.BISHOP], [chess.PAWN]),
+    "N_v_PP":   ([chess.KNIGHT], [chess.PAWN] * 2),
+    "B_v_PP":   ([chess.BISHOP], [chess.PAWN] * 2),
+    "N_v_PPP":  ([chess.KNIGHT], [chess.PAWN] * 3),
+    "B_v_PPP":  ([chess.BISHOP], [chess.PAWN] * 3),
+    "N_v_PPPP": ([chess.KNIGHT], [chess.PAWN] * 4),
+    "B_v_PPPP": ([chess.BISHOP], [chess.PAWN] * 4),
+    "N_v_NP":   ([chess.KNIGHT], [chess.KNIGHT, chess.PAWN]),
+    "N_v_BP":   ([chess.KNIGHT], [chess.BISHOP, chess.PAWN]),
+    "B_v_NP":   ([chess.BISHOP], [chess.KNIGHT, chess.PAWN]),
+    "B_v_BP":   ([chess.BISHOP], [chess.BISHOP, chess.PAWN]),
+    "N_v_NPP":  ([chess.KNIGHT], [chess.KNIGHT] + [chess.PAWN] * 2),
+    "N_v_BPP":  ([chess.KNIGHT], [chess.BISHOP] + [chess.PAWN] * 2),
+    "B_v_NPP":  ([chess.BISHOP], [chess.KNIGHT] + [chess.PAWN] * 2),
+    "B_v_BPP":  ([chess.BISHOP], [chess.BISHOP] + [chess.PAWN] * 2),
+}
+
+
+def lm_capped(bd):
+    """Colours SF11's generic rule would cap: no pawns, no queen or rook, at most one minor."""
+    out = []
+    for c in (chess.WHITE, chess.BLACK):
+        if bd.pieces_mask(chess.PAWN, c) or bd.pieces_mask(chess.QUEEN, c) or bd.pieces_mask(chess.ROOK, c):
+            continue
+        if bin(bd.pieces_mask(chess.KNIGHT, c) | bd.pieces_mask(chess.BISHOP, c)).count("1") <= 1:
+            out.append(c)
+    return out
+
+
+def lone_minor_main(rng, wanted):
+    """One-directional false positives of SF11's lone-minor rule, plus each class's composition.
+
+    Gate (the owner's asymmetric rule): ZERO LONG false positives -- a capped side's tablebase win beyond
+    SHORT plies, or with no DTM (7 pieces), which search could not find under a capped eval.
+    ⚠️ Random placement over-samples loose pieces and runaway pawns ⇒ the class composition is the
+    sampler's, not real games'; the false-positive COUNT and its DTMs are what this answers.
+    """
+    # EVAL_V2=1 adds v2's STATIC read from the capped side's view (pass V2_PRESET=shipped): on the tablebase
+    # DRAWS, how often v2 calls the lone minor a pawn or more ahead -- the misread the rule would remove.
+    # Static only: random placement leaves pieces en prise that a search would resolve, so read it as a
+    # size, not as the engine's verdict.
+    ai = None
+    if os.environ.get("EVAL_V2") == "1":
+        sys.path.insert(0, os.path.dirname(THIS))
+        os.chdir(os.path.dirname(THIS))
+        import ChessAI
+        _seed = chess.Board()
+        ai = ChessAI.ChessAI(None, None, _seed, _seed.turn) if hasattr(ChessAI, "ChessAI") \
+            else ChessAI(None, None, _seed, _seed.turn)
+    PAWN_MP = 1000
+    print("ARM = lone_minor  (SF11 material.cpp:198 generic rule, one-directional)   EDGE = %s   SHORT = %d plies\n"
+          % (EDGE, SHORT))
+    print("  %-10s %5s   %8s %7s %8s %7s   %5s %5s%s" % (
+        "class", "n", "cap wins", "draws", "pawn wins", "cursed", "short", "LONG",
+        "   v2 on draws: mean / >=+1P" if ai else ""))
+    total_long, longs, shorts = 0, [], []
+    all_draw_reads = []
+    for signame, (wp, bp) in LM_SIGS.items():
+        if wanted and signame not in wanted:
+            continue
+        n = capw = draws = otherw = cursed = fs = fl = 0
+        tries = 0
+        draw_reads = []
+        while n < N and tries < N * 80:
+            tries += 1
+            bd = random_position(wp, bp, rng)
+            if bd is None:
+                continue
+            capped = lm_capped(bd)
+            if not capped:
+                continue
+            n += 1
+            cat, dtm = tb_lookup(bd.fen())
+            if cat is None or cat == "bad-fen":
+                n -= 1
+                continue
+            if cat in ("cursed-win", "blessed-loss"):
+                cursed += 1
+                continue
+            if cat == "draw":
+                draws += 1
+                if ai is not None:
+                    v = ai.ev(bd)
+                    draw_reads.append(v if capped[0] == chess.WHITE else -v)
+                continue
+            winner = bd.turn if cat == "win" else (not bd.turn)
+            if winner in capped:
+                capw += 1
+                if dtm is not None and dtm <= SHORT:
+                    fs += 1; shorts.append((signame, dtm, bd.fen()))
+                else:
+                    fl += 1; longs.append((signame, dtm, bd.fen()))
+            else:
+                otherw += 1
+        total_long += fl
+        extra = ""
+        if ai is not None and draw_reads:
+            all_draw_reads += draw_reads
+            extra = "   %+6.2f / %3d%%" % (sum(draw_reads) / len(draw_reads) / PAWN_MP,
+                                          round(100.0 * sum(1 for x in draw_reads if x >= PAWN_MP) / len(draw_reads)))
+        print("  %-10s %5d   %8d %7d %8d %7d   %5d %5d  %s%s" % (
+            signame, n, capw, draws, otherw, cursed, fs, fl, "✅" if not fl else "☠️", extra))
+    save_cache()
+    print("\n(%d new tablebase queries; cache: %s)" % (_net[0], CACHE))
+    if all_draw_reads:
+        print("v2 static on all %d tablebase draws, lone-minor side's view: mean %+.2f pawns; %d%% read >= +1 pawn"
+              % (len(all_draw_reads), sum(all_draw_reads) / len(all_draw_reads) / PAWN_MP,
+                 round(100.0 * sum(1 for x in all_draw_reads if x >= PAWN_MP) / len(all_draw_reads))))
+    if shorts:
+        print("\nSHORT false positives (capped side mates within %d plies; search finds these under a zero):" % SHORT)
+        for s, d, f in shorts[:12]:
+            print("      %-10s dtm=%-3s %s" % (s, d, f))
+    if longs:
+        print("\n☠️ %d LONG false positives -- the capped side wins beyond the horizon (or DTM unknown):" % total_long)
+        for s, d, f in longs[:20]:
+            print("      %-10s dtm=%-4s %s" % (s, d, f))
+        return 1
+    print("\n✅ No LONG false positives in any class tested.")
+    return 0
 
 
 # Corners and their edge-adjacent squares -- where boxed-king forced mates live.
@@ -658,6 +793,8 @@ def main():
     rng = random.Random(SEED)
     wanted = None if CASES == "all" else set(CASES.split(","))
     which = os.environ.get("ARM", "v1")
+    if which == "lone_minor":
+        return lone_minor_main(rng, wanted)
     classifier = v2_case if which == "v2" else v1_case
     print("ARM = %s  (%s)   EDGE = %s   SHORT = %d plies\n" % (
         which, "eval_v2.cpp draw_class -- the NARROWED set" if which == "v2"

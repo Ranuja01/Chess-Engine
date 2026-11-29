@@ -280,6 +280,10 @@ The same instrument as 11-16 below: sts300, the Cython module at gen 7.9 (`V2_PR
 - Gen 7.6-7.8 sat about 120 lower, and B restored it. Both moves are near the instrument's floor (~150 on balanced STS,
   memory `balanced-sts-noise-floor-confirmed-by-games`).
 - The registered "B +0 … +25 over gen 7.8" missed.
+- At depth 10 (the runner's `sts` default, for continuity with 10-20):
+  - Gen 7.9 scores **2113**, against gen 7.5 2164, gen 4 2115 (10-20), SF11 1983 and SF1.1 2104.
+  - Depth 10 charges B for its extra pruning (−19% nodes per depth), which equal nodes does not, so this table is not the
+    yardstick.
 
 ## 📈 2026-11-16 — GEN 7.5 AT EQUAL NODES: PAST SF1.1, SF11 GAP −685 → −263
 Same instrument as the 09-22 correction below: sts300, the Cython module at gen 7.5 (`V2_PRESET=shipped`, rebuilt 11-16 14:00,

@@ -1223,3 +1223,13 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
       Registered in its header: self-play −15 … +20, centre +3; per move nodes −8 … −20%, NPS −12 … +2%, depth 0 … +0.3;
       judges (on a PASS) pooled z > −1, centre +0.5. New hold: weekend daytime 09:00-20:50 (the box schedule: weekends on
       the owner's word) unless `q305.go`; judge legs run one game at a time inside it.
+43. **#306 queued 11-28 22:22 (waits for "QUEUE 305 DONE|ABORTED"): C1 `LMR_PRODUCT_DIV=1024` (the graded table WITH the
+    near-miss rule) vs gen 7.8 on s9pgo, seeds 3061+, the form rule** (`selfplay/_queue_306.sh`, generated from #305).
+    - Plays only if #305 did NOT pass: a B pass makes C1's control (B or gen 7.8) the owner's call, and #306 ends with no games.
+    - Fixed depth (C7, item 29): 257 / 40,447,200 (+12.1% nodes, +17.5% time), game12 8/12 / 2,983,785: the only
+      node-adding form of the four.
+    - Registered in its header: self-play −20 … +15, centre −3 (it pays D1's NPS cost and keeps most re-searches; for it,
+      the best per-depth read); per move NPS −18 … −5%, depth −0.4 … 0 ply; judges (on a PASS) pooled z > −1, centre 0.
+    - A non-pass registers C1 as a finalist with the trigger "a node saver to pair with"
+      (memory `node-increasing-fixes-park-and-pair-later`).
+    - Holds as #305 (weekend daytime 09:00-20:50 unless `q306.go`, which the queue clears at its start).

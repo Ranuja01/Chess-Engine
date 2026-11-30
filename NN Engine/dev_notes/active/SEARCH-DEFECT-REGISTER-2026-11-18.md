@@ -1275,3 +1275,18 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
       vs gen 7.8), C1 −27.3 (finalist, vs gen 7.9).
     - Next on the box: #309, the lone-minor fix (EVAL-V2-PARKED-REGISTER row "Lone minor against pawns"), an owner-approved
       interleave; then the ±1 re-search on B.
+47. **11-30 10:31 — #309 / #310 / #311 in line.** #309 (the lone-minor fix): lone-minor starts +9.6 (95% +3.2 … +16.0), UHO
+    self-play +4.9 (95% −5.8 … +15.6, z +0.90), judges from 09:05. Owner: "ship it on the hygiene bar if the judges pass" ⇒
+    **#310** builds and installs gen 7.10 (shipped preset `POT_V2_CAP_LAST 1, POT_V2_WIN_LONEMINOR -64`; default bench
+    254 / 29,326,268) only on #309's "hygiene bar MET" line. Owner: "excited to keep moving forward" ⇒ **#311 queued: the ±1
+    re-search on B, `SV2_RESEARCH_ADJ=3` (SF17 / SF18's form, both bits) vs production** (gen 7.10, or gen 7.9 if #310 does
+    not ship), both arms on the production binary, fresh seeds 3111+, the form rule (`selfplay/_queue_311.sh`).
+    - Fixed depth on B (s10, item 42): adj 251 / 28,897,658 (−1.5% nodes, 3 fewer WAC solves) · game12 10/12 / 2,249,720
+      (vs 9/12); bit 1 alone 253 / 28,616,950 · 10/12; bit 2 alone 253 / 27,910,689 · 8/12. Gates: these three on g79pgo
+      exactly; adj live on the base binary.
+    - Registered: self-play −20 … +15, centre −3 (it trades WAC solves for nodes at fixed depth; the deeper bit fires on ~70%
+      of full re-searches, spending nodes where the plain re-search was tuned; SF's gains from the pair were single digits;
+      weak prior: nothing at fixed depth predicted B's +36). Per move: nodes −4 … +4%, depth −0.2 … +0.2 ply. Judges (on a
+      PASS) pooled z > −1, centre 0.
+    - Not passing ⇒ adj registered as a Stack D finalist; fallback arms the bits alone (bit 2, the node saver, first) if the
+      read is neutral; the constants (SF's converted by the pawn) wait for the Stack D tuning pass. Then Stage 2.

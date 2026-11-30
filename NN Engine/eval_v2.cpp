@@ -4365,11 +4365,14 @@ static inline int win_scale_adjust(const V2Context &c, const PawnEntry &pe, int 
 	// SF's class rules REPLACE its pawn-count formula, so here each rule is a CAP: when its condition holds,
 	// f = min(f, 64 + knob …). A knob at 0 caps at 64 = no change ⇒ byte-identical; the base knob of each rule enables it.
 	// Leader-relative and board-derived ⇒ antisymmetric under the colour mirror, like every other input here.
+	// The tightest cap is collected in cap_f (no cap = a value above any f); POT_V2_CAP_LAST decides whether it applies here
+	// or after the cells below.
+	int cap_f = 1 << 30;
 	if (Config::POT_V2_WIN_OCBX | Config::POT_V2_WIN_ROOKE | Config::POT_V2_WIN_QNOQ | Config::POT_V2_WIN_LONEMINOR){
 		const uint64_t them = s ? c.white : c.black;
 		const int minors_own = __builtin_popcountll((c.knights | c.bishops) & own);
 		const bool heavy_own = (c.rooks | c.queens) & own;
-		auto cap = [&](int v){ if (v < f) f = v; };
+		auto cap = [&](int v){ if (v < cap_f) cap_f = v; };
 		// Opposite-coloured bishops WITH other pieces (4/4 universal; ours above fires on pure OCB only):
 		// SF15.1 sf = 22 + 3 · count<ALL_PIECES>(strong).
 		if (Config::POT_V2_WIN_OCBX && !ocb && __builtin_popcountll(wb) == 1 && __builtin_popcountll(bb) == 1){
@@ -4400,6 +4403,7 @@ static inline int win_scale_adjust(const V2Context &c, const PawnEntry &pe, int 
 		if (Config::POT_V2_WIN_LONEMINOR && sp == 0 && !heavy_own && minors_own <= 1)
 			cap(64 + Config::POT_V2_WIN_LONEMINOR);
 	}
+	if (!Config::POT_V2_CAP_LAST && cap_f < f) f = cap_f;
 	// ── MATERIAL-CLASS CONFIDENCE CELLS + POT race feed (2026-10-16, POT brief §5b) ─────────────────────────────────────
 	// Unlike the caps above these may RAISE f above 64 (more confident), but only inside their class: the upper clamp becomes
 	// 64 + max(0, cell). The race feed moves f by WIN_RACE per tempo of race margin in the LEADER's favour (clipped ±3).
@@ -4421,6 +4425,8 @@ static inline int win_scale_adjust(const V2Context &c, const PawnEntry &pe, int 
 			if (Config::POT_V2_WIN_RACE * lead > 0 && 64 + Config::POT_V2_WIN_RACE * 3 > fmax) fmax = 64 + Config::POT_V2_WIN_RACE * 3;
 		}
 	}
+	// A class cap is the final word on its class: no confidence cell or race feed may lift f back above it.
+	if (Config::POT_V2_CAP_LAST && cap_f < f) f = cap_f;
 	if (f > fmax) f = fmax;
 	if (f < 0) f = 0;
 	if (f == 64) return 0;

@@ -3297,6 +3297,7 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
         Config::POT_V2_WIN_QNOQ = env_int("POT_V2_WIN_QNOQ", Config::POT_V2_WIN_QNOQ);
         Config::POT_V2_WIN_QNOQ_MINOR = env_int("POT_V2_WIN_QNOQ_MINOR", Config::POT_V2_WIN_QNOQ_MINOR);
         Config::POT_V2_WIN_LONEMINOR = env_int("POT_V2_WIN_LONEMINOR", Config::POT_V2_WIN_LONEMINOR);
+        Config::POT_V2_CAP_LAST = env_int("POT_V2_CAP_LAST", Config::POT_V2_CAP_LAST);
         Config::POT_V2_WIN_PAWNEND = env_int("POT_V2_WIN_PAWNEND", Config::POT_V2_WIN_PAWNEND);
         Config::POT_V2_WIN_ONEMINOR = env_int("POT_V2_WIN_ONEMINOR", Config::POT_V2_WIN_ONEMINOR);
         Config::POT_V2_RACE = env_int("POT_V2_RACE", Config::POT_V2_RACE);
@@ -3656,7 +3657,7 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
                   << " POT_V2_WIN_OCBX=" << Config::POT_V2_WIN_OCBX << " POT_V2_WIN_OCBX_PC=" << Config::POT_V2_WIN_OCBX_PC
                   << " POT_V2_WIN_ROOKE=" << Config::POT_V2_WIN_ROOKE << " POT_V2_WIN_QNOQ=" << Config::POT_V2_WIN_QNOQ
                   << " POT_V2_WIN_QNOQ_MINOR=" << Config::POT_V2_WIN_QNOQ_MINOR
-                  << " POT_V2_WIN_LONEMINOR=" << Config::POT_V2_WIN_LONEMINOR
+                  << " POT_V2_WIN_LONEMINOR=" << Config::POT_V2_WIN_LONEMINOR << " POT_V2_CAP_LAST=" << Config::POT_V2_CAP_LAST
                   << " POT_V2_WIN_PAWNEND=" << Config::POT_V2_WIN_PAWNEND << " POT_V2_WIN_ONEMINOR=" << Config::POT_V2_WIN_ONEMINOR
                   << " POT_V2_RACE=" << Config::POT_V2_RACE << " POT_V2_RACE_W=" << Config::POT_V2_RACE_W_BEST << "/"
                   << Config::POT_V2_RACE_W_SECOND << "/" << Config::POT_V2_RACE_W_PROMO << "/" << Config::POT_V2_RACE_W_BREAK << "/"

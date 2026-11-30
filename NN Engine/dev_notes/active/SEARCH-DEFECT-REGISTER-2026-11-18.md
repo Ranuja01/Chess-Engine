@@ -1290,3 +1290,17 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
       PASS) pooled z > −1, centre 0.
     - Not passing ⇒ adj registered as a Stack D finalist; fallback arms the bits alone (bit 2, the node saver, first) if the
       read is neutral; the constants (SF's converted by the pawn) wait for the Stack D tuning pass. Then Stage 2.
+48. **11-30 ~17:45 — the owner's call on #311's next step (900 of 2,000 games in, adj −20, upper bound about −4).**
+    - The registered rule (item 47) splits the pair into its bits only on a NEUTRAL read; a FAIL goes on to Stage 2
+      (1/1024-ply reductions). I had first told the owner "the bits if #311 does not pass" from memory, then corrected it from
+      the queue's text; the owner asked why, and then: **"follow the registered order, go to stage 2, but maybe keep this in
+      mind as saving nodes could be something helpful in the future even if minor"**.
+    - So, whatever #311's final read: no bits test now; Stage 2 next. A PASS still goes to the judges as registered.
+    - **Bit 2 (`SV2_RESEARCH_ADJ=2`, the shallower re-search) is PARKED as a node saver**, not rejected. Fixed depth on B:
+      −4.8% WAC nodes (253 / 27,910,689), 1 WAC and 1 game12 solve fewer (8/12). Never played alone. Its expected gain if
+      nothing it skips matters is a few Elo, below what 2,000 games resolve (±11).
+      Triggers: (1) a node-adding fix that is parked for a partner (memory `node-increasing-fixes-park-and-pair-later`;
+      C1 #308 and S2-19 are on record) ⇒ try bit 2 as the partner; (2) Stage 2 done ⇒ re-read the ±1 bits on top of it
+      (SF's ±1 acts on its 1/1024 reductions); (3) the Stack D tuning pass ⇒ its margin `SV2_SHALLOW_MARGIN` (45).
+    - Correction recorded: I told the owner the deeper bit "spends extra nodes"; at fixed depth it saves 2.4% (253 /
+      28,616,950). Which bit costs #311's games is not known.

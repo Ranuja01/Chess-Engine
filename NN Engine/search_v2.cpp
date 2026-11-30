@@ -1374,7 +1374,7 @@ namespace sv2
 			if (Config::LMR_RED_CAP > 0)
 				reduced_depth = std::max(reduced_depth, depth_limit - Config::LMR_RED_CAP);
 			// LMR_FRAC 2 (Stage 2, the depth-graded arm): the cap guards the horizon only; a move also loses at least the
-			// depth-graded amount, which passes the cap only where depth remains (about 8 plies and more for a late move).
+			// depth-graded amount, which passes the cap only where depth remains (from about 6 plies left for a late move).
 			if (Config::LMR_FRAC >= 2 && !(Config::LMR_MIN_REM > 0 && (depth_limit - cur_depth - 1) < Config::LMR_MIN_REM))
 			{
 				const int graded = std::max(2, lmr_frac_graded_target(depth_limit, cur_depth, i, current_state, h_frac1024));

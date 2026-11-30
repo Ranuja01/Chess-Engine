@@ -3668,8 +3668,8 @@ namespace Config
     //     1 keeps its fraction, rounded once with the base to the nearest ply.
     // 2 = 1, and a move also loses at least the depth-graded amount: the log product at LMR_FRAC_DIV's scale (1024 = SF11's
     //     table, the size of SF18's base) times the material scale, less the history term as a fraction, never past the
-    //     child's last ply. LMR_RED_CAP then guards only the horizon, where the graded amount is below 2 plies; deeper, a
-    //     late move loses about 3 plies at 8 remaining and 4 at 12. Light endgames keep their table.
+    //     child's last ply. LMR_RED_CAP then guards only the horizon, where the graded amount is below 2 plies; a 10th move
+    //     in the middlegame loses 3 plies from about 6 remaining and 4 at 12. Light endgames keep their table.
     // Result: untested.
     inline int LMR_FRAC = 0;
     inline int LMR_FRAC_ROUND = 0;

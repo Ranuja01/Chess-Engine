@@ -19,17 +19,25 @@ the classes mirror eval_v2.cpp win_scale_adjust: opposite-coloured bishops with 
 one-flank rook ending (leader at most one pawn up, defending king touching one of its pawns) and a pawnless leader with at most
 a lone minor; the leader is the side the mover's score favours. Candidates are the quiet plies within WIN (plies relative to the
 onset, e.g. -10,6 = five moves before to three moves after) that pass CP; PH then applies to the onset ply, not the start.
-EXCLUDE drops starts already in another EPD file (e.g. the transition starts).
+EXCLUDE drops starts already in another EPD file (e.g. the transition starts). CLASSES (2026-11-30) keeps only the listed cap
+classes (comma-separated: ocbx, qnoq, rooke, loneminor), so the onset is that class's own, e.g. CLASSES=loneminor for the
+lone-minor-against-pawns rule. A PGNS entry that is a directory stands for every .pgn in it; one with * ? [ is a glob.
 
   python diagnostics/_make_transition_starts.py PGNS=E:/chess_data/fastchess/rfp450.pgn,... [OUT=E:/chess_data/fastchess/transition.epd]
          [N=500] [PH=64,160] [CP=40,200] [MIN_PLY=20] [SEED=1101] [ID=tr]
-         [NEAR=caps WIN=-10,6 PERSIST=6] [EXCLUDE=E:/chess_data/fastchess/transition.epd]
+         [NEAR=caps WIN=-10,6 PERSIST=6 CLASSES=loneminor] [EXCLUDE=E:/chess_data/fastchess/transition.epd]
 """
-import os, sys, re, random, collections
+import os, sys, re, glob, random, collections
 import chess, chess.pgn
 
 KV = dict(a.split("=", 1) for a in sys.argv[1:] if "=" in a)
-PGNS = KV["PGNS"].split(",")
+PGNS = []
+for p in KV["PGNS"].split(","):
+    if os.path.isdir(p):
+        PGNS += sorted(os.path.join(p, n) for n in os.listdir(p) if n.endswith(".pgn"))
+    else:
+        PGNS += sorted(glob.glob(p)) if any(ch in p for ch in "*?[") else [p]
+ONLY = set(KV["CLASSES"].split(",")) if KV.get("CLASSES") else None
 OUT = KV.get("OUT", "E:/chess_data/fastchess/transition.epd")
 N = int(KV.get("N", "500"))
 PH_LO, PH_HI = (int(x) for x in KV.get("PH", "64,160").split(","))
@@ -87,7 +95,7 @@ def cap_classes(b, cp):
                 out.append("rooke")
         if not sp and not ((b.rooks | b.queens) & own) and chess.popcount((b.knights | b.bishops) & own) <= 1:
             out.append("loneminor")
-    return out
+    return [c for c in out if c in ONLY] if ONLY else out
 
 
 by_opening = collections.defaultdict(list)

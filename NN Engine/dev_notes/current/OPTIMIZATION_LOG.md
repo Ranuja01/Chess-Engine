@@ -4,6 +4,53 @@ Baseline (pre-everything): eval **−56**, **3,144,112** positions, ~**16.7 s**,
 
 > **⚠️ DEPTH-LABEL CONVENTION CHANGED 2026-06-03.** `MAX_DEPTH` is now **literal** — `MAX_DEPTH=10` searches to depth 10. Older commands/notes in this file used the off-by-one convention where the cap was `+1` (the iterative loop used `depth_limit + 1 < MAX_ITERATIVE_DEPTH`), so **a historical `MAX_DEPTH=11` ≡ today's `MAX_DEPTH=10`** ("d10"), `=12`≡`=11`, etc. When re-running any banked command below, subtract one from its `MAX_DEPTH`. New commands use the literal value.
 
+## 🚀 2026-11-30 14:06 — GEN 7.10 SHIPPED (owner: "ship it on the hygiene bar if the judges pass"): a lone minor against pawns is a draw
+**What (eval, a hygiene ship):** two shipped-preset defaults in v2's winnability scaling (`win_scale_adjust`, eval_v2.cpp).
+- `POT_V2_WIN_LONEMINOR -64`: when the side ahead has no pawns, no rook or queen and at most one minor, its winnability factor
+  is 0, the rule SF11 / SF15.1 / Ethereal apply as a replacement (built 10-09, never shipped).
+- `POT_V2_CAP_LAST 1`: the material-class caps act after the confidence cells and the race feed, so the shipped
+  `POT_V2_WIN_ONEMINOR` 16 cell no longer raises a cap again. Before, the class read f = 43 / 64, and the cap alone would
+  have left 16 / 64; the code's own comment says the caps replace.
+
+Both are set before the start-up reads, so `POT_V2_CAP_LAST=0,POT_V2_WIN_LONEMINOR=0` restores gen 7.9 exactly. The
+`[toggles]` dump prints both. Id "AlphaUX (v2 gen 7.10)".
+
+**Why:** UI game 57 (11-29, gen 7.9 BLITZ vs the chess.com Magnus bot). AlphaUX played 90.Nxd8 (SF18: Kg2 +3.90 → 0.00) into
+K+N vs K+P, a tablebase draw it read as +1.88 at every depth. Register row "Lone minor against pawns"
+(EVAL-V2-PARKED-REGISTER).
+
+**Evidence (#309, the arm on `g79lmpgo` vs gen 7.9; every registered prediction held):**
+- Tablebase check (11-29): 4,100 positions over 16 classes; the lone-minor side wins 1 (a mate in 7, still found under the
+  cap), long wins 0.
+- Static: game 57's K+N vs K+P from 97.Ng3+ reads +1.50 … +1.92 → **0.00**. Mirror test: 0 violations on the N=800 corpus
+  and on the class's 4,099 tablebase positions.
+- Search, game 57 (fresh hash): **90.Kg2 at 3.5 / 10 / 30 s (+0.93)** where gen 7.9 plays Nxd8; 66 / 70 / 77 unchanged (as
+  registered).
+- Lone-minor starts (434, both colours, 10+0.1): **868 g +9.6 (95% +3.2 … +16.0)**, registered −5 … +30, centre +10.
+- Self-play 10+0.1 UHO: **2,000 g +614 −586 =800, +4.9 (95% −5.8 … +15.6), z +0.90**, registered −8 … +6, centre 0.
+  Not harmful, not +2σ.
+- **SF18 + SF1.1 at equal nodes**, 6 seed pairs × 250 g: **−0.30 pp ± 3.08, z −0.19**. SF18 68.1% vs 68.3% (−0.20 pp,
+  z −0.10); SF1.1 49.7% vs 50.1% (−0.40 pp, z −0.18). The crash guard caught 1 SF1.1 crash.
+- Bar: the hygiene bar (memory `hygiene-fixes-ship-on-not-harmful`): self-play z > −1 and pooled outside z > −1, both met.
+
+**Install (#310):**
+- PGO `chess_engine_uci_g710pgo` (profile `/mnt/e/chess_data/pgo_g710`).
+- Gates: default 254 / 29,326,268 == `g79lmpgo` + the knobs == `SCRATCH_REUSE=2` == `EVAL_MAT_CACHE=2` == explicit
+  `EvalArm 1`; knobs off == g79pgo 254 / 29,326,311; v1 250 / 35,310,775; game12 d10 9/12 2,255,909 in all three; live at
+  default: game 57 move 90 → Kg2, the final K+N vs K+P at d12 → 0.
+- `build_uci/chess_engine_uci` == `g710pgo`, **backup `g79pgo`**.
+- Cython rebuilt (pre-7.10 .so → `/mnt/e/chess_data/so_backup_g710/`): shipped 254 / 29,326,268 / 3.735, knobs off
+  254 / 29,326,311 / 3.735, v1 250 / 35,310,778 / 3.784. Mirror test at the shipped preset 0 / 800 and 0 / 4,099.
+- **Pinned bench ×11 on core 5:** g710 / g79 time 1.019 (g710 faster in 3 of 11), nps 0.981, at 43 fewer nodes. Real-play
+  nps +1.2% (#309 self-play). Read as unchanged within PGO layout noise (BASELINE_PERF).
+
+**Still open:** 90.Kg2 reads +0.93 where SF18 reads +3.90. The flat minor-ending read (game 57's defect (b)) stays with the
+eval arc. Owner 11-30: if more UI games turn on a minor-ending misread, open a focused investigation earlier (register row
+"Minor-ending over-confidence").
+
+**Next:** #311, the Stack D ±1 re-search on form B (`SV2_RESEARCH_ADJ=3`) vs gen 7.10, registered −20 … +15, centre −3
+(SEARCH-DEFECT-REGISTER item 47).
+
 ## 🚀 2026-11-29 11:30 — GEN 7.9 SHIPPED (owner: "nice! We can keep going"): S5 Stack D form B, the reduction carries the guard
 **What (search, a FORM ship):** two shipped-preset defaults.
 - `LMR_RED_CAP 2`: no reduced scout loses more than 2 plies. Today's table is saturated (most reduced scouts started at

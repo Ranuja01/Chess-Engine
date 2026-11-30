@@ -14,7 +14,23 @@ Every new production build gets a row in the ledger below, before or at install:
    107.7, SF18 WDL 384.2; OPTIMIZATION_LOG 10-30). Gen 6.5 and the gen 6.6 candidate are search-only. **Owner 11-04: re-run
    it after the full retune steps** (the final retune at the end of the transition arc).
 
-## ⭐⭐⭐⭐⭐ CURRENT ENGINE: v2 gen 7.9 + PGO (2026-11-29 11:30, owner), `chess_engine_uci_g79pgo` (before it: gen 7.8 `g78pgo` 11-26; gen 7.7 `g77pgo` 11-19; gen 7.6 `g76pgo` 11-17; gen 7.5 `g75pgo` 11-16; gen 7.4 `g74pgo` 11-15; gen 7.3 builds: search v2 interior `g73spgo` 11-14, MOVEGEN_FAST `g73fpgo` 11-13, first build `g73pgo`)
+## ⭐⭐⭐⭐⭐ CURRENT ENGINE: v2 gen 7.10 + PGO (2026-11-30 14:06, owner), `chess_engine_uci_g710pgo` (before it: gen 7.9 `g79pgo` 11-29; gen 7.8 `g78pgo` 11-26; gen 7.7 `g77pgo` 11-19; gen 7.6 `g76pgo` 11-17; gen 7.5 `g75pgo` 11-16; gen 7.4 `g74pgo` 11-15; gen 7.3 builds: search v2 interior `g73spgo` 11-14, MOVEGEN_FAST `g73fpgo` 11-13, first build `g73pgo`)
+- 11-30: gen 7.10 = the lone-minor fix in the shipped preset: `POT_V2_CAP_LAST 1`, `POT_V2_WIN_LONEMINOR -64` (a side ahead
+  with no pawns, no rook or queen and at most one minor scales to a draw; the caps act after the confidence cells). An eval
+  change confined to that class.
+  - Bench **254 / 29,326,268 / EBF 3.735** (−43 nodes). Both knobs at 0 = gen 7.9, 254 / 29,326,311 / 3.735. v1 250 /
+    35,310,775 (UCI) / 35,310,778 (Cython). game12 d10 9/12, 2,255,909 (unchanged).
+  - Pinned bench ×11 on core 5, g710 / g79 alternating (#310, 13:56-14:06):
+    - Medians: g710 26,237 ms / 1,117,721 nps · g79 25,757 / 1,138,535.
+    - Within-round g710 / g79: time **1.019** (g710 faster in 3 of 11), nps **0.981**, at 43 fewer bench nodes. The session
+      drifted (round times 28.3 s → 25.3 s) and real play disagrees on the sign (below), so speed is read as unchanged
+      within a PGO rebuild's layout noise (gen 7.8 read 1.013 the same way); not ablated.
+  - Real play (#309, UHO 10+0.1 self-play, the arm on `g79lmpgo` vs gen 7.9): nps **1,528,751 vs 1,510,901 (+1.2%)**, depth
+    12.0 vs 12.2, nodes/move 340,045 vs 336,893, time/move 0.222 vs 0.223 s. Lone-minor starts (#309): nps 3.90M vs 3.06M,
+    depth 15.5 vs 18.5 (different positions once a game diverges; information only).
+  - Static ladder: not re-run (an eval change, but confined to one endgame class; the ladder's corpora hardly contain it).
+  - Profile `/mnt/e/chess_data/pgo_g710`. Backup `g79pgo`; old .so in `/mnt/e/chess_data/so_backup_g710/`. Queue #310.
+    OPTIMIZATION_LOG 11-30 14:06.
 - 11-29: gen 7.9 = S5 Stack D form B in the shipped preset: `LMR_RED_CAP 2`, `VERIFY_MARGIN 0` (no reduced scout loses more
   than 2 plies; no near-miss re-search).
   - Bench **254 / 29,326,311 / EBF 3.735** (−18.7% nodes, +5 WAC). B off (`LMR_RED_CAP=0,VERIFY_MARGIN=16000`) = gen 7.8,

@@ -108,5 +108,9 @@ the eval side moved to "fit offline, SPSA a few scalars, games gate".
    unpruned. Which label ("raised alpha", "changed the node's result", "changed the root move") tracks Elo best?
 6. **Depth and warm state:** label at play depth; history-dependent terms need warm tables (game order).
 7. **Criticality:** whether the fit weights critical positions more, and how "critical" is defined for search.
+9. **Owner 11-30 (design requirements):** the budget per tune sets how OFTEN tuning can run; and a tune must survive the
+   box's routine pauses (gaming holds, the evening block, reboots): **saved gradually, resumable, never dependent on
+   finishing in one go** (checkpoint the parameter vector and the iteration state after every iteration; any partial run
+   is still usable). Part 3 is designed after #312's results.
 8. **What stays ours:** the owner's mechanisms (phase scale, the pre-search, POT signals) enter the fit as features, so
    the tuning prices them instead of replacing them.

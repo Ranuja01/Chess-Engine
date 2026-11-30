@@ -27,6 +27,8 @@ both. Id "AlphaUX (v2 gen 7.9)". The root's own near-miss rule (`ROOT_LMR_VERIFY
   nodes −8 … −20%, nps −12 … +2%, depth 0 … +0.3 all held; outside pooled z > −1 (centre +0.5) held far above.
 - The other Stack D forms: D1 (`LMR_PRODUCT_DIV=1024,VERIFY_MARGIN=0`, #303) +2.6, NEUTRAL, a finalist. Why B beats D1 by
   ~33 is not measured; only games on the separate parts (the cap alone, the rule off alone) can say.
+- 11-30, C1 (`LMR_PRODUCT_DIV=1024` with the near-miss rule) vs gen 7.9 (#308): 2,000 g **−27.3 (95% −39.5 … −15.2)**, +6.7%
+  nodes and −0.7 ply per move ⇒ not shipped, a registered finalist (SEARCH-DEFECT-REGISTER item 46).
 
 **Install (#307):**
 - PGO `chess_engine_uci_g79pgo` (profile `/mnt/e/chess_data/pgo_g79`).

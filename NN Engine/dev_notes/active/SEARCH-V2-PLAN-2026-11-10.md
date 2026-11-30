@@ -42,9 +42,9 @@ retuned at the new depth (memory `retune-depth-follows-play-depth`).
 **Update 2026-11-29 (the gen 7.9 ship).** Phase H is closed: its bug list is done (SEARCH-DEFECT-REGISTER-2026-11-18.md),
 and its absolute read (#304) put gen 7.8 at ≈ 2755 CCRL 40/15 at 60+0.6 (REFERENCE-BENCH-LADDER 11-29). S5 Stack D opened
 with the C7 reduction FORMS (register items 29, 40, 42-45): D1 (`LMR_PRODUCT_DIV=1024,VERIFY_MARGIN=0`) +2.6, neutral, a
-finalist; B +35.9 ⇒ gen 7.9. Next: C1 (`LMR_PRODUCT_DIV=1024` with the near-miss rule) vs gen 7.9 (#308, waiting for the
-owner's UI games), then the ±1 re-search (`SV2_RESEARCH_ADJ`, built in s10) on the winner, then Stage 2 (1/1024-ply
-reductions). Bench EBF 3.735 (gen 7.8 3.795); game depth at 10+0.1 11.9 (gen 7.8 11.7): the first ship that buys depth by
+finalist; B +35.9 ⇒ gen 7.9; C1 (`LMR_PRODUCT_DIV=1024` with the near-miss rule) vs gen 7.9 −27.3 (#308, 11-30; +6.7% nodes,
+−0.7 ply per move), a finalist (register item 46). Next: the ±1 re-search (`SV2_RESEARCH_ADJ`, built in s10) on B, then Stage 2
+(1/1024-ply reductions). Bench EBF 3.735 (gen 7.8 3.795); game depth at 10+0.1 11.9 (gen 7.8 11.7): the first ship that buys depth by
 pruning shape rather than correctness.
 
 **What did not ship:** the pre-search-free root (A4 −16.7; H2 = A4 + a ply-1 cut node −6.3, level), root LMR in five forms

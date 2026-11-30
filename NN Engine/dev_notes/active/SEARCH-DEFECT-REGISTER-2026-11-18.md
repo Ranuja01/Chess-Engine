@@ -1256,3 +1256,22 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
       before its start on the owner's word**: the owner moves to a fresh chat at this clean point, does checks and UI games
       there, and that chat relaunches #308 afterwards (`bash selfplay/_launch_detached.sh selfplay/_queue_308.sh
       /mnt/e/chess_data/q308.log`).
+46. **#308 DONE 11-30 01:24 (11-29 15:54 →; play 5.67 h, held 3.80 h for the owner's gaming): C1 vs gen 7.9 FAILED ⇒ C1 is
+    a REGISTERED Stack D FINALIST; B stays the incumbent; the ±1 re-search (`SV2_RESEARCH_ADJ`) builds on B next.**
+    C1 = `LMR_RED_CAP=0,VERIFY_MARGIN=16000,LMR_PRODUCT_DIV=1024` (SF11's graded table with the near-miss rule) on g79pgo.
+    - Self-play 10+0.1 UHO, fresh seeds 3081-3087: **2,000 g +538 −695 =767, 46.1%, −27.3 (95% −39.5 … −15.2), z −4.41**,
+      pentanomial [119, 275, 334, 188, 84]; 0 forfeits, 0 warnings. Chunks (300 g): 44.7 / 44.0 / 49.0 / 45.0 / 46.2, then
+      44.25 (200 g, cut by the gaming hold) and 48.8 (296 g, to 2,000): all seven below 50%.
+    - Per move: nodes 329,234 vs 308,478 (+6.7%), nps 1,444k vs 1,366k (+5.7%), depth 11.1 vs 11.8 (−0.7 ply), time 0.228 vs
+      0.226 s.
+    - Registered: self-play −60 … −5, centre −30 — HELD (−27.3, near the centre); depth −0.6 … −0.2 MISSED LOW (−0.7); NPS
+      −8 … +8% held.
+    - Outside judges, information only (the form rule needs a self-play pass; played on the free box during the gaming hold,
+      one game at a time): SF18 seed 308111 c1 67.6% vs ctl 67.4% (+0.20 pp ± 7.20, z +0.05); SF1.1 seed 308211 c1 only
+      (94-105-51, 47.8%), no paired control.
+    - Reading (not measured): C1 pays the near-miss rule's re-searches again (+6.7% nodes per move) and loses 0.7 ply at equal
+      time; at equal nodes against SF18 it is level with B. Its trigger: a node saver to pair with (memory
+      `node-increasing-fixes-park-and-pair-later`). Of the Stack D forms on record: B +35.9 (shipped), D1 +2.6 (finalist,
+      vs gen 7.8), C1 −27.3 (finalist, vs gen 7.9).
+    - Next on the box: #309, the lone-minor fix (EVAL-V2-PARKED-REGISTER row "Lone minor against pawns"), an owner-approved
+      interleave; then the ±1 re-search on B.

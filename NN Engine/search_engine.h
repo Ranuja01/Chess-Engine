@@ -978,6 +978,7 @@ namespace Config
     // POT_V2_CAP_LAST = 1: apply the material-class caps AFTER the confidence cells and the race feed below, so a cap is the
     // final word on its class. At 0 the caps act first and a cell can raise f again (a lone minor capped to a draw still gets
     // the ONEMINOR cell on top). 0 = byte-identical. Evidence: EVAL-V2-PARKED-REGISTER.md, "Lone minor against pawns".
+    // V2_PRESET=shipped sets it to 1 with POT_V2_WIN_LONEMINOR -64 (gen 7.10).
     inline int POT_V2_CAP_LAST = 0;
     // ── POT race + material-class confidence (2026-10-16, POT brief §5b) — all 0 = absent = byte-identical ─────────────────
     // Class CELLS on the winnability scale that may RAISE confidence (f above 64; the upper clamp becomes 64 + cell in that class

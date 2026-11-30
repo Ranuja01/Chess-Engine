@@ -2968,6 +2968,16 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
                     // reads, so LMR_RED_CAP=0,VERIFY_MARGIN=16000 restores gen 7.8 exactly (249 / 36,084,605).
                     Config::LMR_RED_CAP = 2;
                     Config::VERIFY_MARGIN = 0;
+                    // ── GEN 7.10: a lone minor against pawns is a draw. When the side ahead has no pawns, no rook or queen and
+                    // at most one minor, its winnability factor is 0 (the rule SF11 and Ethereal apply as a replacement), and the
+                    // cap acts after the confidence cells, so the ONEMINOR cell no longer raises it again (it had left 43 / 64 of
+                    // the eval standing). Tablebase check: 4,100 positions of the class, one real win (a mate in 7, still found
+                    // under the cap). vs gen 7.9: 868 games from lone-minor starts +9.6 (95% +3.2 … +16.0); UHO self-play +4.9
+                    // (95% -5.8 … +15.6) over 2,000 games; the outside judges not harmful; shipped on the hygiene bar
+                    // (OPTIMIZATION_LOG, #309). Set before the start-up reads, so POT_V2_CAP_LAST=0,POT_V2_WIN_LONEMINOR=0
+                    // restores gen 7.9 exactly (254 / 29,326,311).
+                    Config::POT_V2_CAP_LAST = 1;
+                    Config::POT_V2_WIN_LONEMINOR = -64;
                 }
                 // ── V2_PRESET=candidate (2026-10-18, owner's "LAZY SHIP"): the DEVELOPMENT BASE = the official ship + items that
                 // are NOT HARMFUL and positive where they fire but not yet proven alone (narrow-item pool). New items are tested on

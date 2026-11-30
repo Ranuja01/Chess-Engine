@@ -3646,7 +3646,7 @@ namespace Config
     // adjustment (history, improving, capture chain). 0 = no cap (today). At LMR_PRODUCT_DIV 64 the table is saturated (at
     // least 85% of reduced scouts start at remaining depth <= 1, register item 29) and the near-miss rule re-searches about
     // 82% of them 2 plies short, so LMR_RED_CAP=2 with VERIFY_MARGIN=0 is today's search without the depth-1 probes.
-    // Result: untested.
+    // Result: SHIPPED at 2 with VERIFY_MARGIN 0 as gen 7.9 (form B, +35.9 over 2,000 games; OPTIMIZATION_LOG 11-29).
     inline int LMR_RED_CAP = 0;
     // SV2_RESEARCH_ADJ (S5 Stack D, the SF17 / SF18 form): the full-depth re-search of a reduced scout that beat the node's
     // bound runs one ply deeper when the scout beat the node's best score so far by more than SV2_DEEPER_MARGIN +
@@ -3659,6 +3659,21 @@ namespace Config
     inline int SV2_DEEPER_MARGIN = 240;
     inline int SV2_DEEPER_PER_PLY = 10;
     inline int SV2_SHALLOW_MARGIN = 45;
+    // LMR_FRAC (S5 Stack D, Stage 2; design dev_notes/active/STACK-D-STAGE2-DESIGN-2026-11-30.md): the reduced scout's depth
+    // from one sum in 1/1024 ply, rounded once, the way SF18 / SF19 / Reckless build theirs, instead of whole plies rounded
+    // at every step. 0 = today.
+    // 1 = today's amount through the sum: the base reduction as today (at LMR_PRODUCT_DIV 64 it is a whole number of plies
+    //     wherever it is not 0) and the history term in 1/1024 ply, its extra reduce-more under today's trigger.
+    //     LMR_FRAC_ROUND 0 keeps the history term in whole plies, so it reproduces LMR_FRAC 0 exactly (the code's gate);
+    //     1 keeps its fraction, rounded once with the base to the nearest ply.
+    // 2 = 1, and a move also loses at least the depth-graded amount: the log product at LMR_FRAC_DIV's scale (1024 = SF11's
+    //     table, the size of SF18's base) times the material scale, less the history term as a fraction, never past the
+    //     child's last ply. LMR_RED_CAP then guards only the horizon, where the graded amount is below 2 plies; deeper, a
+    //     late move loses about 3 plies at 8 remaining and 4 at 12. Light endgames keep their table.
+    // Result: untested.
+    inline int LMR_FRAC = 0;
+    inline int LMR_FRAC_ROUND = 0;
+    inline int LMR_FRAC_DIV = 1024;
 
     // Honest bound flags at the root / preliminary-ordering TT stores. Those four stores
     // (alpha_beta and reorder_legal_moves) hardcode TTFlag::EXACT, which is only correct under

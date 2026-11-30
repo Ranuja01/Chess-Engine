@@ -546,6 +546,8 @@ int FUTILITY_MARGINS_EFF[4] = {200, 450, 650, 950};
 // log(remaining) x log(move number). Built once at init because both logs are position-independent;
 // only read when Config::LMR_SHAPE == 1, so mode 0 stays byte-identical.
 int LMR_PRODUCT_RED[64][64] = {};
+// The same log product in 1/1024 ply at LMR_FRAC_DIV's scale (LMR_FRAC 2's depth-graded reduction), built at start-up.
+int LMR_FRAC_RED[64][64] = {};
 
 // The active preset's DEPTH_REDUCTION entry for a depth. The table has 64 entries; past its end the reduction continues
 // its last step (reduced depth = depth - (63 - table[63])), so an index of 64 or more can never read past the array.
@@ -1930,8 +1932,10 @@ inline int eval_by_mode(int mode, std::vector<BoardState> &state_history, uint64
     return get_board_evaluation(state_history, zobrist, num_iterations);
 }
 
-inline int history_lmr_delta(const Move &move, const Move &previousMove, const BoardState &cs, int ply)
+inline int history_lmr_delta(const Move &move, const Move &previousMove, const BoardState &cs, int ply, int *frac1024 = nullptr)
 {
+    // frac1024 (LMR_FRAC): when given, the statScore path also writes the same delta in 1/1024 ply, unrounded; the tiered
+    // path leaves it untouched (its delta is whole plies by construction).
     // Continuous statScore channel: a graded, two-sided generalization of the tiered logic below. Sum the
     // history tables into one statScore and map it smoothly to a signed reduction delta (positive =
     // reduce-less, negative = reduce-more). Env-gated; off = the tiered path runs unchanged (byte-identical).
@@ -1955,10 +1959,18 @@ inline int history_lmr_delta(const Move &move, const Move &previousMove, const B
         int delta = (int)((statScore - Config::STATSCORE_OFFSET) / Config::STATSCORE_DIVISOR);
         // Structural overlay (independent knob): a killer at this ply or the counter to the previous move
         // gets extra reduce-less on top of the continuous delta. 0 = pure-continuous.
-        if (Config::STATSCORE_KILLER_BONUS > 0 &&
-            (killerMoves[ply][0] == move || killerMoves[ply][1] == move ||
-             counterMoves[previousMove.from_square][previousMove.to_square] == move))
+        const bool structural = Config::STATSCORE_KILLER_BONUS > 0 &&
+                                (killerMoves[ply][0] == move || killerMoves[ply][1] == move ||
+                                 counterMoves[previousMove.from_square][previousMove.to_square] == move);
+        if (structural)
             delta += Config::STATSCORE_KILLER_BONUS;
+        if (frac1024 != nullptr)
+        {
+            long f = (statScore - Config::STATSCORE_OFFSET) * 1024 / Config::STATSCORE_DIVISOR;
+            if (structural)
+                f += 1024L * Config::STATSCORE_KILLER_BONUS;
+            *frac1024 = static_cast<int>(std::clamp(f, -1024L * Config::STATSCORE_CLAMP, 1024L * Config::STATSCORE_CLAMP));
+        }
         return std::clamp(delta, -Config::STATSCORE_CLAMP, Config::STATSCORE_CLAMP);
     }
 
@@ -3480,6 +3492,19 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
         Config::ASP_MATE_FULL = env_int("ASP_MATE_FULL", Config::ASP_MATE_FULL);
         Config::UNDERPROMO_QUIET = env_int("UNDERPROMO_QUIET", Config::UNDERPROMO_QUIET);
         Config::LMR_RED_CAP = env_int("LMR_RED_CAP", Config::LMR_RED_CAP);
+        Config::LMR_FRAC = env_int("LMR_FRAC", Config::LMR_FRAC);
+        Config::LMR_FRAC_ROUND = env_int("LMR_FRAC_ROUND", Config::LMR_FRAC_ROUND);
+        Config::LMR_FRAC_DIV = env_int("LMR_FRAC_DIV", Config::LMR_FRAC_DIV);
+        {
+            // reductions[i] = (K/100) * ln(i), as for LMR_PRODUCT_RED; here the product is kept in 1/1024 ply.
+            double reductions[64];
+            for (int i = 0; i < 64; ++i)
+                reductions[i] = (i < 2) ? 0.0 : (Config::LMR_PRODUCT_K / 100.0) * std::log((double)i);
+            const int div = std::max(1, Config::LMR_FRAC_DIV);
+            for (int d = 0; d < 64; ++d)
+                for (int m = 0; m < 64; ++m)
+                    LMR_FRAC_RED[d][m] = (int)(reductions[d] * reductions[m] * 1024.0 / div);
+        }
         Config::SV2_RESEARCH_ADJ = env_int("SV2_RESEARCH_ADJ", Config::SV2_RESEARCH_ADJ);
         Config::SV2_DEEPER_MARGIN = env_int("SV2_DEEPER_MARGIN", Config::SV2_DEEPER_MARGIN);
         Config::SV2_DEEPER_PER_PLY = env_int("SV2_DEEPER_PER_PLY", Config::SV2_DEEPER_PER_PLY);
@@ -4166,6 +4191,8 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
                   << " TM_ITER_CAP=" << Config::TM_ITER_CAP << " TM_ITER_FLOOR=" << Config::TM_ITER_FLOOR
                   << " HYG2_FIX=" << Config::HYG2_FIX << " ASP_MATE_FULL=" << Config::ASP_MATE_FULL
                   << " UNDERPROMO_QUIET=" << Config::UNDERPROMO_QUIET << " LMR_RED_CAP=" << Config::LMR_RED_CAP
+                  << " LMR_FRAC=" << Config::LMR_FRAC << " LMR_FRAC_ROUND=" << Config::LMR_FRAC_ROUND
+                  << " LMR_FRAC_DIV=" << Config::LMR_FRAC_DIV
                   << " SV2_RESEARCH_ADJ=" << Config::SV2_RESEARCH_ADJ << " SV2_DEEPER_MARGIN=" << Config::SV2_DEEPER_MARGIN
                   << " SV2_DEEPER_PER_PLY=" << Config::SV2_DEEPER_PER_PLY << " SV2_SHALLOW_MARGIN=" << Config::SV2_SHALLOW_MARGIN
                   << " VERIFY_RESEARCH_REDUCTION=" << Config::VERIFY_RESEARCH_REDUCTION
@@ -10716,6 +10743,30 @@ inline bool isUnsafeForNullMovePruning(BoardState current_state)
     return false;
 }
 
+/*
+ * The material scale of the LMR product schedule: 1.5 with most material on the board, rising to 2.25 near the endgame,
+ * 2.0 neutral (the product is multiplied by 2.0 / scale). Light endgames (phase_score >= 117: pawn endings, minor endings,
+ * a single rook) return 0, meaning "keep the old depth table", unless FIX_LMR_EG gives them a scale.
+ */
+inline double lmr_phase_scale(const BoardState &cs)
+{
+    int phase = 0;
+    phase += 4 * __builtin_popcountll(cs.queens);
+    phase += 2 * __builtin_popcountll(cs.rooks);
+    phase += 1 * __builtin_popcountll(cs.bishops | cs.knights);
+
+    const int phase_score = 128 * (MAX_PHASE - phase) / MAX_PHASE;
+    if (phase_score <= 24)
+        return 1.5;
+    if (phase_score <= 64)
+        return 1.75;
+    if (phase_score <= 96)
+        return 2.0;
+    if (phase_score < 117)
+        return 2.25;
+    return Config::FIX_LMR_EG ? Config::FIX_LMR_EG / 100.0 : 0.0;
+}
+
 inline int reduced_search_depth(int depth_limit, int cur_depth, bool is_in_relavent_pin, int move_number, BoardState current_state)
 {
 
@@ -10739,36 +10790,9 @@ inline int reduced_search_depth(int depth_limit, int cur_depth, bool is_in_relav
         base = depth_limit - red;
     }
 
-    int phase = 0;
-    phase += 4 * __builtin_popcountll(current_state.queens);
-    phase += 2 * __builtin_popcountll(current_state.rooks);
-    phase += 1 * __builtin_popcountll(current_state.bishops | current_state.knights);
-
-    int phase_score = 128 * (MAX_PHASE - phase) / MAX_PHASE; // 0 to
-    double scale = 0;
-
-    if (phase_score <= 24)
-    {
-        scale = 1.5;
-    }
-    else if (phase_score <= 64)
-    {
-        scale = 1.75;
-    }
-    else if (phase_score <= 96)
-    {
-        scale = 2.0;
-    }
-    else if (phase_score < 117)
-    {
-        scale = 2.25;
-    }
-    else
-    {
-        if (!Config::FIX_LMR_EG)
-            return base;
-        scale = Config::FIX_LMR_EG / 100.0;
-    }
+    const double scale = lmr_phase_scale(current_state);
+    if (scale == 0.0)
+        return base;   // a light endgame keeps the old depth table
     if (Config::LMR_SHAPE == 1)
     {
         // Classical Stockfish schedule: reduction = log(remaining) x log(move number), keyed on the node's
@@ -10802,6 +10826,27 @@ inline int reduced_search_depth(int depth_limit, int cur_depth, bool is_in_relav
     }
 
     return std::max(r, 2); // Ensure at least 4 ply is searched
+}
+
+/*
+ * LMR_FRAC 2 (S5 Stack D, Stage 2): the depth-graded target depth of a reduced move. The log product at LMR_FRAC_DIV's
+ * scale in 1/1024 ply (LMR_FRAC_RED), times the material scale, less the history term h1024 (1/1024 ply, positive =
+ * reduce less), clamped so the child keeps at least one ply, then rounded once to the nearest ply. Where
+ * reduced_search_depth applies no product (shallow nodes, light endgames, LMR_SHAPE 0) it returns depth_limit: no
+ * graded reduction.
+ */
+inline int lmr_frac_graded_target(int depth_limit, int cur_depth, int move_number, const BoardState &cs, int h1024)
+{
+    const int rem = std::clamp(depth_limit - cur_depth, 0, 63);
+    if (depth_limit < 4 || rem < 3 || Config::LMR_SHAPE != 1)
+        return depth_limit;
+    const double scale = lmr_phase_scale(cs);
+    if (scale == 0.0)
+        return depth_limit;
+    const int adjusted_move = std::max(move_number - 2, 1);
+    long g = static_cast<long>(LMR_FRAC_RED[rem][std::min(adjusted_move, 63)] * 2.0 / scale) - h1024;
+    g = std::clamp(g, 0L, 1024L * (rem - 2));
+    return depth_limit - static_cast<int>((g + 512) >> 10);
 }
 
 inline void updatePV(Move move, int cur_depth)

@@ -37,6 +37,7 @@ namespace sv2
 	static bool g_static_cut = false;     // the last child returned through reverse futility (SV2_STATIC_CUT_STORE)
 	static int g_sv2_node_best = 0;       // the node's best score so far, handed to score_move (SV2_RESEARCH_ADJ reads it)
 	static long g_resadj[3];              // SV2_RESEARCH_ADJ: re-searches made one ply deeper, one shallower, skipped (shallower ≤ scout)
+	static long g_lmr_frac_deeper[2];     // LMR_FRAC 2: reduced moves the depth-graded amount reduced past today's, by node type
 	static inline int hist_bucket(int v) { return std::min(std::max(v, 0), 7); }
 
 	// Near-miss (VERIFY) rescue profile (ENABLE_LMR_COUNTERS; counting only). Every near-miss re-search of a reduced scout is
@@ -144,6 +145,7 @@ namespace sv2
 		std::cerr << " threat=" << g_rescue.threat[0] << ":" << g_rescue.threat[1] << " escape=" << g_rescue.escape[0] << ":" << g_rescue.escape[1]
 		          << " pv=" << g_rescue.pv[0] << ":" << g_rescue.pv[1] << std::endl;
 		std::cerr << "[sv2_resadj] deeper=" << g_resadj[0] << " shallower=" << g_resadj[1] << " skipped=" << g_resadj[2] << std::endl;
+		std::cerr << "[sv2_lmr_frac] graded_past_today_opp/root=" << g_lmr_frac_deeper[0] << "/" << g_lmr_frac_deeper[1] << std::endl;
 	}
 
 	// Mate scores keep today's form: MATE - plies from the game start, so a shorter mate scores higher.
@@ -1316,14 +1318,33 @@ namespace sv2
 				}
 			}
 			int reduced_depth = reduced_search_depth(depth_limit, cur_depth, is_in_relavent_pin, i, current_state);
+			int h_frac1024 = 0;   // LMR_FRAC: the history term in 1/1024 ply (positive = reduce less), after its extra and the pin rule
 			if (Config::ENABLE_HISTORY_LMR)
 			{
-				int hist_delta = history_lmr_delta(move, previous_move, current_state, cur_depth);
-				if (hist_delta < 0 && Config::HISTORY_LMR_SCALE > 0)
-					hist_delta -= std::min((depth_limit - cur_depth) / Config::HISTORY_LMR_SCALE, Config::HISTORY_LMR_SCALE_CAP);
+				constexpr int NO_FRAC = -(1 << 30);   // outside the clamped range: the tiered path wrote no fraction
+				int hist_frac = NO_FRAC;
+				int hist_delta = history_lmr_delta(move, previous_move, current_state, cur_depth, Config::LMR_FRAC ? &hist_frac : nullptr);
+				const int extra = (hist_delta < 0 && Config::HISTORY_LMR_SCALE > 0)
+				                      ? std::min((depth_limit - cur_depth) / Config::HISTORY_LMR_SCALE, Config::HISTORY_LMR_SCALE_CAP)
+				                      : 0;
+				hist_delta -= extra;
 				if (hist_delta < 0 && is_in_relavent_pin)
 					hist_delta = 0;   // only reduce-less may touch a pin defender
-				reduced_depth = std::clamp(reduced_depth + hist_delta, 2, depth_limit);
+				if (Config::LMR_FRAC)
+				{
+					// Stage 2: the history term as a fraction of a ply, its extra under today's trigger, summed with the base in
+					// 1/1024 ply and rounded once to the nearest ply. LMR_FRAC_ROUND 0 sums today's whole-ply delta instead, which
+					// reproduces LMR_FRAC 0 exactly.
+					h_frac1024 = (hist_frac == NO_FRAC) ? 1024 * hist_delta : hist_frac - 1024 * extra;
+					if (h_frac1024 < 0 && is_in_relavent_pin)
+						h_frac1024 = 0;
+					const int h1024 = Config::LMR_FRAC_ROUND ? h_frac1024 : 1024 * hist_delta;
+					const int r1024 = 1024 * (depth_limit - reduced_depth) - h1024;   // plies removed
+					const int r = (r1024 >= 0) ? (r1024 + 512) / 1024 : -((511 - r1024) / 1024);
+					reduced_depth = std::clamp(depth_limit - r, 2, depth_limit);
+				}
+				else
+					reduced_depth = std::clamp(reduced_depth + hist_delta, 2, depth_limit);
 			}
 			if (Config::ENABLE_IMPROVING)
 			{
@@ -1352,6 +1373,15 @@ namespace sv2
 			// LMR_RED_CAP (S5 Stack D): no reduced scout loses more than LMR_RED_CAP plies, after every adjustment.
 			if (Config::LMR_RED_CAP > 0)
 				reduced_depth = std::max(reduced_depth, depth_limit - Config::LMR_RED_CAP);
+			// LMR_FRAC 2 (Stage 2, the depth-graded arm): the cap guards the horizon only; a move also loses at least the
+			// depth-graded amount, which passes the cap only where depth remains (about 8 plies and more for a late move).
+			if (Config::LMR_FRAC >= 2 && !(Config::LMR_MIN_REM > 0 && (depth_limit - cur_depth - 1) < Config::LMR_MIN_REM))
+			{
+				const int graded = std::max(2, lmr_frac_graded_target(depth_limit, cur_depth, i, current_state, h_frac1024));
+				if (Config::ENABLE_LMR_COUNTERS && graded < reduced_depth)
+					++g_lmr_frac_deeper[RootSide ? 1 : 0];
+				reduced_depth = std::min(reduced_depth, graded);
+			}
 			was_reduced = reduced_depth < depth_limit;
 			first_depth = reduced_depth;
 			if (Config::ENABLE_LMR_COUNTERS)

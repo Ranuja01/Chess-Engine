@@ -54,7 +54,40 @@ D1 (the graded SF11 table, no cap, no near-miss rule) read +2.6 vs gen 7.8, and 
 AMOUNT near the horizon is a large lever on its own. A Stage 2 that also changes the amount repeats D1 / B and cannot say
 whether the fine arithmetic helps. **Proposal: change the form, hold the amount.**
 
-## 4. Proposed first arm, S2a (one knob, default 0 = today, byte-identical)
+## 3b. ★ Correction, 11-30 evening (found while writing the code): under the cap, S2a has almost nothing to change
+
+At `LMR_PRODUCT_DIV 64` the product is ≥ 4 plies for every move from the 4th on, so the base is clamped to `rem − 2`; moves
+1-3 get 0. The base is a whole number of plies everywhere, and with `LMR_RED_CAP 2` a late move loses exactly 2 plies (1 or 0
+only with good history at remaining depth 3-5). "Hold the amount" therefore leaves the base as it is, and S2a reduces to
+rounding the history term to the nearest ply instead of toward zero: a constant change, not a form. The 1/1024 sum only
+matters once something graded feeds it (a base that grows with depth, or several small terms). Owner told 11-30.
+
+**What was built instead (sources, unbuilt until #311 ends; all default 0):**
+- `LMR_FRAC 1` (S2a, the plumbing): the history term in 1/1024 ply summed with the base, rounded once. `LMR_FRAC_ROUND 0`
+  sums today's whole-ply delta: must reproduce the default bench exactly (the code's gate). `LMR_FRAC_ROUND 1`: fixed-depth
+  read only.
+- `LMR_FRAC 2` (**S2d, the depth-graded arm, the one for games**): a reduced move also loses at least the graded amount, the
+  log product at `LMR_FRAC_DIV` 1024 (SF11's table, SF18's size) × the material scale − the history fraction, clamped so the
+  child keeps a ply, rounded once. The cap then guards only the horizon (the graded amount is < 2 plies there); deeper, a late
+  move loses ~3 plies at 8 remaining and ~4 at 12. Light endgames keep their table. Counter `[sv2_lmr_frac]` (with
+  `ENABLE_LMR_COUNTERS`, `Debug true`) counts the moves it reduced past today's.
+- Games (owner's go needed): S2d `LMR_FRAC=2` (ROUND 0 keeps the horizon byte-equal) vs gen 7.10 at 10+0.1, 2,000 g, AND at
+  40+0.4, 1,000 g (owner 11-30: "plan a longer time control read"). Q1 (gen 7.9's flat cap vs gen 7.8 at 40+0.4) is optional.
+
+## 3c. Tuning search parameters (owner 11-30: "a similar such tuning mechanism [to Texel]"; "we had a D7 tuning methodology")
+
+- **Stage 3 proposal, a label fit:** log, at nodes where a reduction applies, the move's features (remaining depth, move
+  number, history, check, capture, TT move, improving, the giants' candidate terms) and a label (searched unreduced on a
+  random sample: did it raise alpha?); fit a logistic model; the reduction follows the fitted probability; games / replicated
+  SPSA tune only 1-2 global scalars; the ship rule decides. Needs a v2 logger (SW4: not ported) and a fit script.
+- **The d7 regret ruler as a screen, not the tuner:** usable for search only (1) at EQUAL NODES (fixed depth always favours
+  less pruning), at several budgets (memory `node-limit-equal-work-is-step-shaped-use-multiple-budgets`); (2) deep enough to
+  reach the change (d7 is blind to anything acting at depth ≥ 6; S2d acts at ~8 remaining); (3) with warm history (positions
+  in game order, tables kept within a game) for history-based changes; (4) read as win% of changed moves against a measured
+  null, cross-set, bar ~2-2.5 pp. Its record: one correct dose-response (08-25), one inversion on six near-equal eval arms
+  (11-07, #176). So: a veto and a coarse screen for structural changes; games decide; constants by replicated SPSA.
+
+## 4. Proposed first arm, S2a (one knob, default 0 = today, byte-identical) — superseded by §3b
 
 `LMR_FRAC 1`:
 - `r` (1/1024 ply) = base + history, one rounding, then the existing pin rule, `clamp(target, 2, depth_limit)` and

@@ -28,6 +28,22 @@ newDepth + 2))`. The base is `reductions[depth] × reductions[moveCount]` (`2747
 signed terms (offsets, move count, ttPv, cut / all node, TT capture, child cutoff count, TT move, correction, `statScore ×
 850 / 8192`). Two small signals that each round to 0 plies alone still add up to a ply; ours vanish at each rounding.
 
+### 2b. The other giants (the 11-13 read, `pruning-history-giants-2026-11-13.md` §1.3, §4, §5, §6)
+
+| | units | base | terms | depth bound |
+|---|---|---|---|---|
+| SF19 | 1/1024, rounded once | `ln(depth) × ln(moveCount)` | ~15 (SF18's set + `alpha − eval` for quiets) | `[1, newDepth + 2]` |
+| Reckless | 1/1024, rounded once | `269 × log2(depth)`, **no move-number log**: the move number enters as "laterality", a running sum of `log2(moveCount) − 1` along the line | ~20 (improvement as a number, distance to the last critical ply, checks reduce less −955, a dither) | `[1, newDepth + 2] + 2 × PV` |
+| Triumviratus | 1/1024 (SF19's code, SPSA-tuned) | SF19's, with scale and offset **per material band** | SF19's + passed pushes reduce less, the causal reduction (+4.3 ± 4.1) | SF19's |
+| SF11 | whole plies | `ln × ln` (our D1 table) | a few | plies |
+
+What every modern engine shares is the 1/1024 accumulator rounded once; the base and the terms differ from engine to
+engine (memory `adopt-reference-methods-only-if-universally-superior`: only the shared part qualifies). Triumviratus is
+SF19's code, so it is not an independent vote. Our material-dependent scale (`phase_scale`) has a counterpart in
+Triumviratus's per-band levers, so S2a keeps it. Candidates for later arms, one family at a time: checks reduce less
+(Reckless), the causal reduction (Triumviratus; a reduce-more rule, the direction our record favours), Reckless's
+laterality base as an alternative to the move-number log.
+
 ## 3. The design question: form or amount
 
 Stage 2 can change two things at once:

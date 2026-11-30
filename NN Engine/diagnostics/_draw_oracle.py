@@ -380,7 +380,9 @@ def lone_minor_main(rng, wanted):
             if cat == "draw":
                 draws += 1
                 if ai is not None:
-                    v = ai.ev(bd)
+                    # ☠️ ChessAI.ev is BLACK's view (positive = Black better, whoever is to move): measured
+                    # 11-29, White a queen up reads -10193 with either side to move. Negate for White's view.
+                    v = -ai.ev(bd)
                     draw_reads.append(v if capped[0] == chess.WHITE else -v)
                 continue
             winner = bd.turn if cat == "win" else (not bd.turn)

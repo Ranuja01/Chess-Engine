@@ -1320,3 +1320,11 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
     - Held-time judge legs (information only unless a time control passes): SF18 seed 312111 ctl 68.4% vs s2d 74.6%
       (+6.2 pp, one seed); SF1.1 seed 312211 s2d 50.2%, ctl replayed later (interrupted 00:05 so self-play could resume).
     - 40+0.4 (1,000 g) started 05:10; the registered direction is 40+0.4 above 10+0.1 (centre +10).
+    - **40+0.4 (12-01 05:10 → 16:43): +10.1 (95% −5.4 … +25.6) ⇒ NEUTRAL.** 1,000 g, 514.5 / 1,000, pentanomial
+      [24, 130, 181, 123, 42]; chunks 55.8 / 52.3 / 52.5 / 49.0 / 47.8% (a falling run; first 600 g +22, last 400 g −10);
+      0 warnings, stalls, forfeits. Per searched move: depth **14.7 vs 14.2** (+0.5 ply), nodes 1,275,506 vs 1,282,303,
+      time 0.900 vs 0.907 s. Registered direction (40+0.4 ≥ 10+0.1, centre +10) — HELD (+10.1 vs +9.0), but within noise.
+    - Outside (information only, no self-play pass): SF18 seed 312111 +6.20 pp (z +1.79, one seed); SF1.1 ctl leg never
+      replayed (no shared seed). Crash guard: 0 crashes.
+    - **Verdict: NOT PASSED ⇒ nothing ships.** S2d stays a Stack D finalist with both reads (+9.0 and +10.1, both positive,
+      neither resolved; depth +0.3 / +0.5 ply at equal time). Next: Stage 3, the search tuning pipeline (part 3 design).

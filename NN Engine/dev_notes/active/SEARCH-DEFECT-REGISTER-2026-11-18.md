@@ -1311,3 +1311,12 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
     - Registered: self-play −20 … +15, centre −3 — HELD (−5.4); nodes −4 … +4% held; depth −0.2 … +0.2 held.
     - The registered neutral trigger (the bits alone) is set aside by the owner's call in item 48 (Stage 2 first). adj is a
       Stack D finalist; bit 2 parked as a node saver (item 48's triggers). #312 (S2d, Stage 2) started 19:55.
+50. **#312 at 10+0.1 (11-30 20:05 → 12-01 05:10; held 20:50-00:15): S2d (`LMR_FRAC=2`) vs gen 7.10 — +9.0 (95% −2.2 …
+    +20.3) ⇒ NEUTRAL, not a pass at this time control.** 2,000 g UHO, pentanomial [64, 243, 353, 257, 83]; first chunk
+    52.9% (260 g, cut by the hold), last 52.9% (238 g); 0 warnings, stalls, forfeits.
+    - Per searched move: depth **12.2 vs 11.9** (+0.3 ply), nodes 324,805 vs 325,594, time 0.224 vs 0.226 s, nps +0.8%.
+      So in play the node saving became depth, as designed, not fewer nodes.
+    - Registered: 10+0.1 −20 … +25, centre +3 — HELD (+9.0, above centre); depth +0.1 … +0.8 — HELD (+0.3).
+    - Held-time judge legs (information only unless a time control passes): SF18 seed 312111 ctl 68.4% vs s2d 74.6%
+      (+6.2 pp, one seed); SF1.1 seed 312211 s2d 50.2%, ctl replayed later (interrupted 00:05 so self-play could resume).
+    - 40+0.4 (1,000 g) started 05:10; the registered direction is 40+0.4 above 10+0.1 (centre +10).

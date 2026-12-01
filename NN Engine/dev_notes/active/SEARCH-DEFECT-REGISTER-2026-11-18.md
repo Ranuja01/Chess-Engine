@@ -1304,3 +1304,10 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
       (SF's ±1 acts on its 1/1024 reductions); (3) the Stack D tuning pass ⇒ its margin `SV2_SHALLOW_MARGIN` (45).
     - Correction recorded: I told the owner the deeper bit "spends extra nodes"; at fixed depth it saves 2.4% (253 /
       28,616,950). Which bit costs #311's games is not known.
+49. **#311 DONE (11-30 14:11 → 19:55): the ±1 re-search on B, `SV2_RESEARCH_ADJ=3` vs gen 7.10 — −5.4 (95% −16.8 … +6.1),
+    z −0.92 ⇒ NEUTRAL, NOT PASSED.** 2,000 g UHO 10+0.1, pentanomial [90, 234, 369, 231, 76]; chunks 47.8 / 48.3 / 45.0 /
+    50.0 / 50.3 / 51.3 / last 200; 0 warnings, stalls, forfeits.
+    - Per move: nodes 294,261 vs 295,462 (−0.4%), depth 11.7 vs 11.7, time 0.225 vs 0.226 s.
+    - Registered: self-play −20 … +15, centre −3 — HELD (−5.4); nodes −4 … +4% held; depth −0.2 … +0.2 held.
+    - The registered neutral trigger (the bits alone) is set aside by the owner's call in item 48 (Stage 2 first). adj is a
+      Stack D finalist; bit 2 parked as a node saver (item 48's triggers). #312 (S2d, Stage 2) started 19:55.

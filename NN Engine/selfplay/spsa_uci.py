@@ -236,6 +236,34 @@ def preflight(args, spec, names, theta):
 		sys.exit(2)
 
 
+def repair_iters(iters_path, k_done):
+	"""state.json is the authority. A power cut can leave iters.jsonl with a half-written last line, or with a row for the
+	point after state's k (row written, state not yet replaced): keep only whole rows for points 1..k_done, once each."""
+	if not os.path.exists(iters_path):
+		return
+	keep, dropped = {}, 0
+	with open(iters_path, errors="replace") as f:
+		for line in f:
+			try:
+				r = json.loads(line)
+			except ValueError:
+				dropped += 1
+				continue
+			if 1 <= r.get("k", 0) <= k_done:
+				keep[r["k"]] = line if line.endswith("\n") else line + "\n"
+			else:
+				dropped += 1
+	if dropped or len(keep) != k_done:
+		tmp = iters_path + ".tmp"
+		with open(tmp, "w") as f:
+			f.writelines(keep[k] for k in sorted(keep))
+			f.flush()
+			os.fsync(f.fileno())
+		os.replace(tmp, iters_path)
+		log("iters.jsonl repaired: %d rows kept, %d dropped%s" % (len(keep), dropped,
+			"" if len(keep) == k_done else " (☠️ %d of %d points have no row)" % (k_done - len(keep), k_done)))
+
+
 def checkpoint_mean(iters_path, spec, frac=0.15):
 	rows = []
 	if os.path.exists(iters_path):
@@ -316,6 +344,7 @@ def main():
 				sys.exit(2)
 		theta, k_done, games = st["theta"], st["k"], st["games"]
 		log("RESUMED at point %d of %d (%d games so far) theta=%s" % (k_done, N, games, theta))
+		repair_iters(iters_path, k_done)
 	else:
 		theta, k_done, games = [float(p["init"]) for p in spec], 0, 0
 		st = {"spec_hash": spec_hash, "seed": args.seed, "points": N, "pairs": args.pairs, "tc": args.tc,

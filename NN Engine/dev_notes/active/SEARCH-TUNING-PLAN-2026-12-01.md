@@ -92,6 +92,32 @@ Box rate: ~8,000 games/day at 10+0.1 with the evening block, ~2,000/day at 40+0.
 - **Registered before the run:** a few Elo per tune is the realistic outcome (giants: +2 to +10 verified); our resolution at
   2,000 g is ±11, so a pass needs ~+11 — a tune that lands +5 will read NEUTRAL and is then kept as a finalist, not shipped.
 
+### 5a. The concrete lever list (12-02, from a source read of gen 7.10's v2 path; runtime values, not header values)
+What is live at gen 7.10 decides the blocks:
+- **The reduction amount has no continuous lever on gen 7.10.** The log table is saturated (`LMR_PRODUCT_K 2480 / DIV 64`:
+  the product always exceeds `rem − 2`), so moves 1-3 lose nothing and every later quiet loses `min(rem − 2, LMR_RED_CAP 2)`.
+  The only amount knob is `LMR_RED_CAP`, an integer worth a whole ply. On S2d (`LMR_FRAC=2`) `LMR_FRAC_DIV` becomes the
+  continuous amount, and the history term (`STATSCORE_DIVISOR / _OFFSET`) acts at every depth instead of near the horizon.
+- **Every verify / re-search constant is dead at gen 7.10** (`VERIFY_MARGIN 0` leaves only full-depth re-searches;
+  `SV2_RESEARCH_ADJ 0`). The three `SV2_*_MARGIN` knobs join a block only if #311's form ever ships.
+- Dead at defaults (not tunable without a form change): `DELTA_MARGIN` (the per-move margin replaces it), `HISTORY_LMR_*`
+  and `CONT_HIST_LMR_THRESH` (statScore path on), `STATSCORE_CONT2_W` and `CONT2_GRAVITY_DIV` (2-ply history off),
+  `SEE_PRUNE_MARGIN`, `HIST_PRUNE_*`, `LMP_HIST_EXEMPT`, ProbCut / singular / IIR, the improving knobs, `NULL_NPM_MIN`.
+- Poisoned (one unit = a large change; tuned only with c_end 0.5 or left fixed): `LMR_RED_CAP`, `NULLMOVE_EXTRA`,
+  `LMR_EXTRA`, `LMP_SCALE`, `STATSCORE_CLAMP`, `MALUS_DIV`, `CHECK_EXTENSION`, `MAX_QDEPTH`.
+- Coupled: `STATSCORE_DIVISOR` with `MAX_HISTORY` and `HISTORY_BONUS_SCALE` (all set the history scale the divisor reads;
+  tune the divisor, not `MAX_HISTORY`); `LMR_FRAC_DIV` with `LMR_PRODUCT_K` (tune one); `NULLMOVE_CURDEPTH_MINI/_MAXI` act as
+  one gate (left out). The null-move target is an absolute depth from `DEPTH_REDUCTION` (register S2-25 / S2-2, known).
+- Kept fixed by rule: the root razor, the pre-search, TM, the lazy-eval margins.
+
+| block | base | levers | spec |
+|---|---|---|---|
+| **1A** | gen 7.10 as shipped | 10: `RFP_MARGIN` 600 [300, 1200], `FUTILITY_MARGIN_SCALE` 100 [50, 200], `LMP_BASE` 1 [0, 5], `LMP_MAX_DEPTH` 5 [3, 8], `SEE_PRUNE_CAPTURE_MARGIN` 1000 [200, 3000], `NULLMOVE_EXTRA` 2 [0, 4], `STATSCORE_DIVISOR` 683 [300, 2000], `STATSCORE_OFFSET` 0 [−3000, 3000], `HISTORY_BONUS_SCALE` 100 [40, 250], `QDELTA_PERMOVE_MARGIN` 1500 [500, 3000] | `selfplay/spsa_block1a.json` |
+| **1B** | gen 7.10 + S2d (`--base LMR_FRAC=2`) | 1A + `LMR_FRAC_DIV` 1024 [600, 2000] and `LMR_RED_CAP` 2 [1, 4]: the real Stack D set | `selfplay/spsa_block1b.json` |
+
+Optional additions: `RFP_MAX_DEPTH` 6 [4, 9], `THREAT_ORDER_W` 100 [0, 300], `SEE_EXTEND_MARGIN` 300 [0, 1500]; the
+aspiration constants. c_end ≈ range / 20 (0.5 for integers). The driver's preflight checks each lever moves the bench.
+
 ## 6. Decisions for the owner
 1. **Budget per tune:** small (~4-5 days), medium (~7-9 days) or large (~2 weeks) calendar, replication included.
 2. **Cadence:** block re-tune after each structural change + a full pass at the end, or a calendar slot, or end-only.

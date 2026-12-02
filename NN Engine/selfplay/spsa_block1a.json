@@ -1,0 +1,12 @@
+[
+ {"name": "RFP_MARGIN",               "init": 600,  "min": 300,   "max": 1200, "c_end": 45},
+ {"name": "FUTILITY_MARGIN_SCALE",    "init": 100,  "min": 50,    "max": 200,  "c_end": 7.5},
+ {"name": "LMP_BASE",                 "init": 1,    "min": 0,     "max": 5,    "c_end": 0.5},
+ {"name": "LMP_MAX_DEPTH",            "init": 5,    "min": 3,     "max": 8,    "c_end": 0.5},
+ {"name": "SEE_PRUNE_CAPTURE_MARGIN", "init": 1000, "min": 200,   "max": 3000, "c_end": 140},
+ {"name": "NULLMOVE_EXTRA",           "init": 2,    "min": 0,     "max": 4,    "c_end": 0.5},
+ {"name": "STATSCORE_DIVISOR",        "init": 683,  "min": 300,   "max": 2000, "c_end": 85},
+ {"name": "STATSCORE_OFFSET",         "init": 0,    "min": -3000, "max": 3000, "c_end": 300},
+ {"name": "HISTORY_BONUS_SCALE",      "init": 100,  "min": 40,    "max": 250,  "c_end": 10},
+ {"name": "QDELTA_PERMOVE_MARGIN",    "init": 1500, "min": 500,   "max": 3000, "c_end": 125}
+]

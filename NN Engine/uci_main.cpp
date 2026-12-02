@@ -384,6 +384,9 @@ namespace
         long long nodes = 0;
         int n = 0, solved = 0;
         const bool per_pos = std::getenv("BENCH_PER_POS") != nullptr;
+#ifdef SV2_NODE_EVAL_PROBE
+        g_sv2_nep = Sv2NodeEvalProbe{};
+#endif
 #ifdef SV2_MOVE_PROBE
         g_sv2_probe = Sv2MoveProbe{};
         std::memset(g_sv2_probe_slots, 0, sizeof(g_sv2_probe_slots));
@@ -436,6 +439,23 @@ namespace
 #endif
 #ifdef MOVEGEN_FAST_VERIFY
         say("info string movegen_fast verify: checked " + std::to_string(g_mgf_checked) + " mismatches " + std::to_string(g_mgf_mismatch));
+#endif
+#ifdef SV2_NODE_EVAL_PROBE
+        {
+            const Sv2NodeEvalProbe &p = g_sv2_nep;
+            auto row = [](const long long *a, int k) { std::string s; for (int j = 0; j < k; ++j) s += (j ? " " : "") + std::to_string(a[j]); return s; };
+            for (int pv = 0; pv < 2; ++pv)
+                say("info string nep " + std::string(pv ? "pv   " : "nonpv") + " rd[1..7,8+] nodes " + row(p.nodes[pv][0], 8) + " | in check " +
+                    row(p.nodes[pv][1], 8) + " | with eval " + row(p.with_eval[pv], 8));
+            say("info string nep null [eval>=beta, eval<beta, no eval] tried " + row(p.null_tried, 3) + " cut " + row(p.null_cut, 3));
+            say("info string nep rfp [improving, not, unknown] tested " + row(p.rfp_test, 3) + " fired " + row(p.rfp_fire, 3));
+            std::string f = "info string nep futility tests " + std::to_string(p.fut_tests) + " child prunes " + std::to_string(p.fut_prunes) +
+                            " parent eval known " + std::to_string(p.fut_parent_known) + " | parent test (extra mp: [child no/parent no, no/yes, yes/no, yes/yes])";
+            for (int m = 0; m < 4; ++m)
+                f += " +" + std::to_string(SV2_NEP_EXTRA[m]) + ": " + std::to_string(p.fut_pred[m][0][0]) + " " + std::to_string(p.fut_pred[m][0][1]) + " " +
+                     std::to_string(p.fut_pred[m][1][0]) + " " + std::to_string(p.fut_pred[m][1][1]);
+            say(f);
+        }
 #endif
 #ifdef SV2_SHADOW_LOG
         say("info string sv2shadow N " + std::to_string(g_sv2_shadow.n) + " eligible " + std::to_string(g_sv2_shadow.eligible) + " fired " +

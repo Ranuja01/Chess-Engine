@@ -46,6 +46,28 @@ struct Sv2Shadow
 inline Sv2Shadow g_sv2_shadow{};
 #endif
 
+#ifdef SV2_NODE_EVAL_PROBE
+// S4 option 0 (dev_notes/active/S4-NODE-EVAL-AUDIT-2026-11-13.md §7): what a node-entry eval would cost and which consumers it
+// would inform, counted on today's search (-DSV2_NODE_EVAL_PROBE). Counting only, from values the search already computes,
+// so a probe build must bench the production fingerprint. `bench` prints the summary. rd index 0..7 = remaining depth 1..7, 8+.
+struct Sv2NodeEvalProbe
+{
+	long long nodes[2][2][8] = {};    // interior nodes [pv][in check][rd]
+	long long with_eval[2][8] = {};   // ... out of check that hold a node-entry eval today [pv][rd]
+	// the null move by the node's eval: 0 = eval >= beta, 1 = eval < beta, 2 = no eval at this node
+	long long null_tried[3] = {}, null_cut[3] = {};
+	// reverse futility tests (everything but the margin passed) and fires, by improving on the same eval two plies back:
+	// 0 = improving, 1 = not improving, 2 = unknown (no eval two plies back)
+	long long rfp_test[3] = {}, rfp_fire[3] = {};
+	// child futility (rd 2..4) against a parent-eval pre-test: parent eval + child margin + extra[m] < alpha
+	long long fut_tests = 0, fut_prunes = 0, fut_parent_known = 0;
+	long long fut_pred[4][2][2] = {};   // [extra m][child prunes][parent predicts a prune], parent eval known only
+};
+inline Sv2NodeEvalProbe g_sv2_nep{};
+inline constexpr int SV2_NEP_EXTRA[4] = {0, 500, 1000, 2000};   // millipawns over the child margin
+inline int sv2_nep_rd(int rd) { return rd < 1 ? 0 : (rd > 8 ? 7 : rd - 1); }
+#endif
+
 #ifdef SV2_MOVE_PROBE
 #include <cstdint>
 

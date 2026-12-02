@@ -370,6 +370,43 @@ No defect was found in the shipped path's node-entry eval, reverse futility, or 
   (`search_engine.cpp:6687-6706`) was seen in a listing only.
 - OPTIMIZATION_LOG entries were taken from the parked register's summary, not re-read.
 
+## 9b. Option 0 read (2026-12-02, gen 7.10 and S2d)
+
+Probe: `-DSV2_NODE_EVAL_PROBE` (`sv2_probe.h` `Sv2NodeEvalProbe`; counting only, from values the search already computes;
+the probe build benches the production fingerprints, 254 / 29,326,268 and `LMR_FRAC=2` 250 / 24,923,117). Script
+`selfplay/_nep_probe.sh`; the counters print at the end of `bench`. Read on the bench set only (game positions not yet).
+Numbers below are gen 7.10; S2d's are the same in shape.
+
+- **Cost of an eval at every node (Q1):** every non-PV node out of check at remaining depth 1-6 already holds one (100%).
+  Missing: non-PV at rd 7+ (26,512) and every PV node (80,531): **~107 k of ~6.8 M interior nodes, ≈ 1.6%** (and interior
+  evals are a minority of all evals, qsearch's dominate). The full form of option 1 is cheap.
+- **Null move by the node's eval:** eval ≥ beta: 657,185 tried, 490,539 cut (**74.6%**); eval < beta: 533,970 tried,
+  **1,436 cut (0.27%)**; no eval: 44,732 tried, 4,523 cut (10.1%). S2d: < beta 445,894 tried, 811 cut (0.18%). 45% of
+  null searches are made where they almost never cut.
+- **Reverse futility by improving** (the same eval two plies back): improving 2,505,224 tested, 73.2% fired; not
+  improving 1,186,583, 13.7%; unknown 1,956,769, 63.9%. A strong separation of FIRE rates; the error rate per class needs
+  the prune-verification log (not built for v2).
+- **Child futility against a parent-eval pre-test** (rd 2-4; parent eval known in 95.5% of tests; child prunes 86.9% of
+  the moves it tests): the parent test at the child's margin + extra catches, of the child's prunes, +0: 98.2% (adds
+  48,928 prunes the child test does not make, 2.4% of its predictions); **+500: 94.3% (adds 12,942, 0.68%); +1000: 90.0%
+  (adds 3,229, 0.18%)**; +2000: 82.6% (adds 312). So ~90% of today's futility prunes could be decided before the move is
+  made, with a 0.1-0.7% change in which moves are pruned: option 5 is mostly a speed item.
+- **The existing flat gate (`ENABLE_NULL_EVAL_GATE=1`, which also turns on the eval at every out-of-check node), bench:**
+  gen 7.10 249 / 28,100,948 (**−4.2% nodes, −5 solved**, bench time 31.6 vs 32.2 s); on S2d 246 / 23,300,830 (**−6.5%,
+  −4 solved**, 25.0 vs 27.8 s). The 534 k dropped null searches were small (~2.3 nodes each). One quiet-box bench each:
+  time is indicative only. WAC is a tactical veto, not a strength read (memory `wac-at-d10-does-not-discriminate-strength`);
+  −4 / −5 is worth a look before games, not a verdict.
+
+**Ready arms (games wait for the box: #315's tune runs to ~12-08):**
+1. **N1, the flat null gate** (`ENABLE_NULL_EVAL_GATE=1`, exists). Registered before any run: self-play vs its base
+   −10 … +15, centre +3 (node saving below the ~35% that reads in games, memory
+   `node-savings-below-35-percent-are-elo-neutral-dont-scale-from-a-bundle`); depth per move +0 … +0.2. Then, as the audit's
+   option 3 says, a 2×2 with the null-move ply gates relaxed (they stood in for an eval gate).
+2. **F1, the parent-eval futility pre-test** (option 5): to build, knob `FUTILITY_PARENT` = the extra margin (0 = off),
+   started at 1000; needs N1's eval-at-every-node or today's (95.5% known). Screen: identical-move rate and time to depth;
+   registered as a speed item, games "not harmful".
+3. Improving (option 2) waits for the prune-verification log on v2, so its consumers are chosen by error rate, not fire rate.
+
 ## 10. Open questions for the owner
 
 1. **Eval at every node, or only where it is computed anyway?** Option 1 in full costs evals at PV nodes and at

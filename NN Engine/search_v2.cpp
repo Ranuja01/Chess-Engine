@@ -89,6 +89,12 @@ namespace sv2
 	}
 #endif
 
+#ifdef SV2_NODE_EVAL_PROBE
+	// S4 option 0 (sv2_probe.h): each interior node's node-entry eval on the current path, root frame, NO_STATIC_EVAL when the
+	// node has none. Every interior node writes its own ply at entry, so the ancestors' slots are this path's.
+	static int g_nep_eval[MAX_PLY + 2];
+#endif
+
 	// Near-miss (VERIFY) rescue profile (ENABLE_LMR_COUNTERS; counting only). Every near-miss re-search of a reduced scout is
 	// recorded in [0]; those whose final score beat the node's bound — a move the reduced fail-low alone would have dismissed —
 	// also in [1]. Buckets: miss = the scout's distance below the bound (< 50, 200, 500, 1000, 2000, 4000, 8000, more; pawn =
@@ -642,6 +648,27 @@ namespace sv2
 			if (lazy_rfp && g_lazy_fired && s * rfp_eval - Config::RFP_MARGIN * (depth_limit - cur_depth) < beta)
 				++g_lazy_nocut;
 		}
+#ifdef SV2_NODE_EVAL_PROBE
+		{
+			Sv2NodeEvalProbe &p = g_sv2_nep;
+			const int rdp = sv2_nep_rd(depth_limit - cur_depth);
+			const int pv = (beta - alpha) > 1;
+			++p.nodes[pv][currently_in_check][rdp];
+			if (!currently_in_check && rfp_eval != NO_STATIC_EVAL)
+				++p.with_eval[pv][rdp];
+			if (cur_depth < MAX_PLY + 2)
+				g_nep_eval[cur_depth] = rfp_eval;
+			// improving as the references define it, on this eval two plies back (ply 0, the root, keeps none)
+			if (Config::ENABLE_RFP && rfp_eval != NO_STATIC_EVAL && (beta - alpha) == 1 && beta > -9000000 && beta < 9000000 &&
+			    (depth_limit - cur_depth) >= Config::RFP_MIN_DEPTH && (depth_limit - cur_depth) <= Config::RFP_MAX_DEPTH && !rfp_threat)
+			{
+				const int back = (cur_depth >= 3 && cur_depth < MAX_PLY + 2) ? g_nep_eval[cur_depth - 2] : NO_STATIC_EVAL;
+				const int cls = back == NO_STATIC_EVAL ? 2 : ((RootSide ? rfp_eval > back : rfp_eval < back) ? 0 : 1);
+				++p.rfp_test[cls];
+				p.rfp_fire[cls] += (s * rfp_eval - Config::RFP_MARGIN * (depth_limit - cur_depth) >= beta);
+			}
+		}
+#endif
 
 		// Reverse futility (static null move): far enough above beta, a quiet move is assumed to hold.
 		if (Config::ENABLE_RFP && rfp_eval != NO_STATIC_EVAL && (beta - alpha) == 1 && beta > -9000000 && beta < 9000000 &&
@@ -715,6 +742,10 @@ namespace sv2
 				++g_null_tries[beta - alpha > 1];
 				++g_null_rem_hist[hist_bucket(reduced_depth - cur_depth - 1)];
 			}
+#ifdef SV2_NODE_EVAL_PROBE
+			const int nep_cls = rfp_eval == NO_STATIC_EVAL ? 2 : (s * rfp_eval >= beta ? 0 : 1);
+			++g_sv2_nep.null_tried[nep_cls];
+#endif
 			if (!null_tt)
 			{
 				Move dummy_move;
@@ -739,6 +770,9 @@ namespace sv2
 				return 0;
 			if (null_move_score >= beta)
 			{
+#ifdef SV2_NODE_EVAL_PROBE
+				++g_sv2_nep.null_cut[nep_cls];
+#endif
 				if (Config::ENABLE_LMR_COUNTERS)
 					++g_null_cuts[beta - alpha > 1];
 				if (Config::ENABLE_NULL_MATE_CLAMP && null_move_score >= 9000000)
@@ -1358,6 +1392,22 @@ namespace sv2
 					lazy_request_end();
 				if (Config::ENABLE_PRUNE_LOG)
 					g_futility_evals++;
+#ifdef SV2_NODE_EVAL_PROBE
+				{
+					// would a test on this node's own eval, before the move is made, have pruned the same moves?
+					Sv2NodeEvalProbe &p = g_sv2_nep;
+					const bool child_prunes = Config::ENABLE_FUTILITY && !prune_gate && early_score + fut_margin < alpha;
+					++p.fut_tests;
+					p.fut_prunes += child_prunes;
+					const int pe = cur_depth < MAX_PLY + 2 ? g_nep_eval[cur_depth] : NO_STATIC_EVAL;
+					if (pe != NO_STATIC_EVAL)
+					{
+						++p.fut_parent_known;
+						for (int m = 0; m < 4; ++m)
+							++p.fut_pred[m][child_prunes][s * pe + fut_margin + SV2_NEP_EXTRA[m] < alpha];
+					}
+				}
+#endif
 				if (Config::ENABLE_FUTILITY && !prune_gate && early_score + fut_margin < alpha)
 				{
 					if (Config::ENABLE_PRUNE_LOG)

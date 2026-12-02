@@ -1333,3 +1333,17 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
       (z +0.91; seeds +6.2 / +0.2 / −0.8), SF1.1 +2.27 pp (z +1.00; +2.4 / +1.4 / +3.0, all three positive). 0 crashes,
       warnings or stalls. Consistent with self-play: a small, probably real, unresolved gain; S2d stays a Stack D finalist
       and enters Stage 3's first tune as a candidate base.
+51. **#314 DONE (12-01 20:27 → 12-02 10:28; held for the evening block and gaming), information only: does gen 7.9's form B
+    (`LMR_RED_CAP 2, VERIFY_MARGIN 0`) hold at 40+0.4? Gen 7.10 vs gen 7.10 with form B off (`LMR_RED_CAP=0,
+    VERIFY_MARGIN=16000`), same binary — +2.8 (95% −12.6 … +18.2) ⇒ UNRESOLVED.** 1,001 g UHO (two chunks cut by holds),
+    +273 −265 =463, pentanomial [32, 121, 188, 125, 34]; chunks 55.0 (20 g) / 49.5 / 48.75 / 51.25 / 51.0 / 50.7%; 0 warnings,
+    stalls, forfeits.
+    - Per searched move: depth **14.3 vs 14.0** (+0.3 ply), nodes 1,352,847 vs 1,540,907 (−12%), time 0.911 vs 0.912 s.
+      Form B still buys depth at the longer control; the reported nps is 12% lower with form B (nodes ÷ time; the near-miss
+      re-searches it drops are cheap TT-warm nodes, so this is a node-mix effect, not a speed loss — not measured).
+    - Registered: +5 … +50, centre +25 — **MISSED low** (+2.8; the interval still holds the range's lower half). At 10+0.1 it
+      shipped at +35.9 (95% +24.3 … +47.6); the 40+0.4 point is 33 Elo lower, a difference just outside the two intervals'
+      combined noise (≈ ±19). So the gain looks time-control dependent: large at 10+0.1, small or none at 40+0.4.
+    - Not grounds for a revert (no harm resolved; the ship rule is read at 10+0.1). Meaning for Stage 3: form B's constants
+      (`LMR_RED_CAP`, the re-search margin) are depth-gated levers whose best value may move with the time control, so the
+      first tune's result must be confirmed at 40+0.4 before shipping (plan doc §5a / the ship rule, Tier C).

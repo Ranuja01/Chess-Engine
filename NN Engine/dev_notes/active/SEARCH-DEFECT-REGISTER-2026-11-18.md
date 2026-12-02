@@ -1328,3 +1328,8 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
       replayed (no shared seed). Crash guard: 0 crashes.
     - **Verdict: NOT PASSED ⇒ nothing ships.** S2d stays a Stack D finalist with both reads (+9.0 and +10.1, both positive,
       neither resolved; depth +0.3 / +0.5 ply at equal time). Next: Stage 3, the search tuning pipeline (part 3 design).
+    - **#313 (12-01 17:06 → 20:25, owner's go, information only): the full outside judges, 6 seeds × 250 g per arm.** Pooled
+      SF18 + SF1.1 s2d − ctl **+2.07 pp ± 3.08 (z +1.31)**, inside the registration (z > −1, centre +0.5); SF18 +1.87 pp
+      (z +0.91; seeds +6.2 / +0.2 / −0.8), SF1.1 +2.27 pp (z +1.00; +2.4 / +1.4 / +3.0, all three positive). 0 crashes,
+      warnings or stalls. Consistent with self-play: a small, probably real, unresolved gain; S2d stays a Stack D finalist
+      and enters Stage 3's first tune as a candidate base.

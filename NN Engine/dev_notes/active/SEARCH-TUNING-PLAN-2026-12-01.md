@@ -78,6 +78,19 @@ Box rate: ~8,000 games/day at 10+0.1 with the evening block, ~2,000/day at 40+0.
 - **Distribution shift:** after adopting the fit, re-collect once under the new rule and refit; stop when per-cell rates settle.
 - **The owner's mechanisms enter as features** (phase scale, material band, POT signals), so the fit prices them rather than
   replacing them.
+- **Built 12-02 (step 1, the logger):** `-DSV2_SHADOW_LOG` (sv2_probe.h; the site in `sv2::score_move` after the re-search
+  rules), knobs `SV2_SHADOW_N` (1 in N eligible scouts; 0 / unset = off) and `SV2_SHADOW_DIR` (default
+  `/mnt/e/chess_data/shadow`, one `sv2shadow_<pid>.txt` per engine process). Eligible = a reduced scout that failed low on its
+  own window and stands without a re-search; the shadow restores k of the r removed plies, k uniform in 1..r, on the scout's
+  window; `lab` 1 = it beat the bound. Shadow nodes are kept out of the node count. Build: `OUT=chess_engine_uci_sv2shadow
+  EXTRA_FLAGS=-DSV2_SHADOW_LOG bash selfplay/build_uci.sh`; check `selfplay/_sv2shadow_check.sh`.
+  - Check (12-02): off, the logging build benches 254 / 29,326,268 (gen 7.10) and 250 / 24,923,117 (`LMR_FRAC=2`), the
+    production fingerprints. On, N=64 on S2d's bench: 2,813,604 eligible, 43,962 logged, **107 raised (0.24%)**; r=1 /
+    k=1 1.0%, every other (r, k) cell ≈ 0; 35 fields per row; 0 malformed rows; bench time ×1.7 at N=64.
+  - ⚠️ The positive rate is low: a fit needs ~10⁴ positives ⇒ about 4 M events. At 10+0.1 a move searches ~325 k nodes
+    (~37 k eligible), so N=1024 gives ~36 events a move (~0.3 GB and ~700 positives per 100 games) at ~3% time cost;
+    N and the game count are fixed when collection is registered. `z` is the key as passed to `score_move`, not a reliable
+    position id (one bench row reads z=1): use the bitboards.
 - Honest prior: the one engine that did this for reductions lost a little over 60k games; the published successes all handed the
   trade-off to 1-3 game-set thresholds. So tier B is a FORM test, judged like any arm, with tier A's scalars on top.
 

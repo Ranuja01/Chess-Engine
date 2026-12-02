@@ -437,6 +437,11 @@ namespace
 #ifdef MOVEGEN_FAST_VERIFY
         say("info string movegen_fast verify: checked " + std::to_string(g_mgf_checked) + " mismatches " + std::to_string(g_mgf_mismatch));
 #endif
+#ifdef SV2_SHADOW_LOG
+        say("info string sv2shadow N " + std::to_string(g_sv2_shadow.n) + " eligible " + std::to_string(g_sv2_shadow.eligible) + " fired " +
+            std::to_string(g_sv2_shadow.fired) + " written " + std::to_string(g_sv2_shadow.written) + " raised " + std::to_string(g_sv2_shadow.raised) +
+            " discarded " + std::to_string(g_sv2_shadow.discarded));
+#endif
 #ifdef SV2_MOVE_PROBE
         {
             const Sv2MoveProbe &p = g_sv2_probe;

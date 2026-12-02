@@ -25,6 +25,27 @@ inline long long g_sv2_see_checked = 0, g_sv2_see_mismatch = 0;
 inline long long g_mgf_checked = 0, g_mgf_mismatch = 0;
 #endif
 
+#ifdef SV2_SHADOW_LOG
+// The v2 reduction shadow (-DSV2_SHADOW_LOG; tier B of dev_notes/active/SEARCH-TUNING-PLAN-2026-12-01.md §4): a reduced scout
+// that failed low and was accepted without a re-search is, 1 in SV2_SHADOW_N times, searched again at a smaller reduction, and
+// one labelled line goes to SV2_SHADOW_DIR/sv2shadow_<pid>.txt. A logging build only: the shadow searches write the TT and the
+// history tables, so a logging build plays slightly differently from the engine it logs, and it never ships. With
+// SV2_SHADOW_N unset or 0 it must bench the production fingerprint.
+#include <cstdint>
+#include <cstdio>
+
+struct Sv2Shadow
+{
+	int n = -1;                // SV2_SHADOW_N, read at the first eligible scout (after any Knobs); 0 = off
+	bool in = false;           // a shadow search is open (shadows never nest)
+	long long eligible = 0;    // reduced scouts that failed low and were accepted (outside shadows)
+	long long fired = 0, written = 0, raised = 0, discarded = 0;   // sampled; logged; label 1; dropped on time-up
+	uint64_t rng = 0x9E3779B97F4A7C15ull;
+	std::FILE *fp = nullptr;
+};
+inline Sv2Shadow g_sv2_shadow{};
+#endif
+
 #ifdef SV2_MOVE_PROBE
 #include <cstdint>
 

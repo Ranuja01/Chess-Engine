@@ -11,6 +11,9 @@
  */
 
 #include "sv2_probe.h"
+#ifdef SV2_SHADOW_LOG
+#include <unistd.h>
+#endif
 
 namespace sv2
 {
@@ -39,6 +42,52 @@ namespace sv2
 	static long g_resadj[3];              // SV2_RESEARCH_ADJ: re-searches made one ply deeper, one shallower, skipped (shallower ≤ scout)
 	static long g_lmr_frac_deeper[2];     // LMR_FRAC 2: reduced moves the depth-graded amount reduced past today's, by node type
 	static inline int hist_bucket(int v) { return std::min(std::max(v, 0), 7); }
+
+#ifdef SV2_SHADOW_LOG
+	// The v2 reduction shadow's sampler (sv2_probe.h): 1 in SV2_SHADOW_N eligible scouts, none inside a shadow.
+	static bool sv2_shadow_fire()
+	{
+		Sv2Shadow &g = g_sv2_shadow;
+		if (g.in)
+			return false;
+		if (g.n < 0)
+		{
+			const char *e = std::getenv("SV2_SHADOW_N");
+			g.n = e ? std::max(0, std::atoi(e)) : 0;
+		}
+		if (g.n == 0)
+			return false;
+		++g.eligible;
+		if (g.eligible % g.n != 0)
+			return false;
+		if (g.fp == nullptr)
+		{
+			const char *d = std::getenv("SV2_SHADOW_DIR");
+			const std::string path = std::string(d ? d : "/mnt/e/chess_data/shadow") + "/sv2shadow_" + std::to_string(getpid()) + ".txt";
+			g.fp = std::fopen(path.c_str(), "a");
+			if (g.fp == nullptr)
+			{
+				g.n = 0;   // no file, no logging: the search goes on unshadowed
+				return false;
+			}
+			g.rng ^= (uint64_t)getpid() * 0x2545F4914F6CDD1Dull;
+			std::fprintf(g.fp, "# SV2SHADOW pid=%d N=%d LMR_FRAC=%d LMR_FRAC_DIV=%d LMR_RED_CAP=%d STATSCORE_DIVISOR=%d STATSCORE_OFFSET=%d\n",
+			             (int)getpid(), g.n, Config::LMR_FRAC, Config::LMR_FRAC_DIV, Config::LMR_RED_CAP, Config::STATSCORE_DIVISOR,
+			             (int)Config::STATSCORE_OFFSET);
+		}
+		++g.fired;
+		return true;
+	}
+
+	static inline uint64_t sv2_shadow_rand()
+	{
+		uint64_t &x = g_sv2_shadow.rng;   // xorshift64
+		x ^= x << 13;
+		x ^= x >> 7;
+		x ^= x << 17;
+		return x;
+	}
+#endif
 
 	// Near-miss (VERIFY) rescue profile (ENABLE_LMR_COUNTERS; counting only). Every near-miss re-search of a reduced scout is
 	// recorded in [0]; those whose final score beat the node's bound — a move the reduced fail-low alone would have dismissed —
@@ -1289,6 +1338,11 @@ namespace sv2
 		const int sb = sa + 1;
 		bool was_reduced = false;
 		int first_depth = depth_limit;   // depth of this move's first search (the reduced scout's when reduced)
+#ifdef SV2_SHADOW_LOG
+		int sh_scout_depth = depth_limit;   // the reduced scout's depth, its history fraction, and whether the TT answered it
+		int sh_hf = 0;
+		bool sh_scout_tt = false;
+#endif
 		if (do_lmr)
 		{
 			const bool is_in_relavent_pin = relevant_pin(state_history);
@@ -1384,6 +1438,10 @@ namespace sv2
 			}
 			was_reduced = reduced_depth < depth_limit;
 			first_depth = reduced_depth;
+#ifdef SV2_SHADOW_LOG
+			sh_scout_depth = reduced_depth;
+			sh_hf = h_frac1024;
+#endif
 			if (Config::ENABLE_LMR_COUNTERS)
 			{
 				++g_lmr_r_hist[hist_bucket(depth_limit - reduced_depth)];
@@ -1402,6 +1460,9 @@ namespace sv2
 				if ((Config::HYG2_FIX & Config::HYG2_TT_DEEPER) && using_tt)
 					first_depth = std::min(depth_limit, std::max(first_depth, cur_depth + static_cast<int>(rentry->depth)));
 			}
+#ifdef SV2_SHADOW_LOG
+			sh_scout_tt = using_tt;
+#endif
 			if (!using_tt)
 			{
 				g_static_cut = false;
@@ -1486,6 +1547,59 @@ namespace sv2
 		}
 		if (Config::ENABLE_LMR_COUNTERS && was_reduced && !research && (RootSide ? rs >= rb : rs <= ra))
 			++g_fh_accepted[RootSide ? 1 : 0];
+#ifdef SV2_SHADOW_LOG
+		// The v2 reduction shadow (sv2_probe.h). A reduced scout that failed low on its own window and stands without a
+		// re-search is the reduction's unseen miss: sampled ones are searched again with 1 .. r of the r removed plies restored
+		// (uniform), on the scout's window. Label raised = that search beats the scout's bound. Every other field is known when
+		// the reduction is decided (no hindsight), except sc (the scout's score) and sct (the TT answered it), kept for the
+		// re-search side. The shadow's nodes are kept out of num_iterations so node limits and time checks see the normal tree.
+		if (was_reduced && !research && score <= sa && !time_up.load(std::memory_order_relaxed) && sv2_shadow_fire())
+		{
+			Sv2Shadow &g = g_sv2_shadow;
+			const int r = depth_limit - sh_scout_depth;
+			const int k = 1 + (int)(sv2_shadow_rand() % (uint64_t)r);
+			int sh_iter = num_iterations;
+			const bool saved_static_cut = g_static_cut;
+			const int cev = s * eval_by_mode(Config::FUTILITY_EVAL_MODE, state_history, zobrist, sh_iter);
+			g.in = true;
+			const int sv = child_search<RootSide>(cur_depth, sh_scout_depth + k, sa, sb, t0, state_history, position_count, zobrist, move, sh_iter,
+			                                      capture_move, is_in_null_search);
+			g.in = false;
+			g_static_cut = saved_static_cut;
+			if (time_up.load(std::memory_order_relaxed))
+				++g.discarded;   // an aborted shadow's score is not a verdict
+			else
+			{
+				const int raised = sv > sa;
+				const int hist = historyHeuristics[current_state.turn][move.from_square][move.to_square];
+				const int cmh = (previous_move.from_square != previous_move.to_square) ? cmh_get(current_state.turn, previous_move, move, current_state) : 0;
+				int ch2 = 0;
+				if (cur_depth >= 2)
+				{
+					const Move p2 = g_searchStack[cur_depth - 2];
+					if (p2.from_square != p2.to_square)
+						ch2 = ch2_ref(current_state.turn, p2, move, current_state);
+				}
+				const int kc = (cur_depth < MAX_PLY && (killerMoves[cur_depth][0] == move || killerMoves[cur_depth][1] == move)) ||
+				               counterMoves[previous_move.from_square][previous_move.to_square] == move;
+				const int sps = staticPlacementScore(current_state.turn, move.from_square, move.to_square, current_state.pawns, current_state.knights,
+				                                     current_state.bishops, current_state.rooks, current_state.queens);
+				const BoardState &cs = current_state;
+				std::fprintf(g.fp,
+				             "lab=%d sv=%d sc=%d a=%d b=%d pv=%d rsd=%d ply=%d rd=%d r=%d k=%d i=%d hist=%d ss=%ld cmh=%d ch2=%d kc=%d hf=%d cev=%d "
+				             "ns=%d cc=%d sps=%d sct=%d fr=%d to=%d bp=%llu bn=%llu bbi=%llu br=%llu bq=%llu bk=%llu bw=%llu bb=%llu tu=%d z=%llu\n",
+				             raised, sv, score, alpha, beta, (beta - alpha) > 1, RootSide ? 1 : 0, cur_depth, depth_limit - cur_depth, r, k, i, hist,
+				             shadow_statscore(move, previous_move, cs, cur_depth), cmh, ch2, kc, sh_hf, cev, (int)is_in_null_search,
+				             cur_depth < MAX_PLY ? g_captureChain[cur_depth] : 0, sps, (int)sh_scout_tt, (int)move.from_square, (int)move.to_square,
+				             (unsigned long long)cs.pawns, (unsigned long long)cs.knights, (unsigned long long)cs.bishops, (unsigned long long)cs.rooks,
+				             (unsigned long long)cs.queens, (unsigned long long)cs.kings, (unsigned long long)cs.occupied_colour[1],
+				             (unsigned long long)cs.occupied_colour[0], (int)cs.turn, (unsigned long long)zobrist);
+				std::fflush(g.fp);
+				++g.written;
+				g.raised += raised;
+			}
+		}
+#endif
 		if (research)
 		{
 			if (Config::ENABLE_LMR_COUNTERS && do_lmr)

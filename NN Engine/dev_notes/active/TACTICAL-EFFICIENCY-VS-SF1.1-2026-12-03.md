@@ -73,6 +73,31 @@ two budgets with STS not below −40.
 Expected overall: the check-extension forms carry the largest equal-work WAC gain; if NONE clears the bar, the SF1.1 gap
 is not in these switches but in the never-tried code arms (single reply, null threat), or in their interplay.
 
+### Screen 1 — RESULT (2026-12-03 21:32-22:16, `selfplay/_ladder_screens.sh`, log `E:\chess_data\ladder_screens.log`)
+All seven knobs LIVE (bench ≠ 254 / 29,326,268). Δ against `g710u` (WAC 206 / 240 / 256, STS 1754 / 1892 / 2091):
+
+| arm | bench (WAC d10 / nodes) | WAC Δ 25k / 100k / 249k | STS Δ 25k / 100k / 249k | registered | verdict |
+|---|---|---|---|---|---|
+| ce1 | 259 / +9.5% | +1 / **+7** / +2 | +6 / +22 / −19 | +3 … +10 | one budget only: below the bar |
+| ce4 | 264 / +16% | +1 / **+8** / −2 | −60 / +21 / −20 | +2 … +8 | one budget only: below the bar |
+| qchk | 257 / +10% | −1 / 0 / +2 | 0 / +94 / −95 | 0 … +8 | null |
+| rfp3 | 260 / +21% | 0 / +1 / **+7** | −4 / +38 / −46 | 0 … +6 | one budget only: below the bar |
+| seep0 | 256 / +10% | +5 / −1 / −3 | +12 / −16 / −81 | 0 … +4 | null |
+| lrc1 | 252 / +36% | −3 / −8 / −6 | −25 / −7 / −97 | +1 … +4 | **NEGATIVE, missed** |
+| lmp3 | 254 / +12% | −5 / −6 / −5 | +30 / +110 / −57 | 0 … +4 | **NEGATIVE on WAC, missed** |
+
+1. **No switch clears the registered bar.** The registered expectation for this case applies: SF1.1's tactical edge is
+   not in any one of these switches. What is left: the never-tried code arms (single reply — `SV2_SINGLE_REPLY_EXT`,
+   written 12-03, default 0, not yet built — and the null-move threat), and the interplay (SF1.1 runs all of them at once).
+2. **The check-extension forms lean the right way again** (+7 / +8 at 100k, the record's "leans the right way" at equal
+   nodes), but not at 249k. Worth one combined arm later, not a verdict.
+3. **Two clean negatives, both confirming the current shape:** a one-ply LMR cap loses 3-8 WAC at every budget (form B's
+   cap of 2 moved the curve, consistent with its ship), and `LMP_BASE=3` loses 5-6 WAC at every budget (pruning fewer late
+   quiets costs WAC per node). ⚠️ This cuts against the WAC half of the block 1B prediction (plan §5b), where the tune
+   pushes `LMP_BASE` toward 2. 3 is not 2, and the tune optimises Elo, not WAC; the §5b ladder read will settle it.
+4. **STS at 249k reads lower for six of seven arms** (−19 … −97): the baseline's 2091 is likely a high draw within the
+   ~150 balanced-STS floor. STS deltas here are noise; do not read them per arm.
+
 ## Proposed next step (owner's call)
 Screen items 1, 3, 6, 7 (knobs only) on the UCI ladder arm (`UCI_ONLY=1 UCI_ARMS="label|chess_engine_uci_s11pgo|KNOBS"`,
 ~4 min per arm, node-limited, a short tune pause or the evening). A screen is not a verdict: an equal-work WAC gain that

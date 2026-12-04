@@ -34,6 +34,10 @@ namespace sv2
 	            std::unordered_map<uint64_t, int> &position_count, uint64_t zobrist, Move previous_move, int &num_iterations,
 	            bool last_move_was_capture, bool last_move_was_null_move, bool is_in_null_search);
 
+	// The node's null search found a mate against it (SV2_NULL_THREAT): set by each caller just before score_move, read once at
+	// its entry. Declared here because the ply-1 minimizer in search_engine.cpp also calls score_move.
+	inline bool g_mate_threat = false;
+
 	// Prints the reduction and null-move counters ([sv2_lmr], [sv2_null]); they count only under ENABLE_LMR_COUNTERS.
 	void print_counters();
 

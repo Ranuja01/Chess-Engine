@@ -695,6 +695,7 @@ namespace sv2
 		// Null move. The depth gate has one knob per side (NULLMOVE_CURDEPTH_MAXI / _MINI). FIX_NULL_LOSS_BETA (S2-14): not
 		// against a losing-mate beta, where a reduced null search would only "prove" the side is not mated within its horizon.
 		const int null_min_depth = RootSide ? Config::NULLMOVE_CURDEPTH_MAXI : Config::NULLMOVE_CURDEPTH_MINI;
+		bool mate_threat = false;   // SV2_NULL_THREAT: passing loses to a mate, so no move here is pruned or reduced
 		if (Config::ENABLE_NULLMOVE && cur_depth >= null_min_depth && depth_limit >= 5 && !last_move_was_capture && !last_move_was_null_move &&
 		    !currently_in_check && !isUnsafeForNullMovePruning(current_state) && (!Config::ENABLE_NULL_EVAL_GATE || s * rfp_eval >= beta) &&
 		    !(Config::FIX_NULL_LOSS_BETA && beta <= -9000000))
@@ -779,6 +780,8 @@ namespace sv2
 					return beta;   // an unproven mate returns the bound
 				return null_move_score;
 			}
+			// The null search's refutation is a mate against this side (Stockfish 1.1's mate threat): every move is "dangerous".
+			mate_threat = Config::SV2_NULL_THREAT && null_move_score <= -9000000;
 		}
 
 		// IIR: one ply less on a first visit (no cached move list) with depth to spare.
@@ -963,7 +966,7 @@ namespace sv2
 			}
 
 			// Late-move pruning before the move is made: what the loop below does after a pruned return, without the move.
-			if (Config::SV2_PRUNE_EARLY && singular_extra == 0)
+			if (Config::SV2_PRUNE_EARLY && singular_extra == 0 && !mate_threat)
 			{
 				uint64_t child_zobrist = zobrist;
 				updateZobristHashForMove(child_zobrist, move.from_square, move.to_square, capture_move, current_state.pawns, current_state.knights, current_state.bishops,
@@ -978,6 +981,7 @@ namespace sv2
 						make_move(state_history, position_count, move, child_zobrist, capture_move);
 						bool fp = false;
 						g_best_mated = best_score <= -9000000;
+						g_mate_threat = mate_threat;
 						g_sv2_node_best = best_score;
 						const int vs = score_move<RootSide>(alpha, beta, alpha_orig, beta_orig, (int)i, cur_depth, depth_limit, capture_move, currently_in_check, move,
 						                                    previous_move, position_count, child_zobrist, t0, state_history, current_state, fp, num_iterations, is_in_null_search);
@@ -987,6 +991,7 @@ namespace sv2
 					}
 #endif
 					g_best_mated = best_score <= -9000000;
+					g_mate_threat = mate_threat;
 					if (Config::ENABLE_CONT_HIST_2PLY && cur_depth < MAX_PLY)
 						g_searchStack[cur_depth] = move;
 					if (Config::ENABLE_HISTORY_MALUS && !Config::SV2_MALUS_SEARCHED_ONLY)
@@ -1007,6 +1012,7 @@ namespace sv2
 				SingularExtensionGuard seg(singular_extra > 0);   // bounds a chain of singular extensions by SINGULAR_MAX_EXT
 				CheckExtensionGuard reg(reply_extra > 0);         // a single reply counts against CHECK_EXTENSION's path cap
 				g_best_mated = best_score <= -9000000;
+				g_mate_threat = mate_threat;
 				g_sv2_node_best = best_score;
 				score = score_move<RootSide>(alpha, beta, alpha_orig, beta_orig, (int)i, cur_depth, depth_limit + singular_extra + reply_extra, capture_move,
 				                             currently_in_check, move,
@@ -1033,6 +1039,7 @@ namespace sv2
 			{
 				VerifyGuard vg(cur_depth, Config::OTV_PLIES);
 				g_best_mated = best_score <= -9000000;
+				g_mate_threat = mate_threat;
 				g_sv2_node_best = best_score;
 				score = score_move<RootSide>(alpha, beta, alpha_orig, beta_orig, (int)i, cur_depth, depth_limit, capture_move, currently_in_check, move,
 				                             previous_move, position_count, zobrist, t0, state_history, current_state, using_fp, num_iterations, is_in_null_search);
@@ -1209,6 +1216,7 @@ namespace sv2
 		bool using_tt = false;
 		int score = 0;
 		const bool best_mated = Config::FIX_MATE_GATE && g_best_mated;   // read before anything below can recurse
+		const bool mate_threat = g_mate_threat;                          // likewise (set only when SV2_NULL_THREAT is on)
 		const int node_best = g_sv2_node_best;                            // likewise
 		BoardState updated_state = state_history.back();
 		if (is_repetition(position_count, zobrist, Config::REPETITION_THRESHOLD, updated_state) || fifty_move_draw(updated_state))
@@ -1320,14 +1328,16 @@ namespace sv2
 		}
 		bool do_lmr = base_lmr && !passer_exempt;
 		do_lmr = do_lmr && !(g_verify_no_reduce_until >= 0 && cur_depth <= g_verify_no_reduce_until);
+		do_lmr = do_lmr && !mate_threat;   // SV2_NULL_THREAT: under a mate threat no move is reduced
 		if (Config::ENABLE_LMR_COUNTERS && do_lmr)
 			g_lmr_applied++;
 
-		// With only pawns left (PE_PRUNE_GATE), or once the best line is mated (FIX_MATE_GATE), no shallow pruning; LMR stays.
+		// With only pawns left (PE_PRUNE_GATE), once the best line is mated (FIX_MATE_GATE), or under the null search's mate
+		// threat (SV2_NULL_THREAT), no shallow pruning; LMR stays except under the threat (above).
 		const bool pe_gate = Config::PE_PRUNE_GATE && pe_pawns_only(current_state);
 		if (pe_gate)
 			++g_pe_prune_gated;
-		const bool prune_gate = pe_gate || best_mated;
+		const bool prune_gate = pe_gate || best_mated || mate_threat;
 		const int rd = depth_limit - cur_depth;
 
 		// Late-move pruning (forcing moves are never do_lmr, so never pruned).

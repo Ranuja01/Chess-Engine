@@ -3593,6 +3593,13 @@ namespace Config
     // 0 = off (byte-identical). Result 2026-12-04: bench 249 / 29,425,525 (+0.3% nodes); equal-work ladder WAC −2 / −2 / +2
     // at 25k / 100k / 249k vs gen 7.10 = null alone. Re-test as a partner of a wider check extension or a null-threat arm.
     inline int SV2_SINGLE_REPLY_EXT = 0;
+    // SV2_NULL_THREAT (search v2 only): when a node's null search fails low with a mate against the side to move (passing
+    // loses to a mate), every move in that node is "dangerous": no futility, late-move, history or SEE pruning and no LMR.
+    // Stockfish 1.1's mate-threat rule (its threat EXTENSION is 0 at defaults; the pruning exemption is the effect); the
+    // threat-move half (exempting moves that answer a non-mate threat) is not built. TACTICAL-EFFICIENCY-VS-SF1.1 item 4.
+    // 0 = off (byte-identical). Result 2026-12-04: bench 254 / 28,924,229 (−1.4% nodes, same solves); equal-work ladder WAC
+    // +1 / −1 / +1 vs gen 7.10 = null alone. Re-test with the threat-move half, or with the check-extension forms.
+    inline int SV2_NULL_THREAT = 0;
 
     // Phase-0 diagnostic (default off = byte-identical): measure the "light eval" gap = the signed sum of
     // the skippable tail terms (capture_gains + passed_support + latent_threat + advanced_endgame delta) per

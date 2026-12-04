@@ -19,10 +19,11 @@ if [ -e "$PAUSE" ] || [ -e /mnt/e/chess_data/gaming.pause ] || tail -1 "$LOG" | 
 	say "tune already held ($(tail -1 "$LOG" | sed 's/.*held by //')); running under that hold, not touching it"
 else
 	trap 'rm -f "$PAUSE"; say "tune pause lifted"' EXIT
+	N0=$(wc -l < "$LOG")   # only a hold logged AFTER this pause counts (a stale "held by" line does not)
 	echo "equal-work ladder $(date)" > "$PAUSE"
 	say "pausing the tune; waiting for it to hold"
-	for i in $(seq 1 120); do tail -2 "$LOG" | grep -q "held by $TT.pause" && break; sleep 5; done
-	tail -2 "$LOG" | grep -q "held by $TT.pause" || { say "ABORT: the tune did not report the hold"; exit 1; }
+	for i in $(seq 1 120); do tail -n +$((N0 + 1)) "$LOG" | grep -q "held by $TT.pause" && break; sleep 5; done
+	tail -n +$((N0 + 1)) "$LOG" | grep -q "held by $TT.pause" || { say "ABORT: the tune did not report the hold"; exit 1; }
 	say "tune held"
 fi
 

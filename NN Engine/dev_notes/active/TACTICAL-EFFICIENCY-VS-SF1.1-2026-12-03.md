@@ -109,6 +109,25 @@ on = **249 / 29,425,525**, +0.3% nodes, −5 WAC at d10). Ladder vs `g710u`: WAC
 default 0, with a re-test trigger: as a partner of a wider check extension (screen 1's leaning forms) or of the null-threat
 arm, since SF1.1 runs them together.
 
+### Screen 3 — the null-move mate-threat arm, registered 2026-12-04 ~14:30 BEFORE building
+`SV2_NULL_THREAT=1` (build `chess_engine_uci_nt`; same gates as screen 2): a null fail-low with a mate against the side to
+move turns off futility / LMP / history / SEE pruning and LMR for every move of that node. Predicted vs `g710u`: bench
+nodes +0.5 … +4% (the condition needs eval ≥ beta at the null gate and a found mate, so it is rare, but it sits exactly on
+attacking lines); WAC Δ 0 … +5 at 100k and 249k; STS within ±40. Same bar.
+
+**RESULT (14:05-14:10, tune paused 5 min; a first build failed on a declaration order, fixed by moving the flag to
+`search_v2.h`):** gates passed (default byte-identical; on = **254 / 28,924,229**, −1.4% nodes, same solves). Ladder vs
+`g710u`: WAC **+1 / −1 / +1**, STS 0 / −11 / +12 ⇒ **NULL** at equal work (the node prediction missed: it SAVES 1.4% at
+d10 — un-pruned threat nodes find their refutations sooner — but too few nodes qualify to move the ladder). Kept, default
+0. Re-test trigger: with the threat-MOVE half (exempt the moves that answer the null's refutation), which reaches far more
+nodes than a mate threat, and as a partner of the check-extension forms.
+
+**Where the study stands after three screens.** No single SF1.1 mechanism we can switch or cheaply add moves our equal-work
+WAC. Left: (a) the threat-move half of item 4 (needs the null search's best reply carried back, a larger change);
+(b) combinations, since SF1.1 runs every item at once (one combined arm: ce1 + single reply + null threat); (c) that the
+gap is not search shape at all but evaluation of tactical outcomes at the leaves (qsearch / SEE accuracy). Owner's call
+which, if any, before the tune's verification.
+
 ## Proposed next step (owner's call)
 Screen items 1, 3, 6, 7 (knobs only) on the UCI ladder arm (`UCI_ONLY=1 UCI_ARMS="label|chess_engine_uci_s11pgo|KNOBS"`,
 ~4 min per arm, node-limited, a short tune pause or the evening). A screen is not a verdict: an equal-work WAC gain that

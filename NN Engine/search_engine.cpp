@@ -3546,6 +3546,7 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
             Config::CHECK_EXT_FORM = 0;
         }
         Config::SV2_SINGLE_REPLY_EXT = env_int("SV2_SINGLE_REPLY_EXT", Config::SV2_SINGLE_REPLY_EXT);
+        Config::SV2_NULL_THREAT = env_int("SV2_NULL_THREAT", Config::SV2_NULL_THREAT);
         Config::LIGHT_GAP_PROBE = env_flag("LIGHT_GAP_PROBE", Config::LIGHT_GAP_PROBE);
         Config::SEE_COUNT = env_flag("SEE_COUNT", Config::SEE_COUNT);
         Config::ENABLE_SEE_CACHE = env_flag("ENABLE_SEE_CACHE", Config::ENABLE_SEE_CACHE);
@@ -7278,6 +7279,8 @@ int minimizer(int cur_depth, int depth_limit, int alpha, int beta, const TimePoi
             make_move(state_history, position_count, move, zobrist, capture_move);
             g_best_mated = lowest_score >= 9000000;
             // SEARCH_ARM=1: search v2 scores the move, in the minimizer's frame.
+            if (Config::SEARCH_ARM)
+                sv2::g_mate_threat = false;   // this node runs no v2 null search, so it carries no mate threat (SV2_NULL_THREAT)
             if (Config::SEARCH_ARM)
                 score = -sv2::score_move<false>(-beta, -alpha, -beta_orig, -alpha_orig, (int)i, cur_depth, depth_limit, capture_move, currently_in_check, move, previousMove,
                                                 position_count, zobrist, t0, state_history, current_state, using_fp, num_iterations, is_in_null_search);

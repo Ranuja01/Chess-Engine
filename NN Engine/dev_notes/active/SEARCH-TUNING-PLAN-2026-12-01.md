@@ -131,6 +131,17 @@ What is live at gen 7.10 decides the blocks:
 Optional additions: `RFP_MAX_DEPTH` 6 [4, 9], `THREAT_ORDER_W` 100 [0, 300], `SEE_EXTEND_MARGIN` 300 [0, 1500]; the
 aspiration constants. c_end ≈ range / 20 (0.5 for integers). The driver's preflight checks each lever moves the bench.
 
+### 5b. Registered prediction for block 1B (2026-12-03, run 1 at ~476 / 1000; before any verification)
+Live signal (`selfplay/spsa_progress.py`, the flip-vs-result z per lever) at 449 points: `LMP_BASE` ↑ z +4.4,
+`HISTORY_BONUS_SCALE` ↑ +3.4, `STATSCORE_OFFSET` ↑ +3.0, `FUTILITY_MARGIN_SCALE` ↓ −2.3; the other eight |z| < 2.
+Reading (from the code, unmeasured): less blind move-count pruning (LMP prunes later), more eval- and history-informed
+cutting (futility fires more; the statScore re-centre makes the average quiet reduce ~0.4 ply more, so a move needs a
+history record to escape; history learns faster). **Prediction, for the agreeing levers on the S2d base, on the equal-work
+ladder (REFERENCE-BENCH-LADDER 12-03):** nodes per depth within ±5% of S2d; WAC at equal nodes up 2-6 solves at 25k-100k;
+STS at equal nodes flat to +40. **Falsified if** the tuned point mostly adds nodes per depth with equal-work WAC and STS flat or
+down (it slid along the curve; the Elo would then be the 10+0.1 TC rewarding a tree shape, the form B pattern, and the 40+0.4
+leg should show it). Needs a ladder arm on the UCI binary (`go nodes`, Knobs option): the Cython module lacks `LMR_FRAC`.
+
 ## 6. Decisions for the owner
 1. **Budget per tune:** small (~4-5 days), medium (~7-9 days) or large (~2 weeks) calendar, replication included.
 2. **Cadence:** block re-tune after each structural change + a full pass at the end, or a calendar slot, or end-only.

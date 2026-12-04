@@ -1,0 +1,80 @@
+# Tactical efficiency: why SF1.1 turns nodes into WAC solves faster than we do (2026-12-03)
+
+**Trigger.** The equal-work ladder (REFERENCE-BENCH-LADDER 2026-12-03): WAC at 25k / 100k / 249k nodes per position reads
+us 207 / 240 / 254, SF1.1 208 / 267 / 282 (SF1.1 overshoots node limits by ~5-20% at the upper two), SF11 220 / 253 / 266.
+On STS at equal nodes we are AHEAD of SF1.1. So the gap is tactical efficiency per node, and it opens with the budget.
+
+**Status.** A reading contrast (code and the record only, nothing run), by an engine-contrast agent, checked against the
+record. Ranked by likely impact. Paths: SF1.1 = `Chess Engine/stockfish_1/stockfish-1.1_ja/src/` (the sibling `src(SF18)`
+is SF18); its runtime values come from `ucioption.cpp`, not the `search.cpp` initialisers; depth in half-plies (OnePly 2).
+Cite stable symbols when acting on this; the line numbers below are as of 2026-12-03.
+
+## The ranked differences
+
+1. **Check extension reach.** SF1.1 extends EVERY check: +1 ply at PV, +½ at non-PV (`search.cpp` ~2084, `ucioption.cpp`
+   ~107), capped per move only. Ours (live, `CHECK_EXT_FORM=0`) extends only when `see(to) <= 300`, about 10% of eligible
+   checks on WAC (SWEEP3-S2-1-CHECK-EXTENSION-2026-11-20), whole plies, 3 per path. A four-check mating line costs SF1.1
+   two to four fewer plies, and the saving compounds with budget. **Record:** forms 1 / 4 at WAC d10 265 / 258 vs 254
+   (+10% / +17% nodes); in 10+0.1 self-play form 3 +3.1, form 1 −5.6, both parked neutral, "at equal nodes it leans the
+   right way" (SEARCH-DEFECT-REGISTER). **Never read at equal nodes.** Screen: `CHECK_EXT_FORM=1`, `=4`.
+2. **Single-reply extension.** SF1.1: +1 ply in check with exactly one legal move, both node types. Ours: absent.
+   **Never tried.** Screen: a small arm in `sv2::negamax` under the existing per-path extension counter.
+3. **Quiet checks in qsearch, under low-depth pruning.** SF1.1 generates quiet checks at the first qsearch ply (exempt from
+   qsearch futility, dropped when SEE < 0); its null move and razoring land in that qsearch; it has no static reverse
+   futility. Ours: no quiet checks in qsearch; RFP returns statically at remaining depth 1-6 (600 per ply, no threat gate).
+   After a sacrifice the defender's eval clears beta + margin, so the quiet follow-up is never searched. **Record:**
+   `ENABLE_QCHECK_MASK=1 ENABLE_QCHECK_DEPTH0=1` on v1 (07-28): WAC d10 253 vs 249 at +27% nodes, −42.6 ± 25.6 in games;
+   before search v2, the stand-pat seed and the 08-14 harness fix, never at equal nodes. `RFP_THREAT_GATE` −5.8 / −30.0
+   ("the form failed; the idea is kept"). ☠️ `QGEN_NOISY_ONLY=1` hides quiet checks except on move-cache hits: a retest
+   needs `QGEN_NOISY_ONLY=0`. Screen: that triple, and separately `RFP_MAX_DEPTH=3`.
+4. **The null-move refutation.** SF1.1 records the threat move on a null fail-low: a reduced parent move connected to it
+   forces a full-depth re-search; moves that escape / defend / block it are exempt from move-count pruning; a MATE threat
+   (null value = mated) marks every move dangerous (no futility, move-count pruning or LMR). Its mate-threat EXTENSION is 0
+   at defaults; the effect is the pruning exemption. Ours: the null result is used only for the cutoff. **Never tried as a
+   search feature.** Screen: a code arm, mate-threat half first (mated null score ⇒ the prune gate on, LMR off at that
+   node). Relates to the threat-aware pruning the owner calls NEEDED (memory pruning-quality-is-what-it-leaves-behind).
+5. **Move-count pruning shape.** SF1.1 prunes a late quiet only when its failure count exceeds depth × its success count, so
+   a never-seen move is never pruned; passed-pawn and 7th-rank pushes exempt. Ours: pure index (`i >= LMP_BASE + rd²`).
+   **Record:** `LMP_HIST_EXEMPT` on v1 lost; the passer exemption failed its gate. The live #315 tune is pushing
+   `LMP_BASE` up (z +4) — the same direction. Screen: `LMP_BASE=3`, `ENABLE_LMP_HIST_EXEMPT=1`.
+6. **Losing captures.** SF1.1 never prunes or reduces a capture in the main search (losing ones ordered last). Ours prunes a
+   capture losing more than a pawn at remaining depth 1-3, checking captures included unless extended. **Record:**
+   shipped in a bundle, alone +9.5 ± 36.7. Screen: `SEE_PRUNE_CAPTURES=0`.
+7. **LMR depth.** SF1.1 reduces one ply at most; ours up to two (gen 7.9 form B, +35.9, a known cost of two WAC positions).
+   Screen: `LMR_RED_CAP=1`.
+
+Ordering is an unlikely driver (SF1.1 has a mate-killer slot; MVV/LVA; no check bonus).
+
+## Our misses (100k, against SF11, not SF1.1)
+We fail 60, SF11 47; 32 shared. Of our 28 own misses (hand-classified, approximate): ~12 sacrificial captures, 5 quiet
+checks, 9 quiet non-checks (pawn pushes, quiet threats, quiet sacrifices). The cluster is sacrifices with forcing
+follow-ups — items 1, 2, 3 and 6.
+
+## Unverified
+Our root path (whether it prunes or extends at the root); whether the ladder harness overrides any SF1.1 UCI option; where
+our ordering puts losing captures (from the ordering audit note only); whether we have a mate-killer equivalent.
+
+## Screen 1 — registered 2026-12-03 ~20:45, BEFORE running (owner: "if you still want to do stuff in this time")
+Base gen 7.10 (s11pgo, no knobs; UCI arm `g710u`: WAC 206 / 240 / 256, STS 1754 / 1892 / 2091 at 25k / 100k / 249k).
+Each arm: bench fingerprint must differ from 254 / 29,326,268 (else DEAD, row void), then the UCI ladder.
+Floor: deterministic, but ~2 WAC / ~25 STS harness spread and ~150 STS balanced noise; a WAC move counts only at ≥ +4 at
+two budgets with STS not below −40.
+
+| arm | knobs | predicted WAC Δ (100k / 249k) | predicted STS Δ | nodes per depth |
+|---|---|---|---|---|
+| ce1 | `CHECK_EXT_FORM=1` | +3 … +10 | −30 … +10 | up |
+| ce4 | `CHECK_EXT_FORM=4` | +2 … +8 | −30 … +10 | up |
+| qchk | `ENABLE_QCHECK_MASK=1,ENABLE_QCHECK_DEPTH0=1,QGEN_NOISY_ONLY=0` | 0 … +8 | −40 … 0 | up |
+| rfp3 | `RFP_MAX_DEPTH=3` | 0 … +6 | −20 … +20 | up |
+| seep0 | `SEE_PRUNE_CAPTURES=0` | 0 … +4 | −20 … +20 | up slightly |
+| lrc1 | `LMR_RED_CAP=1` | +1 … +4 | −20 … +20 | up |
+| lmp3 | `LMP_BASE=3` | 0 … +4 | −20 … +20 | up |
+
+Expected overall: the check-extension forms carry the largest equal-work WAC gain; if NONE clears the bar, the SF1.1 gap
+is not in these switches but in the never-tried code arms (single reply, null threat), or in their interplay.
+
+## Proposed next step (owner's call)
+Screen items 1, 3, 6, 7 (knobs only) on the UCI ladder arm (`UCI_ONLY=1 UCI_ARMS="label|chess_engine_uci_s11pgo|KNOBS"`,
+~4 min per arm, node-limited, a short tune pause or the evening). A screen is not a verdict: an equal-work WAC gain that
+holds STS is the cue to build the code arms (2, 4) and to play games. Register each prediction before its screen.
+Remember the record: several of these were parked NEUTRAL in timed games, so a ladder gain must still become Elo.

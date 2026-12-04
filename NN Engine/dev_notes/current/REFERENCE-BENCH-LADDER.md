@@ -264,6 +264,54 @@ unmoved, the option would not be wired to what we assume and every row above wou
 are the ones whose magnitudes most deserve room to move, and `PASSER_V2_MAG`'s wide range is now justified
 as cheap insurance on a never-gamed knob rather than as a high-expectation bet.
 
+## 📈 2026-12-03 — THE EQUAL-WORK LADDER: THREE BUDGETS, WAC + STS (the arc's baseline)
+The search arc's accuracy yardstick (memory `pruning-quality-is-what-it-leaves-behind`): a change should move these curves,
+not slide along them. `selfplay/_ladder_equal_work.sh` (us through the runner's `wac` / `sts` subs, `V2_PRESET=shipped
+NODE_LIMIT=N MAX_DEPTH=64`, Cython module gated at gen 7.10's 254 / 29,326,268; SF11 through `_sts_reference.py --nodes`)
+plus `diagnostics/sf_ceiling_win.py ... SUITE=<suite> NODES=N` for SF1.1 (Windows python; WAC scoring added 12-03).
+Hash 128, 1 thread, no book. Deterministic, one run per cell. ~7 min with the tune paused.
+
+| nodes / position | WAC us | WAC SF1.1 | WAC SF11 | STS us | STS SF1.1 | STS SF11 |
+|---|---|---|---|---|---|---|
+| 25,000 | **207** | 208 | 220 | **1779** | 1718 | 1972 |
+| 100,000 | **240** | 267 ⚠️ | 253 | **1909** | 1931 ⚠️ | 2221 |
+| 249,014 | **254** | 282 ⚠️ | 266 | **2106** | 1991 ⚠️ | 2374 |
+
+- ⚠️ SF1.1 overshoots a node limit (it checks the count coarsely): 115-120k actual at the 100k budget, 257-270k at 249k
+  (24.7k / 25.0k at 25k, exact). Its 100k and 249k cells are flattered by 5-20% more work.
+- Controls: SF1.1 WAC d10 = **288 at 125,438 n/pos** and STS @ 249k = **1991 at 270k**, both identical to the 09-21 record
+  (the new WAC parser and the harness reproduce). Our STS @ 249k = 2106 = gen 7.9's 11-29 row (gen 7.10 is an endgame-only
+  change). SF11 @ 249k = 266 / 2374, identical to 09-21.
+- S2d (`LMR_FRAC=2`) is not in the Cython rows: the module predates the knob (its gate read gen 7.10's fingerprint
+  unchanged). It was read the same evening through the UCI arm below.
+
+**UCI-binary arm (same evening, `diagnostics/uci_ladder.py` on `s11pgo`, `ucinewgame` per position, LONG_FORMAT).**
+Compare UCI rows only with UCI rows: gen 7.10 read through both harnesses differs by up to 2 WAC / 25 STS (table caches
+and clearing differ), which is the harness floor.
+
+| nodes / position | WAC gen 7.10 | WAC S2d | STS gen 7.10 | STS S2d |
+|---|---|---|---|---|
+| 25,000 | 206 | 205 | 1754 | 1771 |
+| 100,000 | 240 | 235 | 1892 | 1953 |
+| 249,014 | 256 | 256 | 2091 | 2073 |
+
+⇒ **S2d at equal work ≈ gen 7.10** (WAC −1 / −5 / 0, STS +17 / +61 / −18, all inside the floors). S2d searches fewer
+nodes per depth and plays the same per node: it SLID along the curve rather than moving it, which matches its neutral
+games (#312: +9.0 at 10+0.1, +10.1 at 40+0.4). This is the baseline the block 1B tune is read against (plan §5b).
+
+**What it says.**
+1. **SF11's lead is a near-constant ~13 WAC solves at every budget**, and 190-310 STS points. Read sideways: SF11 at 25k
+   nodes plays STS like we do at ~135k (≈ 5x node efficiency positionally) and WAC like we do at ~45k (≈ 1.7x tactically;
+   both log-interpolated between our budgets).
+   The positional gap is the larger one per node.
+2. **Against SF1.1 the two suites split.** On STS we lead at 25k (+61) and 249k (+115) and trail by 22 at 100k, where SF1.1
+   used ~20% more nodes. On WAC we tie at 25k and then fall behind by 27-28 solves as the budget grows, even allowing for the
+   overshoot: **SF1.1 converts extra nodes into tactics better than we do.** That is the tactical-efficiency gap to look at
+   (its check extensions, qsearch checks and threat handling against ours), and it is the WAC half of the owner's "reduce
+   nodes while keeping WAC and STS" ideal.
+3. Our curve's shape: WAC 207 → 240 → 254 and STS 1779 → 1909 → 2106. Each 2.5-4x more work buys +33 / +14 WAC and +130 /
+   +197 STS, so at our playing budgets the STS curve has not flattened; better selection (more useful nodes) should show.
+
 ## 📈 2026-11-29 — GEN 7.9 AT EQUAL NODES: FLAT SINCE GEN 7.5 (SF11 GAP −268)
 The same instrument as 11-16 below: sts300, the Cython module at gen 7.9 (`V2_PRESET=shipped`, fingerprint 254 / 29,326,311 /
 3.735), `NODE_LIMIT=249014 MAX_DEPTH=64` through the runner's `sts` sub. It is one run per setting and deterministic.

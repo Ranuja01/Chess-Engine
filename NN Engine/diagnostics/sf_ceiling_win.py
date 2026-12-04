@@ -49,6 +49,30 @@ def load_sts_epd(path):
     return positions
 
 
+def load_wac_epd(path):
+    """Parse a bm-style EPD (WAC) into the same [(fen, {uci: 1}, 1)] shape: one point for any best move.
+
+    Mirrors _sts_reference.py's WAC branch (tactical_test.load_epd -> {u: 1 for u in best}); the parsing is
+    done here with python-chess because tactical_test loads the C++ extension and cannot import on Windows.
+    """
+    positions = []
+    with open(path) as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith('#'):
+                continue
+            board = chess.Board()
+            try:
+                ops = board.set_epd(line)
+            except Exception:
+                continue
+            best = ops.get('bm')
+            if not best:
+                continue
+            positions.append((board.fen(), {m.uci(): 1 for m in best}, 1))
+    return positions
+
+
 def score_engine(path, positions, depth, threads=1, hashmb=128, uci_opts=None, nodes_limit=0):
     """Total score for one engine. Returns (total, nodes_per_pos, n_failed).
 
@@ -123,10 +147,12 @@ def main():
 
     depth = int(settings.get('DEPTH', '10'))
     suite = os.path.join(THIS, 'suites', settings.get('SUITE', 'sts300.epd'))
-    positions = load_sts_epd(suite)
+    is_wac = os.path.basename(suite).lower().startswith('wac')
+    positions = load_wac_epd(suite) if is_wac else load_sts_epd(suite)
     maxtotal = sum(p[2] for p in positions)
-    print("SF ceiling (Windows) - STS %d positions, max %d, depth %d\n"
-          % (len(positions), maxtotal, depth))
+    regime = ("nodes %s" % settings['NODES']) if int(settings.get('NODES', '0')) else ("depth %d" % depth)
+    print("SF ceiling (Windows) - %s %d positions, max %d, %s\n"
+          % ("WAC" if is_wac else "STS", len(positions), maxtotal, regime))
 
     for label, path in engines:
         if not os.path.exists(path):

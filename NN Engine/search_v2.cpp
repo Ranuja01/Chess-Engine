@@ -921,6 +921,10 @@ namespace sv2
 			killerMoves[cur_depth + 1][0] = Move{};
 			killerMoves[cur_depth + 1][1] = Move{};
 		}
+		// Single-reply extension: in check with one legal reply (the list in check is complete and legal), that reply is
+		// searched one ply deeper under the check extension's per-path cap.
+		const int reply_extra = (Config::SV2_SINGLE_REPLY_EXT && currently_in_check && moves_list.size() == 1 &&
+		                         g_check_extensions < Config::CHECK_EXTENSION && depth_limit + 2 < MAX_PLY) ? 1 : 0;
 		for (size_t i = 0;; ++i)
 		{
 			if (i == phase1)   // phase 1's captures did not cut: the quiet moves now (lazy generation)
@@ -1001,9 +1005,11 @@ namespace sv2
 			int score;
 			{
 				SingularExtensionGuard seg(singular_extra > 0);   // bounds a chain of singular extensions by SINGULAR_MAX_EXT
+				CheckExtensionGuard reg(reply_extra > 0);         // a single reply counts against CHECK_EXTENSION's path cap
 				g_best_mated = best_score <= -9000000;
 				g_sv2_node_best = best_score;
-				score = score_move<RootSide>(alpha, beta, alpha_orig, beta_orig, (int)i, cur_depth, depth_limit + singular_extra, capture_move, currently_in_check, move,
+				score = score_move<RootSide>(alpha, beta, alpha_orig, beta_orig, (int)i, cur_depth, depth_limit + singular_extra + reply_extra, capture_move,
+				                             currently_in_check, move,
 				                             previous_move, position_count, zobrist, t0, state_history, current_state, using_fp, num_iterations, is_in_null_search);
 			}
 			// SV2_MALUS_SEARCHED_ONLY: a move pruned (the -MATE sentinel) or futility-cut was never searched.

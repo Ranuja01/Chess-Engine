@@ -3587,6 +3587,12 @@ namespace Config
     // 2 -4 … -0.5%, 3 +1 … +8%, 4 +12 … +30%. Result: untested.
     inline int CHECK_EXT_FORM = 0;
     inline constexpr int CHECK_EXT_FORM_MAX = 4;
+    // SV2_SINGLE_REPLY_EXT (search v2 only): a node in check with exactly one legal reply searches that reply one ply
+    // deeper, sharing the check extension's per-path cap (CHECK_EXTENSION). Stockfish 1.1 extends every single reply by a
+    // full ply at both node types; we extend none (dev_notes/active/TACTICAL-EFFICIENCY-VS-SF1.1-2026-12-03.md, item 2).
+    // 0 = off (byte-identical). Result 2026-12-04: bench 249 / 29,425,525 (+0.3% nodes); equal-work ladder WAC −2 / −2 / +2
+    // at 25k / 100k / 249k vs gen 7.10 = null alone. Re-test as a partner of a wider check extension or a null-threat arm.
+    inline int SV2_SINGLE_REPLY_EXT = 0;
 
     // Phase-0 diagnostic (default off = byte-identical): measure the "light eval" gap = the signed sum of
     // the skippable tail terms (capture_gains + passed_support + latent_threat + advanced_endgame delta) per

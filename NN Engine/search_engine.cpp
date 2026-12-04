@@ -3545,6 +3545,7 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
             std::cerr << "☠️ CHECK_EXT_FORM must be 0-" << Config::CHECK_EXT_FORM_MAX << " -- restoring 0.\n";
             Config::CHECK_EXT_FORM = 0;
         }
+        Config::SV2_SINGLE_REPLY_EXT = env_int("SV2_SINGLE_REPLY_EXT", Config::SV2_SINGLE_REPLY_EXT);
         Config::LIGHT_GAP_PROBE = env_flag("LIGHT_GAP_PROBE", Config::LIGHT_GAP_PROBE);
         Config::SEE_COUNT = env_flag("SEE_COUNT", Config::SEE_COUNT);
         Config::ENABLE_SEE_CACHE = env_flag("ENABLE_SEE_CACHE", Config::ENABLE_SEE_CACHE);

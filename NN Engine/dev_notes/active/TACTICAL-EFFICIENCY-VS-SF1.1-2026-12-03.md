@@ -98,6 +98,17 @@ All seven knobs LIVE (bench ≠ 254 / 29,326,268). Δ against `g710u` (WAC 206 /
 4. **STS at 249k reads lower for six of seven arms** (−19 … −97): the baseline's 2091 is likely a high draw within the
    ~150 balanced-STS floor. STS deltas here are noise; do not read them per arm.
 
+### Screen 2 — the single-reply code arm, registered 2026-12-04 ~00:20 BEFORE building
+`SV2_SINGLE_REPLY_EXT=1` (build `chess_engine_uci_srx`, gates: default bench == 254 / 29,326,268, `LMR_FRAC=2` == 250 /
+24,923,117, on ≠ default). Predicted vs `g710u`: bench nodes +1 … +6% (evasions with one reply are rare but sit on forcing
+lines); WAC Δ 0 … +5 at 100k and 249k; STS Δ within ±40. Same bar as screen 1 (≥ +4 WAC at two budgets, STS ≥ −40).
+
+**RESULT (00:27-00:33, tune paused 6 min):** gates passed (default 254 / 29,326,268 byte-identical; S2d 250 / 24,923,117;
+on = **249 / 29,425,525**, +0.3% nodes, −5 WAC at d10). Ladder vs `g710u`: WAC **−2 / −2 / +2**, STS +15 / −4 / −62.
+⇒ **NULL** (the node prediction missed low: one-reply evasions are rarer than expected; WAC missed low). Kept in the code,
+default 0, with a re-test trigger: as a partner of a wider check extension (screen 1's leaning forms) or of the null-threat
+arm, since SF1.1 runs them together.
+
 ## Proposed next step (owner's call)
 Screen items 1, 3, 6, 7 (knobs only) on the UCI ladder arm (`UCI_ONLY=1 UCI_ARMS="label|chess_engine_uci_s11pgo|KNOBS"`,
 ~4 min per arm, node-limited, a short tune pause or the evening). A screen is not a verdict: an equal-work WAC gain that

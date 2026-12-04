@@ -128,6 +128,30 @@ WAC. Left: (a) the threat-move half of item 4 (needs the null search's best repl
 gap is not search shape at all but evaluation of tactical outcomes at the leaves (qsearch / SEE accuracy). Owner's call
 which, if any, before the tune's verification.
 
+### Screen 4 — combined arms, registered 2026-12-04 ~15:30 BEFORE running (owner gaming; tune already paused)
+Binary `chess_engine_uci_nt` (it carries both code arms). combo1 = `CHECK_EXT_FORM=1,SV2_SINGLE_REPLY_EXT=1,SV2_NULL_THREAT=1`;
+combo4 = the same with `CHECK_EXT_FORM=4`. Predicted vs `g710u`: WAC Δ +3 … +10 at 100k, 0 … +8 at 249k (the check forms'
+100k lean plus small partner gains; if the parts were truly independent nulls the sum stays inside the floor); STS within
+±40. Same bar. If combo clears it, the interplay is real and worth a games test; if not, (a) or (c) above is what is left.
+
+**RESULT (15:25-15:45, under the owner's gaming pause, no tune time lost).** Δ vs gen 7.10 on the same binary/driver:
+
+| arm | WAC Δ 25k / 100k / 249k | STS Δ | WAC_MIRROR Δ | STS_MIRROR Δ |
+|---|---|---|---|---|
+| combo1 (ce1 + sr + nt) | +3 / +8 / +2 | +17 / −60 / −29 | — | — |
+| **combo4 (ce4 + sr + nt)** | **+6 / +7 / +7** | −30 / +27 / −21 | **+11 / +12 / +4** | +108 / +79 / −6 |
+
+(mirror baselines g710m: WAC_MIRROR 204 / 235 / 258, STS_MIRROR 1695 / 1856 / 2082.) combo4 bench = **263 / 35,370,471**
+(+9 WAC at d10, +20.6% nodes per depth).
+⇒ **combo4 clears the bar and REPLICATES on the colour-mirrored suite** (different trees: ordering depends on square
+indices). Pooled 600 positions: WAC **+17 / +19 / +11**, STS −1 / +88 / −27 (holds). The parts alone were +1/+8/−2 (ce4),
+−2/−2/+2 (sr), +1/−1/+1 (nt): **the gain is in the interplay**, as SF1.1's design suggests. It MOVES the equal-work curve
+(more tactics per node, positional play held), at a bigger tree per ply. Caveats: 13 arms were screened today (one passing
+by luck is possible; the mirror replication is what argues against it); WAC is one tactical family; the record has the
+check-extension forms NEUTRAL in 10+0.1 self-play alone (form 1 −5.6, form 3 +3.1). **Games decide.** Candidate for a
+games test (vs gen 7.10 at 10+0.1, then 40+0.4, then the judges) when the box frees up; by the antagonism law it should
+also be read on top of the block 1B tune's result (a 2×2), not only on gen 7.10.
+
 ## Proposed next step (owner's call)
 Screen items 1, 3, 6, 7 (knobs only) on the UCI ladder arm (`UCI_ONLY=1 UCI_ARMS="label|chess_engine_uci_s11pgo|KNOBS"`,
 ~4 min per arm, node-limited, a short tune pause or the evening). A screen is not a verdict: an equal-work WAC gain that

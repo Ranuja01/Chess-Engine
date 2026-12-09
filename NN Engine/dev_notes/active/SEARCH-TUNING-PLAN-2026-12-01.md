@@ -142,6 +142,29 @@ STS at equal nodes flat to +40. **Falsified if** the tuned point mostly adds nod
 down (it slid along the curve; the Elo would then be the 10+0.1 TC rewarding a tree shape, the form B pattern, and the 40+0.4
 leg should show it). Needs a ladder arm on the UCI binary (`go nodes`, Knobs option): the Cython module lacks `LMR_FRAC`.
 
+### 5c. #316 leg A: what a NEUTRAL read means (written 2026-12-07 21:55 with A at 255 / 2,000 games, 0.0 ± 34; ADOPTED by the owner 12-07 ~22:15)
+- **Not shipped on depth / NPS alone.** The games already price the half ply and the +5% NPS (a tree-shape effect, not a code
+  speedup); tuned constants keep the +2σ bar (memory `hygiene-fixes-ship-on-not-harmful`: constant choices are not hygiene).
+- **Power at 2,000 g** (SE ≈ 5.6 Elo, pass = 95% lower bound > 0): a true +5 passes ~14%, +8 ~29%, +15 ~76%. The tune's
+  32,000 games say it gains, so a NEUTRAL A is weak evidence against it.
+- ~~Extension: if A ends > 0 with a lower bound ≤ 0, extend A once to 4,000 games on the same bound.~~ Replaced before A ended
+  (owner 12-07): a standalone extension could only ship constants for the CURRENT search, and the next structural items move
+  their optimum anyway.
+- **The rule: A passes ⇒ #316 as written (C at 40+0.4, the judges, the ship decision). A neutral or negative ⇒ the tuned point is
+  a FINALIST, not rejected, and goes into the combo4 2×2:** {S2d, tuned} × {combo4 off, on}, combo4 = `CHECK_EXT_FORM=4,
+  SV2_SINGLE_REPLY_EXT=1,SV2_NULL_THREAT=1` (a node ADDER, +21% nodes per ply; this point is a node SAVER, −4.9% vs S2d at d10:
+  memory `node-increasing-fixes-park-and-pair-later`). Every game informs both main effects and their interaction. All arms and
+  the control on ONE binary built from the current source (knobs default off = gen 7.10's fingerprint; PGO before timing), design
+  and predictions registered before launch. The winning arm goes to the ship rule; the next block tune starts from the tuned
+  values whatever happens (a closer start, fewer games).
+- #316's leg B and the ladder run in every case (they say what the tune added on top of S2d, and whether it moved the curve).
+
+### 5d. Outcome: A PASSED ⇒ GEN 7.11 (2026-12-09 01:08)
+A +33.5 (95% +21.9 … +45.1), C at 40+0.4 +32.8 (+17.2 … +48.4), B +10.4 (−0.8 … +21.6), SF18 + SF1.1 pooled +0.07 pp (z +0.04):
+every clause of the ship rule met; shipped as gen 7.11 (OPTIMIZATION_LOG 12-09). Forecasts were low for A and C (centres +15 /
++8). `spsa_agree.py` now uses the last-15% mean (§2); on block 1B it gives 572 / 2 / 406 / 108 vs the shipped 570 / 2 / 422 /
+109 (same four levers; differences ≪ one c_k). Next: combo4 on gen 7.11 (#318), then block 2 from the shipped values.
+
 ## 6. Decisions for the owner
 1. **Budget per tune:** small (~4-5 days), medium (~7-9 days) or large (~2 weeks) calendar, replication included.
 2. **Cadence:** block re-tune after each structural change + a full pass at the end, or a calendar slot, or end-only.

@@ -2990,6 +2990,17 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
                     // restores gen 7.9 exactly (254 / 29,326,311).
                     Config::POT_V2_CAP_LAST = 1;
                     Config::POT_V2_WIN_LONEMINOR = -64;
+                    // ── GEN 7.11: the depth-graded reduction (LMR_FRAC 2) with the search constants tuned jointly on top of
+                    // it. A quiet move with no history record reduces more (the statScore re-centre), late-move pruning starts
+                    // one move later, history learns a little faster and the reverse-futility margin is slightly tighter; the
+                    // tree is about 5% smaller per ply than with the reduction alone. Evidence: OPTIMIZATION_LOG (#316). Set
+                    // before the start-up reads (STATSCORE_OFFSET and LMP_BASE are read again after the preset), so
+                    // LMR_FRAC=0,RFP_MARGIN=600,LMP_BASE=1,STATSCORE_OFFSET=0,HISTORY_BONUS_SCALE=100 restores gen 7.10 exactly.
+                    Config::LMR_FRAC = 2;
+                    Config::RFP_MARGIN = 570;
+                    Config::LMP_BASE = 2;
+                    Config::STATSCORE_OFFSET = 422;
+                    Config::HISTORY_BONUS_SCALE = 109;
                 }
                 // ── V2_PRESET=candidate (2026-10-18, owner's "LAZY SHIP"): the DEVELOPMENT BASE = the official ship + items that
                 // are NOT HARMFUL and positive where they fire but not yet proven alone (narrow-item pool). New items are tested on
@@ -3008,6 +3019,9 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
         Config::ENABLE_QSTANDPAT_SEED = env_flag("ENABLE_QSTANDPAT_SEED", Config::ENABLE_QSTANDPAT_SEED);
         Config::ENABLE_RFP = env_flag("ENABLE_RFP", Config::ENABLE_RFP);
         Config::RFP_MARGIN = env_int("RFP_MARGIN", Config::RFP_MARGIN);
+        // both first read before the preset; read again so the environment can still override the shipped value
+        Config::STATSCORE_OFFSET = env_int("STATSCORE_OFFSET", Config::STATSCORE_OFFSET);
+        Config::LMP_BASE = env_int("LMP_BASE", Config::LMP_BASE);
         Config::NULL_NPM_GUARD = env_int("NULL_NPM_GUARD", Config::NULL_NPM_GUARD);
         Config::NULL_NPM_MIN = env_int("NULL_NPM_MIN", Config::NULL_NPM_MIN);
         Config::PE_PRUNE_GATE = env_flag("PE_PRUNE_GATE", Config::PE_PRUNE_GATE);

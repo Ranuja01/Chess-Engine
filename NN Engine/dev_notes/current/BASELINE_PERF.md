@@ -14,7 +14,22 @@ Every new production build gets a row in the ledger below, before or at install:
    107.7, SF18 WDL 384.2; OPTIMIZATION_LOG 10-30). Gen 6.5 and the gen 6.6 candidate are search-only. **Owner 11-04: re-run
    it after the full retune steps** (the final retune at the end of the transition arc).
 
-## ⭐⭐⭐⭐⭐ CURRENT ENGINE: v2 gen 7.10 + PGO (2026-11-30 14:06, owner), `chess_engine_uci_g710pgo` (before it: gen 7.9 `g79pgo` 11-29; gen 7.8 `g78pgo` 11-26; gen 7.7 `g77pgo` 11-19; gen 7.6 `g76pgo` 11-17; gen 7.5 `g75pgo` 11-16; gen 7.4 `g74pgo` 11-15; gen 7.3 builds: search v2 interior `g73spgo` 11-14, MOVEGEN_FAST `g73fpgo` 11-13, first build `g73pgo`)
+## ⭐⭐⭐⭐⭐ CURRENT ENGINE: v2 gen 7.11 + PGO (2026-12-09 01:08, owner), `chess_engine_uci_g711pgo` (before it: gen 7.10 `g710pgo` 11-30; gen 7.9 `g79pgo` 11-29;
+- 12-09: gen 7.11 = `LMR_FRAC 2` + the block 1B tune in the shipped preset (`RFP_MARGIN 570, LMP_BASE 2, STATSCORE_OFFSET 422,
+  HISTORY_BONUS_SCALE 109`). A search change: a smaller tree per ply.
+  - Bench **252 / 23,695,629 / EBF 3.708** (−19.2% nodes, −2 WAC at d10). The five at their old values
+    (`LMR_FRAC=0,RFP_MARGIN=600,LMP_BASE=1,STATSCORE_OFFSET=0,HISTORY_BONUS_SCALE=100`) = gen 7.10, 254 / 29,326,268 / 3.735.
+    v1 250 / 35,310,775 (UCI) / 35,310,778 (Cython). game12 d10 8/12, 1,873,127 (was 9/12, 2,255,909). Re-reads live:
+    `STATSCORE_OFFSET=0` alone 249 / 25,703,601, `LMP_BASE=1` alone 250 / 23,063,517 (each == `s11pgo` + the other four).
+  - Pinned bench ×11 on core 5, g711 / g710 alternating (#317, 01:00-01:08):
+    - Medians: g711 19,269 ms / 1,229,703 nps · g710 24,317 / 1,205,995.
+    - Within-round g711 / g710: time **0.792** (g711 faster in 11 of 11), nps **1.021**. Fewer nodes, not faster code: the
+      bench's fixed depths cost ~21% less time.
+  - Real play (#316 on `s11pgo`, UHO, tuned vs gen 7.10's search): 10+0.1 nps **1,459,156 vs 1,389,515 (+5.0%)**, depth
+    **12.4 vs 11.8**, nodes/move 326,356 vs 316,133; 40+0.4 nps 1,406,917 vs 1,341,086 (+4.9%), depth **14.9 vs 14.1**.
+  - Static ladder: not run (search-only change; the eval is unchanged, mirror test 0 / 800).
+  - Profile `/mnt/e/chess_data/pgo_g711`. Backup `g710pgo`; old .so in `/mnt/e/chess_data/so_backup_g711/`. Queue #317.
+    OPTIMIZATION_LOG 12-09. gen 7.8 `g78pgo` 11-26; gen 7.7 `g77pgo` 11-19; gen 7.6 `g76pgo` 11-17; gen 7.5 `g75pgo` 11-16; gen 7.4 `g74pgo` 11-15; gen 7.3 builds: search v2 interior `g73spgo` 11-14, MOVEGEN_FAST `g73fpgo` 11-13, first build `g73pgo`)
 - 11-30: gen 7.10 = the lone-minor fix in the shipped preset: `POT_V2_CAP_LAST 1`, `POT_V2_WIN_LONEMINOR -64` (a side ahead
   with no pawns, no rook or queen and at most one minor scales to a draw; the caps act after the confidence cells). An eval
   change confined to that class.

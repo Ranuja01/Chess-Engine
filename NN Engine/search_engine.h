@@ -3683,7 +3683,8 @@ namespace Config
     //     table, the size of SF18's base) times the material scale, less the history term as a fraction, never past the
     //     child's last ply. LMR_RED_CAP then guards only the horizon, where the graded amount is below 2 plies; a 10th move
     //     in the middlegame loses 3 plies from about 6 remaining and 4 at 12. Light endgames keep their table.
-    // Result: untested.
+    // Result: 2 is shipped (gen 7.11, set by the shipped preset) together with the search constants tuned on top of it;
+    // alone it read neutral (OPTIMIZATION_LOG).
     inline int LMR_FRAC = 0;
     inline int LMR_FRAC_ROUND = 0;
     inline int LMR_FRAC_DIV = 1024;

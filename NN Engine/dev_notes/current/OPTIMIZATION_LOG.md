@@ -4,6 +4,53 @@ Baseline (pre-everything): eval **−56**, **3,144,112** positions, ~**16.7 s**,
 
 > **⚠️ DEPTH-LABEL CONVENTION CHANGED 2026-06-03.** `MAX_DEPTH` is now **literal** — `MAX_DEPTH=10` searches to depth 10. Older commands/notes in this file used the off-by-one convention where the cap was `+1` (the iterative loop used `depth_limit + 1 < MAX_ITERATIVE_DEPTH`), so **a historical `MAX_DEPTH=11` ≡ today's `MAX_DEPTH=10`** ("d10"), `=12`≡`=11`, etc. When re-running any banked command below, subtract one from its `MAX_DEPTH`. New commands use the literal value.
 
+## 🚀 2026-12-09 01:08 — GEN 7.11 SHIPPED (owner: "yes, ship it as gen 7.11"): the depth-graded reduction + the first search block tune
+**What (search, a CONSTANTS + FORM ship):** five shipped-preset defaults.
+- `LMR_FRAC 2` (S5 Stack D Stage 2, "S2d"): a reduced move also loses at least the depth-graded amount (the log product in
+  1/1024 ply), with `LMR_RED_CAP` guarding only the horizon. Alone it read neutral (#312: +9.0 at 10+0.1, +10.1 at 40+0.4).
+- The four levers both block 1B SPSA runs agreed on (#315, two cold runs × 1,000 points on top of S2d, the rule in
+  `selfplay/spsa_agree.py`: same sign, each |z| ≥ 1, pooled |z| ≥ 2.5, both moved that way, rounded value ≠ start):
+  `STATSCORE_OFFSET` 0 → **422** (pooled z +6.40: a quiet with no history record reduces more), `LMP_BASE` 1 → **2** (+5.90:
+  late-move pruning starts one move later), `HISTORY_BONUS_SCALE` 100 → **109** (+4.03), `RFP_MARGIN` 600 → **570** (−3.21).
+  Dropped: `LMR_RED_CAP` (2.42 / 2.31 rounds back to 2), `FUTILITY_MARGIN_SCALE` (run 2 z −0.34), the other six.
+  ⚠️ spsa_agree read each run's FINAL theta, where the plan (§2) said the mean of the last 15% (e.g. `STATSCORE_OFFSET` 406,
+  not 422; gap ≪ one c_k); left as is for #316, fix before the next block.
+
+Set before the start-up reads; `STATSCORE_OFFSET` and `LMP_BASE` (first read before the preset) are read again after it, so
+`LMR_FRAC=0,RFP_MARGIN=600,LMP_BASE=1,STATSCORE_OFFSET=0,HISTORY_BONUS_SCALE=100` restores gen 7.10 exactly. Id "AlphaUX
+(v2 gen 7.11)". Bench **252 / 23,695,629** (S2d 250 / 24,923,117, −4.9% nodes; gen 7.10 254 / 29,326,268, −19.2%).
+
+**Evidence (#316, all arms on `s11pgo`; ctl = gen 7.10's search):**
+- **A, 10+0.1 UHO, tuned vs ctl: 2,000 g +689 −497 =814, 54.8%, +33.5 (95% +21.9 … +45.1)**, registered +5 … +30, centre
+  +15 (above). Depth 12.4 vs 11.8, nps 1.46 M vs 1.39 M.
+- **C, 40+0.4, tuned vs ctl: 1,000 g +323 −229 =448, 54.7%, +32.8 (95% +17.2 … +48.4)**, registered 0 … +25, centre +8
+  (above). The gain holds with time (form B had faded +35.9 → +2.8). Depth 14.9 vs 14.1.
+- B, 10+0.1, tuned vs S2d: 2,000 g +614 −554 =832, +10.4 (95% −0.8 … +21.6), registered 0 … +20, centre +7 (in range).
+- Equal-work ladder, tuned − S2d at 25k / 100k / 249k nodes: WAC −2 / +4 / 0, STS +2 / −7 / +45. The §5b prediction
+  (nodes per depth ±5%, WAC +2 … +6 at 25k-100k, STS flat to +40) partly met and not falsified: the tuned point did not slide
+  along the curve.
+- **SF18 + SF1.1 at equal nodes** (ours 250k; 3 + 3 seeds × 250 g per arm): **pooled +0.07 pp ± 3.09, z +0.04**; SF18 68.5% vs
+  69.9% (−1.40 pp, z −0.67); SF1.1 51.3% vs 49.8% (+1.53 pp, z +0.68).
+- Bar: the ship rule (self-play 95% lower bound > 0, pooled outside z > −1, SF18 > −1σ, SF1.1 not negative), all met.
+- **Size, honestly:** the outside judges read 0 ± ~22 Elo (≈ 7.2 Elo per pp at 60%); they rule out harm but cannot see +33.
+  S2d (+9) + B (+10.4) ≈ +19 < A's +33.5 (≈ 1.4σ apart). The general gain is probably below the self-play +33.
+
+**Install (#317, 00:47-01:08):**
+- PGO `chess_engine_uci_g711pgo` (profile `/mnt/e/chess_data/pgo_g711`), built from the current sources (the combo4 knobs
+  present, off).
+- Gates: default 252 / 23,695,629 == `s11pgo` + the five == `SCRATCH_REUSE=2` == `EVAL_MAT_CACHE=2` == explicit `EvalArm 1`;
+  the five at their old values == g710pgo 254 / 29,326,268; the re-reads are live through Knobs (`STATSCORE_OFFSET=0` alone
+  249 / 25,703,601 and `LMP_BASE=1` alone 250 / 23,063,517, each == `s11pgo` + the other four); v1 250 / 35,310,775; game12
+  d10 default == `s11pgo` + the five (8/12 1,873,127), knobs off == g710pgo (9/12 2,255,909); `[toggles]` shows the values.
+- `build_uci/chess_engine_uci` == `g711pgo`, **backup `g710pgo`**.
+- Cython rebuilt (pre-7.11 .so → `/mnt/e/chess_data/so_backup_g711/`): shipped 252 / 23,695,629 / 3.708 (== the UCI
+  binary; the Cython module now has `LMR_FRAC` too), the five at old values 254 / 29,326,268 / 3.735, v1 250 / 35,310,778 /
+  3.784. Mirror test at the shipped preset 0 / 800.
+- **Pinned bench ×11 on core 5:** g711 / g710 time **0.792** (faster in 11 of 11), nps 1.021 (BASELINE_PERF).
+
+**Next:** #318, combo4 (`CHECK_EXT_FORM=4,SV2_SINGLE_REPLY_EXT=1,SV2_NULL_THREAT=1`, a node adder) on gen 7.11, registered
+A −15 … +20, centre +3; then the next block tune from these values.
+
 ## 🚀 2026-11-30 14:06 — GEN 7.10 SHIPPED (owner: "ship it on the hygiene bar if the judges pass"): a lone minor against pawns is a draw
 **What (eval, a hygiene ship):** two shipped-preset defaults in v2's winnability scaling (`win_scale_adjust`, eval_v2.cpp).
 - `POT_V2_WIN_LONEMINOR -64`: when the side ahead has no pawns, no rook or queen and at most one minor, its winnability factor

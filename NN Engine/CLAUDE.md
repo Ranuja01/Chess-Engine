@@ -93,8 +93,8 @@ discards the guard's output — it fails **silently**.
 while a job runs · never `| tail` a long run** (output buffers until exit, so a crash is indistinguishable
 from a slow run — this once cost 47 minutes waiting on a dead job).
 ⚠️ **RAM, not cores, is the binding constraint** — cap ~2 engine-loading runs.
-⚠️ The owner games ~9pm–midnight and weekend afternoons: **fixed-depth work is safe then, timed work is
-not**, and machine suspend corrupts fixed-time games.
+⚠️ While the owner is using the machine (when: memory `owner-box-schedule`; a hold file may be set), **fixed-depth work
+is safe, timed work is not**, and machine suspend corrupts fixed-time games.
 
 **Waiting on long runs — do NOT use `ScheduleWakeup` to poll**; it is unreliable here. Launch as a **background task** and
 wait for the harness's completion notification; for a mid-run read, `Read` the task's output file.
@@ -109,7 +109,7 @@ E:\chess_data\archive\games\<tag>.tar.zst -C selfplay\games`. Index of every mat
 ## 🚨 NEVER USE A SHELL TO READ — it prompts, and a prompt BLOCKS THE QUEUE
 
 Read / Grep / Glob never prompt. Any shell invocation that is not the exact allowlisted runner prefix does, and while the
-owner is asleep that stalls every job behind it. Claude Code's built-in guidance suggests shell reads (`cat`, `grep`) when
+owner is away that stalls every job behind it. Claude Code's built-in guidance suggests shell reads (`cat`, `grep`) when
 simpler; **this project overrides that**, because its queues run unattended.
 
 | need | ✅ use | ❌ never |

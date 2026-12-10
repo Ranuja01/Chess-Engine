@@ -103,7 +103,12 @@ CRLF-stored file (e.g. `search_engine.h`) with the Edit tool or WSL tools.
   (`state-2026-11-06-retune-arm-s`, `state-2026-10-24-morning`, `eval-v2-rebuild-state`; 254 KB) moved whole and
   byte-verified to `history/private/` (git-ignored; the logs mix project results with personal notes). Their memory notes
   are now pointers under the same names, so every link still resolves. Rotate the state file at each handoff or past ~30 KB.
-- Pending: the MEMORY.md rewrite (draft 17.8 KB, all 198 links kept; the owner to choose whether the OPS list moves to a hub).
+- 12-10: MEMORY.md rewritten (owner: "apply it as is"): 19.2 KB → 18.1 KB, 103 lines, every note link kept (199). The
+  CURRENT block is pointers only (the engine chat's two lines, kept verbatim); per-ship numbers removed; the ★ ratings gone and
+  ☠️ kept on six items; details now in CLAUDE.md shortened. The load cap is 25 KB: when adding a line, fold an older related
+  one. Backup of the previous index: the session scratchpad (not kept).
+- Optional, not started: 5d (bodies of the 32 notes over 10 KB into dev_notes, lessons kept) and 5e (a memory backup zip
+  in `history/private/` at each handoff).
 
 ## Sweep findings: `current/`
 

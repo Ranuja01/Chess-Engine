@@ -1,5 +1,9 @@
 # KING SAFETY MODEL
 
+> **Status 2026-12-10:** this document still describes the **v1** king-safety system (measured on v1; last updated
+> 2026-09-09). It stays the canonical king-safety document; a rewrite for v2 is pending. Until then, v2's king safety
+> (KS-A, KS-B) is described in `EVAL-V2-CURRENT-CONFIG.md`. The refutation record (§4a) records what was measured on v1.
+
 **Canonical subsystem doc for king safety**, in the role `PAWN_MODEL.md` plays for pawns. It records the
 measured system, the reference architectures with provenance, the instruments and *their resolution*, and a
 **refutation record** of what has already been measured and killed.

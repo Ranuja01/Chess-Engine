@@ -1,0 +1,145 @@
+# Docs and Claude-configuration cleanup (started 2026-12-10)
+
+The plan and findings for cleaning up what Claude sessions load (CLAUDE.md, memory, agents, skills) and for bringing
+`dev_notes/` up to date. Findings come from a read-only sweep of `current/` and `active/` on 2026-12-10; line numbers are as
+of that day. Spot-checked before acting: JUDGING-SEARCH-IDEAS l.48, EVAL-V2-CURRENT-CONFIG l.9 / l.39 / l.250, the
+ENGINE-ORIENTATION file map, the "= current" rows in BASELINE_PERF.
+
+## Aim and decisions (owner, 12-10)
+
+The aim is to clean up what each session's context receives, not to take knowledge away from Claude. A lesson lives at
+three depths: a one-line rule (memory index, CLAUDE.md), the method and evidence (`current/` docs, memory lesson notes), and
+the story (`history/`, the owner's record for write-ups, not required reading).
+
+- `CLAUDE.md` files hold rules and pointers only. The root file is the general guide; `NN Engine/CLAUDE.md` holds the
+  working rules. History and per-ship numbers are referenced, not copied (OPTIMIZATION_LOG, BASELINE_PERF).
+- `dev_notes` is the canonical record: one kind of fact in one doc, everything else points to it.
+- Memory keeps how to work, a short state note and pointers. Logs and registers move to dev_notes whole; nothing is deleted.
+- `current/KING_SAFETY_MODEL.md` and `current/PAWN_MODEL.md` are canonical subsystem docs, like `TIME-MANAGER.md`: they get
+  rewritten for v2, not archived. `current/` holds two kinds of doc: the engine explained (subsystem docs) and working
+  references (logs, registers, instruments).
+- `active/owner-cpp-ideas.md` is the owner's idea list and stays. `active/POT-LINE-OPENING-DESIGN-2026-11-12.md` stays (still
+  under consideration).
+- The project agents default to Opus; Fable only with the owner's yes, per call.
+- Commits for this reorganisation are allowed: no footer, only this cleanup's paths, and the owner is told so the two chats
+  never commit at the same moment.
+
+## Constraints while SPSA block 2 (#326) runs (from 12-10, about 4-5 days)
+
+From the engine chat: do not edit, move or rename anything under `NN Engine/selfplay/`, `diagnostics/` or `build_uci/`; no
+edits to the C++ sources (`search_v2.cpp`, `search_engine.cpp/.h`, `sv2_probe.h`, `uci_main.cpp`), comments included; do not
+touch `E:\chess_data\` hold files, logs or PGNs; nothing CPU-heavy and no `wsl --shutdown` (the index refresh is fine).
+Re-read these right before writing, never rewrite them from an older copy, and do not move them during the tune: memory
+`state-2026-11-06-retune-arm-s.md` and MEMORY.md's CURRENT line, `active/S4-NODE-EVAL-AUDIT-2026-11-13.md`,
+`current/ROOT_SEARCH_MODEL.md`, `current/REFERENCE-BENCH-LADDER.md`, `active/SEARCH-TUNING-PLAN-2026-12-01.md`,
+OPTIMIZATION_LOG and BASELINE_PERF (at ships).
+
+Facts any reorganisation must keep: gen 7.11 ≈ 2805 CCRL (#321); F1 parked (#320 / #323); the null-move ply gates stay
+(#324); A3 and A5 screened (#325); the block 2 tune running (#326).
+
+## Done
+
+- 12-10, steps 1-2: `.claude/agents/` record-check, knob-audit and engine-contrast set to `model: opus` (were `fable`); their
+  "never use a shell to read" blocks removed (the agents have no shell tool). The `/eval-tune` skill (June v1 method) retired
+  to `archive/eval/eval-tune-skill-2026-06-29.md`.
+- 12-10, phase A:
+  - The five untracked copies at the `dev_notes/` top level (BASELINE_PERF, DIAGNOSTICS-TOOLKIT, EVAL-V2-PARKED-REGISTER,
+    INSTRUMENT-MAP, OPTIMIZATION_LOG; Jun-Sep snapshots of their `current/` versions, which hold everything they held) deleted.
+    The 10-27 reorganisation had moved these paths into `current/`; the copies came back afterwards with their old dates,
+    most likely restored by OneDrive. If they reappear, that is the cause.
+  - `config.json` (fastchess's per-run settings) added to `.gitignore`; the stray copy at the repo root deleted.
+  - JUDGING-SEARCH-IDEAS l.24 / l.48 name SF1.1, not Mediocre, and state the ship rule as OPTIMIZATION_LOG does.
+  - EVAL-V2-PARKED-REGISTER: the threats row says shipped in gen 6.4.
+  - BASELINE_PERF: the gen 7.3-7.7 ledger no longer marks g77pgo "= current"; older sections' rows say "= production then".
+  - KING_SAFETY_MODEL and PAWN_MODEL carry a status line (v1 today, v2 rewrite pending).
+- 12-10: a first draft of `dev_notes/history/` (DECISIONS, DIRECTION, TIMELINE) for the owner to review.
+
+## Sweep findings: `current/`
+
+| doc | state on 12-10 | what is stale |
+|---|---|---|
+| BASELINE_PERF | partly stale | ledger table stops at gen 7.7 (fixed the marker, rows g78-g711 not added); l.13 static ladder "Last run: gen 6.4" |
+| CORPUS-CHARTER | partly stale | the l.59 inventory (09-20) lacks corpus_v3 and the WDL-calibration sets |
+| DIAGNOSTICS-TOOLKIT | partly stale | no section after 11-17: `sf11_guard.py`, `spsa_agree.py`, `_arm_screen.sh`, `_ladder_equal_work.sh` missing; l.225-227 point at v1 maps |
+| ENGINE-ORIENTATION | stale file map | l.22 "`V2_PRESET=shipped` = gen 4"; no `search_v2.cpp/.h`, `sv2_probe.h`, `ship_tables_v5.h`; l.18 puts the interior search in `search_engine.cpp` |
+| EVAL-V2-CURRENT-CONFIG | stale | "Last updated 2026-10-03", "Gen 4 = everything below"; threats listed as parked; nothing on gen 5-7.11 eval changes |
+| EVAL-V2-PARKED-REGISTER | current | top sections (09-20) carry no "as of" date |
+| EVAL-V2-REBUILD-LOG | closed log | copy the Register of omissions (l.161) and "Carried forward as priors" (l.175) into EVAL-V2-CURRENT-CONFIG, then archive/eval/ |
+| INSTRUMENT-MAP | partly stale | no rows for the outside judges (SF18 + SF1.1 pooled, ~±22 Elo), the equal-work ladder, the absolute SF1.1 read |
+| JUDGING-SEARCH-IDEAS | fixed 12-10 | — |
+| KING_SAFETY_MODEL | v1 | canonical; rewrite for v2 |
+| LAZY-EVAL | partly stale | l.4-5 production `g71pgo`; l.11 code locations (the lazy calls are in `search_v2.cpp` now) |
+| OPTIMIZATION_LOG | current log | header l.1-3 ("search/cache roadmap", the pre-everything baseline); one 11-02 entry out of order (l.1837) |
+| PAWN_MODEL | v1 | canonical; rewrite for v2 |
+| REFERENCE-BENCH-LADDER | partly stale (top) | l.63 "v2 shipped" row and l.100 "SF1.1 BEATS v2" superseded by l.336; blocks not in the stated order |
+| ROOT_SEARCH_MODEL | partly stale (header) | l.3 "As of 2026-11-13 (gen 7.3)"; A3 / A5 "not yet" (screened by #325). Engine-chat file: update after #325, from that chat or with care |
+| SF_HARNESS_INTEROP | superseded | written for the old Python harness and binfmt; keep the `STOCKFISH_PATH` fact in the toolkit, then archive |
+| TIME-MANAGER | partly stale | l.3 "gen 6.2"; §5 lacks `TM_ITER_CAP 300` / `TM_ITER_FLOOR 100` (gen 7.8) |
+| UCI-BINARY-DESIGN-2026-10-19 | superseded design | as-built facts belong in ENGINE-ORIENTATION; then archive/search/ |
+| collinearity-why-the-eval-cannot-be-tuned | v1 data | proposed: fold the math into INSTRUMENT-MAP §E, archive the rest (owner to confirm) |
+| eval-architecture-degeneracy-map | v1 code map | proposed: archive/eval/ (owner to confirm) |
+| position-bank-schema-2026-07-21 | v1-era tool doc | fold into a toolkit row or archive (whether the bank is still used: not checked) |
+
+The README index dates were stale on 12-10 (regenerated in phase A).
+
+## Sweep findings: `active/`
+
+Open (keep): SEARCH-V2-PLAN (§0b stale at gen 7.5), S4-NODE-EVAL-AUDIT, S5-PRUNING-AUDIT, SEARCH-DEFECT-REGISTER (last item 51,
+12-02), SEARCH-TUNING-PLAN, S3-ROOT-AUDIT, S3-ROOT-WITHOUT-PRESEARCH, the latest handoff (11-29, two ships behind),
+owner-cpp-ideas, POT-LINE-OPENING-DESIGN. Dormant with triggers: MOVEGEN-AUDIT, S3-MOVE-SOURCE-DESIGN,
+TACTICAL-EFFICIENCY-VS-SF1.1.
+
+Closed (move to `archive/<topic>/`, after the promotions below): SESSION-HANDOFF-2026-10-22 (handoffs);
+POT-REREAD-HANDOFF and POT-REREAD-ANALYSIS (eval); STACK-D-STAGE2-DESIGN, BUILD-S7-KNOBS, S2-4-INVESTIGATION, the six
+SWEEP3 files, SEARCH-CORRECTNESS-ITEMS, SEARCH-CORRECTNESS-PLAN, TIME-MANAGER-RESEARCH (search); LAZY-EVAL-RESEARCH (speed);
+EVAL-TRANSITION-ITEMS (eval); SEARCH-TUNING-RESEARCH (search, or keep beside the plan); `research-2026-10-08/` (planning /
+eval) and `research-2026-10-22/` (search).
+
+Promote before archiving:
+- TIME-MANAGER-RESEARCH → `current/TIME-MANAGER.md` §5 (`TM_ITER_CAP`, `TM_ITER_FLOOR`) and §6 (TM_PARTIAL parked with its
+  trigger; `TM_LOWCLOCK` revoked 11-06).
+- POT-REREAD-ANALYSIS + SEARCH-V2-PLAN §7c-§7d → a POT row in EVAL-V2-PARKED-REGISTER (A-rep KEEP 1.327; B unresolved; C
+  KEEP, thin; D MISS; where each goes), linking POT-LINE-OPENING-DESIGN.
+- TACTICAL-EFFICIENCY and the S4 audit's parked items (combo4, `SV2_SINGLE_REPLY_EXT`, `SV2_NULL_THREAT`, N1, F1 and its
+  triggers, the ply gates) → SEARCH-DEFECT-REGISTER §4, so the register stays the single search index.
+- SWEEP3-BUGHUNT-TT-LAZY-ORDERING → a status for S3-21 … S3-25 in the register.
+- STACK-D-STAGE2 → the interior LMR as it stands at gen 7.11, in ENGINE-ORIENTATION or a new search doc.
+- SEARCH-TUNING-RESEARCH §1.2-§1.3 → JUDGING-SEARCH-IDEAS §1, if archived.
+- Links to rewrite after the moves: `current/LAZY-EVAL.md` l.6, `current/TIME-MANAGER.md` l.5, OPTIMIZATION_LOG l.1101,
+  1486, 1533, 1775, 1811, 1835, 2477, the SWEEP3 paths in the register §10, memory notes, scripts and code comments (not
+  checked; code and scripts wait for the tune to end).
+
+## Canonical homes (proposed)
+
+| kind of fact | single home |
+|---|---|
+| current build and fingerprints | `current/BASELINE_PERF.md`, CURRENT ENGINE section |
+| ship record | `current/OPTIMIZATION_LOG.md` |
+| goals, principles, decisions | `history/` (owner's record); rules distilled in memory |
+| instruments and their limits | `current/INSTRUMENT-MAP.md`; probes in `current/DIAGNOSTICS-TOOLKIT.md` |
+| search as built | missing: a new `current/` doc (search v2, `SEARCH_ARM`, verify rules, LMR / LMP / statscore) |
+| search plan and status | `active/SEARCH-V2-PLAN`, `SEARCH-TUNING-PLAN`; parked search items in `SEARCH-DEFECT-REGISTER` |
+| eval as shipped | `current/EVAL-V2-CURRENT-CONFIG.md`, rewritten to gen 7.11 |
+| parked eval items | `current/EVAL-V2-PARKED-REGISTER.md` |
+| where the work stands | a fresh handoff in `active/` (today only the memory state log is up to date) |
+| machine and operations rules | `NN Engine/CLAUDE.md` |
+
+Duplicated today: the build fingerprint in NN Engine/CLAUDE.md (l.53 and l.132 stale), MEMORY.md, the memory fingerprint
+register, BASELINE_PERF and OPTIMIZATION_LOG; the ship record in CLAUDE.md l.70-125, BASELINE_PERF and SEARCH-V2-PLAN §0b.
+
+## Remaining
+
+- **Open questions for the owner:** whether `NN Engine/graphs/` (an untracked folder of rendered readouts with its own
+  conventions and index, one page from 08-08) is committed where it is or moved under dev_notes; the collinearity doc and
+  the degeneracy map (archive or keep); `selfplay/kp_*fens.txt` (untracked; after the tune).
+- **Phase B, archive moves:** the promotions above, then the moves, link rewrites and a `dev_notes reorganisation` commit.
+  Not during the tune for any file the engine chat appends to.
+- **Phase C, writing:** a `current/` search doc for search v2 as built; EVAL-V2-CURRENT-CONFIG rewritten to gen 7.11; the
+  ENGINE-ORIENTATION file map; KING_SAFETY_MODEL and PAWN_MODEL for v2; the INSTRUMENT-MAP judge rows; the toolkit rows; a
+  fresh handoff.
+- **Step 4:** `NN Engine/CLAUDE.md` to rules and pointers (drop the gen-by-gen history at l.53-129 and the stale l.132-138;
+  keep the third-judge, `option.Knobs` and timed-work rules as bullets; repoint l.274-296 as docs move).
+- **Step 5:** memory: move the running state log and the large registers into dev_notes whole (the state log after the tune,
+  since the engine chat appends to it); cut MEMORY.md to one-line pointers; lessons stay.
+- **Step 6:** allowlist a narrow set of read-only shell commands so a stray read cannot block a queue, then shorten the
+  shell rule in CLAUDE.md.

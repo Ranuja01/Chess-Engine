@@ -1,5 +1,9 @@
 # PAWN_MODEL — the pawn valuation system: mapping, evidence, and what would falsify it
 
+> **Status 2026-12-10:** this document still describes the **v1** pawn system (§1b is dated 2026-08-05). It stays the
+> canonical pawn document; a rewrite for v2 is pending. Until then, v2's pawn terms are described in
+> `EVAL-V2-CURRENT-CONFIG.md`.
+
 **Canonical document.** Read this before changing anything in the pawn evaluation, and **update it if you
 change the system** — a stale model doc is worse than none. Sibling of `OPTIMIZATION_LOG.md`: both hold
 knowledge that does not expire. A falsified experiment stays falsified; a measured pawn value stays measured.

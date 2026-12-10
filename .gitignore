@@ -5,3 +5,7 @@
 # and everything else under .claude/ is machine-local.
 .claude/*
 !.claude/agents/
+
+# fastchess writes its settings to config.json in the directory it runs from, on every match.
+/config.json
+/NN Engine/config.json

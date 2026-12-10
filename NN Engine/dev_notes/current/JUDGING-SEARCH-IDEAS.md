@@ -21,7 +21,7 @@ and how it misleads) are in [`INSTRUMENT-MAP.md`](INSTRUMENT-MAP.md).
 | **Small savings are invisible** | Node savings below roughly 35% (about half a ply) have been Elo-neutral in our record. | memory `node-savings-below-35-percent-are-elo-neutral-dont-scale-from-a-bundle`, `half-a-ply-is-elo-neutral-the-speed-bar` |
 | **Time-control dependence** | A result at 10+0.1 may not hold at longer controls. Ideas that buy accuracy tend to gain with depth, and ideas that buy speed tend to lose some. | — |
 | **The harness has its own null** | Two identical engines do not score exactly 50%. | memory `games-harness-null-is-plus4.6-elo-and-true-candidate-spread-is-16` |
-| **Instruments can disagree fairly** | Self-play, SF18 and Mediocre can each be right about different things. | memory `two-fair-instruments-can-genuinely-disagree` |
+| **Instruments can disagree fairly** | Self-play, SF18 and SF1.1 (the third judge since 11-19; Mediocre before) can each be right about different things. | memory `two-fair-instruments-can-genuinely-disagree` |
 
 ## 2. The protocol, in order
 
@@ -45,7 +45,7 @@ and how it misleads) are in [`INSTRUMENT-MAP.md`](INSTRUMENT-MAP.md).
 
    | label | meaning |
    |---|---|
-   | SHIP | passes the ship rule (self-play ≥ +2σ, SF18 at equal nodes > −1σ, Mediocre not negative) |
+   | SHIP | passes the ship rule (self-play 95% lower bound > 0, i.e. ≥ +2σ; SF18 + SF1.1 at equal nodes pooled z > −1, SF18 > −1σ, SF1.1 not negative; as stated in OPTIMIZATION_LOG at each ship) |
    | LEVEL | within ±2σ; kept as an option, with its headroom signals recorded |
    | BEHIND, INCOMPLETE | a consumer has no supplier; the trigger is "when the supplier exists" |
    | BEHIND, UNTUNED | complete but not refitted; the trigger is "after its tuning pass" |

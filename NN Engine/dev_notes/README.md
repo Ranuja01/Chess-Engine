@@ -12,6 +12,7 @@ progress, and which are history, so you do not mistake an old plan for the curre
 | [`reference/`](reference/) | Write-ups of other engines (Stockfish 11 to 18, Ethereal, Caissa, Obsidian) and techniques taken from them. | About those engines, for the versions they cite; not about ours. |
 | [`archive/<topic>/`](archive/) | Superseded plans, one-off investigations, old handoffs. Topics: `handoffs`, `eval`, `king-safety`, `pawns`, `search`, `speed`, `collapse`, `games`, `planning`. | Provenance only ("why did we conclude X"), never current state. See [`archive/README.md`](archive/README.md). |
 | [`owner_games/`](owner_games/) | PGNs of the owner's games against the engine. | Data. |
+| [`history/`](history/) | The owner's record of decisions, direction and milestones (`DECISIONS`, `DIRECTION`, `TIMELINE`), kept as material for write-ups. | A sourced record; not required reading for engine work. The rules that guide the work live in `NN Engine/CLAUDE.md`, memory and `current/`. |
 
 ## Where to start
 

@@ -106,21 +106,21 @@ OneDrive sync and logs, the games folder; exit code = number of alerts; drop `-G
 `E:\chess_data\archive\games\`; never while a queue writes there). Restore one tag: `tar.exe -xf
 E:\chess_data\archive\games\<tag>.tar.zst -C selfplay\games`. Index of every match: `selfplay/GAMES-INDEX.csv`.
 
-## 🚨 NEVER USE A SHELL TO READ — it prompts, and a prompt BLOCKS THE QUEUE
+## 🚨 A command that prompts BLOCKS THE QUEUE
 
-Read / Grep / Glob never prompt. Any shell invocation that is not the exact allowlisted runner prefix does, and while the
-owner is away that stalls every job behind it. Claude Code's built-in guidance suggests shell reads (`cat`, `grep`) when
-simpler; **this project overrides that**, because its queues run unattended.
+An unattended run stalls on any permission prompt until someone answers it. Prefer Read / Grep / Glob for reading (bounded,
+searchable, never prompt). Plain Git Bash reads (`cat`, `ls`, `head`, `tail`, `grep`, `wc`, `diff`, `stat`, read-only `git`)
+are Claude Code's built-in read-only set and don't prompt either. These DO prompt:
 
-| need | ✅ use | ❌ never |
-|---|---|---|
-| read a file or task output | **Read** | `cat`, `tail`, `pyrun -c "print(open(...))"` |
-| search contents | **Grep** | `grep`, `rg`, `Select-String` |
-| find files | **Glob** | `find`, `ls -R`, `Get-ChildItem -Recurse` |
-| file size / existence | **Read it, or don't check** | `Get-Item .Length`, `stat`, `wc` |
+| prompts | instead |
+|---|---|
+| any PowerShell command | Read / Grep / Glob, or a Git Bash read |
+| `wsl.exe …` other than the runner prefix above | a runner subcommand, or Read on the Windows path |
+| multi-line `pyrun -c` (the allowlist needs ONE line) | the logic in a `.py` file: `pyrun diagnostics/<file>.py` |
+| a chain (`&&`, `;`, `\|`) with any part that writes or isn't read-only; a `>` / `>>` whose target no `Edit` rule allows; `find -exec` / `-delete` | separate calls; write with the Write tool inside `NN Engine/` |
 
-☠️ **PowerShell prompts, always.** ☠️ **Multi-line `pyrun -c` prompts** — the allowlist needs a SINGLE-LINE command; put
-logic in a `.py` file and run `pyrun diagnostics/<file>.py`. ★ **Before any Bash call, ask: "is this reading something?"**
+☠️ **Never recursive-grep or `find` the engine tree** (`selfplay/games` holds tens of thousands of OneDrive files; it hangs):
+search `dev_notes/` or named files, or use `git grep` (tracked files only).
 
 ## 🚨 Three pre-flight checks — run the check, don't rely on care
 

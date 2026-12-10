@@ -65,6 +65,27 @@ heuristic tables in `cache_management.h`.
 
 🐛 **`LMP` keys REMAINING depth; `LMR` keys ITERATION depth.** They are not the same axis.
 
+### The interior LMR as it stands at gen 7.11
+
+`sv2::negamax` (`search_v2.cpp`, the `do_lmr` branch) builds a reduced scout's depth in this order; the base and the graded
+target are `reduced_search_depth` and `lmr_frac_graded_target` in `search_engine.cpp`. Values are the shipped preset's
+(the header defaults of `LMR_RED_CAP`, `LMR_FRAC` and `STATSCORE_OFFSET` are 0, of `VERIFY_MARGIN` 16000).
+
+| step | what it does | knob (shipped) | since |
+|---|---|---|---|
+| base | `24.8 ln(rem) × 24.8 ln(max(i − 2, 1)) / 64` plies × `2.0 / phase_scale` (1.5 … 2.25 by material), clamped to `rem − 2`. Keyed on the node's own remaining depth `rem`, so the 🐛 line above holds only for the light-endgame path, which keeps the old depth table. Saturated: from the 4th move on it always hits the clamp. A relevant pin keeps the child at 2 plies or more | `LMR_SHAPE 1`, `LMR_PRODUCT_K 2480`, `LMR_PRODUCT_DIV 64` | — |
+| history | `(main + cont1 + cont2) / 683` plies, rounded, clamped ±2; a negative delta takes another `−min(rem / 2, 2)`. The offset makes a quiet with no history record reduce more | `STATSCORE_DIVISOR 683`, `STATSCORE_OFFSET 422` | offset gen 7.11 |
+| cap | no reduced scout loses more than 2 plies, after every adjustment | `LMR_RED_CAP 2` | gen 7.9 |
+| graded minimum | a reduced move also loses at least the depth-graded amount: the same log product at SF11's scale (`/1024`, kept in 1/1024 ply) × the material scale − the history term, clamped so the child keeps a ply, rounded once. Near the horizon it is under 2 plies, so the cap decides there; deeper, a late move loses ~3 plies at 8 remaining and ~4 at 12 | `LMR_FRAC 2` (`LMR_FRAC_DIV 1024`, `LMR_FRAC_ROUND 0`) | gen 7.11 |
+| fail low | a reduced move that fails low is trusted. The near-miss re-search (16 pawns, which re-searched ~82% of reduced scouts 2 plies short and carried ~40% of nodes) is off; the protection moved into the cap | `VERIFY_MARGIN 0` | gen 7.9 |
+
+Improving, the capture chain, `LMR_MIN_REM` and `LMR_REM_FLOOR_PCT` are off. Evidence: gen 7.9 (cap + `VERIFY_MARGIN 0`)
++35.9 (95% +24.3 … +47.6) vs gen 7.8 over 2,000 g; `LMR_FRAC 2` alone +9.0 at 10+0.1 and +10.1 at 40+0.4 (#312), then
+shipped with the block 1B tune as gen 7.11 (bench 252 / 23,695,629 / EBF 3.708). `LMR_FRAC=0,RFP_MARGIN=600,LMP_BASE=1,
+STATSCORE_OFFSET=0,HISTORY_BONUS_SCALE=100` restores gen 7.10; `LMR_RED_CAP=0,VERIFY_MARGIN=16000` on top restores gen
+7.8's reduction. (promoted 2026-12-10 from `active/STACK-D-STAGE2-DESIGN-2026-11-30.md` §1 and §3b, OPTIMIZATION_LOG
+2026-11-29 11:30 and 2026-12-09 01:08, and the code)
+
 ---
 
 ## Colour symmetry — the recurring defect shapes

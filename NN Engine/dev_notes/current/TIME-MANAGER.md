@@ -1,9 +1,10 @@
 # Time manager
 
 How AlphaUX decides how long to think on a move. This is the reference for the system as shipped in **gen 6.2**
-(2026-10-27). The design history, the reference-engine comparison and the step-by-step test record live in
+(2026-10-27), plus the iteration cap (`TM_ITER_CAP` / `TM_ITER_FLOOR`) added in **gen 7.8** (2026-11-26). The design
+history, the reference-engine comparison and the step-by-step test record live in
 [TIME-MANAGER-RESEARCH-2026-10-25.md](../active/TIME-MANAGER-RESEARCH-2026-10-25.md); the ship entries are in
-[OPTIMIZATION_LOG.md](OPTIMIZATION_LOG.md) (2026-10-25, 10-26, 10-27).
+[OPTIMIZATION_LOG.md](OPTIMIZATION_LOG.md) (2026-10-25, 10-26, 10-27; the cap 2026-11-26).
 
 Code: the budget is computed in `cmd_go` (`uci_main.cpp`); the per-iteration decisions are in the iterative-deepening loop
 of `get_engine_move` (`search_engine.cpp`, `may_start_iteration` and the `TM_SCALE` block). Knobs: `Config::TM_*` in
@@ -144,15 +145,23 @@ Worked example, 40/15 move 1 (optimum 21.4 s, hard 107 s):
 "Likely time" is lower than the scaled limit because the start rule stops at an iteration boundary. With iterations
 growing ~1.8x, the arithmetic of the rule puts that stop between about 56% and 100% of the limit. These rows are worked from the formulas, not measured move by move.
 
+**The iteration cap (gen 7.8, `TM_ITER_CAP=300`, `TM_ITER_FLOOR=100`; clock games only).** An iteration in which nothing
+has put the best move in doubt stops at `max(1.00 × optimum, 3 × optimum × scale)`, never above the hard limit. The
+cap is lifted back to the hard limit for the rest of the iteration once that iteration shows doubt: an aspiration pass
+fails low, move 0 completes at or below the pass's entry alpha, or a later root move beats alpha. The first iteration is
+never capped. It fired 2.04 times per 1,000 moves at 10+0.1 (#295). (promoted 2026-12-10 from OPTIMIZATION_LOG
+2026-11-26, the defect register's #295 entry and `archive/search/BUILD-S7-KNOBS-2026-11-21.md` §7)
+
 ## 4. One move, start to finish
 
 1. Book move? Played at once (`OwnBook`, from the start position, up to `BookMaxPly`).
 2. Compute optimum and hard limit (section 2). One legal move: optimum = 0.
-3. Iterate depth 1, 2, 3, …; the hard limit is checked during the search and aborts it.
+3. Iterate depth 1, 2, 3, …; the hard limit (and, from gen 7.8, the iteration cap of section 3) is checked during the
+   search and aborts it.
 4. After each completed iteration: record the best move and score; from depth 5 recompute the scale; apply the start rule.
 5. Play the best move of the last completed iteration. A cut iteration's partial result is discarded.
 
-## 5. The knobs (gen 6.2 defaults)
+## 5. The knobs (gen 6.2 defaults; the iteration cap from gen 7.8)
 
 | knob | default | meaning |
 |---|---|---|
@@ -163,9 +172,15 @@ growing ~1.8x, the arithmetic of the rule puts that stop between about 56% and 1
 | `TM_NORM` | 95 | percent applied to the scale product |
 | `TM_SINGLE` | 1 | stop after the first iteration with one legal move |
 | `TM_PARTIAL` | 0 | 1 = play a cut iteration's move when its own search finished and beat alpha |
+| `TM_ITER_CAP` | 300 | gen 7.8: the iteration cap (section 3), percent of `optimum × scale`; 0 = off; negative = count only. Set by the shipped preset (`search_engine.cpp`); the header default is 0 |
+| `TM_ITER_FLOOR` | 100 | gen 7.8: percent of the unscaled optimum that the cap never goes below. Shipped preset; header default 0 (no floor) |
+| `TM_LOWCLOCK` | 0 | 1 = keep at least half the remaining time (`left = max(left, rem / 2)`); revoked 11-06, see section 6 |
 | UCI `Move Overhead` | 30 ms | per-move allowance for GUI / transport latency |
 
 Gen 6.1 behaviour from a gen 6.2 binary: `Knobs TM_START=0,TM_SINGLE=0,TM_SCALE=0,TM_NORM=100,TM_OPT_PLY=0`.
+Gen 7.7's time manager from a gen 7.8+ binary: `TM_ITER_CAP=0` (the cap is applied only when `TM_ITER_CAP != 0`). The cap
+is invisible in bench (no soft limit there). (promoted 2026-12-10 from `current/BASELINE_PERF.md` 11-26 and
+OPTIMIZATION_LOG 2026-11-26)
 
 ## 6. Weaknesses and open items
 
@@ -175,6 +190,11 @@ Gen 6.1 behaviour from a gen 6.2 binary: `Knobs TM_START=0,TM_SINGLE=0,TM_SCALE=
    The cause is the fixed 50-move guess rather than the formula: sudden death does not say how many moves remain, and
    reserving overhead for 50 of them is too pessimistic once the clock is short. Any increment removes the problem.
    A fix (shrink the reserve or the horizon as the clock runs down) is parked for the release-readiness sweep.
+   One form was tested and **revoked (11-06)**: `TM_LOWCLOCK=1` (`left = max(left, rem / 2)`; increment games unchanged by
+   construction). #159 read +20.4 (+1.1 … +39.9) over 800 g at 10+0, z ≈ 2.06; the replicate on fresh seeds read +3.5
+   (−17.0 … +24.0); pooled over 1,600 g +11.9 (−2.1 … +26.0), z ≈ 1.66, under the registered "stays ≥ +2σ", and Mediocre
+   0.5 at 10+0 read about −1σ. Default stays 0; a real effect around +10 is not excluded. (The research doc's "replicate,
+   then ship" line predates the replicate.) (promoted 2026-12-10 from OPTIMIZATION_LOG 2026-11-06 04:15 and 11-05 14:07)
 2. **The horizon ignores the position.** Sudden death always assumes 50 more moves, whether it is move 10 of a
    middlegame or a simple pawn ending at move 70. The ply curve compensates on average only.
 3. **The soft limit is checked only between iterations.** Within an iteration only the hard limit (5x the optimum) can
@@ -186,6 +206,16 @@ Gen 6.1 behaviour from a gen 6.2 binary: `Knobs TM_START=0,TM_SINGLE=0,TM_SCALE=
 5. **No pondering**, and the opponent's clock is not used.
 6. **Revisit as the engine changes.** A stronger or faster search changes how iteration cost grows and how often the
    best move changes, which is what these rules are fitted to. Re-check at least after search v2.
+7. **Using a cut iteration's move (`TM_PARTIAL`) is PARKED** (owner, 2026-10-25: "reassess when we become stronger").
+   Mode 1 (Stockfish's rule) failed its judge: on 6,000 positions it changed 211 moves (3.5%), mean Δwin% (adopted −
+   completed) −0.61 pp (se 0.51), the adopted move better in 73 of 173 non-tied cases (42.2%) against a predicted ≥ 55%.
+   Hypothesis (untested): Stockfish's root searches the previous best first, ours orders by the pre-search, so the cut
+   iteration's "best so far" may never have met the previous best at that depth. Mode 2 (also requires the previous best
+   to have completed in the cut pass) was not built; its diff is kept at `E:\chess_data\patches\tm_partial_mode2.patch`.
+   Mode 1 stays in the code, default off. **Trigger: search v2** — once the root searches the previous best first,
+   re-judge with `diagnostics/_partial_iter_judge.py` (env `MODE`) on fresh positions. The iteration cap leaves
+   `TM_PARTIAL` unchanged when it fires. (promoted 2026-12-10 from `active/TIME-MANAGER-RESEARCH-2026-10-25.md` §4,
+   "Result of (1)" and "PARKED")
 
 ## 7. Evidence
 
@@ -201,3 +231,8 @@ All at 60+0.6 unless noted; Elo ± 95% interval.
 | **everything together (E, #106) = gen 6.2** | gen 6.1, 200 g | **+59.6 ± 46** |
 | gen 6.2 (#107) | Mediocre 0.5, 200 g | **+119.1 ± 48.2**, 0 forfeits by us |
 | gen 6.2 (#108), us 60+0.6 vs it 20+0.2 | Stockfish 1.1, 200 g | 21.0% (gen 6.1: 22.5% / 100 g) |
+| iteration cap `TM_ITER_CAP=300,TM_ITER_FLOOR=100` (#295), short leg UHO 10+0.1 | gen 7.7, 2,000 g | −4.3 (−15.6 … +6.9), z −0.76; 2.04 fires / 1,000 moves |
+| the same (#295), long leg 60+0.6 | gen 7.7 | z +2.02; 12 of 96 would-fires (12%) changed the move |
+| **gen 7.8** (#298) = the hygiene bundle, both arms with the cap | gen 7.7, 2,000 g, 10+0.1 | +0.9 (−10.9 … +12.7); the cap's own read is #295 |
+
+(The three rows above promoted 2026-12-10 from OPTIMIZATION_LOG 2026-11-26 and the defect register's #295 entry.)

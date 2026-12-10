@@ -160,7 +160,7 @@ void eval_v2_shadow_record(int v1, int v2);
 void eval_v2_shadow_report();
 
 /*
-	LAZY EVAL (Config::LAZY_V2; dev_notes/active/LAZY-EVAL-RESEARCH-2026-10-30.md §6). A search site that would cut or prune once
+	LAZY EVAL (Config::LAZY_V2; dev_notes/archive/speed/LAZY-EVAL-RESEARCH-2026-10-30.md §6). A search site that would cut or prune once
 	the eval clears a bound sets g_lazy_req before asking for the eval and clears it after. After its cheap part the v2 eval forms
 	an estimate (the cheap part + parent_pos when known) and, when that clears the bound by the margin and the guards allow it,
 	returns the estimate with g_lazy_fired set; the caller must not cache it. Every full v2 eval leaves its positional part
@@ -183,7 +183,7 @@ extern int  g_v2_last_pos;
 #ifdef LAZY_PROBE
 /*
 	LAZY EVAL PROBE (diagnostic build only: compiled with -DLAZY_PROBE, absent from every other build; research and plan in
-	dev_notes/active/LAZY-EVAL-RESEARCH-2026-10-30.md). The v2 eval records each stage's contribution and some board features
+	dev_notes/archive/speed/LAZY-EVAL-RESEARCH-2026-10-30.md). The v2 eval records each stage's contribution and some board features
 	a lazy-exit guard could read before the attack build; the search logs a sample of them with the window of the site that
 	asked for the eval. Values are Black-positive millipawns, like the eval's return. Assumes EVAL_V2_PAIR = 0 (the shipped
 	path, where every stage adds to the running total).

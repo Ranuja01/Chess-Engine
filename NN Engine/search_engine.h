@@ -228,7 +228,7 @@ namespace Config
     // is ~99% of middlegame searches, and the bench depends on the WAC file order through it (254 of 300 searches, #277).
     // 0 = the value sticks (byte-identical). 1 = every search starts from DECAY_INTERVAL_BASE, then the ladder. 2 = reset to
     // the base on ucinewgame (clearAllCaches) only, as a fresh process (the UI) plays. 3 = a root with phase >= 13 takes
-    // DECAY_MG; the ladder is unchanged. Design: dev_notes/active/SWEEP3-S2-5-S2-2-2026-11-20.md §1.8. Predicted: 1 bench
+    // DECAY_MG; the ladder is unchanged. Design: dev_notes/archive/search/SWEEP3-S2-5-S2-2-2026-11-20.md §1.8. Predicted: 1 bench
     // nodes +-3-10%, -25 … +5 Elo; 3 (DECAY_MG 150000) bench within +-2%, -6 … +6 Elo; 2 bench identical. Result: untested.
     inline int DECAY_FIX = 0;
     inline int DECAY_MG = 150000;   // the interval of a root with phase >= 13 under DECAY_FIX 3
@@ -3235,7 +3235,7 @@ namespace Config
     // itself such a horizon, so the null move becomes a zero-margin static cut (#277: 5.45% of eg60's horizons, 20% of them
     // in a null subtree, 6% in check). 1 = a horizon in check takes qsearch; 2 = a horizon inside a null-move search takes
     // qsearch; 4 = the gate reads the iteration depth as well (static only while the iteration is below QPREC_MIN_TARGET);
-    // 8 = every horizon takes qsearch. 0 = byte-identical. Design: dev_notes/active/SWEEP3-S2-5-S2-2-2026-11-20.md §2.5.
+    // 8 = every horizon takes qsearch. 0 = byte-identical. Design: dev_notes/archive/search/SWEEP3-S2-5-S2-2-2026-11-20.md §2.5.
     // Predicted bench nodes: 1 0 … +0.3%, 3 +0.2 … +1%, 8 +0.5 … +2% (eg60 +0.3 … +10%). Result: untested.
     inline int QPREC_FIX = 0;
     inline constexpr int QPREC_IN_CHECK = 1;
@@ -3261,7 +3261,7 @@ namespace Config
     // +3.7 +/-31 (no regression). Set 6000 for the old blitz default, or 0 to disable
     // and recover the old byte-identical search (e.g. for a d10 isolation control).
     inline int VERIFY_MARGIN = 16000;
-    // ── SEARCH CORRECTNESS fixes (2026-10-19; dev_notes/active/SEARCH-CORRECTNESS-PLAN-2026-10-19.md). Header 0 = the unfixed
+    // ── SEARCH CORRECTNESS fixes (2026-10-19; dev_notes/archive/search/SEARCH-CORRECTNESS-PLAN-2026-10-19.md). Header 0 = the unfixed
     // search (v1 runs it); the shipped v2 preset turns on FIX_DRAW_EXIT and FIX_QS_CHECK (gen 5), FIX_HALFMOVE and FIX_REP_KEY
     // bit 1 (gen 6.5). The search is max/min, not negamax; these repair asymmetries between the two halves.
     inline int FIX_HALFMOVE = 0;   // B1: make_move resets the halfmove clock on PAWN moves too (tested pre-move)
@@ -3346,7 +3346,7 @@ namespace Config
     inline int FIX_MIN_SCOUT = 0;  // A2: minimizer PVS / LMR scouts use (beta-1, beta), the min node's bound (shipped preset: 1 since gen 7.5)
     inline int FIX_RESEARCH = 0;   // A1 (shipped preset: 1 since gen 7.5; A1+A2+A3 +76.4 vs gen 7.4): LMR re-search mirrored — a REDUCED move that beats the node's bound (max: >= beta,
                                    //     min: <= alpha) is re-searched at full depth; VERIFY near-misses mirrored for min
-    // Correctness items (dev_notes/active/SEARCH-CORRECTNESS-ITEMS-2026-11-02.md §2). Header 0 = the unfixed search; the shipped
+    // Correctness items (dev_notes/archive/search/SEARCH-CORRECTNESS-ITEMS-2026-11-02.md §2). Header 0 = the unfixed search; the shipped
     // v2 preset turns on FIX_MATE_GATE, FIX_MATE_50 and FIX_KILLER_SPLICE (gen 6.5). FIX_MDP and FIX_TT_MATE (gen 6.6's mate
     // bundle) stay off.
     inline int FIX_MDP = 0;           // mate-distance pruning: a node whose window the mate bounds alone settle returns that bound
@@ -3361,7 +3361,7 @@ namespace Config
     // partner (FIX_TT_MATE, FIX_MDP, ENABLE_NULL_MATE_CLAMP): fires only in mate-range windows. Expected ~0 Elo, shorter mates.
     // Result: untested.
     inline int FIX_NULL_LOSS_BETA = 0;
-    // HYG_FIX: sweep-3 hygiene fixes, one bit each (dev_notes/active/SWEEP3-TRIAGE-2026-11-20.md §2a). 0 = byte-identical.
+    // HYG_FIX: sweep-3 hygiene fixes, one bit each (dev_notes/archive/search/SWEEP3-TRIAGE-2026-11-20.md §2a). 0 = byte-identical.
     // Result: untested for every bit.
     // 1 (S2-8): qsearch's per-capture delta pruning does not prune a capture that gives check (promotions and en passant were
     //   already exempt; SF exempts checks too). Expected 0 … +4 Elo, +0.5 … +2% nodes.
@@ -3402,7 +3402,7 @@ namespace Config
     inline int PV_FIX = 0;
     inline constexpr int PV_FIX_RESET = 1;
     inline constexpr int PV_FIX_SIDES = 2;
-    // HYG2_FIX: the phase H leftover hygiene fixes, one bit each (dev_notes/active/SWEEP3-TRIAGE-2026-11-20.md, FIX-ONLY rows).
+    // HYG2_FIX: the phase H leftover hygiene fixes, one bit each (dev_notes/archive/search/SWEEP3-TRIAGE-2026-11-20.md, FIX-ONLY rows).
     // 0 = byte-identical. Result: untested for every bit.
     // 1 (S2-20): the pre-search stops at the stop. After time-up every remaining child returns 0, so pre_minimizer's minimum
     //   and any cutoff are fake; it returns before they reach the scores, killers, histories or the move-cache order, and
@@ -3501,12 +3501,12 @@ namespace Config
     // (root move 0 of each pass, in-window root re-searches) a scout at alpha comes back below beta almost every time, so the
     // full-depth re-search follows; at a null window the two are the same search. The scout's TT stores flag against its
     // own window; the re-search test (score < beta) is unchanged. 0 = byte-identical. Design:
-    // dev_notes/active/SWEEP3-TRIAGE-2026-11-20.md §3. Expected bench nodes -1 … -5%, -3 … +5 Elo. Result: untested.
+    // dev_notes/archive/search/SWEEP3-TRIAGE-2026-11-20.md §3. Expected bench nodes -1 … -5%, -3 … +5 Elo. Result: untested.
     inline int PS_SCOUT_FIX = 0;
     // PS_TT_PROBE_FIX (S2-4's partner): pre_minimizer's reduced-depth TT probe takes any entry whose bound decides the scout
     // at the scout's own window (use_tt_entry), as the main search's reduced probe does; today it takes EXACT entries only,
     // so with PS_TT_FLAG_FIX an honest LOWERBOUND that would dismiss the reply is ignored and the reply is searched twice
-    // (dev_notes/active/S2-4-INVESTIGATION-2026-11-21.md §b). The window is PS_SCOUT_FIX's when that is on. 0 =
+    // (dev_notes/archive/search/S2-4-INVESTIGATION-2026-11-21.md §b). The window is PS_SCOUT_FIX's when that is on. 0 =
     // byte-identical. Expected bench nodes with PS_TT_FLAG_FIX=1 below its 36,566,334, probably below 35,922,538.
     // Result: untested.
     inline int PS_TT_PROBE_FIX = 0;
@@ -3595,7 +3595,7 @@ namespace Config
     // to the king) that pass the SEE test. 3 = checks the king must move out of: a double check, or a contact or knight
     // check whose piece is unattacked or passes the SEE test. 4 = SF11's rule: a discovered check, or the move's own
     // exchange value (see_move) >= -SEE_EXTEND_MARGIN. 0 = byte-identical. Design:
-    // dev_notes/active/SWEEP3-S2-1-CHECK-EXTENSION-2026-11-20.md §5. Predicted bench nodes vs 0: 1 +8 … +20%,
+    // dev_notes/archive/search/SWEEP3-S2-1-CHECK-EXTENSION-2026-11-20.md §5. Predicted bench nodes vs 0: 1 +8 … +20%,
     // 2 -4 … -0.5%, 3 +1 … +8%, 4 +12 … +30%. Result: untested.
     inline int CHECK_EXT_FORM = 0;
     inline constexpr int CHECK_EXT_FORM_MAX = 4;
@@ -3684,7 +3684,7 @@ namespace Config
     inline int SV2_DEEPER_MARGIN = 240;
     inline int SV2_DEEPER_PER_PLY = 10;
     inline int SV2_SHALLOW_MARGIN = 45;
-    // LMR_FRAC (S5 Stack D, Stage 2; design dev_notes/active/STACK-D-STAGE2-DESIGN-2026-11-30.md): the reduced scout's depth
+    // LMR_FRAC (S5 Stack D, Stage 2; design dev_notes/archive/search/STACK-D-STAGE2-DESIGN-2026-11-30.md): the reduced scout's depth
     // from one sum in 1/1024 ply, rounded once, the way SF18 / SF19 / Reckless build theirs, instead of whole plies rounded
     // at every step. 0 = today.
     // 1 = today's amount through the sum: the base reduction as today (at LMR_PRODUCT_DIV 64 it is a whole number of plies
@@ -3773,7 +3773,7 @@ namespace Config
     // pass and scored above the pass's alpha (a real result at the deeper depth); otherwise, and at 0, the last completed
     // iteration's move is played. A move whose own search was cut is never used.
     inline int TM_PARTIAL = 0;
-    // LAZY_V2 (lazy eval, transition item 6; dev_notes/active/LAZY-EVAL-RESEARCH-2026-10-30.md §6): bitmask of the search sites that
+    // LAZY_V2 (lazy eval, transition item 6; dev_notes/archive/speed/LAZY-EVAL-RESEARCH-2026-10-30.md §6): bitmask of the search sites that
     // may take a lazy value, each on its cut side only, so a lazy value is only ever returned as a bound and never searched under:
     // 1 = qsearch stand-pat cutoff, 2 = reverse futility prune, 4 = futility prune of a child. 0 = off = byte-identical. v2 only.
     // The eval returns its estimate when it clears the site's bound by a margin: the cheap part (material, PST, bishop pair,
@@ -3879,7 +3879,7 @@ namespace Config
     // below the pass's alpha, a later root move beating alpha. Today only the hard limit (5x the optimum) stops an iteration
     // (game 56's 46.Kxg6 ran 149.6 s against a 29.9 s optimum). 0 = off (byte-identical); negative = count only: the cap
     // never fires, TMCNT reports how often it would have, the seconds it would have saved, and how many of those iterations
-    // went on to change the move. Design: dev_notes/active/SWEEP3-S2-33-EXPLODING-ITERATION-2026-11-20.md §5.3 (suggested
+    // went on to change the move. Design: dev_notes/archive/search/SWEEP3-S2-33-EXPLODING-ITERATION-2026-11-20.md §5.3 (suggested
     // 300 / 100). Predicted 1-5 fires per 1,000 moves at 10+0.1, -3 … +3 Elo. Result: untested.
     inline int TM_ITER_CAP = 0;
     inline int TM_ITER_FLOOR = 0;   // percent of the optimum the cap never goes below; 0 = no floor

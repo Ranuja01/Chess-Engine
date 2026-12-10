@@ -363,6 +363,11 @@ Conventions:
 - **Owner's words:** "We don't want to lose important history and lessons learned, or just general direction and history because i also want a log of it to eventually write up. I can't remember literally everything." · "claude having a general understanding of important lessons and methods and whatnot is also important though"
 - **Evidence:** memory: docs-are-canonical-memory-points-to-them
 
+### 2026-12-10: A small tune of never-tuned levers runs beside the S4 work
+- **Decision:** with S4's knob-only arms used up, the box runs search tune block 2 (five never-tuned levers outside S4's groups: the three aspiration-window constants, `THREAT_ORDER_W`, `PROTECT_MAX_IDX`; two replicated SPSA runs, ~4-5 days) while S4's new parts are coded; S4 screens and games pause the tune and resume it.
+- **Owner's words:** "i suppose then we can do that, and of course i bet there will be little tests and things to discuss in the meantime over the next few days"
+- **Evidence:** `active/SEARCH-TUNING-PLAN-2026-12-01.md` §5e · `active/S4-NODE-EVAL-AUDIT-2026-11-13.md` (12-10 entries) · queue #326
+
 ---
 
 ## Not yet covered

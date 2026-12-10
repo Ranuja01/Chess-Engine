@@ -179,7 +179,7 @@ static inline bool fifty_move_draw(const BoardState &s)
 // is mated (or none has been searched); read once at the callee's entry, before it can recurse.
 static bool g_best_mated = false;
 
-// Fire counts for the open correctness items (dev_notes/active/SEARCH-CORRECTNESS-ITEMS-2026-11-02.md). Compiled only into a
+// Fire counts for the open correctness items (dev_notes/archive/search/SEARCH-CORRECTNESS-ITEMS-2026-11-02.md). Compiled only into a
 // counter build (EXTRA_FLAGS=-DFIXCNT_BUILD), so the production binary is unchanged; printed with FIX_COUNT_LOG. Counting only:
 // the build's bench must equal the production bench.
 #ifdef FIXCNT_BUILD
@@ -1753,7 +1753,7 @@ static inline void lazy_request_end()
 }
 
 #ifdef LAZY_PROBE
-// LAZY EVAL PROBE, the search side (diagnostic build only; see LazyProbe in eval_v2.h and dev_notes/active/LAZY-EVAL-RESEARCH-
+// LAZY EVAL PROBE, the search side (diagnostic build only; see LazyProbe in eval_v2.h and dev_notes/archive/speed/LAZY-EVAL-RESEARCH-
 // 2026-10-30.md). A static-eval site sets g_lazy_site before asking for an eval; the eval's cache-miss path calls lazy_probe_log,
 // which writes a sampled CSV row: the site and its window in the search frame (root side positive), the eval's stages
 // (Black-positive) and the guard features. A cache hit is not logged: it costs nothing, so a lazy exit cannot save anything there.

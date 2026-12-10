@@ -52,7 +52,10 @@ Facts any reorganisation must keep: gen 7.11 ≈ 2805 CCRL (#321); F1 parked (#3
   - EVAL-V2-PARKED-REGISTER: the threats row says shipped in gen 6.4.
   - BASELINE_PERF: the gen 7.3-7.7 ledger no longer marks g77pgo "= current"; older sections' rows say "= production then".
   - KING_SAFETY_MODEL and PAWN_MODEL carry a status line (v1 today, v2 rewrite pending).
-- 12-10: a first draft of `dev_notes/history/` (DECISIONS, DIRECTION, TIMELINE) for the owner to review.
+- 12-10: `dev_notes/history/` (DECISIONS, DIRECTION, TIMELINE), reviewed by the owner and committed.
+- 12-10: `NN Engine/graphs/` (an untracked for-fun readout, one page from 08-08) deleted on the owner's word. The
+  collinearity doc stays in `current/` with a status line; the degeneracy map moved to `archive/eval/`; NN Engine/CLAUDE.md's
+  retune bullet now says v1's eval was degenerate and v2 has the collinearity gate.
 
 ## Sweep findings: `current/`
 
@@ -76,8 +79,8 @@ Facts any reorganisation must keep: gen 7.11 ≈ 2805 CCRL (#321); F1 parked (#3
 | SF_HARNESS_INTEROP | superseded | written for the old Python harness and binfmt; keep the `STOCKFISH_PATH` fact in the toolkit, then archive |
 | TIME-MANAGER | partly stale | l.3 "gen 6.2"; §5 lacks `TM_ITER_CAP 300` / `TM_ITER_FLOOR 100` (gen 7.8) |
 | UCI-BINARY-DESIGN-2026-10-19 | superseded design | as-built facts belong in ENGINE-ORIENTATION; then archive/search/ |
-| collinearity-why-the-eval-cannot-be-tuned | v1 data | proposed: fold the math into INSTRUMENT-MAP §E, archive the rest (owner to confirm) |
-| eval-architecture-degeneracy-map | v1 code map | proposed: archive/eval/ (owner to confirm) |
+| collinearity-why-the-eval-cannot-be-tuned | method; v1 evidence | kept in current/ with a status line (owner 12-10: still relevant for eval work) |
+| eval-architecture-degeneracy-map | v1 code map | moved to archive/eval/ 12-10 (owner agreed), linked from the collinearity doc and the parked register's heat-map row |
 | position-bank-schema-2026-07-21 | v1-era tool doc | fold into a toolkit row or archive (whether the bank is still used: not checked) |
 
 The README index dates were stale on 12-10 (regenerated in phase A).
@@ -129,9 +132,7 @@ register, BASELINE_PERF and OPTIMIZATION_LOG; the ship record in CLAUDE.md l.70-
 
 ## Remaining
 
-- **Open questions for the owner:** whether `NN Engine/graphs/` (an untracked folder of rendered readouts with its own
-  conventions and index, one page from 08-08) is committed where it is or moved under dev_notes; the collinearity doc and
-  the degeneracy map (archive or keep); `selfplay/kp_*fens.txt` (untracked; after the tune).
+- **Open:** `selfplay/kp_*fens.txt` (untracked; after the tune).
 - **Phase B, archive moves:** the promotions above, then the moves, link rewrites and a `dev_notes reorganisation` commit.
   Not during the tune for any file the engine chat appends to.
 - **Phase C, writing:** a `current/` search doc for search v2 as built; EVAL-V2-CURRENT-CONFIG rewritten to gen 7.11; the

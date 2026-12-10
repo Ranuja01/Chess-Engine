@@ -1,5 +1,10 @@
 # Collinearity: why the eval can't be tuned, and how to fix it
 
+> **Status 2026-12-10:** the mechanism and the fix below apply to any retune or new eval term. The term-by-term evidence
+> is from v1, whose eval was degenerate. v2 was built with a 40-column collinearity gate (`CORPUS-CHARTER.md`,
+> `EVAL-V2-CURRENT-CONFIG.md`) and has since been tuned with gains (Texel fit A, gen 7's retune), so the title describes
+> v1, not the engine today.
+
 Canonical reference. When two (or more) eval terms are the **same function of the same underlying data**,
 the eval becomes *degenerate* — mathematically un-tunable — and every attempt to fit it flattens. This doc
 states the mechanism precisely, shows how it appears in our engine, and records the fix (bounded/saturating

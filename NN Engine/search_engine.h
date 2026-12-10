@@ -2923,6 +2923,18 @@ namespace Config
     //   0  = return the raw eval (identity, byte-identical)
     //   50 = SF16's (eval+bound)/2      67 = SF18's (2*bound+eval)/3
     inline int RFP_RETURN_BLEND = 0;
+    // Search v2's reverse futility at an improving node: the margin loses this percentage of one step (RFP_MARGIN), so such a
+    // node cuts sooner (SF's margin × (depth − improving) is 100). Improving = the node's exact node-entry eval is better for
+    // the side to move than the same eval two plies back; unknown (no eval there, plies 0-3, a lazy estimate) keeps the full
+    // margin. 0 = off (byte-identical). Queue #328 (12-10, gen 7.11 bench, -DSV2_RFP_VERIFY): the nodes one step short of
+    // today's bar reach beta 97.3% of the time when improving (97.8% within a third of a step), 92.6% when not; they add 14% to
+    // the improving cuts, which are wrong 0.39% of the time today.
+    inline int RFP_IMPROVING_PCT = 0;
+    // Search v2 computes the node-entry eval at every node out of check (S4 option 1), not only where reverse futility or the
+    // null-move gate reads it (non-PV nodes at remaining depth RFP_MIN_DEPTH..RFP_MAX_DEPTH). Its reader is RFP_IMPROVING_PCT:
+    // improving needs the eval two plies back, missing today at PV nodes and at remaining depth 7+ (#327: 65% of reverse
+    // futility's cuts could not be classed). Option 0's count (12-02): about 1.6% more interior evals. 0 = off (byte-identical).
+    inline int SV2_NODE_EVAL_ALL = 0;
     inline bool ENABLE_NULL_EVAL_GATE = false; // only attempt null move when static eval is past beta/alpha
 
     // ProbCut: node-level, non-PV, not-in-check. At depth to spare, a strong capture whose reduced

@@ -1,0 +1,7 @@
+[
+ {"name": "ASPIRATION_DELTA",         "init": 500,  "min": 200,   "max": 1500, "c_end": 65},
+ {"name": "ASPIRATION_WIDEN_PCT",     "init": 200,  "min": 130,   "max": 400,  "c_end": 15},
+ {"name": "ASPIRATION_MIN_DEPTH",     "init": 5,    "min": 3,     "max": 8,    "c_end": 0.5},
+ {"name": "THREAT_ORDER_W",           "init": 100,  "min": 0,     "max": 300,  "c_end": 15},
+ {"name": "PROTECT_MAX_IDX",          "init": 8,    "min": 3,     "max": 16,   "c_end": 0.65}
+]

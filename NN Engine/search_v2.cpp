@@ -39,6 +39,7 @@ namespace sv2
 	static int g_verify_nest = 0;         // open near-miss re-searches on the current path
 	static bool g_static_cut = false;     // the last child returned through reverse futility (SV2_STATIC_CUT_STORE)
 	static int g_sv2_node_best = 0;       // the node's best score so far, handed to score_move (SV2_RESEARCH_ADJ reads it)
+	static int g_sv2_node_eval[MAX_PLY + 2];   // RFP_IMPROVING_PCT: each node's exact node-entry eval by ply (root frame), or NO_STATIC_EVAL
 	static long g_resadj[3];              // SV2_RESEARCH_ADJ: re-searches made one ply deeper, one shallower, skipped (shallower ≤ scout)
 	static long g_lmr_frac_deeper[2];     // LMR_FRAC 2: reduced moves the depth-graded amount reduced past today's, by node type
 	static inline int hist_bucket(int v) { return std::min(std::max(v, 0), 7); }
@@ -697,7 +698,7 @@ namespace sv2
 		const bool rfp_want_eval = !currently_in_check &&
 		                           ((Config::ENABLE_RFP && (beta - alpha) == 1 && (depth_limit - cur_depth) >= Config::RFP_MIN_DEPTH &&
 		                             (depth_limit - cur_depth) <= Config::RFP_MAX_DEPTH) ||
-		                            Config::ENABLE_NULL_EVAL_GATE);
+		                            Config::ENABLE_NULL_EVAL_GATE || Config::SV2_NODE_EVAL_ALL);
 		// RFP_THREAT_GATE: no reverse futility while the side to move has a piece attacked by a cheaper one (1: the queen only;
 		// 2: any piece). Such a node also skips the lazy eval, so its static eval stays exact for the rest of the node.
 		const bool rfp_threat = Config::RFP_THREAT_GATE && rfp_want_eval && Config::ENABLE_RFP && (beta - alpha) == 1 &&
@@ -722,6 +723,30 @@ namespace sv2
 			if (lazy_rfp && g_lazy_fired && s * rfp_eval - Config::RFP_MARGIN * (depth_limit - cur_depth) < beta)
 				++g_lazy_nocut;
 		}
+		// RFP_IMPROVING_PCT: an improving node (its exact eval better for the side to move than two plies back) cuts with part
+		// of one margin step less. A lazy estimate never counts as improving: lazy eval answered against the full margin's bound.
+		int rfp_margin = Config::RFP_MARGIN * (depth_limit - cur_depth);
+		if (Config::RFP_IMPROVING_PCT && cur_depth < MAX_PLY + 2)
+		{
+			g_sv2_node_eval[cur_depth] = rfp_lazy ? NO_STATIC_EVAL : rfp_eval;
+			// plies 0 and 1 are not search v2 nodes, so the first ply with a v2 node two plies back is 4
+			const int back = cur_depth >= 4 ? g_sv2_node_eval[cur_depth - 2] : NO_STATIC_EVAL;
+			if (!rfp_lazy && rfp_eval != NO_STATIC_EVAL && back != NO_STATIC_EVAL && (RootSide ? rfp_eval > back : rfp_eval < back))
+				rfp_margin -= Config::RFP_MARGIN * Config::RFP_IMPROVING_PCT / 100;
+		}
+#ifdef SV2_RFP_VERIFY
+		g_sv2_rv_eval[cur_depth & (SV2_RV_SLOTS - 1)] = rfp_eval;
+		const bool rv_skip_here = g_sv2_rv_skip == cur_depth;   // this node is a verification search: no reverse futility here
+		if (rv_skip_here)
+			g_sv2_rv_skip = -1;
+		// improving on the node-entry eval two plies back; plies 0 and 1 are not v2 nodes, so cur_depth 2-3 read unknown
+		auto rv_class = [&]() {
+			const int back = cur_depth >= 4 ? g_sv2_rv_eval[(cur_depth - 2) & (SV2_RV_SLOTS - 1)] : NO_STATIC_EVAL;
+			return back == NO_STATIC_EVAL ? 2 : ((RootSide ? rfp_eval > back : rfp_eval < back) ? 0 : 1);
+		};
+#else
+		constexpr bool rv_skip_here = false;
+#endif
 #ifdef SV2_NODE_EVAL_PROBE
 		{
 			Sv2NodeEvalProbe &p = g_sv2_nep;
@@ -747,8 +772,35 @@ namespace sv2
 		// Reverse futility (static null move): far enough above beta, a quiet move is assumed to hold.
 		if (Config::ENABLE_RFP && rfp_eval != NO_STATIC_EVAL && (beta - alpha) == 1 && beta > -9000000 && beta < 9000000 &&
 		    (depth_limit - cur_depth) >= Config::RFP_MIN_DEPTH && (depth_limit - cur_depth) <= Config::RFP_MAX_DEPTH &&
-		    s * rfp_eval - Config::RFP_MARGIN * (depth_limit - cur_depth) >= beta && !rfp_threat)
+		    s * rfp_eval - rfp_margin >= beta && !rfp_threat && !rv_skip_here)
 		{
+#ifdef SV2_RFP_VERIFY
+			if (g_sv2_rv_depth > 0)
+				++g_sv2_rv.nested;
+			else
+			{
+				const int cls = rv_class();
+				const int rdi = std::min(depth_limit - cur_depth, 7) - 1;
+				const int clear = s * rfp_eval - Config::RFP_MARGIN * (depth_limit - cur_depth) - beta;
+				const int ci = clear < 250 ? 0 : (clear < 1000 ? 1 : 2);
+				++g_sv2_rv.cuts[cls][rdi][ci];
+				const int stride = sv2_rv_stride();
+				if (stride > 0 && ++g_sv2_rv.seen % stride == 0)
+				{
+					++g_sv2_rv_depth;
+					g_sv2_rv_skip = cur_depth;
+					const int value = negamax<RootSide>(cur_depth, depth_limit, alpha, beta, t0, state_history, position_count, zobrist, previous_move,
+					                                    num_iterations, last_move_was_capture, last_move_was_null_move, is_in_null_search);
+					g_sv2_rv_skip = -1;
+					--g_sv2_rv_depth;
+					if (!time_up.load(std::memory_order_relaxed))
+					{
+						++g_sv2_rv.checked[cls][rdi][ci];
+						g_sv2_rv.wrong[cls][rdi][ci] += value < beta;
+					}
+				}
+			}
+#endif
 			if (Config::SV2_STATIC_CUT_STORE)
 				g_static_cut = true;
 			// S2-9 (count only): with LAZY_V2 bit 2 every RFP return had its eval requested lazily, so g_lazy_fired is this node's
@@ -765,6 +817,44 @@ namespace sv2
 				return (Config::RFP_RETURN_BLEND * beta + (100 - Config::RFP_RETURN_BLEND) * (s * rfp_eval)) / 100;
 			return s * rfp_eval;
 		}
+#ifdef SV2_RFP_VERIFY
+		// Near misses: an eligible node the cut missed by at most one margin step (eval >= beta + margin * (rd - 1)), the cuts a
+		// margin narrowed by one step would add. A sampled one runs its own search through a nested call (which samples nothing)
+		// and returns that value; "held" = it reached beta, so the added cut would have been right.
+		if (Config::ENABLE_RFP && rfp_eval != NO_STATIC_EVAL && (beta - alpha) == 1 && beta > -9000000 && beta < 9000000 &&
+		    (depth_limit - cur_depth) >= Config::RFP_MIN_DEPTH && (depth_limit - cur_depth) <= Config::RFP_MAX_DEPTH && !rfp_threat &&
+		    !rv_skip_here && g_sv2_rv_depth == 0 && Config::RFP_MARGIN > 0)
+		{
+			const int rd = depth_limit - cur_depth;
+			const int deficit = beta - (s * rfp_eval - Config::RFP_MARGIN * rd);   // > 0: the bar was missed by this much
+			if (deficit > 0 && deficit <= Config::RFP_MARGIN)
+			{
+				if (rfp_lazy)
+					++g_sv2_rv.near_lazy;   // an estimate, not the eval: its distance to the bar is not known
+				else
+				{
+					const int cls = rv_class();
+					const int rdi = std::min(rd, 7) - 1;
+					const int di = deficit * 3 <= Config::RFP_MARGIN ? 0 : (deficit * 3 <= 2 * Config::RFP_MARGIN ? 1 : 2);
+					++g_sv2_rv.near[cls][rdi][di];
+					const int stride = sv2_rv_stride();
+					if (stride > 0 && ++g_sv2_rv.near_seen % stride == 0)
+					{
+						++g_sv2_rv_depth;
+						const int value = negamax<RootSide>(cur_depth, depth_limit, alpha, beta, t0, state_history, position_count, zobrist, previous_move,
+						                                    num_iterations, last_move_was_capture, last_move_was_null_move, is_in_null_search);
+						--g_sv2_rv_depth;
+						if (!time_up.load(std::memory_order_relaxed))
+						{
+							++g_sv2_rv.near_checked[cls][rdi][di];
+							g_sv2_rv.near_held[cls][rdi][di] += value >= beta;
+						}
+						return value;
+					}
+				}
+			}
+		}
+#endif
 
 		// Null move. The depth gate has one knob per side (NULLMOVE_CURDEPTH_MAXI / _MINI). FIX_NULL_LOSS_BETA (S2-14): not
 		// against a losing-mate beta, where a reduced null search would only "prove" the side is not mated within its horizon.

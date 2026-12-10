@@ -165,6 +165,30 @@ every clause of the ship rule met; shipped as gen 7.11 (OPTIMIZATION_LOG 12-09).
 +8). `spsa_agree.py` now uses the last-15% mean (§2); on block 1B it gives 572 / 2 / 406 / 108 vs the shipped 570 / 2 / 422 /
 109 (same four levers; differences ≪ one c_k). Next: combo4 on gen 7.11 (#318), then block 2 from the shipped values.
 
+### 5e. Block 2 (2026-12-10, queue #326): five never-tuned levers outside S4's groups
+Owner 12-10 ~12:25 ("i suppose then we can do that"), after S4's knob-only arms ran out (N1, F1, the null-move ply gates, the
+root candidates A3 / A5: S4 audit and ROOT_SEARCH_MODEL, 12-10). Small budget: two runs of 600 points × 8 pairs (9,600 games)
+each at 10+0.1 on g711pgo, no base knobs; spec `selfplay/spsa_block2.json`, tags `b2_r1` / `b2_r2`.
+
+| lever | gen 7.11 | range | c_end | why it is in |
+|---|---|---|---|---|
+| `ASPIRATION_DELTA` | 500 | 200-1500 | 65 | the root window's first width; never tuned |
+| `ASPIRATION_WIDEN_PCT` | 200 | 130-400 | 15 | its growth after a fail |
+| `ASPIRATION_MIN_DEPTH` | 5 | 3-8 | 0.5 | the first depth that uses it |
+| `THREAT_ORDER_W` | 100 | 0-300 | 15 | threat-aware quiet ordering, shipped at 100 with gen 6.3 |
+| `PROTECT_MAX_IDX` | 8 | 3-16 | 0.65 | how far down the list killers are kept from reductions |
+
+- Proposed with a sixth, `SEE_EXTEND_MARGIN` (300, 0-1500). The first launch's preflight (12:20) found the bench identical at
+  300 → 450: under the shipped `CHECK_EXT_FORM` 0 the margin is compared with `see()` values, which move in piece-value steps,
+  so every margin from 200 to 999 acts alike. A step switch, not an SPSA lever; dropped (no state was written). Relaunched
+  with five.
+
+- Chosen so that no lever sits in a group S4 changes (reverse futility, null move, futility / LMP, lazy eval): S4 screens run in
+  tune pauses (`b2_rN.pause`) without disturbing the tune, and an S4 ship does not invalidate it. Block 1B's twelve stay at
+  gen 7.11's values.
+- Registered: most levers end inside ±1 c_end (|r| < 2); 0-3 trend the same way in both runs; a verified gain 0 … +10,
+  likely NEUTRAL at 2,000 g, then a finalist. The verification is the next queue, written after both runs.
+
 ## 6. Decisions for the owner
 1. **Budget per tune:** small (~4-5 days), medium (~7-9 days) or large (~2 weeks) calendar, replication included.
 2. **Cadence:** block re-tune after each structural change + a full pass at the end, or a calendar slot, or end-only.

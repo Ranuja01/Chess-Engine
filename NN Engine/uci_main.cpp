@@ -387,6 +387,9 @@ namespace
 #ifdef SV2_NODE_EVAL_PROBE
         g_sv2_nep = Sv2NodeEvalProbe{};
 #endif
+#ifdef SV2_RFP_VERIFY
+        g_sv2_rv = Sv2RfpVerify{};
+#endif
 #ifdef SV2_MOVE_PROBE
         g_sv2_probe = Sv2MoveProbe{};
         std::memset(g_sv2_probe_slots, 0, sizeof(g_sv2_probe_slots));
@@ -431,6 +434,62 @@ namespace
         g_last_side = -1;
         say("bench: solved " + std::to_string(solved) + "/" + std::to_string(n) + " nodes " + std::to_string(nodes) +
             " time " + std::to_string((int)(sec * 1000)) + " ms nps " + std::to_string(sec > 0 ? (long long)(nodes / sec) : 0));
+#ifdef SV2_RFP_VERIFY
+        {
+            // per class [improving, not, unknown]: cuts, checked, wrong; then wrong / checked by remaining depth and by clearance
+            const Sv2RfpVerify &v = g_sv2_rv;
+            static const char *const CLS[3] = {"improving", "not improving", "unknown"};
+            say("info string rfp verify: stride " + std::to_string(sv2_rv_stride()) + " · cuts inside verification searches " + std::to_string(v.nested));
+            for (int c = 0; c < 3; ++c)
+            {
+                long long cu = 0, ch = 0, wr = 0;
+                std::string by_rd, by_clear;
+                for (int r = 0; r < 7; ++r)
+                {
+                    long long rch = 0, rwr = 0;
+                    for (int k = 0; k < 3; ++k) { cu += v.cuts[c][r][k]; rch += v.checked[c][r][k]; rwr += v.wrong[c][r][k]; }
+                    ch += rch; wr += rwr;
+                    by_rd += " " + std::to_string(rwr) + "/" + std::to_string(rch);
+                }
+                for (int k = 0; k < 3; ++k)
+                {
+                    long long kch = 0, kwr = 0;
+                    for (int r = 0; r < 7; ++r) { kch += v.checked[c][r][k]; kwr += v.wrong[c][r][k]; }
+                    by_clear += " " + std::to_string(kwr) + "/" + std::to_string(kch);
+                }
+                char rate[32];
+                std::snprintf(rate, sizeof(rate), "%.2f%%", ch > 0 ? 100.0 * wr / ch : 0.0);
+                say("info string rfp verify " + std::string(CLS[c]) + ": cuts " + std::to_string(cu) + " checked " + std::to_string(ch) +
+                    " wrong " + std::to_string(wr) + " (" + rate + ") | wrong/checked by rd 1..6,7+:" + by_rd +
+                    " | by clearance <250, <1000, more:" + by_clear);
+            }
+            // near misses (missed the bar by at most one margin step): how often the node's own search still reached beta
+            say("info string rfp near: lazy estimates skipped " + std::to_string(v.near_lazy));
+            for (int c = 0; c < 3; ++c)
+            {
+                long long nn = 0, ch = 0, hd = 0;
+                std::string by_rd, by_def;
+                for (int r = 0; r < 7; ++r)
+                {
+                    long long rch = 0, rhd = 0;
+                    for (int k = 0; k < 3; ++k) { nn += v.near[c][r][k]; rch += v.near_checked[c][r][k]; rhd += v.near_held[c][r][k]; }
+                    ch += rch; hd += rhd;
+                    by_rd += " " + std::to_string(rhd) + "/" + std::to_string(rch);
+                }
+                for (int k = 0; k < 3; ++k)
+                {
+                    long long kch = 0, khd = 0;
+                    for (int r = 0; r < 7; ++r) { kch += v.near_checked[c][r][k]; khd += v.near_held[c][r][k]; }
+                    by_def += " " + std::to_string(khd) + "/" + std::to_string(kch);
+                }
+                char rate[32];
+                std::snprintf(rate, sizeof(rate), "%.2f%%", ch > 0 ? 100.0 * hd / ch : 0.0);
+                say("info string rfp near " + std::string(CLS[c]) + ": near misses " + std::to_string(nn) + " checked " + std::to_string(ch) +
+                    " held " + std::to_string(hd) + " (" + rate + ") | held/checked by rd 1..6,7+:" + by_rd +
+                    " | by deficit (thirds of the margin):" + by_def);
+            }
+        }
+#endif
 #ifdef SV2_PRUNE_VERIFY
         say("info string sv2 prune verify: checked " + std::to_string(g_sv2_prune_checked) + " mismatches " + std::to_string(g_sv2_prune_mismatch));
         say("info string futility_parent verify: checked " + std::to_string(g_sv2_fpar_checked) + " unreached " + std::to_string(g_sv2_fpar_unreached) +

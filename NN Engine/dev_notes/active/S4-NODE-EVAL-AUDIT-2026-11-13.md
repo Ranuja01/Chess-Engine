@@ -477,6 +477,118 @@ off). Pinned bench ×11 on core 5, five arms rotating, medians:
   futility site or `LAZY_FAIL_HARD` changes; (c) a made-move / lazy-fire counter is built for another reason (then run
   ctl / f1 / f1b through it). `_queue_322.sh` (F1 games) stays unlaunched; its binary `f1pgo` lacks the bound knob.
 
+**2026-12-10: option 3 — the null-move ply gates relaxed (#324): slower or level, and STS falls with budget; no games.**
+Knob arms on `g711pgo`. Ply 1 is minimizer's own branch and never reaches search v2's null code, so the ply-1 null move is
+`PLY1_NODE_PRUNE=1` (null-window calls only); `NULLMOVE_CURDEPTH_MINI=1` was checked and is byte-identical (dead), as read.
+
+| arm | knobs | bench | nodes | pinned time / ctl (x7) | WAC − ctl at 25k / 100k / 249k | STS − ctl |
+|---|---|---|---|---|---|---|
+| p1 (information) | `PLY1_NODE_PRUNE=1` | 249 | +0.52% | — | — | — |
+| p2 | `NULLMOVE_CURDEPTH_MAXI=2` | 248 | +2.99% | 1.070 (faster 1 / 7) | +6 / +1 / −1 | −22 / +35 / **−59** |
+| p12 | p2 + `PLY1_NODE_PRUNE=1` | 246 | +0.71% | 1.039 (1 / 7) | +1 / −5 / −3 | −49 / −21 / **−102** |
+| p12g | p12 + `ENABLE_NULL_EVAL_GATE=1` | 246 | −3.38% | 0.992 (4 / 7) | +3 / −4 / −4 | −16 / +19 / **−125** |
+
+- Registered: nodes p2 −4 … +3% (met, at the edge), p12 −6 … +2% (met), p12g within ±1.5% of p12 (**missed: −4.1%**); time
+  follows nodes ±2 pp (missed for p2, +4 pp, and p12, +3 pp); WAC −5 … +3 per budget (met except p2's +6 at 25k); STS ±30
+  (**missed at 249k by all three**). ctl's ladder equals #319's exactly (deterministic).
+- The 2×2's premise holds in one respect: the eval gate, which does nothing on gen 7.11 alone (−0.03%), cuts 4.1% of nodes
+  once null moves reach plies 1-2. But no arm is faster than the incumbent by the games bar (≤ 0.97), and every arm loses
+  STS at the largest budget, more as plies 1-2 are opened (−59 → −102 → −125). Earlier null moves near the root dismiss
+  positional root moves the incumbent keeps (the owner's 11-13 concern about ply-1 cuts; ROOT_SEARCH_MODEL §6).
+- **Verdict: the 3 / 4 ply gates stay** (they are not merely a stand-in for an eval gate on this search). Parked, not
+  rejected: re-test when the root changes (a pre-search-free root, where H2's ply-1 cut node closed most of A4's deficit),
+  or as improving's null-gate slope (option 2 bit 8) on the stack eval.
+
+**2026-12-10: reverse futility's error rate by improving (#327, the v2 prune-verification log, `-DSV2_RFP_VERIFY`).** One cut
+in `SV2_RV_STRIDE` is also searched with the cut skipped at that node (same window); wrong = that search came back below
+beta. Improving = the node-entry eval against the same eval two plies back (plies 0-1 are not v2 nodes, so cur_depth 2-3 read
+unknown). Build `chess_engine_uci_rfpv`: stride off benches 252 / 23,695,629 (production); stride 16 on the bench set, 22 s:
+
+| class | cuts | share | checked | wrong | rd 1 | rd 2 | rd 3 | rd 4 | clearance < 250 / < 1000 / more |
+|---|---|---|---|---|---|---|---|---|---|
+| improving | 933,989 | 34% | 58,261 | **0.43%** | 0.50% | 0.37% | 0.17% | 0.11% | 1.53% / 1.16% / 0.26% |
+| not improving | 22,441 | **0.8%** | 1,426 | **2.17%** | 2.50% | 0.6% (159) | 0 (73) | 3% (34) | 3.6% / 2.2% / 0.3% |
+| unknown | 1,759,004 | **65%** | 110,027 | 0.20% | 0.27% | 0.15% | 0.07% | 0.14% | 1.30% / 0.85% / 0.12% |
+
+- Registered: overall 0.5 … 4% (**missed low: 0.30%**); falls with clearance (met); rises with remaining depth (**missed: it
+  falls**, the margin grows 570 per ply); not-improving ≥ 1.5× improving at equal depth (**met at rd 1: 5×**; deeper rows
+  are too small to read).
+- So the premise holds, but **its leverage is small where it was planned**: not-improving cuts are 0.8% of all cuts, so a
+  wider margin for them reaches about 490 of the ~8,000 wrong cuts per bench (6%; scaled from the sampled rates). Reverse futility is already accurate (0.3%);
+  the references use improving the other way, a NARROWER margin when improving (SF: margin × (depth − improving)), which
+  makes more cuts at improving nodes. That needs the error rate of the cuts it would ADD (near misses: nodes that miss the
+  bar by less than one margin step), not of today's cuts.
+- **Unknown is 65% of cuts**: two plies back has no eval at rd 5-6 (the eval exists only at rd ≤ 6), at PV nodes and in
+  check. Option 1 (an eval at every node, ~1.6% more evals) would make the classes cover most cuts; without it improving
+  speaks for a third of them.
+- Next: extend the log to near misses (sampled nodes that miss the bar by under one margin step: is the node's own result
+  ≥ beta, by class) — that is the number a narrower improving margin needs.
+
+**2026-12-10: reverse futility's near misses (#328): a narrower margin for improving nodes clears the registered bar.**
+Same build plus the near-miss count: an eligible node that misses the bar by at most one margin step (eval ≥ beta + margin ×
+(rd − 1), the cuts SF's `margin × (depth − improving)` would add); 1 in 16 runs its own search through a nested call; "held" =
+it reached beta (the added cut would have been right). Stride 16, bench set, 22 s. The cut lines replicate #327 on the rebuilt
+binary: improving 0.39% wrong, not improving 3.62% (1,381 checked), unknown 0.21%.
+
+| class | near misses (vs cuts) | held | rd 1 | rd 2 | rd 3 | rd 4 | by deficit thirds (smallest first) |
+|---|---|---|---|---|---|---|---|
+| improving | 131,956 (+14%) | **97.33%** | 96.9% | 98.4% | 99.4% | 99.5% | **97.8%** / 97.4% / 96.7% |
+| not improving | 27,122 | 92.58% | 92.3% | 91.3% | 97% | 100% | 93.6% / 94.0% / 90.7% |
+| unknown | 134,543 | 96.98% | 96.1% | 97.9% | 98.9% | 100% | 97.7% / 97.3% / 96.0% |
+
+- Registered: held improving 94 … 99% (met), not improving 80 … 95% (met), unknown 94 … 99% (met); held falls with the
+  deficit, first third ≥ last third (met in every class). **Decision rule met: improving near misses in the first third
+  hold 97.8% (≥ 97%) ⇒ a narrower improving margin is worth a ladder screen.**
+- The added cuts are less safe than today's average cut (2.2% wrong in the first third against 0.39%), and safest where they
+  save most: at rd ≥ 2 improving near misses hold 98.4-99.5%. Not-improving near misses hold 4.8 pp less than improving
+  ones, so the class separates the safe additions from the unsafe ones.
+- Unknown near misses hold almost as well as improving ones (96.98%), and at rd 3-6 98.9-100%: the margin at deeper rd may
+  be conservative for every class, a question for the end tuning pass, not for improving.
+- Next: `RFP_IMPROVING_PCT` (default 0): at an improving node (exact eval known here and two plies back, cur_depth ≥ 4) the
+  margin loses that percentage of one step. Arms 33 and 100 (SF's whole step), screened on the pinned bench and the
+  equal-work ladder in a tune pause.
+
+**2026-12-10: `RFP_IMPROVING_PCT` screened (#329, #330): the whole step (100) is faster and reads well; 33 does not.**
+Built (default 0, byte-identical: plain build `chess_engine_uci_rfpi` 252 / 23,695,629). Improving needs the node's exact eval
+two plies back, kept per ply in `g_sv2_node_eval` only while the knob is on; a lazy estimate is never improving.
+
+| arm | bench | nodes | pinned time / ctl | WAC − ctl at 25k / 100k / 249k | STS − ctl |
+|---|---|---|---|---|---|
+| i33 | 251 | **+2.15%** | 1.026 (#329, disturbed rounds) | +1 / +2 / +2 | −40 / +34 / −82 |
+| i100 | 249 | −2.42% | **0.975, faster 9 / 9** (#330, quiet; nps equal) | +2 / 0 / +4 | −31 / **+114** / −6 |
+
+- #329's timing rounds were disturbed by load outside the queue (one i100 round 55,968 ms against ~20,000; the tune was
+  held), so its time ratios are void; #330 re-benched ctl and i100 alone, 9 rounds, load logged (0.6-1.0): 0.975.
+- Registered (#329): nodes i33 −1 … −5% (**missed: more nodes**), i100 −4 … −12% (**missed: −2.4%, smaller**); time follows
+  nodes (met for i100: −2.5% time at −2.4% nodes, equal nps); ladder i33 STS ±30 (missed at 25k / 249k), i100 WAC −6 … +3
+  (+4 at 249k, just over) and STS ±40 (+114 at 100k, over on the good side). #330 registered 0.95 … 0.995: met.
+- **Games bar (time ≤ 0.97, WAC sum ≥ −6, STS sum ≥ −60): i100 passes WAC (+6) and STS (+77) and misses time by 0.005.**
+  Not sent to games now: a 2.5% speed gain cannot read in 2,000 games, and improving speaks for only a third of the cuts
+  (65% unknown, #327). Its reach grows with an eval at every node (option 1), so the next arm is option 1 under it, and
+  i100 is screened again on top. i100 stays the first consumer.
+
+**2026-12-10: option 1 under i100 (#331): `SV2_NODE_EVAL_ALL` + `RFP_IMPROVING_PCT=100` clears the games bar; games #332.**
+`SV2_NODE_EVAL_ALL` (default 0, byte-identical): the node-entry eval at every node out of check (`rfp_want_eval`), so improving
+can class PV nodes and remaining depth 7+. Plain build `chess_engine_uci_rfpe` (default 252 / 23,695,629; i100 = #329's 249 /
+23,122,706, so #329's ctl and i100 ladders stand). Pinned x7, load 1.0-1.24 (the box was noisier than #330: ctl 21.1-25.7 s;
+within-round ratios):
+
+| arm | bench | nodes | time / ctl | WAC − ctl | STS − ctl |
+|---|---|---|---|---|---|
+| e1 `SV2_NODE_EVAL_ALL=1` | 251 | +2.93% | 1.034 (faster 2 / 7) | +1 / +1 / +1 | −2 / +15 / +25 |
+| i100 | 249 | −2.42% | 0.958 (5 / 7) | +2 / 0 / +4 | −31 / +114 / −6 |
+| **i100e1** (both) | 251 | **−5.59%** | **0.936 (7 / 7)**; 0.957 vs i100 (6 / 7) | **+6 / +5 / +4** | −48 / +84 / **−68** |
+
+- Registered: e1 nodes +0.3 … +3% (met), time +0 … +3% (+3.4%, just over), ladder (met); i100e1 nodes −3 … −9% (met), time
+  0.94 … 0.99 (0.936, just under: faster than predicted), WAC −6 … +4 per budget (+6 / +5 over, on the good side), STS ±50
+  (**−68 at 249k: missed**).
+- e1 alone costs ~3% time for its extra evals and changes little else, as expected of a reader-less eval. Under i100 it more
+  than doubles the node saving (−2.4% → −5.6%): improving now speaks for most nodes.
+- **Games bar: time 0.936 ≤ 0.97, WAC sum +15 ≥ −6, STS sum −32 ≥ −60 ⇒ an A leg.** The STS loss at the largest budget is
+  the item to watch (the null-move arms of #324 lost STS there too).
+- Queue #332 (`_queue_332.sh`): ie (= i100e1) vs ctl on `rfpe`, A 2,000 g 10+0.1 (registered −6 … +18, centre +6, a NEUTRAL
+  read likely), C + judges only if A passes; the block 2 tune paused for the run.
+
 ## 10. Open questions for the owner
 
 1. **Eval at every node, or only where it is computed anyway?** Option 1 in full costs evals at PV nodes and at

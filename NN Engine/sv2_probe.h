@@ -22,6 +22,44 @@ inline constexpr int SV2_FUT_SLOTS = 256;
 inline bool g_sv2_fut_reached[SV2_FUT_SLOTS] = {};
 #endif
 
+#ifdef SV2_RFP_VERIFY
+// Reverse futility's error rate (-DSV2_RFP_VERIFY; S4 option 2's gate, dev_notes/active/S4-NODE-EVAL-AUDIT-2026-11-13.md §7):
+// one cut in SV2_RV_STRIDE (env, read once; unset or 0 = off) is also searched with the cut skipped at that node, on the same
+// window, and counted wrong when that search's value falls below beta. Split by improving (the node-entry eval against the
+// same eval two plies back: 0 improving, 1 not, 2 unknown), remaining depth (index rd - 1; 7+ shares the last slot) and how far
+// the eval cleared beta + margin (0: under 250 mp, 1: under 1000, 2: more). Cuts inside a verification search are not sampled.
+// A verification build only: the extra searches write the TT and the history tables, so with the stride on it plays
+// differently from the engine it measures; with it off it must bench the production fingerprint.
+#include <cstdlib>
+
+struct Sv2RfpVerify
+{
+	long long cuts[3][7][3] = {};      // every cut outside a verification search [class][rd][clearance]
+	long long checked[3][7][3] = {};   // ... sampled and searched to the end (not cut by time)
+	long long wrong[3][7][3] = {};     // ... whose search came back below beta
+	long long nested = 0;              // cuts inside a verification search
+	long long seen = 0;                // the sampling counter
+	// Near misses: nodes the cut misses by at most one margin step (eval >= beta + margin * (rd - 1)), the cuts a margin
+	// narrowed by one step would add. A sampled one is searched as usual (through a nested call) and "held" = its value
+	// reached beta, so the added cut would have been right. [class][rd][deficit: up to 1/3, 2/3, 3/3 of the margin]
+	long long near[3][7][3] = {};
+	long long near_checked[3][7][3] = {};
+	long long near_held[3][7][3] = {};
+	long long near_lazy = 0;           // near-miss candidates skipped: the eval was a lazy estimate
+	long long near_seen = 0;
+};
+inline Sv2RfpVerify g_sv2_rv{};
+inline constexpr int SV2_RV_SLOTS = 256;
+inline int g_sv2_rv_eval[SV2_RV_SLOTS] = {};   // the node-entry eval per ply, written at every v2 interior node
+inline int g_sv2_rv_skip = -1;                  // the ply whose next node entry skips the cut (the verification search)
+inline int g_sv2_rv_depth = 0;                  // > 0 inside a verification search
+inline int sv2_rv_stride()
+{
+	static const int n = [] { const char *e = std::getenv("SV2_RV_STRIDE"); return e ? std::atoi(e) : 0; }();
+	return n;
+}
+#endif
+
 #ifdef SV2_SEE_VERIFY
 // see_move's check (-DSV2_SEE_VERIFY): where the moving piece is the side's least valuable attacker, see_move must equal see.
 inline long long g_sv2_see_checked = 0, g_sv2_see_mismatch = 0;

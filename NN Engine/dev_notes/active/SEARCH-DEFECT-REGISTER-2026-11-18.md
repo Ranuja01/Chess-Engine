@@ -481,7 +481,7 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
 | `SWEEP3-BUGHUNT-TT-LAZY-ORDERING` | TT, caches, lazy eval, move scoring | No new wrong-value defect in the TT, caches or lazy eval. New, ordering and sizing: **S3-20** quiet under-promotions score 5,000 / 10,000 / 15,000 (✔ `move_gen.h:1346`, `(promotion − 1) × 5000`), level with or above killers, and are never reduced or pruned; **S3-25** eval / q / move caches stay at 2^20 whatever `Hash` is (testable with existing knobs, no code); S3-21 the move-cache "best two quiets" re-rank swaps instead of inserting (the `FIX_KILLER_SPLICE` shape); S3-22 killers ahead of the remaining good captures after two cutoff moves; S3-24 same-piece captures score 0 in the good-capture tier; S3-23 a q-root q-cache hit rewritten with a recomputed flag; latent S3-26, S3-27. S2-28 sharpened: `moveFrequency` passes the capture tier from about iteration 17. |
 
 **Status of the TT / lazy / ordering sweep's items, S3-20 … S3-27, as of 12-10** (promoted 2026-12-10 from
-`active/SWEEP3-BUGHUNT-TT-LAZY-ORDERING-2026-11-20.md` §1 and its per-item sections). Searched in this register,
+`archive/search/SWEEP3-BUGHUNT-TT-LAZY-ORDERING-2026-11-20.md` §1 and its per-item sections). Searched in this register,
 OPTIMIZATION_LOG, `SESSION-HANDOFF-2026-11-29.md` and `search_engine.h`: only S3-20 was ever built.
 
 | item | class | status | source |

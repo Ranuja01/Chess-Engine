@@ -62,6 +62,17 @@ Facts any reorganisation must keep: gen 7.11 ≈ 2805 CCRL (#321); F1 parked (#3
   `research-2026-10-22/` folder → `archive/search/`; LAZY-EVAL-RESEARCH → `archive/speed/`; EVAL-TRANSITION-ITEMS →
   `archive/eval/`. Path references rewritten in dev_notes (OPTIMIZATION_LOG, the defect register, LAZY-EVAL,
   MOVEGEN-AUDIT, movegen-giants, two SWEEP3 files) and memory; bare file names left as they are (each is unique).
+- 12-10, phase B2: findings promoted first (an Opus agent, edits reviewed): TIME-MANAGER (the gen 7.8 iteration cap,
+  `TM_LOWCLOCK` revoked 11-06, `TM_PARTIAL` parked), the parked register (the POT re-read verdicts A-D; figures checked
+  against SEARCH-V2-PLAN §7d), the defect register §4 (combo4, `SV2_SINGLE_REPLY_EXT`, `SV2_NULL_THREAT`, screen 1's
+  negatives, N1, F1 and its triggers, the ply gates) and §10 (S3-20 … S3-27 statuses), ENGINE-ORIENTATION (the interior LMR
+  at gen 7.11), JUDGING-SEARCH-IDEAS (benches mislead on search). Then moved: TIME-MANAGER-RESEARCH, STACK-D-STAGE2-DESIGN
+  and SWEEP3-BUGHUNT-TT-LAZY-ORDERING → `archive/search/`; the POT-REREAD handoff and analysis → `archive/eval/`.
+  Kept: SEARCH-TUNING-RESEARCH (part 1 of the tuning plan; archive it with the plan when the tuning programme closes).
+  Flags from B2 for the engine work: combo4's trigger named N1 and F1 as partners and both are now stopped or parked, so
+  only "an LMR / pruning reshape that cuts nodes per ply by ≥ 15%" is still open; S3-20's trigger has fired (gen 7.9 and
+  7.11 changed the reduction form) but no re-test is recorded; ENGINE-ORIENTATION's older line "LMR keys ITERATION depth"
+  is out of date (the interior's base keys on remaining depth except in light endgames), noted in the new subsection.
 
 ## After the tune (#326): path references in frozen files
 
@@ -70,10 +81,12 @@ the engine chat releases the files:
 - `search_engine.h` (11: SWEEP3-S2-5-S2-2 ×2, SEARCH-CORRECTNESS-PLAN, SEARCH-CORRECTNESS-ITEMS, SWEEP3-TRIAGE ×3,
   S2-4-INVESTIGATION, SWEEP3-S2-1-CHECK-EXTENSION, LAZY-EVAL-RESEARCH, SWEEP3-S2-33-EXPLODING-ITERATION),
   `search_engine.cpp` (SEARCH-CORRECTNESS-ITEMS, LAZY-EVAL-RESEARCH, SEARCH-CORRECTNESS-PLAN), `eval_v2.h`
-  (LAZY-EVAL-RESEARCH ×2).
-- `diagnostics/`: `_build_theme_suites.py`, `_fix_firecount.py`, `_lazy_probe_read.py`.
+  (LAZY-EVAL-RESEARCH ×2); B2 adds `search_engine.h` l.3687 (STACK-D-STAGE2-DESIGN).
+- `diagnostics/`: `_build_theme_suites.py`, `_fix_firecount.py`, `_lazy_probe_read.py`; B2 adds `_pot_mg_fit.py` and
+  `_pot_shadow.py` (POT-REREAD-ANALYSIS, by name).
 - `selfplay/`: `_build_s7.sh`, `_iso_s24.sh`, `_side_1121.sh`, `_queue_fc_fixes.sh` and the queue scripts #120, #136-#139,
-  #149, #286, #288, #290-#295, #300 (old queues; header comments only).
+  #149, #286, #288, #290-#295, #300 (old queues; header comments only); B2 adds #102 (TIME-MANAGER-RESEARCH), #159, #193
+  (by name) and #312 (STACK-D-STAGE2-DESIGN).
 - `active/owner-cpp-ideas.md` names some of these files by name only (the owner's file; left as is).
 
 ## Sweep findings: `current/`
@@ -152,10 +165,13 @@ register, BASELINE_PERF and OPTIMIZATION_LOG; the ship record in CLAUDE.md l.70-
 ## Remaining
 
 - **Open:** `selfplay/kp_*fens.txt` (untracked; after the tune).
-- **Phase B, archive moves:** B1 done 12-10 (see Done). B2: the promotions above, then move TIME-MANAGER-RESEARCH,
-  the POT-REREAD pair, STACK-D-STAGE2-DESIGN, SWEEP3-BUGHUNT-TT-LAZY-ORDERING, SEARCH-TUNING-RESEARCH (or keep it beside
-  the plan) and `research-2026-10-08/` (FINAL-RETUNE-PREPLAN is partly a future plan: decide first). Not during the tune for
-  any file the engine chat appends to.
+- **Phase B, archive moves:** B1 and B2 done 12-10 (see Done). Left: `active/research-2026-10-08/`. Its
+  FINAL-RETUNE-PREPLAN still holds a live plan nobody else records: the DYNAMIC lane (§2.5 and the §2.1 loader rows:
+  threats, mobility, space, rook files, reach / longdiag / latent, KPROT and the eg-POT dynamic parts, fitted on the static
+  target and each confirmed by a real d10 re-search before games; loaders not yet built; the owner's open question on a
+  space eg leg). Next: add one dynamic-lane row to the parked register's focused-eval-arc table (with the owner), consider
+  moving its §3 (how the giants tune) to `reference/`, then archive the folder (SEARCH-TRANSITION-PREPLAN → planning,
+  POT-DESIGN-PREPLAN and EVAL-NUANCES-VS-GIANTS → eval; the parked register cites EVAL-NUANCES at its l.231).
 - **Phase C, writing:** a `current/` search doc for search v2 as built; EVAL-V2-CURRENT-CONFIG rewritten to gen 7.11; the
   ENGINE-ORIENTATION file map; KING_SAFETY_MODEL and PAWN_MODEL for v2; the INSTRUMENT-MAP judge rows; the toolkit rows; a
   fresh handoff.

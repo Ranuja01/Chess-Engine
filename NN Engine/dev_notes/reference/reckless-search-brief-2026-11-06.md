@@ -85,7 +85,7 @@ The first two are the least familiar to me, and I have not checked them against 
 
 **9. Pruning and root details, smaller items.** Futility on bad captures (`:822`), a history term inside the LMP limit (`:799`), aspiration delta that narrows with score and PV stability and widens with score squared (`:98-115`), one ply less after a fail high (`:147-154`), and reductions even on the full-depth re-search (`:939-993`).
 
-**10. Time management, for later** (`:245-263`). Five factors multiply together: the best move's share of nodes, score trend, PV stability, eval stability, and a log of best-move changes. Compare with `active/TIME-MANAGER-RESEARCH-2026-10-25.md`.
+**10. Time management, for later** (`:245-263`). Five factors multiply together: the best move's share of nodes, score trend, PV stability, eval stability, and a log of best-move changes. Compare with `archive/search/TIME-MANAGER-RESEARCH-2026-10-25.md`.
 
 ## For the NNUE stage
 

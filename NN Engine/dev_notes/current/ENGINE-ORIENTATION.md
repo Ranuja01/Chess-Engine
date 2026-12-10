@@ -83,7 +83,7 @@ Improving, the capture chain, `LMR_MIN_REM` and `LMR_REM_FLOOR_PCT` are off. Evi
 +35.9 (95% +24.3 … +47.6) vs gen 7.8 over 2,000 g; `LMR_FRAC 2` alone +9.0 at 10+0.1 and +10.1 at 40+0.4 (#312), then
 shipped with the block 1B tune as gen 7.11 (bench 252 / 23,695,629 / EBF 3.708). `LMR_FRAC=0,RFP_MARGIN=600,LMP_BASE=1,
 STATSCORE_OFFSET=0,HISTORY_BONUS_SCALE=100` restores gen 7.10; `LMR_RED_CAP=0,VERIFY_MARGIN=16000` on top restores gen
-7.8's reduction. (promoted 2026-12-10 from `active/STACK-D-STAGE2-DESIGN-2026-11-30.md` §1 and §3b, OPTIMIZATION_LOG
+7.8's reduction. (promoted 2026-12-10 from `archive/search/STACK-D-STAGE2-DESIGN-2026-11-30.md` §1 and §3b, OPTIMIZATION_LOG
 2026-11-29 11:30 and 2026-12-09 01:08, and the code)
 
 ---

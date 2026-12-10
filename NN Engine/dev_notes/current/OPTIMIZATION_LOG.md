@@ -2474,7 +2474,7 @@ Mean s/move by move number (`time_by_phase.py`), arm vs control:
 - **`TM_START=175` and `TM_SINGLE`** (forced move → stop after the first iteration) were built in 8e420ca and go to queue #106.
 
 ## ⏱️★★★★ 2026-10-25 — TIME MANAGER STEP 1: +85 self-play, +96 vs Mediocre at 60+0.6
-Research and design: [TIME-MANAGER-RESEARCH-2026-10-25.md](../active/TIME-MANAGER-RESEARCH-2026-10-25.md). The cause of the clock gap is our start
+Research and design: [TIME-MANAGER-RESEARCH-2026-10-25.md](../archive/search/TIME-MANAGER-RESEARCH-2026-10-25.md). The cause of the clock gap is our start
 rule. It compares the last iteration's own duration with budget × the preset's MOVE_TIMES ratio (STANDARD 6/45 = 0.133), so we used
 about 0.3–0.55 of the budget. Measured cumulative iteration growth is 1.93 per iteration (30 positions, 8 s).
 

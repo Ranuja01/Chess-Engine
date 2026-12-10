@@ -3,7 +3,7 @@
 How AlphaUX decides how long to think on a move. This is the reference for the system as shipped in **gen 6.2**
 (2026-10-27), plus the iteration cap (`TM_ITER_CAP` / `TM_ITER_FLOOR`) added in **gen 7.8** (2026-11-26). The design
 history, the reference-engine comparison and the step-by-step test record live in
-[TIME-MANAGER-RESEARCH-2026-10-25.md](../active/TIME-MANAGER-RESEARCH-2026-10-25.md); the ship entries are in
+[TIME-MANAGER-RESEARCH-2026-10-25.md](../archive/search/TIME-MANAGER-RESEARCH-2026-10-25.md); the ship entries are in
 [OPTIMIZATION_LOG.md](OPTIMIZATION_LOG.md) (2026-10-25, 10-26, 10-27; the cap 2026-11-26).
 
 Code: the budget is computed in `cmd_go` (`uci_main.cpp`); the per-iteration decisions are in the iterative-deepening loop
@@ -214,7 +214,7 @@ OPTIMIZATION_LOG 2026-11-26)
    to have completed in the cut pass) was not built; its diff is kept at `E:\chess_data\patches\tm_partial_mode2.patch`.
    Mode 1 stays in the code, default off. **Trigger: search v2** — once the root searches the previous best first,
    re-judge with `diagnostics/_partial_iter_judge.py` (env `MODE`) on fresh positions. The iteration cap leaves
-   `TM_PARTIAL` unchanged when it fires. (promoted 2026-12-10 from `active/TIME-MANAGER-RESEARCH-2026-10-25.md` §4,
+   `TM_PARTIAL` unchanged when it fires. (promoted 2026-12-10 from `archive/search/TIME-MANAGER-RESEARCH-2026-10-25.md` §4,
    "Result of (1)" and "PARKED")
 
 ## 7. Evidence

@@ -200,5 +200,8 @@ register, BASELINE_PERF and OPTIMIZATION_LOG; the ship record in CLAUDE.md l.70-
   keep the third-judge, `option.Knobs` and timed-work rules as bullets; repoint l.274-296 as docs move).
 - **Step 5:** memory: move the running state log and the large registers into dev_notes whole (the state log after the tune,
   since the engine chat appends to it); cut MEMORY.md to one-line pointers; lessons stay.
-- **Step 6:** allowlist a narrow set of read-only shell commands so a stray read cannot block a queue, then shorten the
-  shell rule in CLAUDE.md.
+- **Step 6: done 12-10.** No read allowlist was needed: Claude Code's built-in read-only set (`cat`, `ls`, `head`, `tail`,
+  `grep`, `wc`, `diff`, `stat`, read-only `git`, …) runs without a prompt (code.claude.com/docs/en/permissions.md). 17 dead
+  allow rules removed (14 in `.claude/settings.local.json`, 3 in the owner's user settings; backed up first). The CLAUDE.md
+  shell section now lists what does prompt (`43a8d41`). The owner chose not to add a `wsl --shutdown` deny or a `git push`
+  ask rule. Note: file-write permission rules match `Edit(path)` only; the remaining `Write(NN Engine/**)` rule is inert.

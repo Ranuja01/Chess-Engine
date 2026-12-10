@@ -7,6 +7,9 @@
 !.claude/agents/
 !.claude/rules/
 
+# The owner's private logs (project results mixed with personal notes): kept on disk, never pushed.
+/NN Engine/dev_notes/history/private/
+
 # fastchess writes its settings to config.json in the directory it runs from, on every match.
 /config.json
 /NN Engine/config.json

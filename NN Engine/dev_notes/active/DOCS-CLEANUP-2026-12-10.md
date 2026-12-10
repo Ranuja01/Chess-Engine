@@ -86,17 +86,24 @@ Facts any reorganisation must keep: gen 7.11 ≈ 2805 CCRL (#321); F1 parked (#3
 ## After the tune (#326): path references in frozen files
 
 These are comments only (no script reads or writes the paths); rewrite `dev_notes/active/<name>` to the archive path once
-the engine chat releases the files:
-- `search_engine.h` (11: SWEEP3-S2-5-S2-2 ×2, SEARCH-CORRECTNESS-PLAN, SEARCH-CORRECTNESS-ITEMS, SWEEP3-TRIAGE ×3,
-  S2-4-INVESTIGATION, SWEEP3-S2-1-CHECK-EXTENSION, LAZY-EVAL-RESEARCH, SWEEP3-S2-33-EXPLODING-ITERATION),
-  `search_engine.cpp` (SEARCH-CORRECTNESS-ITEMS, LAZY-EVAL-RESEARCH, SEARCH-CORRECTNESS-PLAN), `eval_v2.h`
-  (LAZY-EVAL-RESEARCH ×2); B2 adds `search_engine.h` l.3687 (STACK-D-STAGE2-DESIGN).
+the engine chat releases the files. ☠️ Git Bash `sed -i` strips CRLF: check `git ls-files --eol` first and edit a
+CRLF-stored file (e.g. `search_engine.h`) with the Edit tool or WSL tools.
+- C++ sources (`search_engine.h/.cpp`, `eval_v2.h`): **done** by the engine chat in `7473566` (12-10).
 - `diagnostics/`: `_build_theme_suites.py`, `_fix_firecount.py`, `_lazy_probe_read.py`; B2 adds `_pot_mg_fit.py` and
   `_pot_shadow.py` (POT-REREAD-ANALYSIS, by name).
 - `selfplay/`: `_build_s7.sh`, `_iso_s24.sh`, `_side_1121.sh`, `_queue_fc_fixes.sh` and the queue scripts #120, #136-#139,
   #149, #286, #288, #290-#295, #300 (old queues; header comments only); B2 adds #102 (TIME-MANAGER-RESEARCH), #159, #193
-  (by name) and #312 (STACK-D-STAGE2-DESIGN).
+  (by name) and #312 (STACK-D-STAGE2-DESIGN). Leave `_queue_32x` / `_queue_33x` alone (the engine chat's current queues).
 - `active/owner-cpp-ideas.md` names some of these files by name only (the owner's file; left as is).
+
+## Step 5 progress (memory)
+
+- 12-10: the fingerprint register moved from memory to `current/BASELINE-FINGERPRINTS-REGISTER.md` (memory keeps a pointer).
+- 12-10: the engine chat rotated the running state to memory `state-2026-12-10-block2-tune`; the three closed logs
+  (`state-2026-11-06-retune-arm-s`, `state-2026-10-24-morning`, `eval-v2-rebuild-state`; 254 KB) moved whole and
+  byte-verified to `history/private/` (git-ignored; the logs mix project results with personal notes). Their memory notes
+  are now pointers under the same names, so every link still resolves. Rotate the state file at each handoff or past ~30 KB.
+- Pending: the MEMORY.md rewrite (draft 17.8 KB, all 198 links kept; the owner to choose whether the OPS list moves to a hub).
 
 ## Sweep findings: `current/`
 

@@ -74,6 +74,15 @@ Facts any reorganisation must keep: gen 7.11 ≈ 2805 CCRL (#321); F1 parked (#3
   7.11 changed the reduction form) but no re-test is recorded; ENGINE-ORIENTATION's older line "LMR keys ITERATION depth"
   is out of date (the interior's base keys on remaining depth except in light endgames), noted in the new subsection.
 
+- 12-10, step 4: `NN Engine/CLAUDE.md` rewritten to rules and pointers, 313 → 197 lines (Anthropic's guidance: under 200
+  lines per CLAUDE.md, for adherence and context). The gen-by-gen block and its stale baselines are gone (the numbers live in
+  BASELINE_PERF "CURRENT ENGINE" and OPTIMIZATION_LOG; **at a ship, update those, not CLAUDE.md**). Detail that only matters
+  with certain files moved verbatim into path-scoped rules, which load when matching files are touched:
+  `.claude/rules/cpp-code.md` (code style, the `getenv` guard; any C++ / Cython file), `eval-terms.md` (the colour-symmetry
+  gate; the eval sources), `diagnostics.md` (harness contamination, the regret method; `diagnostics/`). CLAUDE.md keeps a
+  short form of each with a pointer. The KS line now matches the 09-06 audit (~4 resolved negatives, ~7 unresolved nulls).
+  Checked: 108 key phrases from the old file all present in the new file or a rule.
+
 ## After the tune (#326): path references in frozen files
 
 These are comments only (no script reads or writes the paths); rewrite `dev_notes/active/<name>` to the archive path once

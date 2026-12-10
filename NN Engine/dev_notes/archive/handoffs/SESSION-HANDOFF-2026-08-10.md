@@ -15,7 +15,7 @@
 > shrink pressures: (1) eval-DISTANCE objective rewards shrinking, (2) degenerate system, (3) **ridge
 > "fixes" collinearity BY shrinking.** This is the first *unifying* explanation for the eval-arc's failures.
 > 📐 Canonical: `dev_notes/current/collinearity-why-the-eval-cannot-be-tuned.md` (the math) and
-> `dev_notes/current/eval-architecture-degeneracy-map.md` (the code map, fable-authored, key claims verified).
+> `dev_notes/archive/eval/eval-architecture-degeneracy-map.md` (the code map, fable-authored, key claims verified).
 >
 > ⚠️ **This is a HYPOTHESIS with a validated first step, NOT a proven win.** Zero Elo gained. "Make it
 > identifiable, retune correctly, and it won't flatten" is untested — the retune's SPRT is the experiment.

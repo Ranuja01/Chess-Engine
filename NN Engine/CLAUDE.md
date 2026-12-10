@@ -285,8 +285,9 @@ claims are struck through and kept, never deleted.
   only subtractive ones have won.
 - **Before ANY eval RETUNE →
   [`collinearity-why-the-eval-cannot-be-tuned.md`](dev_notes/current/collinearity-why-the-eval-cannot-be-tuned.md)**
-  (code map: `eval-architecture-degeneracy-map.md`). The eval is DEGENERATE (~30 terms, ~2 signals) — that,
-  not the corpus, is why every retune flattens (the −85.6-Elo fit). ★ The fix is STRUCTURAL re-shaping,
+  (v1 code map, archived: `dev_notes/archive/eval/eval-architecture-degeneracy-map.md`). v1's eval was DEGENERATE
+  (~30 terms, ~2 signals) — that, not the corpus, is why every v1 retune flattened (the −85.6-Elo fit); v2 was built
+  with a 40-column collinearity gate, and the same rules apply to any new term. ★ The fix is STRUCTURAL re-shaping,
   **never ridge** (it resolves collinearity *by* shrinking) and **never removal** (that sheds load-bearing
   terms). ⚠️ **Bounded 09-09:** it does *not* hold for the three heat channels (max r=0.42).
 - **To TUNE/VALIDATE eval → the LOW-DEPTH REGRET method, not static corpus fit** (which is anti-correlated

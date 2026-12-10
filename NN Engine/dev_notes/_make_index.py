@@ -22,8 +22,7 @@ SECTIONS = [
 NOTES = {
     "PAWN_MODEL.md": "v1 pawn system; v2's is in EVAL-V2-CURRENT-CONFIG / the rung-2 designs",
     "KING_SAFETY_MODEL.md": "v1 king safety; v2's KS-A is in EVAL-V2-CURRENT-CONFIG / the rung-1 design",
-    "collinearity-why-the-eval-cannot-be-tuned.md": "measured on v1",
-    "eval-architecture-degeneracy-map.md": "v1 code map",
+    "collinearity-why-the-eval-cannot-be-tuned.md": "method; evidence measured on v1",
     "UCI-BINARY-DESIGN-2026-10-19.md": "design as built 10-19; later changes in OPTIMIZATION_LOG",
     "position-bank-schema-2026-07-21.md": "tool doc",
 }

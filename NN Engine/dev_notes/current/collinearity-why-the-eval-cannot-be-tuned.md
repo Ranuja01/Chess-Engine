@@ -101,7 +101,7 @@ proportional second copy. To eliminate the two-path structure entirely you'd del
 
 `central_score` and the O/D-imbalance term both re-read the same `attackingLayer`/placement cells already
 added to `total` per-piece; king-zone pressure is credited via four channels. Full map:
-`dev_notes/current/eval-architecture-degeneracy-map.md`. Screening each on move-match (target=collapse decisions,
+`dev_notes/archive/eval/eval-architecture-degeneracy-map.md` (v1 code map, archived 12-10). Screening each on move-match (target=collapse decisions,
 holdout=general) classified them:
 
 | term | screen | verdict |

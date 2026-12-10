@@ -1,5 +1,11 @@
 # Eval architecture & degeneracy map
 
+> **Archived 2026-12-10** (from `current/`): a map of the **v1** eval's code as read on 2026-08-10; its line numbers refer
+> to that version of `cpp_bitboard.cpp`. v1 is now the legacy control, so this does not describe the engine as it is. Kept
+> as the reference for how v1's terms (the `attackingLayer` heat map and its consumers, among others) worked and fed each
+> other, for bringing a v1 idea into v2 (see the heat-map row in `current/EVAL-V2-PARKED-REGISTER.md`). The mechanism it
+> illustrates stays in `current/collinearity-why-the-eval-cannot-be-tuned.md`.
+
 **Canonical doc** — the measured system as read from `cpp_bitboard.cpp` / `search_engine.h` on 2026-08-10
 (branch `NN-ENgine`). Scope: `placement_and_piece_eval` (cpp_bitboard.cpp:6824) and everything it feeds.
 Every claim cites file:line; every redundancy claim states what would falsify it. This is a READING of the

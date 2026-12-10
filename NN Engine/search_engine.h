@@ -3796,6 +3796,21 @@ namespace Config
     // that needs the child position goes the normal way, so 1 visits the same nodes as 0 (S3 step 0 found 56-63% of the
     // moves made are pruned straight away).
     inline int SV2_PRUNE_EARLY = 0;
+    // Search v2 only: futility decided on the node's own static eval before the move is made (sv2::futility_before_make).
+    // A late quiet move that would reach the child-eval futility test (same eligibility, guards and pin rule) is pruned when
+    // the node's eval + that test's margin + FUTILITY_PARENT is below alpha, skipping make_move, the child's eval and
+    // unmake_move; the moves it passes meet today's test on the child's eval as before. Needs the node's eval (non-PV nodes
+    // at remaining depth 1-6, or every node with ENABLE_NULL_EVAL_GATE). 0 = off (byte-identical). Counters at 12-02 (bench
+    // set): at +1000 the parent test decides 90% of today's futility prunes and adds 0.18% prunes the child test does not
+    // make; at +500 94.3% and 0.68%.
+    inline int FUTILITY_PARENT = 0;
+    // The value a FUTILITY_PARENT prune counts for its move (best_early_eval, and the fail-low bound under SV2_FUT_BOUND):
+    // 0 = the test's own sum, the node's eval + the margin + FUTILITY_PARENT; 1 = the node's eval + the margin, the child-eval
+    // test's value with the node's eval in place of the child's. Queue #320 (12-10, gen 7.11 bench set): with 0, F1 at +1000
+    // benched 9.6% slower than F1 off (slower in 11 of 11 pinned rounds) at -0.7% counted nodes; the fail-low bounds it adds
+    // sit a pawn nearer alpha than the child test's, the suspected cause. Queue #323 (12-10, same bench): 1 halves the cost
+    // (F1 / F1 off 1.080 → 1.039, slower in 11 of 11 either way; 248 / 22,854,514), so the value is part of it. 0 = byte-identical.
+    inline int FUTILITY_PARENT_BOUND = 0;
     // The exchange value of a capture as the MOVE's own (see_move), not the square's (see, whose first capture is the side's
     // least valuable attacker), bitmask: 1 = capture ordering in the scorer, 2 = the qsearch losing-capture filter, 4 = search
     // v2's losing-capture prune. 0 = the per-square value everywhere (byte-identical). S3 step 0: a cheaper attacker of ours

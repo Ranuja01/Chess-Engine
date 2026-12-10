@@ -407,6 +407,76 @@ Numbers below are gen 7.10; S2d's are the same in shape.
    registered as a speed item, games "not harmful".
 3. Improving (option 2) waits for the prune-verification log on v2, so its consumers are chosen by error rate, not fire rate.
 
+**2026-12-09: S4 started on gen 7.11** (owner: optimise; the block 2 tune waits until S4's parts ship). N1 is queue #319
+(`selfplay/_queue_319.sh`, after #318), re-registered for gen 7.11 before any run there: bench −4 … −9% nodes; ladder WAC
+−5 … +2 per budget, STS within ±30; A −10 … +15, centre +3; C and the judges only if A passes. A neutral N1 stays a finalist
+for option 3's 2×2.
+
+**2026-12-09: N1 on gen 7.11 — the gate barely fires; leg A not played.** Bench `251 / 23,688,344` vs `252 / 23,695,629`
+(−0.03% nodes against the registered −4 … −9%: the registration was wrong). The null searches the gate stops are already cheap:
+the child cuts at once through RFP or stand-pat, so skipping them saves almost nothing. Equal-work ladder, ng − ctl at 25k /
+100k / 249k nodes: WAC 0 / +5 / +2, STS −25 / +28 / +27 (inside the registered bands; noise-sized). Queue #319 was stopped before
+leg A's first chunk, to give the overnight slot to F1 and the rating test (#321); relaunching `_queue_319.sh` resumes at leg A.
+N1 stays a candidate only as one half of option 3's 2×2 (with the null-move ply gates relaxed), where its gate could matter.
+
+**2026-12-09: F1 built as `FUTILITY_PARENT`** (default 0, byte-identical; `sv2::futility_before_make`, sharing the child-side
+tests with `lmp_before_make` through `child_reaches_late_path`). Population: a late quiet, non-promoting move that would reach
+the child-eval futility test (LMR eligibility and guards, LMP not reached, history / SEE pruning off, rd 2-4, the pin rule on
+the child's pieces); prunes when the node's eval + `FUTILITY_MARGINS_EFF[rd − 1]` + `FUTILITY_PARENT` < alpha, and counts that
+sum as the move's futility value (`best_early_eval`, `SV2_FUT_BOUND`). Not on a lazy node-entry eval. Checked by
+`-DSV2_PRUNE_VERIFY` (every pre-make prune is also made and scored; "unreached" must be 0). Queue #320 builds, verifies and
+pins the bench in the first box gap (registered there); games wait for #319's verdict.
+
+**2026-12-10: F1 verified (after a fix to the check itself).** #320's first run (12-09 23:58) read unreached 1 / 1 / 4 at
+`FUTILITY_PARENT` 1000 / 1000 + the null gate / 1 and aborted. The defect was in the check: the "reached" flag was one global,
+and a kept move is searched on, so the plies below overwrote it before the checking node read it (a pawns-only or mated subtree
+writes false there). The flag is now one slot per node ply (`g_sv2_fut_reached[SV2_FUT_SLOTS]`, verify builds only). Rerun
+(12-10 00:04): unreached **0 / 0 / 0** over 1,746,929 / 1,735,123 / 1,838,659 checks; kept 2,465 (0.14%) / 2,739 (0.16%) /
+33,306 (1.81%), each exactly the first run's kept + its unreached, so every one of those cases was a kept move misread. Default
+bench unchanged (252 / 23,695,629). Registered kept ≤ 1% at +1000: met.
+
+**2026-12-10: F1 is SLOWER — registration missed in the wrong direction; games not launched; PARKED.** PGO `f1pgo` gates
+passed (default 252 / 23,695,629; F1 253 / 23,520,282 = −0.7% counted nodes; v1 250 / 35,310,775). Pinned bench ×11 on core 5:
+F1 / ctl time **1.096** (F1 slower in 11 of 11; registered 0.93 … 0.99); NPS 945k vs 1,047k; ctl / g711pgo 1.011 (layout only).
+The node counter counts evals and the 1.75M pruned moves skip theirs, so the evaluated tree grew ≈ 7% (23.52M + 1.75M vs
+23.70M). Equal-work ladder, f1 − ctl at 25k / 100k / 249k counted nodes: WAC 0 / +1 / +4, STS −46 / +64 / +59 (registered WAC
+±2, STS ±15; equal counted nodes give F1 the skipped evals for free, so this flatters it). Suspected cause, untested: under
+`SV2_FUT_BOUND` a fail-low node returns the largest pruned bound, and F1's (eval + margin + 1000) sits a pawn nearer alpha than
+the child test's, so its fail-low results and TT upper bounds cut less. `FUTILITY_PARENT_BOUND=1` (new, default 0) counts eval
++ margin instead. Queue #323 (after #321) benches ctl / f1 / f1b / SV2_FUT_BOUND=0 pair, registered in the script. The F1
+games queue `_queue_322.sh` is written but stays unlaunched until a form is faster. If the bound is the cause, the finding
+reaches beyond F1: the fail-low bound values move tree size by several percent.
+
+**2026-12-10: #323 — the counted value is about half of F1's cost; no form is faster; F1 PARKED.** Plain build
+`chess_engine_uci_f1b` (default 252 / 23,695,629 and F1 253 / 23,520,282 as before, so the new knob is byte-identical when
+off). Pinned bench ×11 on core 5, five arms rotating, medians:
+
+| arm | knobs | counted nodes | time | ratio | faster in |
+|---|---|---|---|---|---|
+| ctl | — | 23,695,629 | 20,088 ms | | |
+| f1 | `FUTILITY_PARENT=1000` | 23,520,282 (−0.7%) | 21,457 ms | **1.080** vs ctl (registered 1.06 … 1.13) | 0 / 11 |
+| f1b | + `FUTILITY_PARENT_BOUND=1` | 22,854,514 (−3.6%) | 20,954 ms | **1.039** vs ctl (registered 0.93 … 1.00 if the bound were the cause) | 0 / 11 |
+| ctl0 | `SV2_FUT_BOUND=0` | 24,267,126 (+2.4%) | 20,563 ms | 1.027 vs ctl | |
+| f10 | `FUTILITY_PARENT=1000,SV2_FUT_BOUND=0` | 22,726,286 (−6.3% vs ctl0) | 20,806 ms | **1.021** vs ctl0 (registered 0.93 … 1.00 if the cause) | 4 / 11 |
+
+- Neither the confirmation band nor the falsification rule (both ≥ 1.05) was met: the counted value is PART of the cause.
+  Changing only the value F1 counts for its pruned move halves the slowdown (+8.0% → +3.9%); what remains is still slower in
+  every round.
+- f10 is not a clean "no bound" arm: with `SV2_FUT_BOUND=0` the pruned move's value still reaches `best_early_eval`, which an
+  all-pruned node returns, and in f10 that value still carries the +1000. The clean arm (f1b with `SV2_FUT_BOUND=0`) was
+  not run.
+- The evaluated tree tracks the time: f1b counts 22.85M plus ≈ 1.75M skipped evals ≈ 24.6M against ctl's 23.7M (+3.8%).
+  So F1 grows the tree even when it counts the lower value, by about what it saves.
+- `SV2_FUT_BOUND` itself saves 2.6% time on this build (ctl0 / ctl), consistent with its gen 7.8 ship.
+- Not identified (unread, untested): the shipped child test's bound for a lazily answered prune is `alpha − 1`
+  (`LAZY_FAIL_HARD`), a fail-hard value, while F1's is fail-soft, so F1 also changes how far below alpha the fail-low
+  results sit; and F1 takes requests away from lazy eval's futility site, whose records later requests may build on (option
+  5's "W1 again"). A made-move and lazy-fire counter per arm would separate the two.
+- **F1 is PARKED** (a speed item slower in all three forms). The code stays default-off and byte-identical, with the
+  verify build. Re-test triggers: (a) the eval gets more expensive, so a skipped child eval saves more; (b) lazy eval's
+  futility site or `LAZY_FAIL_HARD` changes; (c) a made-move / lazy-fire counter is built for another reason (then run
+  ctl / f1 / f1b through it). `_queue_322.sh` (F1 games) stays unlaunched; its binary `f1pgo` lacks the bound knob.
+
 ## 10. Open questions for the owner
 
 1. **Eval at every node, or only where it is computed anyway?** Option 1 in full costs evals at PV nodes and at

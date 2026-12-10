@@ -2064,3 +2064,336 @@ b4 $6 { [%eval 0.50] d11 3.2M 3.5s } 16... Qc7 $2 17. d5
 { [%eval 1.88] d31 16.7M 3.5s } 111... Ke6 112. Nc1
 { [%eval 1.79] d26 12.8M 3.5s } 112... Kf6 113. Ne2
 { [%eval 1.79] d26 16.0M 3.5s } 113... Ke6 1/2-1/2
+
+[Event "#58 · 12-09 · gen 7.11 (5+0.6) vs Stockfish 1.1 on 7 threads, engine vs engine in the UI · loss (resigned)"]
+[Site "ChessUI (local)"]
+[Date "2026.12.09"]
+[Round "58"]
+[White "AlphaUX gen 7.11"]
+[Black "Stockfish 1.1 JA (Threads 7, its default: the UI did not set it then)"]
+[Result "0-1"]
+[TimeControl "300+0.6"]
+[Termination "AlphaUX resigned at -18.36 after 33...Qcc3"]
+[AlphaUXBuild "AlphaUX (v2 gen 7.11) (build_uci/chess_engine_uci == chess_engine_uci_g711pgo) - recorded at play time"]
+[Played "2026-12-09 18:00"]
+[Source "2026-12-09_1800_vs_sf11_pasted.pgn"]
+[OwnerNote "Engine vs engine in the UI at 5+0.6 each. SF1.1 ran on its default 7 threads (the UI wrapper set none; fixed the same evening to 1), AlphaUX on 1: not an equal-hardware game. AlphaUX book to 12.h4 (French Winawer, Poisoned Pawn). Evals 0.00 at moves 13-14 and 16-19 (perpetual reads), then 20.Ke3 -3.70 after 19...Bd7."]
+
+1. e4 e6 2. d4 d5 3. Nc3 Bb4 4. e5 c5 5. a3 Bxc3+ 6. bxc3 Ne7 7. Qg4 Qc7 8.
+Qxg7 Rg8 9. Qxh7 cxd4 10. Ne2 dxc3 11. f4 Nbc6 12. h4 Qa5 13. Qd3 Nb4 14. Qh7
+Kf8 15. Nd4 Nf5 16. Nxf5 Nxc2+ 17. Kd1 exf5 18. Kxc2 Qa4+ 19. Kd3 Bd7 20. Ke3
+Qc2 21. Qh6+ Ke8 22. Qg5 d4+ 23. Kf3 Bc6+ 24. Kg3 Kd7 25. a4 d3 26. Ba3 Qd2 27.
+Be7 Rxg5+ 28. Bxg5 Qe3+ 29. Kh2 d2 30. Bb5 c2 31. Bxc6+ Kxc6 32. Rhf1 c1=Q 33.
+Rb1 Qcc3 0-1
+
+[Event "#59 · 12-09 · gen 7.11 (BLITZ) vs chess.com world-champion-carlsen bot · win (checkmate)"]
+[Site "Chess.com"]
+[Date "2026.12.09"]
+[Round "59"]
+[White "AlphaUX gen 7.11 (BLITZ)"]
+[Black "chess.com world-champion-carlsen bot"]
+[Result "1-0"]
+[TimeControl "?"]
+[AlphaUXBuild "AlphaUX (v2 gen 7.11), production build_uci/chess_engine_uci = chess_engine_uci_g711pgo (bench 252 / 23,695,629, verified 12-09 by queues #318 / #319's gates); shipped defaults, no knobs; NNEngineUCI via python ChessUI/chess_ui_v2.py, own book on - recorded at play time"]
+[AlphaUXTime "BLITZ preset, no clock: 3.5 s per move (the BLITZ cap; searched moves took 3.50 s, two 2.8 s, the mating moves less)"]
+[OpponentSettings "chess.com 'world-champion-carlsen' bot (2882 on chess.com's bot scale), untimed; moves relayed by hand"]
+[Odds "none (standard start)"]
+[OurSide "White"]
+[Outcome "win by checkmate, 55.h8=Q# - the FIRST win against this bot with the BLITZ preset (the first win overall was #21, 10-24, gen 6 on STANDARD)"]
+[Confidence "side stated (chess.com account ranmal100 is White); opponent stated (untimed inferred); time inferred from the transcript (3.5 s per move = BLITZ); build stated (production binary verified this session); result stated"]
+[OwnerNote "we won this time with blitz against the magnus bot for the first time ever"]
+[Annotations "NAGs ($1 $2 $3 $6 $9) and the (46. Rxa7) variation are chess.com's game review, for both sides; { } comments are AlphaUX's own per-move report from the UI terminal (eval in White's view, depth, nodes, think time)"]
+[SiteWhite "ranmal100"]
+[SiteBlack "world-champion-carlsen"]
+[SiteResult "1-0"]
+[SiteTermination "ranmal100 won by checkmate"]
+[UTCDate "2026.12.09"]
+[UTCTime "23:30:11"]
+[Timezone "UTC"]
+[StartTime "23:30:11"]
+[EndTime "23:43:33"]
+[EndDate "2026.12.09"]
+[WhiteElo "1268"]
+[BlackElo "2882"]
+[ECO "C67"]
+[Opening "Ruy Lopez, Berlin Defense, l'Hermet (Berlin Wall), 9.Nc3 Bd7 10.h3"]
+[Link "https://www.chess.com/analysis/game/computer/3022817064/review?move=108"]
+[Termination "checkmate"]
+[Pasted "2026-12-09 ~18:50 EST"]
+[Session "67bae43d"]
+[Source "ui_games/logs/2026-12-09_1830_magnus_blitz_pasted.txt"]
+
+{ AlphaUX played White (AlphaUX v2 gen 7.11, production binary g711pgo, shipped defaults; BLITZ preset, 3.5 s per move, no clock) against chess.com 'world-champion-carlsen' bot (2882 on chess.com's bot scale), untimed, from the standard start. Result: 1-0 by checkmate (55.h8=Q#), the first BLITZ-preset win against this bot. }
+1. e4 { book } 1... e5 2. Nf3 { book } 2... Nc6 3. Bb5 { book } 3... Nf6 4. O-O
+{ book } 4... Nxe4 5. d4 { book } 5... Nd6 6. Bxc6 { book } 6... dxc6 7. dxe5
+{ book } 7... Nf5 8. Qxd8+ { book } 8... Kxd8 9. Nc3 { book } 9... Bd7 10. h3
+{ book } 10... b6 11. Rd1 { book } 11... Kc8 12. g4 { book } 12... Ne7 13. Ng5
+{ book } 13... f6 14. e6 { [%eval 1.53] d18 2.3M 3.5s } 14... Be8 15. Nf7
+{ book } 15... Bxf7 16. exf7 { [%eval 1.22] d15 1.3M 3.5s } 16... Ng6 17. f4
+{ [%eval 0.51] d15 3.5M 3.5s } 17... Bd6 18. Ne4 { [%eval 0.25] d14 2.9M 3.5s }
+18... Bxf4 19. Bxf4 { [%eval -0.16] d17 3.6M 3.5s } 19... Nxf4 20. Rf1
+{ [%eval -0.46] d16 1.6M 3.5s } 20... Ne6 21. Nxf6 $3
+{ [%eval 0.00] d16 3.4M 3.5s } 21... gxf6 22. Rxf6
+{ [%eval -0.07] d19 3.9M 3.5s } 22... Kd7 23. Re1 $1
+{ [%eval 0.00] d18 2.9M 3.5s } 23... Nd4 24. Rd1 $6
+{ [%eval 0.07] d17 3.7M 3.5s } 24... c5 $1 25. c3
+{ [%eval -0.32] d19 4.7M 3.5s } 25... Ke7 $1 26. f8=R $6
+{ [%eval -0.25] d18 1.4M 3.5s } 26... Rhxf8 $6 27. Rxf8
+{ [%eval -0.14] d17 1.1M 3.5s } 27... Rxf8 28. cxd4
+{ [%eval -0.15] d16 1.6M 3.5s } 28... cxd4 $2 29. Rxd4
+{ [%eval -0.06] d15 4.1M 2.8s } 29... Ke6 30. Re4+
+{ [%eval 0.00] d14 2.4M 3.5s } 30... Kd6 31. Kg2 { [%eval 0.00] d14 2.1M 3.5s }
+31... c5 32. h4 { [%eval 0.13] d15 4.6M 3.5s } 32... Rf7 33. Re8
+{ [%eval 0.22] d14 3.8M 3.5s } 33... Kd7 34. Rh8 { [%eval 0.31] d15 3.8M 3.5s }
+34... Ke6 35. Kg3 { [%eval 0.34] d14 2.2M 3.5s } 35... Ke5 36. g5
+{ [%eval 0.45] d14 2.3M 3.5s } 36... Kf5 37. a3 { [%eval 0.54] d14 2.8M 3.5s }
+37... Rd7 $6 38. Rf8+ { [%eval 0.55] d16 5.4M 3.5s } 38... Kg6 39. Rf6+
+{ [%eval 0.62] d16 3.6M 3.5s } 39... Kg7 $1 40. h5
+{ [%eval 0.72] d16 3.9M 3.5s } 40... Rd3+ 41. Kf4
+{ [%eval 0.78] d17 5.1M 3.5s } 41... Rd2 42. Rc6 { [%eval 0.79] d16 2.3M 3.5s }
+42... Rxb2 $2 43. h6+ $1 { [%eval 0.91] d16 2.5M 3.5s } 43... Kf7 44. Rc7+ $1
+{ [%eval 1.56] d17 4.4M 3.5s } 44... Kg6 $2 45. Rg7+ $1
+{ [%eval 2.02] d18 3.0M 3.5s } 45... Kh5 46. Rxh7
+{ [%eval 2.04] d18 2.8M 3.5s } ( 46. Rxa7 $9 ) 46... Rf2+ 47. Ke3
+{ [%eval 2.02] d18 1.8M 3.5s } 47... Ra2 48. Rg7 { [%eval 2.81] d19 4.9M 3.5s }
+48... Rxa3+ 49. Kf4 { [%eval 5.53] d18 0.9M 3.5s } 49... Ra1 50. h7
+{ [%eval 13.03] d17 3.1M 3.5s } 50... Rf1+ 51. Kg3
+{ [%eval 15.82] d18 1.6M 3.5s } 51... Rg1+ 52. Kh3
+{ [%eval 17.32] d18 3.0M 3.5s } 52... Rh1+ 53. Kg2
+{ [%eval 17.72] d17 4.3M 2.8s } 53... Rh4 54. Kg3 { [%eval #4] d13 0.3M 0.2s }
+54... c4 $6 55. h8=Q# { [%eval #1] d3 156 0.0s } 1-0
+
+[Event "#60 · 12-09 · gen 7.11 (3+2 clock) vs Chessiverse 'Bobby Fischer' bot · win (the bot resigned)"]
+[Site "Chessiverse"]
+[Date "2026.12.09"]
+[Round "60"]
+[White "AlphaUX gen 7.11 (3+2)"]
+[Black "Chessiverse 'Bobby Fischer' bot"]
+[Result "1-0"]
+[TimeControl "180+2"]
+[AlphaUXBuild "AlphaUX (v2 gen 7.11), production build_uci/chess_engine_uci = chess_engine_uci_g711pgo (bench 252 / 23,695,629, verified 12-09 by queues #318 / #319's gates); shipped defaults, no knobs; NNEngineUCI via python ChessUI/chess_ui_v2.py, own book on - recorded at play time"]
+[AlphaUXTime "a real 3+2 clock (180 s + 2 s) under the time manager: 1:40 left at the end; longest think 18.5 s (33.Qe3). The opponent's clock in AlphaUX's view ran out at move 14 because relaying moves by hand counts as its thinking time (meaningless; the bot's own time on the site is not recorded)"]
+[OpponentSettings "Chessiverse 'Bobby Fischer' bot (3304 on Chessiverse's scale; the owner: these bots are calibrated for blitz and rapid); moves relayed by hand"]
+[Odds "none (standard start)"]
+[OurSide "White"]
+[Outcome "win: the bot resigned after 38.Qxg1 (mate in 5 on the board: 36.Qc5! Rd4?? 37.Qxd4, the queen untouchable because of Rxd8#)"]
+[Confidence "side stated (Chessiverse account RoyalBishop6821 is White); opponent stated; time stated (3+2 for AlphaUX); build stated (production binary verified this session); result stated (win by resignation)"]
+[OwnerNote "a win (by resignation) against the chessiverse Bobby fischer bot and this was a fascinating game. That bot is rated 3304 ... I've heard these bots are callibrated for blitz and rapid gameplay so for alphaUX, i gave it 3 + 2 in time"]
+[Annotations "{ } comments: first the site's ([%eval] = Chessiverse's engine, White's view; [%emt] = elapsed time per move; text and NAGs = the site's review), then 'AlphaUX:' = AlphaUX's own per-move report from the UI terminal (eval in White's view, depth, nodes, think time, its own clock after the move)"]
+[SiteWhite "RoyalBishop6821"]
+[SiteBlack "Bobby Fischer"]
+[SiteResult "1-0"]
+[SiteTermination "the bot resigned (site: Normal)"]
+[UTCDate "2026.12.09"]
+[UTCTime "23:58:44"]
+[Time "18:58:44"]
+[WhiteElo "1564"]
+[BlackElo "3304"]
+[ECO "B90"]
+[Opening "Sicilian Najdorf, English Attack (6.Be3 e5 7.Nb3 Be6 8.f3 Nbd7 9.g4)"]
+[Link "https://chessiverse.com/analysis?id=6758de9f-6fc2-4e2a-ae66-5b4fdf959735"]
+[Termination "resignation"]
+[Pasted "2026-12-09 ~19:20 EST"]
+[Session "67bae43d"]
+[Source "ui_games/logs/2026-12-09_1858_chessiverse_fischer_pasted.txt"]
+
+{ AlphaUX played White (AlphaUX v2 gen 7.11, production binary g711pgo, shipped defaults; a 3+2 clock) against the Chessiverse 'Bobby Fischer' bot (3304 on the site's scale), from the standard start. Result: 1-0, the bot resigned after 38.Qxg1. }
+1. e4 { [%eval 0.35] [%emt 0:00:04] | AlphaUX: book clock 3:01.8 } 1... c5
+{ [%eval 0.32] Black chooses the Sicilian Defense. } 2. Nf3
+{ [%eval 0.24] Develops the knight. [%emt 0:00:25] | AlphaUX: book clock 3:03.8 }
+2... d6 { [%eval 0.19] [%emt 0:00:00] } 3. d4
+{ [%eval 0.39] White chooses the Open Sicilian within the Sicilian Defense. [%emt 0:00:04] | AlphaUX: book clock 3:05.8 }
+3... cxd4 { [%eval 0.43] } 4. Nxd4
+{ [%eval 0.42] Recaptures the pawn. [%emt 0:00:06] | AlphaUX: book clock 3:07.8 }
+4... Nf6 { [%eval 0.36] Brings the knight into play. } 5. Nc3
+{ [%eval 0.34] Gets the knight into the game. [%emt 0:00:04] | AlphaUX: book clock 3:09.8 }
+5... a6
+{ [%eval 0.33] Black takes the Open Sicilian into the Najdorf Sicilian. [%emt 0:00:00] }
+6. Be3
+{ [%eval 0.29] White selects the Najdorf English Attack in the Najdorf Sicilian. [%emt 0:00:10] | AlphaUX: book clock 3:11.8 }
+6... e5 { [%eval 0.22] } 7. Nb3
+{ [%eval 0.15] Escapes the attack on the knight. [%emt 0:00:05] | AlphaUX: book clock 3:13.8 }
+7... Be6 { [%eval 0.24] Develops a bishop. [%emt 0:00:07] } 8. f3
+{ [%eval 0.48] [%emt 0:00:05] | AlphaUX: book clock 3:15.8 } 8... Nbd7
+{ [%eval 0.42] Brings a knight into play. [%emt 0:00:03] } 9. g4
+{ [%eval 0.43] [%emt 0:00:06] | AlphaUX: book clock 3:17.8 } 9... Rc8
+{ [%eval 0.59] Black can no longer castle queenside. [%emt 0:00:07] } 10. Qd2
+{ [%eval 0.68] [%emt 0:00:16] | AlphaUX: +0.52 d16 4.0M 3.5s clock 3:16.2 }
+10... Be7 { [%eval 0.69] Develops the bishop. [%emt 0:00:00] } 11. O-O-O
+{ [%eval 0.75] [%emt 0:00:47] | AlphaUX: book clock 3:18.2 } 11... b5
+{ [%eval 0.92] [%emt 0:00:02] } 12. g5
+{ [%eval 0.96] [%emt 0:00:06] | AlphaUX: book clock 3:20.2 } 12... Nh5
+{ [%eval 1.17] Moves the knight out of danger. } 13. Nd5
+{ [%eval 1.21] [%emt 0:00:09] | AlphaUX: book clock 3:22.2 } 13... Bxd5
+{ [%eval 1.14] [%emt 0:00:06] } 14. exd5
+{ [%eval 1.25] Takes back the bishop. [%emt 0:00:05] | AlphaUX: book clock 3:24.2 }
+14... Nb6 { [%eval 1.38] [%emt 0:00:02] } 15. Na5
+{ [%eval 1.45] [%emt 0:00:10] | AlphaUX: book clock 3:26.2 } 15... Nxd5
+{ [%eval 1.17] [%emt 0:00:03] } 16. Qxd5
+{ [%eval 1.24] Recaptures the knight in reply. [%emt 0:00:21] | AlphaUX: +0.23 d18 5.8M 3.9s clock 3:24.3 }
+16... Qxa5 { [%eval 1.27] Takes the knight. [%emt 0:00:00] } 17. Bh3
+{ [%eval 1.22] Attacks the rook on c8. [%emt 0:00:12] | AlphaUX: +0.18 d17 5.7M 4.0s clock 3:22.2 }
+17... Rc4 { [%eval 1.09] [%emt 0:00:00] } 18. Bg4 $6
+{ [%eval 0.24] [%emt 0:00:25] | AlphaUX: +0.16 d18 21.1M 14.7s clock 3:09.6 }
+18... O-O { [%eval 0.33] [%emt 0:00:07] } 19. Bxh5
+{ [%eval 0.51] [%emt 0:00:18] | AlphaUX: +0.05 d18 7.6M 5.3s clock 3:06.3 }
+19... Qxa2 { [%eval 0.15] } 20. Bg4
+{ [%eval 0.51] [%emt 0:00:17] | AlphaUX: +0.15 d18 6.2M 4.4s clock 3:03.9 }
+20... Qa1+ { [%eval 0.93] Breaks the pin on the rook on c4. [%emt 0:00:03] }
+21. Kd2
+{ [%eval 0.58] [%emt 0:00:12] | AlphaUX: +0.04 d3 125 0.0s clock 3:05.9 } 21...
+Qxb2 { [%eval 0.86] Pins the pawn on c2 to the king. [%emt 0:00:11] } 22. Ke2
+{ [%eval 0.71] [%emt 0:00:17] | AlphaUX: +0.43 d18 6.8M 5.2s clock 3:02.7 }
+22... Rxc2+ { [%eval 0.68] [%emt 0:00:03] } 23. Rd2
+{ [%eval 0.67] [%emt 0:00:24] | AlphaUX: +0.51 d18 17.5M 13.6s clock 2:51.1 }
+23... Rxd2+
+{ [%eval 0.71] One possibility: the rooks are exchanged with check; 24...Qxd2+ then captures the queen on d2 (23...Rxd2+ 24.Qxd2 24...Qxd2+). [%emt 0:00:03] }
+24. Qxd2
+{ [%eval 0.73] For example: the queens are exchanged; White gains a rook (24.Qxd2 24...Qxd2+ 25.Bxd2). [%emt 0:00:21] | AlphaUX: +0.49 d17 2.3M 2.0s clock 2:51.1 }
+24... Qb3 { [%eval 1.17] Moves the queen away from the attack. [%emt 0:00:07] }
+25. Rc1
+{ [%eval 0.91] [%emt 0:00:20] | AlphaUX: +0.52 d18 10.1M 7.8s clock 2:45.3 }
+25... d5 { [%eval 0.97] [%emt 0:00:03] } 26. Rc3 $5
+{ [%eval 0.90] Threatens the queen. Departs from the master-game book; recorded continuations here include 26.Qd3. [%emt 0:00:14] | AlphaUX: +0.74 d18 9.5M 7.1s clock 2:40.3 }
+26... Qb1 { [%eval 0.92] } 27. Qxd5 $6
+{ [%eval 0.09] 27.Rc1 was stronger for White. After the played move, Black can play 27...Rd8: the rook attacks the queen on d5. [%emt 0:00:36] | AlphaUX: +0.75 d18 21.6M 15.5s clock 2:26.8 }
+27... Rd8 { [%eval 0.13] [%emt 0:00:02] } 28. Qb3
+{ [%eval 0.11] Lines up with the rook. [%emt 0:00:26] | AlphaUX: +0.42 d19 13.6M 9.8s clock 2:19.0 }
+28... Qh1 { [%eval 0.13] [%emt 0:00:00] } 29. Rc7
+{ [%eval 0.06] [%emt 0:00:21] | AlphaUX: +0.77 d20 2.9M 13.1s clock 2:07.9 }
+29... Qxh2+ { [%eval 0.14] [%emt 0:00:00] } 30. Kf1
+{ [%eval 0.08] [%emt 0:00:45] | AlphaUX: +0.26 d20 9.4M 6.9s clock 2:03.0 }
+30... Qh1+ $5 { [%eval 0.10] [%emt 0:00:06] } 31. Bg1
+{ [%eval 0.15] [%emt 0:00:10] | AlphaUX: +0.61 d18 2.2M 1.5s clock 2:03.5 }
+31... Rd2 { [%eval 0.61] [%emt 0:00:02] } 32. Rc8+
+{ [%eval 0.90] [%emt 0:00:21] | AlphaUX: +0.79 d20 10.2M 6.3s clock 1:59.2 }
+32... Bd8 $6 { [%eval 1.75] } 33. Qe3
+{ [%eval 2.49] [%emt 0:00:50] | AlphaUX: +1.90 d20 3.8M 18.5s clock 1:42.8 }
+33... Qg2+ $6 { [%eval 3.32] [%emt 0:00:02] } 34. Ke1
+{ [%eval 3.73] [%emt 0:00:11] | AlphaUX: +1.85 d3 107 0.0s clock 1:44.8 } 34...
+Rd5 $5 { [%eval 3.89] [%emt 0:00:00] } 35. Qf2
+{ [%eval 4.10] [%emt 0:00:20] | AlphaUX: +1.55 d19 5.6M 3.9s clock 1:42.9 }
+35... Qh1 { [%eval 4.41] Pins the bishop on g1 to the king. [%emt 0:00:06] }
+36. Qc5
+{ [%eval 4.41] The queen is offered for capture; if Black plays 36...Rxc5, White has 37.Rxd8# for checkmate. [%emt 0:00:21] | AlphaUX: +3.48 d20 12.0M 7.8s clock 1:37.1 }
+36... Rd4 $4
+{ [%eval #6] Allows White to play 37.Qxd4, forcing checkmate in six moves; 36...h5 was the better defence. [%emt 0:00:00] }
+37. Qxd4
+{ [%eval #6] If Black takes the queen with 37...exd4, White can reply with 38.Rxd8#, delivering checkmate. White can force checkmate in five moves. [%emt 0:00:08] | AlphaUX: #7 d15 0.9M 0.7s clock 1:38.4 }
+37... Qxg1+ $5 { [%eval #5] [%emt 0:00:00] } 38. Qxg1
+{ [%eval #5] [%emt 0:00:07] | AlphaUX: #6 d9 6k 0.0s clock 1:40.4 } 1-0
+
+[Event "#61 · 12-09 · gen 7.11 (15+10 clock) vs lichess AI level 8 · loss (resigned at -3.06)"]
+[Site "lichess.org"]
+[Date "2026.12.09"]
+[Round "61"]
+[White "AlphaUX gen 7.11 (15+10)"]
+[Black "lichess AI level 8"]
+[Result "0-1"]
+[TimeControl "900+10"]
+[AlphaUXBuild "AlphaUX (v2 gen 7.11), production build_uci/chess_engine_uci = chess_engine_uci_g711pgo (md5 95d26b881b90, bench 252 / 23,695,629); shipped defaults, no knobs; launched as selfplay/play_ui.sh UI_SIDE=black UI_CLOCK=900+10, own book on - recorded at play time"]
+[AlphaUXTime "a real 15+10 clock under the time manager (the opponent's clock in AlphaUX's view is cosmetic: the engine reads only its own time); 1:33 left after 43.Ra4; longest think 81.7 s (43.Ra4), most moves 15-60 s, depth 17-22"]
+[OpponentSettings "lichess AI level 8 (lichess's strongest AI level), as a casual correspondence game with no clock; moves relayed by hand"]
+[Odds "none (standard start)"]
+[OurSide "White"]
+[Outcome "loss: the owner resigned for AlphaUX after 43...Bd5 (lichess -3.06), the evening's gaming cutting the game short"]
+[Confidence "side stated (lichess account Ranmal101 is White); opponent stated; time stated (15+10 for AlphaUX); build stated (the play_ui.sh log); result stated"]
+[OwnerNote "against lichess level 8 (I think it should be over 3000 rated) ... AlphaUX 15 minutes plus 10 seconds per move, so it should be at its best ... Its been a good one so far but i think we've entered a slightly losing position (as expected)"]
+[LichessReview "White (AlphaUX) 95% accuracy, 1 inaccuracy (39.c4?!), 1 mistake (35.Rd4?, -0.90 -> -2.09, Rf2 best), 0 blunders, average centipawn loss 14; lichess AI level 8: 98%, 0 / 0 / 0, 8"]
+[Annotations "{ } comments: first lichess's ([%eval] = lichess's server Stockfish, White's view; text, NAGs and the ( ) variations = lichess's review), then 'AlphaUX:' = AlphaUX's own per-move report (eval in White's view, depth, nodes, think time, its own clock after the move)"]
+[SiteWhite "Ranmal101"]
+[SiteBlack "lichess AI level 8"]
+[SiteResult "0-1"]
+[SiteTermination "White resigns"]
+[UTCDate "2026.12.10"]
+[UTCTime "00:38:59"]
+[ECO "C10"]
+[Opening "French Defense: Rubinstein Variation"]
+[Link "https://lichess.org/game/qTqmzRCj"]
+[Termination "resignation"]
+[Pasted "2026-12-09 ~21:00 EST"]
+[Session "67bae43d"]
+[Source "ui_games/logs/2026-12-09_1938.log + 2026-12-09_1938_lichess.pgn"]
+
+{ AlphaUX played White (AlphaUX v2 gen 7.11, production binary g711pgo, shipped defaults; a 15+10 clock) against lichess AI level 8, from the standard start. Result: 0-1, resigned after 43...Bd5 at lichess -3.06. }
+1. e4 { [%eval 0.18] | AlphaUX: book clock 15:09.8 } 1... e6 { [%eval 0.22] }
+2. d4 { [%eval 0.29] | AlphaUX: book clock 15:19.8 } 2... d5 { [%eval 0.38] }
+3. Nc3 { [%eval 0.28] | AlphaUX: book clock 15:29.8 } 3... dxe4
+{ [%eval 0.29] C10 French Defense: Rubinstein Variation } 4. Nxe4
+{ [%eval 0.39] | AlphaUX: book clock 15:39.8 } 4... Nf6 { [%eval 0.64] } 5.
+Nxf6+ { [%eval 0.61] | AlphaUX: book clock 15:49.8 } 5... gxf6 { [%eval 0.77] }
+6. Be3 { [%eval 0.53] | AlphaUX: book clock 15:59.8 } 6... Nc6 { [%eval 0.53] }
+7. Ne2 { [%eval 0.54] | AlphaUX: book clock 16:09.8 } 7... e5 { [%eval 0.74] }
+8. Qd2 { [%eval 0.86] | AlphaUX: book clock 16:19.8 } 8... Bf5 { [%eval 0.8] }
+9. O-O-O { [%eval 0.73] | AlphaUX: +0.60 d17 15.7M 15.9s clock 16:13.8 } 9...
+Nb4 { [%eval 0.79] } 10. dxe5
+{ [%eval 0.81] | AlphaUX: +0.78 d19 22.3M 22.1s clock 16:01.7 } 10... Qxd2+
+{ [%eval 0.88] } 11. Rxd2
+{ [%eval 0.83] | AlphaUX: +0.75 d22 30.5M 27.9s clock 15:43.9 } 11... fxe5
+{ [%eval 0.9] } 12. a3
+{ [%eval 0.84] | AlphaUX: +0.85 d21 31.8M 29.4s clock 15:24.5 } 12... Nc6
+{ [%eval 0.91] } 13. Ng3
+{ [%eval 0.59] | AlphaUX: +0.82 d20 81.4M 78.3s clock 14:16.1 } 13... Be6
+{ [%eval 0.73] } 14. Ne4
+{ [%eval 0.66] | AlphaUX: +0.72 d19 25.2M 24.1s clock 14:02.0 } 14... Be7
+{ [%eval 0.8] } 15. g3
+{ [%eval 0.39] | AlphaUX: +0.72 d19 18.9M 17.1s clock 13:54.9 } 15... Rd8
+{ [%eval 0.54] } 16. Rxd8+
+{ [%eval 0.4] | AlphaUX: +0.81 d20 38.0M 33.8s clock 13:31.1 } 16... Kxd8
+{ [%eval 0.43] } 17. Bg2
+{ [%eval 0.43] | AlphaUX: +0.80 d19 17.1M 14.8s clock 13:26.3 } 17... Kc8
+{ [%eval 0.61] } 18. Re1
+{ [%eval 0.43] | AlphaUX: +0.78 d19 49.2M 43.4s clock 12:52.9 } 18... f6
+{ [%eval 0.47] } 19. Bc5
+{ [%eval 0.46] | AlphaUX: +0.94 d20 46.8M 35.4s clock 12:27.5 } 19... Bd8
+{ [%eval 0.37] } 20. f4
+{ [%eval 0.19] | AlphaUX: +0.82 d19 47.0M 35.5s clock 12:02.0 } 20... exf4
+{ [%eval 0.23] } 21. gxf4
+{ [%eval 0.12] | AlphaUX: +0.68 d20 54.9M 51.0s clock 11:21.0 } 21... Rg8
+{ [%eval 0.22] } 22. Ng3
+{ [%eval 0.07] | AlphaUX: +0.50 d21 75.0M 68.8s clock 10:22.3 } 22... Bd7
+{ [%eval 0.04] } 23. Bf3
+{ [%eval 0.05] | AlphaUX: +0.60 d21 68.0M 58.5s clock 9:33.8 } 23... f5
+{ [%eval 0.11] } 24. Rd1
+{ [%eval -0.05] | AlphaUX: +0.51 d20 57.9M 49.3s clock 8:54.5 } 24... Rg6
+{ [%eval -0.08] } 25. Rd2
+{ [%eval -0.09] | AlphaUX: +0.37 d19 51.8M 44.5s clock 8:20.0 } 25... a5
+{ [%eval -0.03] } 26. Bg1
+{ [%eval -0.17] | AlphaUX: +0.30 d19 47.4M 42.8s clock 7:47.2 } 26... Rh6
+{ [%eval -0.01] } 27. Rd5
+{ [%eval -0.04] | AlphaUX: +0.19 d20 23.6M 20.9s clock 7:36.4 } 27... Rh4
+{ [%eval -0.04] } 28. Be3
+{ [%eval -0.05] | AlphaUX: +0.10 d19 13.4M 11.4s clock 7:34.9 } 28... Rh3
+{ [%eval -0.04] } 29. Rd2
+{ [%eval -0.35] | AlphaUX: +0.08 d20 35.5M 30.3s clock 7:14.6 } 29... Be7
+{ [%eval -0.31] } 30. Kd1
+{ [%eval -0.33] | AlphaUX: -0.27 d19 41.9M 36.7s clock 6:47.9 } 30... Bd6
+{ [%eval -0.35] } 31. Rd5
+{ [%eval -0.5] | AlphaUX: -0.50 d18 27.0M 25.0s clock 6:32.9 } 31... a4
+{ [%eval -0.35] } 32. Kc1
+{ [%eval -0.65] | AlphaUX: -0.62 d18 28.3M 25.3s clock 6:17.6 } 32... Be6
+{ [%eval -0.78] } 33. Rd2
+{ [%eval -0.75] | AlphaUX: -0.58 d19 21.8M 18.1s clock 6:09.5 } 33... Ne7
+{ [%eval -0.83] } 34. Kb1
+{ [%eval -0.9] | AlphaUX: -0.55 d20 33.0M 28.4s clock 5:51.1 } 34... Rh4
+{ [%eval -0.9] } 35. Rd4 $2
+{ (-0.90 → -2.09) Mistake. Rf2 was best. [%eval -2.09] | AlphaUX: -0.54 d19 43.5M 37.1s clock 5:24.0 }
+( 35. Rf2 Ng6 36. Nh5 c6 37. Be2 Kd7 38. Kc1 Ke7 39. Kd1 Bd5 40. Kd2 Be4 )
+35... Rxh2 { [%eval -2.4] } 36. Nf1
+{ [%eval -2.28] | AlphaUX: -0.66 d21 58.1M 52.1s clock 4:41.9 } 36... Rh3
+{ [%eval -2.15] } 37. Bg2
+{ [%eval -2.2] | AlphaUX: -0.81 d21 36.5M 30.3s clock 4:21.6 } 37... Rh4
+{ [%eval -2.24] } 38. Rxa4
+{ [%eval -2.3] | AlphaUX: -0.75 d19 13.0M 11.0s clock 4:20.6 } 38... c6
+{ [%eval -1.93] } 39. c4 $6
+{ (-1.93 → -2.62) Inaccuracy. Bf2 was best. [%eval -2.62] | AlphaUX: -0.73 d18 26.9M 22.9s clock 4:07.7 }
+( 39. Bf2 Rxf4 40. Rxf4 Bxf4 41. Ng3 Bg5 42. b3 Nd5 43. c4 Nf6 44. Ne2 Ng4 )
+39... Ng6 { [%eval -2.56] } 40. Ra8+
+{ [%eval -2.99] | AlphaUX: -1.10 d19 54.0M 46.8s clock 3:30.9 } 40... Kd7
+{ [%eval -3.05] } 41. c5
+{ [%eval -3.12] | AlphaUX: -1.10 d18 34.2M 29.7s clock 3:11.2 } 41... Bxf4
+{ [%eval -3.41] } 42. Bf2
+{ [%eval -3.32] | AlphaUX: -1.28 d19 48.3M 36.1s clock 2:45.1 } 42... Rh5
+{ [%eval -3.0] } 43. Ra4
+{ [%eval -3.2] | AlphaUX: -1.60 d20 109.7M 81.7s clock 1:33.4 } 43... Bd5
+{ [%eval -3.06] White resigns. } 0-1

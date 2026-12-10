@@ -433,6 +433,8 @@ namespace
             " time " + std::to_string((int)(sec * 1000)) + " ms nps " + std::to_string(sec > 0 ? (long long)(nodes / sec) : 0));
 #ifdef SV2_PRUNE_VERIFY
         say("info string sv2 prune verify: checked " + std::to_string(g_sv2_prune_checked) + " mismatches " + std::to_string(g_sv2_prune_mismatch));
+        say("info string futility_parent verify: checked " + std::to_string(g_sv2_fpar_checked) + " unreached " + std::to_string(g_sv2_fpar_unreached) +
+            " kept " + std::to_string(g_sv2_fpar_kept));
 #endif
 #ifdef SV2_SEE_VERIFY
         say("info string see_move verify: checked " + std::to_string(g_sv2_see_checked) + " mismatches " + std::to_string(g_sv2_see_mismatch));

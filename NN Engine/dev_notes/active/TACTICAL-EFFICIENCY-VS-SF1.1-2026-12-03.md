@@ -152,6 +152,19 @@ check-extension forms NEUTRAL in 10+0.1 self-play alone (form 1 −5.6, form 3 +
 games test (vs gen 7.10 at 10+0.1, then 40+0.4, then the judges) when the box frees up; by the antagonism law it should
 also be read on top of the block 1B tune's result (a 2×2), not only on gen 7.10.
 
+## 2026-12-09: combo4 in games on gen 7.11 (#318) — PARKED, not rejected
+Read on top of gen 7.11 (the block 1B tune), g711pgo, combo4 by Knobs vs the default:
+- Bench 259 / 30,658,404 vs 252 / 23,695,629: **+29.4% nodes** (registered +12 … +28, just above).
+- Equal-work ladder c4 − ctl at 25k / 100k / 249k: WAC **+13 / +5 / +4** (registered +3 … +9: met), STS **−49 / −76 / −86**
+  (registered ±30: missed). On gen 7.11 the positional cost is real, unlike the gen 7.10 screen (−30 / +27 / −21).
+- **A, 10+0.1 UHO, 2,000 g: −2.1 (95% −13.6 … +9.4), neutral** (registered −15 … +20, centre +3).
+- **C, 40+0.4 (information), 791 g: 47.7%, −16.3 (95% −33.8 … +1.1).** Depth 14.0 vs 14.9, nps 1.41 M vs 1.45 M: the
+  bigger tree costs ~0.9 ply at this TC, and the WAC gain does not pay for it. C was registered at 1,000 g; stopped at
+  791 on 12-09 17:52 to free the box for the owner's UI session (the read could not turn into a pass: 377 / 791 so far, so
+  the remaining 209 would have needed ~70% to lift the 95% lower bound above 0, and ~59% just to reach 50%).
+- Verdict: not a ship. **Parked with a partner trigger**: re-test when a node saver makes room (S4's N1 null gate or F1
+  pre-make futility, or a later LMR / pruning reshape that lowers nodes per ply by ≥ 15%), as a 2×2 with that saver.
+
 ## Proposed next step (owner's call)
 Screen items 1, 3, 6, 7 (knobs only) on the UCI ladder arm (`UCI_ONLY=1 UCI_ARMS="label|chess_engine_uci_s11pgo|KNOBS"`,
 ~4 min per arm, node-limited, a short tune pause or the evening). A screen is not a verdict: an equal-work WAC gain that

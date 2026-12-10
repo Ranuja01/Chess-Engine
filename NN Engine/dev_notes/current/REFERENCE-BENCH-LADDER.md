@@ -491,3 +491,20 @@ single-thread, fastchess, even time, the balanced book `8moves_v3.pgn`, SF1.1 th
 - Since 10-25 (gen 6.1 at 60+0.6: −463 vs SF1.1, a small sample and probably a UHO book): roughly +400 or more at the same TC.
 - Reproduce: `selfplay/_queue_304.sh` (log `/mnt/e/chess_data/q304.log`, PGNs `/mnt/e/chess_data/r304/`); the report is
   `selfplay/fastchess_report.py` (pairs keyed on the `{book}` moves when a PGN book leaves no FEN header).
+
+## 2026-12-10 — ABSOLUTE READ: GEN 7.11 vs STOCKFISH 1.1 AT 60+0.6 (queue #321)
+The #304 60+0.6 leg replayed on the gen 7.11 PGO build (`chess_engine_uci_g711pgo`): same book, same seeds 30401-6, same SF1.1
+guard, 600 games ⇒ paired game for game with gen 7.8's run. 0 warnings, 0 time forfeits, 0 stalls, 0 SF1.1 crashes.
+
+| TC | games | AlphaUX gen 7.11 | Elo (95%) | ≈ CCRL 40/15 | depth ours / SF1.1 | NPS ours / SF1.1 |
+|---|---|---|---|---|---|---|
+| 60+0.6 | 600 (300 pairs) | +242 −164 =194, 56.5% | **+45.4** (+22.9 … +68.4) | **≈ 2805** (2782 … 2828) | 15.7 / 16.5 | 1.51M / 1.88M |
+
+- Pentanomial [22, 49, 107, 73, 49]. Per 100-game chunk: 57.5 / 64.0 / 56.0 / 48.0 / 54.0 / 59.5% (gen 7.8 on the same seeds
+  44.0 / 57.0 / 49.0 / 49.5 / 46.0 / 50.5%); ahead in 5 of 6.
+- Paired with gen 7.8: **+50.1 Elo** (56.50% vs 49.33%). Registered +20 vs SF1.1 (−15 … +55) and +25 paired (−15 … +65): both
+  above centre, inside the bands.
+- The self-play gains since gen 7.8 sum to ≈ +74 (gen 7.9 +35.9, gen 7.10 +4.9, gen 7.11 +33.5 at 10+0.1); about two thirds
+  of that shows against an outside engine at 60+0.6.
+- The same caveats as #304: the anchor ±20 and the TC / hardware gap ±50 on top of the statistical range.
+- Reproduce: `selfplay/_queue_321.sh` (log `/mnt/e/chess_data/q321.log`).

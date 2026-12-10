@@ -3598,6 +3598,8 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
         Config::LAZY_V2_KEEP = env_int("LAZY_V2_KEEP", Config::LAZY_V2_KEEP);
         Config::SEARCH_ARM = env_int("SEARCH_ARM", Config::SEARCH_ARM);
         Config::SV2_PRUNE_EARLY = env_int("SV2_PRUNE_EARLY", Config::SV2_PRUNE_EARLY);
+        Config::FUTILITY_PARENT = env_int("FUTILITY_PARENT", Config::FUTILITY_PARENT);
+        Config::FUTILITY_PARENT_BOUND = env_int("FUTILITY_PARENT_BOUND", Config::FUTILITY_PARENT_BOUND);
         Config::SEE_PER_MOVE = env_int("SEE_PER_MOVE", Config::SEE_PER_MOVE);
         Config::MOVEGEN_FAST = env_int("MOVEGEN_FAST", Config::MOVEGEN_FAST);
         Config::SV2_LAZY_GEN = env_int("SV2_LAZY_GEN", Config::SV2_LAZY_GEN);

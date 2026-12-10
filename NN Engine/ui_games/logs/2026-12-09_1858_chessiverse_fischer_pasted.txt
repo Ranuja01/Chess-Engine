@@ -1,0 +1,222 @@
+# build: AlphaUX (v2 gen 7.11) (build_uci/chess_engine_uci == chess_engine_uci_g711pgo)
+# knobs: UI_CLOCK=180+2
+# started: 2026-12-09 18:58
+# pasted by the owner 2026-12-09 ~19:20 EST: the Chessiverse PGN (with the site's engine evals, move times and review text), then the
+# UI terminal transcript (condensed: the PV and speed lines dropped, everything else verbatim)
+=== SITE PGN ===
+[Event "Chessiverse Casual Game"]
+[Site "https://chessiverse.com/analysis?id=6758de9f-6fc2-4e2a-ae66-5b4fdf959735"]
+[Date "2026.12.09"]
+[Round "-"]
+[White "RoyalBishop6821"]
+[Black "Bobby Fischer"]
+[Result "1-0"]
+[WhiteElo "1564"]
+[BlackElo "3304"]
+[Termination "Normal"]
+[Time "18:58:44"]
+[UTCDate "2026.12.09"]
+[UTCTime "23:58:44"]
+
+1. e4 { [%eval 0.35] } {[%emt 0:00:04]} c5 { [%eval 0.32] } { Black chooses the Sicilian Defense. } 2. Nf3 { [%eval 0.24] } { Develops the knight. } {[%emt 0:00:25]} d6 { [%eval 0.19] } {[%emt 0:00:00]} 3. d4 { [%eval 0.39] } { White chooses the Open Sicilian within the Sicilian Defense. } {[%emt 0:00:04]} cxd4 { [%eval 0.43] } 4. Nxd4 { [%eval 0.42] } { Recaptures the pawn. } {[%emt 0:00:06]} Nf6 { [%eval 0.36] } { Brings the knight into play. } 5. Nc3 { [%eval 0.34] } { Gets the knight into the game. } {[%emt 0:00:04]} a6 { [%eval 0.33] } { Black takes the Open Sicilian into the Najdorf Sicilian. } {[%emt 0:00:00]} 6. Be3 { [%eval 0.29] } { White selects the Najdorf English Attack in the Najdorf Sicilian. } {[%emt 0:00:10]} e5 { [%eval 0.22] } 7. Nb3 { [%eval 0.15] } { Escapes the attack on the knight. } {[%emt 0:00:05]} Be6 { [%eval 0.24] } { Develops a bishop. } {[%emt 0:00:07]} 8. f3 { [%eval 0.48] } {[%emt 0:00:05]} Nbd7 { [%eval 0.42] } { Brings a knight into play. } {[%emt 0:00:03]} 9. g4 { [%eval 0.43] } {[%emt 0:00:06]} Rc8 { [%eval 0.59] } { Black can no longer castle queenside. } {[%emt 0:00:07]} 10. Qd2 { [%eval 0.68] } {[%emt 0:00:16]} Be7 { [%eval 0.69] } { Develops the bishop. } {[%emt 0:00:00]} 11. O-O-O { [%eval 0.75] } {[%emt 0:00:47]} b5 { [%eval 0.92] } {[%emt 0:00:02]} 12. g5 { [%eval 0.96] } {[%emt 0:00:06]} Nh5 { [%eval 1.17] } { Moves the knight out of danger. } 13. Nd5 { [%eval 1.21] } {[%emt 0:00:09]} Bxd5 { [%eval 1.14] } {[%emt 0:00:06]} 14. exd5 { [%eval 1.25] } { Takes back the bishop. } {[%emt 0:00:05]} Nb6 { [%eval 1.38] } {[%emt 0:00:02]} 15. Na5 { [%eval 1.45] } {[%emt 0:00:10]} Nxd5 { [%eval 1.17] } {[%emt 0:00:03]} 16. Qxd5 { [%eval 1.24] } { Recaptures the knight in reply. } {[%emt 0:00:21]} Qxa5 { [%eval 1.27] } { Takes the knight. } {[%emt 0:00:00]} 17. Bh3 { [%eval 1.22] } { Attacks the rook on c8. } {[%emt 0:00:12]} Rc4 { [%eval 1.09] } {[%emt 0:00:00]} 18. Bg4 $6 { [%eval 0.24] } {[%emt 0:00:25]} O-O { [%eval 0.33] } {[%emt 0:00:07]} 19. Bxh5 { [%eval 0.51] } {[%emt 0:00:18]} Qxa2 { [%eval 0.15] } 20. Bg4 { [%eval 0.51] } {[%emt 0:00:17]} Qa1+ { [%eval 0.93] } { Breaks the pin on the rook on c4. } {[%emt 0:00:03]} 21. Kd2 { [%eval 0.58] } {[%emt 0:00:12]} Qxb2 { [%eval 0.86] } { Pins the pawn on c2 to the king. } {[%emt 0:00:11]} 22. Ke2 { [%eval 0.71] } {[%emt 0:00:17]} Rxc2+ { [%eval 0.68] } {[%emt 0:00:03]} 23. Rd2 { [%eval 0.67] } {[%emt 0:00:24]} Rxd2+ { [%eval 0.71] } { One possibility: the rooks are exchanged with check; 24...Qxd2+ then captures the queen on d2 (23...Rxd2+ 24.Qxd2 24...Qxd2+). } {[%emt 0:00:03]} 24. Qxd2 { [%eval 0.73] } { For example: the queens are exchanged; White gains a rook (24.Qxd2 24...Qxd2+ 25.Bxd2). } {[%emt 0:00:21]} Qb3 { [%eval 1.17] } { Moves the queen away from the attack. } {[%emt 0:00:07]} 25. Rc1 { [%eval 0.91] } {[%emt 0:00:20]} d5 { [%eval 0.97] } {[%emt 0:00:03]} 26. Rc3 $5 { [%eval 0.90] } { Threatens the queen. Departs from the master-game book; recorded continuations here include 26.Qd3. } {[%emt 0:00:14]} Qb1 { [%eval 0.92] } 27. Qxd5 $6 { [%eval 0.09] } { 27.Rc1 was stronger for White. After the played move, Black can play 27...Rd8: the rook attacks the queen on d5. } {[%emt 0:00:36]} Rd8 { [%eval 0.13] } {[%emt 0:00:02]} 28. Qb3 { [%eval 0.11] } { Lines up with the rook. } {[%emt 0:00:26]} Qh1 { [%eval 0.13] } {[%emt 0:00:00]} 29. Rc7 { [%eval 0.06] } {[%emt 0:00:21]} Qxh2+ { [%eval 0.14] } {[%emt 0:00:00]} 30. Kf1 { [%eval 0.08] } {[%emt 0:00:45]} Qh1+ $5 { [%eval 0.10] } {[%emt 0:00:06]} 31. Bg1 { [%eval 0.15] } {[%emt 0:00:10]} Rd2 { [%eval 0.61] } {[%emt 0:00:02]} 32. Rc8+ { [%eval 0.90] } {[%emt 0:00:21]} Bd8 $6 { [%eval 1.75] } 33. Qe3 { [%eval 2.49] } {[%emt 0:00:50]} Qg2+ $6 { [%eval 3.32] } {[%emt 0:00:02]} 34. Ke1 { [%eval 3.73] } {[%emt 0:00:11]} Rd5 $5 { [%eval 3.89] } {[%emt 0:00:00]} 35. Qf2 { [%eval 4.10] } {[%emt 0:00:20]} Qh1 { [%eval 4.41] } { Pins the bishop on g1 to the king. } {[%emt 0:00:06]} 36. Qc5 { [%eval 4.41] } { The queen is offered for capture; if Black plays 36...Rxc5, White has 37.Rxd8# for checkmate. } {[%emt 0:00:21]} Rd4 $4 { [%eval #6] } { Allows White to play 37.Qxd4, forcing checkmate in six moves; 36...h5 was the better defence. } {[%emt 0:00:00]} 37. Qxd4 { [%eval #6] } { If Black takes the queen with 37...exd4, White can reply with 38.Rxd8#, delivering checkmate. White can force checkmate in five moves. } {[%emt 0:00:08]} Qxg1+ $5 { [%eval #5] } {[%emt 0:00:00]} 38. Qxg1 { [%eval #5] } {[%emt 0:00:07]} 1-0
+=== UI TRANSCRIPT ===
+Evaluation: Book Move
+Move:  e4  (ply 1 )
+Time Taken:  0.158
+AlphaUX   clock White 3:01.8  Black 3:00.0
+Evaluation: Book Move
+Move:  Nf3  (ply 3 )
+Time Taken:  0.013
+AlphaUX   clock White 3:03.8  Black 2:12.9
+Evaluation: Book Move
+Move:  d4  (ply 5 )
+Time Taken:  0.011
+AlphaUX   clock White 3:05.8  Black 2:05.6
+Evaluation: Book Move
+Move:  Nxd4  (ply 7 )
+Time Taken:  0.011
+AlphaUX   clock White 3:07.8  Black 2:01.7
+Evaluation: Book Move
+Move:  Nc3  (ply 9 )
+Time Taken:  0.011
+AlphaUX   clock White 3:09.8  Black 1:57.2
+Evaluation: Book Move
+Move:  Be3  (ply 11 )
+Time Taken:  0.011
+AlphaUX   clock White 3:11.8  Black 1:51.6
+Evaluation: Book Move
+Move:  Nb3  (ply 13 )
+Time Taken:  0.01
+AlphaUX   clock White 3:13.8  Black 1:43.1
+Evaluation: Book Move
+Move:  f3  (ply 15 )
+Time Taken:  0.012
+AlphaUX   clock White 3:15.8  Black 1:32.3
+Evaluation: Book Move
+Move:  g4  (ply 17 )
+Time Taken:  0.011
+AlphaUX   clock White 3:17.8  Black 1:24.1
+Evaluation:  +0.52  (engine's view; White's view +52)
+Depth:  16
+Positions Analyzed:  3955877
+Move:  Qd2  (ply 19 )
+Time Taken:  3.53
+AlphaUX   clock White 3:16.2  Black 1:03.7
+Evaluation: Book Move
+Move:  O-O-O  (ply 21 )
+Time Taken:  0.011
+AlphaUX   clock White 3:18.2  Black 0:56.6
+Evaluation: Book Move
+Move:  g5  (ply 23 )
+Time Taken:  0.01
+AlphaUX   clock White 3:20.2  Black 0:06.9
+Evaluation: Book Move
+Move:  Nd5  (ply 25 )
+Time Taken:  0.01
+AlphaUX   clock White 3:22.2  Black 0:01.0
+Evaluation: Book Move
+Move:  exd5  (ply 27 )
+Time Taken:  0.01
+AlphaUX   clock White 3:24.2  Black 0:00.0
+Evaluation: Book Move
+Move:  Na5  (ply 29 )
+Time Taken:  0.009
+AlphaUX   clock White 3:26.2  Black 0:00.0
+Evaluation:  +0.23  (engine's view; White's view +23)
+Depth:  18
+Positions Analyzed:  5791778
+Move:  Qxd5  (ply 31 )
+Time Taken:  3.918
+AlphaUX   clock White 3:24.3  Black 0:00.0
+Evaluation:  +0.18  (engine's view; White's view +18)
+Depth:  17
+Positions Analyzed:  5744386
+Move:  Bh3  (ply 33 )
+Time Taken:  4.016
+AlphaUX   clock White 3:22.2  Black 0:00.0
+Evaluation:  +0.16  (engine's view; White's view +16)
+Depth:  18
+Positions Analyzed:  21112867
+Move:  Bg4  (ply 35 )
+Time Taken:  14.66
+AlphaUX   clock White 3:09.6  Black 0:00.0
+Evaluation:  +0.05  (engine's view; White's view +5)
+Depth:  18
+Positions Analyzed:  7616008
+Move:  Bxh5  (ply 37 )
+Time Taken:  5.295
+AlphaUX   clock White 3:06.3  Black 0:00.0
+Evaluation:  +0.15  (engine's view; White's view +15)
+Depth:  18
+Positions Analyzed:  6233286
+Move:  Bg4  (ply 39 )
+Time Taken:  4.405
+AlphaUX   clock White 3:03.9  Black 0:00.0
+Evaluation:  +0.04  (engine's view; White's view +4)
+Depth:  3
+Positions Analyzed:  125
+Move:  Kd2  (ply 41 )
+Time Taken:  0.001
+AlphaUX   clock White 3:05.9  Black 0:00.0
+Evaluation:  +0.43  (engine's view; White's view +43)
+Depth:  18
+Positions Analyzed:  6833764
+Move:  Ke2  (ply 43 )
+Time Taken:  5.16
+AlphaUX   clock White 3:02.7  Black 0:00.0
+Evaluation:  +0.51  (engine's view; White's view +51)
+Depth:  18
+Positions Analyzed:  17498571
+Move:  Rd2  (ply 45 )
+Time Taken:  13.602
+AlphaUX   clock White 2:51.1  Black 0:00.0
+Evaluation:  +0.49  (engine's view; White's view +49)
+Depth:  17
+Positions Analyzed:  2329721
+Move:  Qxd2  (ply 47 )
+Time Taken:  1.967
+AlphaUX   clock White 2:51.1  Black 0:00.0
+Evaluation:  +0.52  (engine's view; White's view +52)
+Depth:  18
+Positions Analyzed:  10066894
+Move:  Rc1  (ply 49 )
+Time Taken:  7.805
+AlphaUX   clock White 2:45.3  Black 0:00.0
+Evaluation:  +0.74  (engine's view; White's view +74)
+Depth:  18
+Positions Analyzed:  9454845
+Move:  Rc3  (ply 51 )
+Time Taken:  7.064
+AlphaUX   clock White 2:40.3  Black 0:00.0
+Evaluation:  +0.75  (engine's view; White's view +75)
+Depth:  18
+Positions Analyzed:  21574877
+Move:  Qxd5  (ply 53 )
+Time Taken:  15.483
+AlphaUX   clock White 2:26.8  Black 0:00.0
+Evaluation:  +0.42  (engine's view; White's view +42)
+Depth:  19
+Positions Analyzed:  13579539
+Move:  Qb3  (ply 55 )
+Time Taken:  9.767
+AlphaUX   clock White 2:19.0  Black 0:00.0
+Evaluation:  +0.77  (engine's view; White's view +77)
+Depth:  20
+Positions Analyzed:  2931074
+Move:  Rc7  (ply 57 )
+Time Taken:  13.1
+AlphaUX   clock White 2:07.9  Black 0:00.0
+Evaluation:  +0.26  (engine's view; White's view +26)
+Depth:  20
+Positions Analyzed:  9364160
+Move:  Kf1  (ply 59 )
+Time Taken:  6.927
+AlphaUX   clock White 2:03.0  Black 0:00.0
+Evaluation:  +0.61  (engine's view; White's view +61)
+Depth:  18
+Positions Analyzed:  2159216
+Move:  Bg1  (ply 61 )
+Time Taken:  1.461
+AlphaUX   clock White 2:03.5  Black 0:00.0
+Evaluation:  +0.79  (engine's view; White's view +79)
+Depth:  20
+Positions Analyzed:  10214773
+Move:  Rc8+  (ply 63 )
+Time Taken:  6.308
+AlphaUX   clock White 1:59.2  Black 0:00.0
+Evaluation:  +1.90  (engine's view; White's view +190)
+Depth:  20
+Positions Analyzed:  3809615
+Move:  Qe3  (ply 65 )
+Time Taken:  18.468
+AlphaUX   clock White 1:42.8  Black 0:00.0
+Evaluation:  +1.85  (engine's view; White's view +185)
+Depth:  3
+Positions Analyzed:  107
+Move:  Ke1  (ply 67 )
+Time Taken:  0.001
+AlphaUX   clock White 1:44.8  Black 0:00.0
+Evaluation:  +1.55  (engine's view; White's view +155)
+Depth:  19
+Positions Analyzed:  5608952
+Move:  Qf2  (ply 69 )
+Time Taken:  3.871
+AlphaUX   clock White 1:42.9  Black 0:00.0
+Evaluation:  +3.48  (engine's view; White's view +348)
+Depth:  20
+Positions Analyzed:  11967998
+Move:  Qc5  (ply 71 )
+Time Taken:  7.783
+AlphaUX   clock White 1:37.1  Black 0:00.0
+Evaluation:  mate +7  (engine's view; White's view #+7)
+Depth:  15
+Positions Analyzed:  919629
+Move:  Qxd4  (ply 73 )
+Time Taken:  0.66
+AlphaUX   clock White 1:38.4  Black 0:00.0
+Evaluation:  mate +6  (engine's view; White's view #+6)
+Depth:  9
+Positions Analyzed:  6086
+Move:  Qxg1  (ply 75 )
+Time Taken:  0.004
+AlphaUX   clock White 1:40.4  Black 0:00.0

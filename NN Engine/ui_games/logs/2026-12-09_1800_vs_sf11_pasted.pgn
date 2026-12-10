@@ -1,0 +1,14 @@
+# build: AlphaUX (v2 gen 7.11) (build_uci/chess_engine_uci == chess_engine_uci_g711pgo)
+# knobs:
+# started: 2026-12-09 18:00
+[Event "AlphaUX vs Stockfish 1.1, engine vs engine in the UI"]
+[Site "?"]
+[Date "2026.12.09"]
+[Round "?"]
+[White "AlphaUX gen 7.11"]
+[Black "Stockfish 1.1 JA (Threads 7, its default: the UI did not set it then)"]
+[Result "0-1"]
+[TimeControl "300+0.6"]
+[Termination "AlphaUX resigned at -18.36 after 33...Qcc3"]
+
+1. e4 e6 2. d4 d5 3. Nc3 Bb4 4. e5 c5 5. a3 Bxc3+ 6. bxc3 Ne7 7. Qg4 Qc7 8. Qxg7 Rg8 9. Qxh7 cxd4 10. Ne2 dxc3 11. f4 Nbc6 12. h4 Qa5 13. Qd3 Nb4 14. Qh7 Kf8 15. Nd4 Nf5 16. Nxf5 Nxc2+ 17. Kd1 exf5 18. Kxc2 Qa4+ 19. Kd3 Bd7 20. Ke3 Qc2 21. Qh6+ Ke8 22. Qg5 d4+ 23. Kf3 Bc6+ 24. Kg3 Kd7 25. a4 d3 26. Ba3 Qd2 27. Be7 Rxg5+ 28. Bxg5 Qe3+ 29. Kh2 d2 30. Bb5 c2 31. Bxc6+ Kxc6 32. Rhf1 c1=Q 33. Rb1 Qcc3 0-1

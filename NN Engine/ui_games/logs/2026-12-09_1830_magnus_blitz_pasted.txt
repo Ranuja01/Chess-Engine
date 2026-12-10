@@ -1,0 +1,270 @@
+# build: AlphaUX (v2 gen 7.11) (build_uci/chess_engine_uci == chess_engine_uci_g711pgo)
+# knobs:
+# started: 2026-12-09 18:30
+# pasted by the owner 2026-12-09 ~18:50 EST: the chess.com PGN (with chess.com's review NAGs), then the UI terminal transcript
+=== CHESS.COM PGN ===
+[Event "Play vs Bot"]
+[Site "Chess.com"]
+[Date "2026.12.09"]
+[Round "-"]
+[White "ranmal100"]
+[Black "world-champion-carlsen"]
+[Result "1-0"]
+[CurrentPosition "7Q/p5R1/1p6/6Pk/2p4r/6K1/8/8 b - - 0 55"]
+[Timezone "UTC"]
+[ECO "C67"]
+[ECOUrl "https://www.chess.com/openings/Ruy-Lopez-Opening-Berlin-lHermet-Berlin-Wall-Defense-9.Nc3-Bd7-10.h3"]
+[UTCDate "2026.12.09"]
+[UTCTime "23:30:11"]
+[WhiteElo "1268"]
+[BlackElo "2882"]
+[TimeControl "?"]
+[Termination "ranmal100 won by checkmate"]
+[StartTime "23:30:11"]
+[EndDate "2026.12.09"]
+[EndTime "23:43:33"]
+[Link "https://www.chess.com/analysis/game/computer/3022817064/review?move=108"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. O-O Nxe4 5. d4 Nd6 6. Bxc6 dxc6 7. dxe5 Nf5 8.
+Qxd8+ Kxd8 9. Nc3 Bd7 10. h3 b6 11. Rd1 Kc8 12. g4 Ne7 13. Ng5 f6 14. e6 Be8 15.
+Nf7 Bxf7 16. exf7 Ng6 17. f4 Bd6 18. Ne4 Bxf4 19. Bxf4 Nxf4 20. Rf1 Ne6 21.
+Nxf6 $3 gxf6 22. Rxf6 Kd7 23. Re1 $1 Nd4 24. Rd1 $6 c5 $1 25. c3 Ke7 $1 26. f8=R $6
+Rhxf8 $6 27. Rxf8 Rxf8 28. cxd4 cxd4 $2 29. Rxd4 Ke6 30. Re4+ Kd6 31. Kg2 c5 32. h4
+Rf7 33. Re8 Kd7 34. Rh8 Ke6 35. Kg3 Ke5 36. g5 Kf5 37. a3 Rd7 $6 38. Rf8+ Kg6 39.
+Rf6+ Kg7 $1 40. h5 Rd3+ 41. Kf4 Rd2 42. Rc6 Rxb2 $2 43. h6+ $1 Kf7 44. Rc7+ $1 Kg6 $2 45.
+Rg7+ $1 Kh5 46. Rxh7 (46. Rxa7 $9) 46... Rf2+ 47. Ke3 Ra2 48. Rg7 Rxa3+ 49. Kf4 Ra1
+50. h7 Rf1+ 51. Kg3 Rg1+ 52. Kh3 Rh1+ 53. Kg2 Rh4 54. Kg3 c4 $6 55. h8=Q# 1-0
+=== UI TRANSCRIPT (AlphaUX's per-move report; condensed: the PV and speed lines are dropped, everything else verbatim) ===
+Evaluation: Book Move
+Move:  e4  (ply 1 )
+Evaluation: Book Move
+Move:  Nf3  (ply 3 )
+Evaluation: Book Move
+Move:  Bb5  (ply 5 )
+Evaluation: Book Move
+Move:  O-O  (ply 7 )
+Evaluation: Book Move
+Move:  d4  (ply 9 )
+Evaluation: Book Move
+Move:  Bxc6  (ply 11 )
+Evaluation: Book Move
+Move:  dxe5  (ply 13 )
+Evaluation: Book Move
+Move:  Qxd8+  (ply 15 )
+Evaluation: Book Move
+Move:  Nc3  (ply 17 )
+Evaluation: Book Move
+Move:  h3  (ply 19 )
+Evaluation: Book Move
+Move:  Rd1  (ply 21 )
+Evaluation: Book Move
+Move:  g4  (ply 23 )
+Evaluation: Book Move
+Move:  Ng5  (ply 25 )
+Evaluation:  +1.53  (engine's view; White's view +153)
+Depth:  18
+Positions Analyzed:  2278651
+Move:  e6  (ply 27 )
+Time Taken:  3.515
+Evaluation: Book Move
+Move:  Nf7  (ply 29 )
+Evaluation:  +1.22  (engine's view; White's view +122)
+Depth:  15
+Positions Analyzed:  1275089
+Move:  exf7  (ply 31 )
+Time Taken:  3.504
+Evaluation:  +0.51  (engine's view; White's view +51)
+Depth:  15
+Positions Analyzed:  3527406
+Move:  f4  (ply 33 )
+Time Taken:  3.504
+Evaluation:  +0.25  (engine's view; White's view +25)
+Depth:  14
+Positions Analyzed:  2855046
+Move:  Ne4  (ply 35 )
+Time Taken:  3.501
+Evaluation:  -0.16  (engine's view; White's view -16)
+Depth:  17
+Positions Analyzed:  3621191
+Move:  Bxf4  (ply 37 )
+Time Taken:  3.501
+Evaluation:  -0.46  (engine's view; White's view -46)
+Depth:  16
+Positions Analyzed:  1593766
+Move:  Rf1  (ply 39 )
+Time Taken:  3.502
+Evaluation:  +0.00  (engine's view; White's view 0)
+Depth:  16
+Positions Analyzed:  3434349
+Move:  Nxf6  (ply 41 )
+Time Taken:  3.502
+Evaluation:  -0.07  (engine's view; White's view -7)
+Depth:  19
+Positions Analyzed:  3871550
+Move:  Rxf6  (ply 43 )
+Time Taken:  3.503
+Evaluation:  +0.00  (engine's view; White's view 0)
+Depth:  18
+Positions Analyzed:  2864809
+Move:  Re1  (ply 45 )
+Time Taken:  3.502
+Evaluation:  +0.07  (engine's view; White's view +7)
+Depth:  17
+Positions Analyzed:  3673791
+Move:  Rd1  (ply 47 )
+Time Taken:  3.502
+Evaluation:  -0.32  (engine's view; White's view -32)
+Depth:  19
+Positions Analyzed:  4740917
+Move:  c3  (ply 49 )
+Time Taken:  3.503
+Evaluation:  -0.25  (engine's view; White's view -25)
+Depth:  18
+Positions Analyzed:  1433261
+Move:  f8=R  (ply 51 )
+Time Taken:  3.502
+Evaluation:  -0.14  (engine's view; White's view -14)
+Depth:  17
+Positions Analyzed:  1109451
+Move:  Rxf8  (ply 53 )
+Time Taken:  3.503
+Evaluation:  -0.15  (engine's view; White's view -15)
+Depth:  16
+Positions Analyzed:  1630053
+Move:  cxd4  (ply 55 )
+Time Taken:  3.502
+Evaluation:  -0.06  (engine's view; White's view -6)
+Depth:  15
+Positions Analyzed:  4103896
+Move:  Rxd4  (ply 57 )
+Time Taken:  2.812
+Evaluation:  +0.00  (engine's view; White's view 0)
+Depth:  14
+Positions Analyzed:  2362965
+Move:  Re4+  (ply 59 )
+Time Taken:  3.502
+Evaluation:  +0.00  (engine's view; White's view 0)
+Depth:  14
+Positions Analyzed:  2111473
+Move:  Kg2  (ply 61 )
+Time Taken:  3.502
+Evaluation:  +0.13  (engine's view; White's view +13)
+Depth:  15
+Positions Analyzed:  4647588
+Move:  h4  (ply 63 )
+Time Taken:  3.503
+Evaluation:  +0.22  (engine's view; White's view +22)
+Depth:  14
+Positions Analyzed:  3828660
+Move:  Re8  (ply 65 )
+Time Taken:  3.503
+Evaluation:  +0.31  (engine's view; White's view +31)
+Depth:  15
+Positions Analyzed:  3780228
+Move:  Rh8  (ply 67 )
+Time Taken:  3.502
+Evaluation:  +0.34  (engine's view; White's view +34)
+Depth:  14
+Positions Analyzed:  2197122
+Move:  Kg3  (ply 69 )
+Time Taken:  3.503
+Evaluation:  +0.45  (engine's view; White's view +45)
+Depth:  14
+Positions Analyzed:  2321759
+Move:  g5  (ply 71 )
+Time Taken:  3.501
+Evaluation:  +0.54  (engine's view; White's view +54)
+Depth:  14
+Positions Analyzed:  2847530
+Move:  a3  (ply 73 )
+Time Taken:  3.502
+Evaluation:  +0.55  (engine's view; White's view +55)
+Depth:  16
+Positions Analyzed:  5427980
+Move:  Rf8+  (ply 75 )
+Time Taken:  3.502
+Evaluation:  +0.62  (engine's view; White's view +62)
+Depth:  16
+Positions Analyzed:  3619393
+Move:  Rf6+  (ply 77 )
+Time Taken:  3.502
+Evaluation:  +0.72  (engine's view; White's view +72)
+Depth:  16
+Positions Analyzed:  3917108
+Move:  h5  (ply 79 )
+Time Taken:  3.503
+Evaluation:  +0.78  (engine's view; White's view +78)
+Depth:  17
+Positions Analyzed:  5095587
+Move:  Kf4  (ply 81 )
+Time Taken:  3.503
+Evaluation:  +0.79  (engine's view; White's view +79)
+Depth:  16
+Positions Analyzed:  2333076
+Move:  Rc6  (ply 83 )
+Time Taken:  3.504
+Evaluation:  +0.91  (engine's view; White's view +91)
+Depth:  16
+Positions Analyzed:  2500914
+Move:  h6+  (ply 85 )
+Time Taken:  3.503
+Evaluation:  +1.56  (engine's view; White's view +156)
+Depth:  17
+Positions Analyzed:  4430532
+Move:  Rc7+  (ply 87 )
+Time Taken:  3.502
+Evaluation:  +2.02  (engine's view; White's view +202)
+Depth:  18
+Positions Analyzed:  3043221
+Move:  Rg7+  (ply 89 )
+Time Taken:  3.504
+Evaluation:  +2.04  (engine's view; White's view +204)
+Depth:  18
+Positions Analyzed:  2807929
+Move:  Rxh7  (ply 91 )
+Time Taken:  3.503
+Evaluation:  +2.02  (engine's view; White's view +202)
+Depth:  18
+Positions Analyzed:  1766786
+Move:  Ke3  (ply 93 )
+Time Taken:  3.503
+Evaluation:  +2.81  (engine's view; White's view +281)
+Depth:  19
+Positions Analyzed:  4943455
+Move:  Rg7  (ply 95 )
+Time Taken:  3.502
+Evaluation:  +5.53  (engine's view; White's view +553)
+Depth:  18
+Positions Analyzed:  865912
+Move:  Kf4  (ply 97 )
+Time Taken:  3.501
+Evaluation:  +13.03  (engine's view; White's view +1303)
+Depth:  17
+Positions Analyzed:  3106239
+Move:  h7  (ply 99 )
+Time Taken:  3.503
+Evaluation:  +15.82  (engine's view; White's view +1582)
+Depth:  18
+Positions Analyzed:  1596662
+Move:  Kg3  (ply 101 )
+Time Taken:  3.502
+Evaluation:  +17.32  (engine's view; White's view +1732)
+Depth:  18
+Positions Analyzed:  2998423
+Move:  Kh3  (ply 103 )
+Time Taken:  3.503
+Evaluation:  +17.72  (engine's view; White's view +1772)
+Depth:  17
+Positions Analyzed:  4265635
+Move:  Kg2  (ply 105 )
+Time Taken:  2.788
+Evaluation:  mate +4  (engine's view; White's view #+4)
+Depth:  13
+Positions Analyzed:  267682
+Move:  Kg3  (ply 107 )
+Time Taken:  0.169
+Evaluation:  mate +1  (engine's view; White's view #+1)
+Depth:  3
+Positions Analyzed:  156
+Move:  h8=Q#  (ply 109 )
+Time Taken:  0.002

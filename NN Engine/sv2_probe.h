@@ -12,6 +12,14 @@
 // SV2_PRUNE_EARLY's check (-DSV2_PRUNE_VERIFY): every early prune is also made and scored the normal way; a mismatch is a
 // prune the normal path would not have made. Must stay 0, and the build must still bench the production fingerprint.
 inline long long g_sv2_prune_checked = 0, g_sv2_prune_mismatch = 0;
+// FUTILITY_PARENT's check: every pre-make futility prune is also made and scored the normal way. "unreached" = the normal
+// path never got to its futility test (an eligibility or guard the pre-make test missed; must stay 0); "kept" = it got there
+// and its child-eval test did not prune (the extra prunes the parent test makes by design).
+inline long long g_sv2_fpar_checked = 0, g_sv2_fpar_unreached = 0, g_sv2_fpar_kept = 0;
+// Set by score_move on reaching its futility test, one slot per node ply: a kept move is searched on, and the plies below
+// write their own slots, so the checking node still reads its own move's answer once score_move returns.
+inline constexpr int SV2_FUT_SLOTS = 256;
+inline bool g_sv2_fut_reached[SV2_FUT_SLOTS] = {};
 #endif
 
 #ifdef SV2_SEE_VERIFY

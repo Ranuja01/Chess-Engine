@@ -9,6 +9,10 @@ Third round: section 10 ("hidden caches" view, F12-F18). Strongest find: the his
 per second of search (F13).
 Portability: section 11 (owner: optimal here AND elsewhere). Rule: only result-identical choices may depend on detected
 hardware. Biggest exposure: every slider attack uses PEXT, which is microcoded (very slow) on AMD Zen 1/Zen+/Zen 2.
+Cache steering: section 13 (11-05): no pinning exists; prefetch measured +6.5%; open items F20-F23; memory waits now ≈ a tenth
+of engine time, down from the third quoted in the results table (section 7, F6 row).
+Deep review: section 14 (11-10): remove loads before hiding them. New items F24 (dirty-bit gate on the history read), F25
+(rank / file slider tables without PEXT, 105 KB → 47 KB), F26 (presence map for `moveFrequency`); designs for F11, F20-F22.
 Coordination: a parallel session is implementing the speed programme (SEARCH-CORRECTNESS-PLAN step 6 and the NEXT list in
 SESSION-HANDOFF-2026-10-22). Items that overlap that plan are marked **[on plan]**; this note only adds a recipe or a caveat.
 
@@ -600,3 +604,377 @@ Not worth chasing: the remaining 0.073 mallocs per node (first-use growth of mov
 the other thread's condition wait (≈ 0.5% of samples, not search). Expected value of ranks 1 + 2 together: a few percent, so
 like batches 7 and 8 it is judged on real-play NPS; a speed match at this size cannot resolve it (batch 8: +4.0% nps read
 −13.2 ± 18.5 Elo).
+
+---
+
+## 13. Steering data between cache levels: prefetching and placement (owner question, 2026-11-05)
+
+Question: does it make sense to write a cache prefetcher, or to act so that what we know we need stays in L1/L2, with less
+important data in L3?
+
+### 13.1 What is possible
+**There is no way to pin data in L1 or L2.** x86 caches are managed by hardware. Software has three indirect levers:
+1. **Timing:** a prefetch hint brings a line closer before it is needed. It is a one-time request, not a reservation.
+   Intel's manual states the locality hints are implementation-dependent and may be ignored. AMD's exact per-level behaviour
+   on Zen 3 was not confirmed for this note, so hint choices can only be settled by measurement.
+2. **What we touch:** replacement is roughly least-recently-used, so lines in constant use stay close by themselves. The
+   practical way to keep hot data close is to avoid evicting it (no streaming passes, fewer one-shot lines).
+3. **Density:** the smaller and tighter the hot data, the more of it fits.
+
+Latency on this chip: L2 12 cycles, L3 about 46 + 3-4 for the V-Cache, DRAM very roughly 300 cycles (estimate). So DRAM vs
+any cache is the big step. L3 vs L2 is about 35 cycles per access, and a node is about 3,000 cycles (~1.25M nps).
+
+### 13.2 What has been measured since section 3
+- **Prefetching works, and is the best memory-side result so far.** F1, bench time vs off: TT only 0.98; TT + q + eval 0.95;
+  all four tables 0.935 (default `PREFETCH_TABLES=15`). The extra tables are worth more than the TT alone, as expected from
+  overlapping misses.
+- **Prefetching earlier in `make_move` did not show a gain** (`PREFETCH_EARLY`, −0.8% on the bench, unresolved; left off).
+- **Fitting the TT in L3 was not a speed lever on its own:** TT 64 MB vs 512 MB, +0.9% nps in real play (10-23). Small tables
+  did help under load: at 3 simultaneous games 803k vs 622k median nps (10-25).
+- **The remaining prize is smaller than section 1 suggests.** The four table probes were about a third of engine time on
+  10-23 (1.23 GB tables, no prefetch). In the 11-03 real-play profile (`perf_on.log`; small tables, prefetch on) they are about
+  a tenth: TT 4.82% + q 0.89% + eval 0.60% + move-gen 0.72% = 7.0% of all samples, with the engine at 67.3%. These figures
+  count only time attributed to the probes, not any stall that skids elsewhere.
+- **Unexplained lead:** `make_move` self time is 6.6% of samples (≈ 10% of engine time), now the largest named function, and
+  it issues the prefetches. Its work looks too small for that share (`update_state` is counted separately). Prefetch cost,
+  sample skid and the state copy are all candidates; this has not been resolved. Check before tuning further:
+  `_perf_symbolise.py LINES=make_move`, with `PREFETCH_TABLES=15` and `0`.
+
+### 13.3 Ideas still open (all result-identical, none measured)
+| # | idea | why it could work here | prize / risk |
+|---|---|---|---|
+| F20 | **Windowed prefetch in the quiet-scoring loop.** While scoring move i in `generateLegalMovesReordered`, prefetch the `counterMoveHeuristics` slot of move i+W (W around 6-8, tuned). | The one place with a tight, non-recursive loop over addresses known in advance: Gemini's "software pipelining" fits here, not in the search loop. The table is 134 MB on 4 KB pages and each quiet reads it at a different spot (`cmh_ref_bb` 1.78% of samples). | Bounded by that share. Use a window rather than a burst of 30+ prefetches, which could really exceed the miss-tracking capacity. Skip captures. |
+| F21 | **Look-ahead once a node has not cut.** After move 1 fails to cut, prefetch the next child's slots before searching the current child. | The head start becomes the whole current child's subtree, not the short `make_move` window. Waiting until move 1 fails avoids most waste at cut nodes. Qsearch and shallow all-nodes have small subtrees, so the line should still be close. | Needs a predicted key (as SF's `key_after`): assume castling rights unchanged and no ep; a wrong guess only wastes the hint. Adds key work per extra move. Noted as not tried in the F1 row. |
+| F22 | **Hint per table.** Try the non-temporal hint (`__builtin_prefetch(p, 0, 0)`) and the lower levels for hash slots, one table at a time. | This is the closest thing to "less important data stays further out": a slot is typically used for one node, so it should not displace attack or history tables. | Behaviour is CPU-specific, so measure here and treat as a per-hardware choice at the final stage (section 11). It lives in one function, `prefetch_child_tables`. |
+| F23 | **Shrink the L1 working set.** L1 data is 32 KB, L2 512 KB. Known hot data: slider tables ~105 KB, `historyHeuristics` 32 KB, `moveFrequency` 32 KB, `counterMoves` 12 KB, plus stack frames, knobs and counters. It fits L2 but not L1. Options: int16 history (identical only if values stay in range; check first), packed moves (F17), hot knobs grouped in one struct or removed by F11, compile out counters in release. | Moves more accesses from 12 cycles to about 4, on every node. | Each step is small. Only worth doing where the miss map (13.4) shows real L1 misses. History layout is already a search v2 item. |
+
+### 13.4 Measure first: a miss map
+- **Cachegrind** (`valgrind --tool=cachegrind --cache-sim=yes`) simulates caches, needs no hardware counters (so WSL2 is no
+  obstacle), is deterministic, and reports misses per source line. `--D1=32768,8,64 --LL=524288,8,64` gives the L1 and L2 map;
+  a second run with `--LL=67108864,16,64` gives L3 (the simulator needs a power-of-two set count, so model 96 MB as 64 or
+  128 MB). The same flags can model other CPUs' caches, which serves section 11. Limits: about 20-50x slower, no cycle
+  costs, and it does not model the prefetch hints or hardware prefetchers, so it shows the candidates rather than the
+  stalls. Use a run without per-position table clearing, and an instruction set Valgrind supports if `-march=native` fails.
+- **`-fstack-usage`** gives each function's stack frame size. Recursion cycles through these frames, so large ones
+  (by-value `BoardState` copies, local arrays) count against the 32 KB L1.
+
+### 13.5 Not worth doing
+- **A separate prefetcher thread.** It would need the keys only the search knows, cross-core signalling takes about as long as
+  the DRAM miss it hides, and a real version becomes Lazy SMP. It also conflicts with the single-thread goal and rating
+  lists' 1-CPU runs.
+- **Pinning or partitioning the cache** (Intel CAT, Linux `resctrl`): needs OS privileges and cannot ship in an engine.
+- **`alignas` on more structures:** alignment only prevents straddling, and hot fields here are already naturally aligned.
+- **Write-intent prefetch (`rw=1`):** expected to matter only when other cores share the line, so Lazy SMP at the earliest.
+- **Hash tables sized to one CPU's L3:** measured at +0.9%, and not portable.
+
+Order, if taken up: the `make_move` line profile and the cachegrind map first, then F20 and F21, then F22. Judged like batches
+7 and 8: bench identity plus real-play NPS.
+
+---
+
+## 14. Deep review of F11, F20-F23 (2026-11-10, engine at gen 7.1)
+
+Scope: designs that are result-identical and good on any x86-64 CPU, not only this one. Nothing here is built or measured.
+CPU facts marked (m) are from memory of vendor guides and need a measurement before a design depends on them.
+Shares quoted are from the 11-03 real-play profile (`perf_on.log`), taken before gen 7.
+
+**Main conclusion: remove the memory access before trying to hide it.** A removed load is a gain on every CPU and cannot
+thrash anything. A prefetch is a bet on timing that differs per CPU. Three removals were found (F24, F25, F26); the
+prefetch items (F20, F21, F22) shrink to what is left after them.
+
+### 14.1 F24 (replaces most of F20): gate the history read with the dirty bitmap that already exists
+`g_cmh_dirty[side * 4096 + ctx]` holds one 64-bit word per context row, bit `entry >> 6` set once any of that chunk's 64
+ints was written (every write goes through `cmh_ref`). An unmarked chunk is all zero: the decay and clear already rely on it.
+- `entry = from * 64 + to`, so `entry >> 6 == from`. **One word tells, for every from-square, whether any quiet from that
+  square was ever written in this context.**
+- In a node the context (`prevMove`) is fixed, so the scorer needs ONE load of that word per node. The bitmap is 64 KB in
+  total and stays in L2.
+- For each quiet: if bit `from` is clear, the value is exactly 0 and the 134 MB table is not touched.
+- The misses come from cold rows, and cold rows are the ones that are still zero. Hot rows are already cached. So the gate
+  removes the misses where they happen.
+
+```cpp
+// once per node, before the scoring loop (from x to keying only)
+const int      ctx = prevMove.from_square * 64 + prevMove.to_square;
+const uint64_t row_dirty = g_cmh_dirty[turn * 4096 + ctx];
+const int     *row = counterMoveHeuristics[turn][ctx];
+static const int kZero = 0;
+// per quiet: select the address, then load. The compiler emits a conditional move, so there is no branch
+// to mispredict and no load from the big table when the bit is clear.
+const int *p  = ((row_dirty >> from) & 1) ? &row[from * 64 + to] : &kZero;
+const int cmh = *p;
+```
+Identity: exact, by the invariant the decay already uses. Verify mode as usual (compute both, abort on a difference). The
+same gate fits `cmh_get` on the search side. Check in the disassembly that the select became a `cmov`; if the compiler
+emits a branch it is still correct, and a mispredict (15-20 cycles) is far cheaper than the miss it avoids.
+Portability: no CPU-specific behaviour at all. Prize: bounded by `cmh_ref_bb` (1.78% of samples) plus its TLB walks.
+
+### 14.2 F20, what remains: a window only for dirty hits
+For quiets whose bit is set, the lines are `row[from*64 + to]`: 64 ints = 4 cache lines per from-square. Inside the scoring
+loop, when move `i` is scored, request move `i + W`:
+```cpp
+if (i + W < n) {
+    const uint8_t f = startPos[i + W], t = endPos[i + W];
+    if ((row_dirty >> f) & 1) __builtin_prefetch(&row[f * 64 + t], 0, 3);
+}
+```
+- W = 4 to start. One quiet's scoring is roughly 50-100 cycles, so 4 moves is about one DRAM latency. Tune 2 / 4 / 8.
+- A window caps the requests in flight at W. The smallest miss-tracking capacity on CPUs we care about is about 10 line-fill
+  buffers (older Intel) (m), so W <= 8 can never fill it. A burst over all 30+ quiets could.
+- Captures are skipped (they do not read this table).
+Expect little after F24: the quiets that still miss are the ones in hot rows, which are mostly cached. Build F24 first and
+re-profile; F20 may not be needed.
+
+### 14.3 F21: the look-ahead key, and where it can pay
+The cache key is `raw ^ hash_castling(rights) ^ ep_hash[ep]`, and the raw hash is pieces + side to move
+(`updateZobristHashForMove`). For a move by piece `pc` (0-11) from `f` to `t`:
+```cpp
+// Exact when the move is not castling, not en passant, not a double pawn push, and does not touch a king or rook
+// home square (a1, e1, h1, a8, e8, h8). Otherwise it may be wrong, which only wastes the hint.
+inline uint64_t key_after_guess(uint64_t raw, uint64_t rights_key /* hash_castling(rights), per node */,
+                                int pc, int f, int t, int victim /* -1 if none */, int promo_pc /* -1 if none */) {
+    uint64_t k = raw ^ zobristTurn ^ zobristTable[pc][f] ^ zobristTable[promo_pc >= 0 ? promo_pc : pc][t];
+    if (victim >= 0) k ^= zobristTable[victim][t];
+    return k ^ rights_key;          // the child keeps no ep square unless the move is a double push
+}
+```
+Cost: 3-4 loads from a 6 KB table that is always in L1. A pure function (the existing update routine writes globals, so it
+should not be called speculatively). Skip the hint when `f` or `t` is one of the six home squares.
+
+Where to fire it. While about to search move `i` (i >= 1, so move 0 has already failed to cut), request the slots of move
+`i + 1`. Two limits decide the value:
+1. **Only near the leaves.** At depth >= 3 the subtree of move `i` is thousands of nodes; one saved miss is noise and the
+   line will have been evicted. Fire only at remaining depth <= 2 and in qsearch, where one miss is a real share of a node.
+2. **Only for moves that will be searched.** At shallow depth most late quiets are pruned before `make_move`. Fire only
+   for captures, and for quiets below the late-move-pruning count.
+Hint level: the line must survive the sibling's subtree, so ask for the outer levels, `__builtin_prefetch(p, 0, 1)`. Never
+the non-temporal hint here (14.4).
+Honest size: memory waits are about a tenth of engine time, first children are already covered by F1, and this covers only
+later children at shallow nodes. Expect 0-2%. Rank it below F24 / F25 / F26.
+
+### 14.4 F22: hints, and why the default stays T0
+What the hints do differs by vendor (m):
+- T0: into L1 and outward. Behaves the same everywhere. SF uses only this.
+- T1 / T2: skip L1 on Intel; on AMD they have been reported to act like T0.
+- NTA: on Intel client CPUs with an inclusive L3, into L1 and L3 but not L2. On Intel server CPUs from Skylake-SP and on AMD
+  Zen, the line is not kept in the outer caches once it leaves L1. If the reader comes late, the line is gone and is
+  fetched from DRAM a second time.
+
+Rules that follow:
+- **Portable default: T0 for everything read within the same node** (the four F1 hints, F20). It cannot make things worse
+  on any CPU.
+- **NTA is only safe when the read follows within a few hundred cycles**, which is the F1 case, and its benefit (less L2
+  pollution) is unproven. Treat it as a per-CPU option to measure at the final stage, behind one function
+  (`prefetch_child_tables`), never as the shipped default.
+- **Bandwidth is not a risk on any platform.** Four hints per node is 256 bytes. At 1.3M nodes/s that is about 0.33 GB/s,
+  against 15-25 GB/s for even a laptop's memory. The "exhaustion" worry does not apply at this rate.
+- **Miss buffers are not a risk either:** at most 4 (F1) or W (F20) in flight, under the smallest known capacity (m).
+- **Small-TLB CPUs and no huge pages** (Windows without the large-page privilege): a prefetch also performs the page walk on
+  modern CPUs (m), so the hint is worth more there, not less.
+So prefetching already degrades gracefully: on a CPU where it does not help, it costs a few instructions per node.
+
+### 14.5 F23: what can actually be compressed
+The premise needs correcting first: the hot set cannot fit in 32 KB, and it does not need to. L2 hits (12 cycles) overlap in
+the out-of-order core, so the gain from L1 residency is a few percent at most. What pays is touching fewer lines per node.
+
+**F25: rank attacks without PEXT and without a 32 KB table.** A rank attack depends only on the file of the square (8) and
+the 6 inner occupancy bits of that rank (64):
+```cpp
+// 512 bytes instead of 32 KB. No PEXT, no multiply: faster than the current lookup on every CPU.
+static uint8_t RANK_ATT[8][64];                       // filled at init from the existing generator
+inline uint64_t rank_attacks(int sq, uint64_t occ) {
+    const int sh = sq & 56;                           // 8 * rank
+    return uint64_t(RANK_ATT[sq & 7][(occ >> (sh + 1)) & 63]) << sh;
+}
+```
+Files the same way: `FILE_ATT[8][64]` of `uint64_t` (4 KB instead of 32 KB), shifted left by the file; the 6-bit index
+comes from PEXT on fast-PEXT builds or one multiply (kindergarten bitboards) otherwise. Slider tables drop from about
+105 KB to about 47 KB, and the rank half of every rook and queen lookup stops depending on PEXT. This is the non-PEXT
+fallback of section 11.3 and an L1 saving in one change. The call sites all use `T[sq][mask & occ]` through the `Row` proxy,
+so the change lives in one place. Identity: prove by exhaustive comparison with the current tables at start-up (64 squares x
+all occupancy subsets) in a verify build, plus perft and the bench. Derive the multiply constant by that same exhaustive
+test; do not copy one from a web page.
+
+**F26: a presence bitmap in front of `moveFrequency`.** That table (32 KB) is written only for the moves of the principal
+variation, once per completed iteration (`get_engine_move`), then decayed. It is read for every capture and every quiet
+scored. Nearly every read returns 0. Keep a 4096-bit map per side (1 KB in total, always in L1), set the bit on write,
+clear the map when the table is cleared, and read the table only when the bit is set (same select-then-load pattern as
+F24). The decay (`>>= 2`) keeps zeros zero. It replaces about 32 KB of working set with 1 KB. Identity: exact.
+
+**History to 16 bits: not provable today, so not now.** `hist_update` keeps values within `MAX_HISTORY` = 16,384, which
+fits `int16_t`. But five sites add to `historyHeuristics` without the bound (`+= depth_limit - cur_depth` and its squares,
+in the maximizer, the minimizer and the root paths). So the range is not guaranteed, and a narrowed table would be
+"identical as far as we observed", which the fingerprint rule does not accept. `moveFrequency` cannot narrow at all (its
+bonus reaches six figures). Take it in search v2: route every history write through the bounded update, and 16 bits becomes
+exact by construction. Then one from-square row is 2 cache lines instead of 4.
+
+**Divisions.** `hist_update` divides by `Config::MAX_HISTORY`, a runtime value, on every history write (roughly 10-25 cycles
+depending on the CPU (m); older Intel is the slow end). Do not hand-write a shift: `>> 14` rounds negative values
+differently from `/ 16384` and would change results. With F11 the divisor becomes a constant and the compiler emits the
+exact shift-and-fix sequence itself. The same applies to `MALUS_DIV` (1, vanishes), `CONT2_GRAVITY_DIV` and the
+`HISTORY_BONUS_SCALE / 100` scaling.
+
+**Padding.** Nothing above uses cache-line padding. All of it is plain arrays indexed the same way on every CPU, so there
+is no layout that helps one line size and bloats another.
+
+### 14.6 F11: a design that makes the compiler do the audit
+**One knob list, expanded three ways (an X-macro).**
+```cpp
+// knobs.def: the single source of truth
+KNOB(int,  MAX_HISTORY,    16384)
+KNOB(bool, ENABLE_LMR,     true)
+KNOB_RT(int, NODE_LIMIT,   0)        // changes while running (limits, side to play, time): always mutable
+
+// config.h
+#ifdef FROZEN_CONFIG
+  #include "knobs_frozen.h"          // generated: #define FROZEN_MAX_HISTORY 16384 ...
+  #define KNOB(T, N, D)    inline constexpr T N = FROZEN_##N;
+#else
+  #define KNOB(T, N, D)    inline T N = D;
+#endif
+#define KNOB_RT(T, N, D)   inline T N = D;
+namespace Config {
+#include "knobs.def"
+}
+```
+The same list generates the environment / `Knobs` parser (a table of name, address and type, replacing the 818 hand-written
+`env_int` / `env_flag` lines) and the toggles dump, so the three can no longer drift apart.
+
+**Frozen values come from the running engine, not from a second copy of the presets.** The development binary gets a
+`dumpknobs` command that prints every knob after the preset and environment have been applied. A script turns that into
+`knobs_frozen.h`. So the `V2_PRESET=shipped` block stays the only place where a ship is defined.
+
+**Isolating the writers.** Every assignment to a knob (presets, parsing, clamps such as
+`if (NULLMOVE_R_DIV < 1) NULLMOVE_R_DIV = 1`) moves into one file, `config_init.cpp`, compiled only without
+`FROZEN_CONFIG`. In the frozen build the init function checks and returns. **Then compile the frozen build: every remaining
+write to a knob is a compile error, with file and line.** That list is the audit. Each hit is either a stray write to move,
+or a value that really changes at run time and becomes `KNOB_RT`.
+
+**Guard against silent no-ops** (the void `Knob_` matches): in the frozen binary, setting a knob to anything other than its
+frozen value prints an error line and is refused. Both builds print a hash of the full knob set at start-up; the frozen
+binary's hash must equal the development binary's under the shipped preset.
+
+**What the compiler then does, on any target.** Constant folding happens before code generation, so it is the same for
+x86-64-v2, v3 and native. Every `if (Config::X)` on a frozen knob disappears with its dead side. That removes all of v1's
+evaluator from the production binary (thousands of lines), every parked experiment, and the verify modes. Divisions by
+knobs become shifts or multiplies (14.5). Tables built from knobs at start-up stay as they are; that is a second step.
+Expected effect by CPU: the knob reads are cheap loads on any CPU, so the gain is smaller code and more inlining. Older and
+smaller cores have smaller instruction and branch-target caches, so they should gain more than this machine. Unmeasured.
+
+**Build flow.** `make frozen` = build the development binary, run `dumpknobs`, generate the header, build with
+`-DFROZEN_CONFIG` (then PGO), run `bench`, require the fingerprint and the knob hash. The development binary stays the one
+for experiments, earlier gens and the v1 control; the frozen one is the release.
+
+**The cheap probe, sharpened.** With link-time optimisation the compiler may already fold a global that nothing in the
+program writes. So a one-hour test exists: in a throwaway copy, set the knob initialisers to the shipped values and compile
+out the preset and parsing code. If `bench` time moves, F11 is worth doing; check one hot function's disassembly to
+confirm the knob reads are gone, since this folding is not guaranteed.
+
+### 14.7 Order and expectations
+| order | item | type | prize (guess) |
+|---|---|---|---|
+| 1 | F24 dirty-bit gate on the history read | removal | up to ~2% |
+| 2 | F26 `moveFrequency` presence map | removal | small; frees ~31 KB of working set |
+| 3 | F25 rank / file tables without PEXT | removal + portability | small here; large on Zen 1 / Zen+ / Zen 2 |
+| 4 | F11 probe, then the full design at the release sweep | code size | unknown until the probe |
+| 5 | F20 window, only if F24 leaves misses | prefetch | ~0-1% |
+| 6 | F21 look-ahead near the leaves | prefetch | 0-2% |
+| 7 | F22 hint options | per-CPU tuning | final stage |
+
+Each is judged as before: bench identity (v2 and v1), a verify mode where a value is replaced, pinned alternating bench,
+real-play nps. The 13.4 miss map and the `make_move` line profile still come first: they say whether these targets are
+where the misses are after gen 7.
+
+---
+
+## 15. Further ideas (2026-11-10): measurement first, then five result-identical items
+
+Nothing here is built or measured. Prize figures are guesses from the 11-03 profile.
+
+### 15.1 A deterministic speed yardstick (the highest-leverage item)
+The limit on the speed work has been measurement, not ideas: a loaded bench moved ±30%, pinned runs still need 6
+alternating rounds, and a +4% batch could not be resolved in games. For result-identical changes there is an exact
+instrument: **count instructions and simulated cache misses instead of timing.**
+- `valgrind --tool=cachegrind --cache-sim=yes` on a fixed bench reports instructions executed (`Ir`) and simulated L1 /
+  last-level misses, per function and per line. The run is deterministic: the same binary gives the same numbers every
+  time, on a loaded box, with games running beside it.
+- Because the node count is identical before and after, any change in `Ir` or misses is the change itself. A 0.3%
+  improvement is visible in ONE run. SQLite's developers used this method to bank many sub-1% gains.
+- A usual cost model: `Ir + 10 x L1 misses + 100 x last-level misses`. It is a model, not time: it ignores branch
+  mispredicts (add `--branch-sim=yes` for counts), prefetch hints and out-of-order overlap. So use it to rank and to
+  reject, and keep the pinned bench and real-play nps as the final confirmation.
+- Cost: 20-50x slower, so use a fixed subset (a few million nodes). Use a build without `-march=native` if Valgrind rejects
+  an instruction.
+This also gives 13.4's miss map for free, and the same run with other `--D1` / `--LL` sizes models other CPUs.
+
+### 15.2 v1's node count wobbles from run to run: treat it as a defect signature
+The fingerprint register records v1's UCI bench reading 35,310,775 / 777 / 778 on one unchanged binary. A deterministic
+single-thread search cannot do that unless it reads something that differs per run. Two candidates:
+1. **An uninitialised read** (stack or heap garbage; address layout changes per run). The sanitizer runs on record were
+   ASan + UBSan, and neither detects uninitialised reads. Valgrind Memcheck (`--track-origins=yes`) or Clang's
+   MemorySanitizer does, in one bench run. `isNearGameEnd` was exactly this kind of defect and was only found by chance.
+2. **A time-dependent path** (a clock read deciding something at fixed depth).
+v1 is only the control, but the read may sit in code both arms share (movegen, search), where v2 would hit it more rarely.
+Cheap to run, and it protects the fingerprint rule everything else rests on.
+
+### 15.3 Result-identical items
+**F27: "does this move give check" decided once, cheaply.** Today check status is computed with a full attacker scan
+(`attackersMask`, about 2% of samples) several times per position: in `get_score_*` for the check extension, again at the
+child's entry, again in the eval's mate test, again in movegen as `checkers`. After a move, the side to move can only be in
+check from (a) the piece that just moved, (b) a slider uncovered through the vacated from-square, or (c) the special moves
+(castling rook, en passant, promotion piece). So:
+- (a) one table lookup: does the moved piece attack the king square from `to`;
+- (b) only if `from` lies on a queen line from the king (one AND with a per-king-square mask) is a slider lookup needed;
+- most moves fail both tests in a handful of instructions.
+Compute it once in the parent, store it in the child's state, and let all four readers use it. It also yields the checkers
+set movegen wants. Same value, so same results; a verify mode compares with `is_check` on every node. Prize: ~1-2%.
+The pin / blocker set can be reused the same way (it changes only when a move touches the king's lines), a second step.
+
+**F28: stop copying the board per child.** `get_score_for_maximizer` / `_minimizer` take `BoardState current_state` BY
+VALUE (112 bytes copied per child) and then copy `state_history.back()` into `updated_state` (another 112). The node
+functions copy it again. With the history vector reserved up front (section 10, "stable references"), all of these can be
+`const BoardState&` or a pointer. Related: `make_move` reloads through the vector on each use and `emplace_back` checks
+capacity each time; a preallocated array with a pointer bump does neither. `make_move` is the largest named function in
+the profile (6.6% of samples), so this is where its line profile (13.2) should be read first. Prize: ~1%.
+
+**F29: carry the piece in the move.** A move today is (from, to, promotion). The piece type is rediscovered by testing six
+bitboards in `updateZobristHashForMove` (twice: mover and victim), in `update_state` (`remove_piece_at`), in capture scoring
+(`get_value_at` twice), in the history keys and in the threat-order test. Movegen knows the piece when it emits the move.
+A 32-bit move (from 6, to 6, promotion 3, mover 3, victim 3, flags) removes those tests everywhere and makes the en
+passant / castling special cases a flag test. This is F17 widened: 32 bits instead of 16, because the saved work is worth
+more than the 2 bytes. It also lets the Zobrist update and `make_move` share one decode instead of two. Search v2 types.
+Prize: ~1-2%.
+
+**F30: one 64-bit sort key per move.** The ordering must equal a stable sort by score (ties in build order), which is why
+only stable sorts are allowed today. Pack `key = (score biased to unsigned) << 32 | (255 - build_index) << 24 | move`.
+Keys are then unique and their plain descending order IS the stable order, so any sort (a branch-free insertion sort, a
+sorting network, `std::sort`) gives the identical list, and the sorted array already contains the moves. The sort is about
+1-1.5% of samples; this roughly halves its compares and removes the separate struct. Small, exact by construction.
+
+**F31 (conditional): a material-signature table.** Several eval inputs depend only on the piece counts: the phase, piece
+values after the phase blend, Kaufman cells, parts of the draw classes and the winnability class cells. Counts change only
+on captures and promotions. A small table keyed by the material signature would hold them, as Stockfish's material table
+did. Check first which terms really read counts only (a draw class that reads bishop square colours does not qualify).
+Prize: ≤ 1%, in the eval's fixed overhead.
+
+**Considered and set aside:**
+- **Probe the child's TT entry before `make_move`** (skip make + unmake on a usable hit). The child's key is known early, but
+  the code between make and probe (repetition, fifty-move rule, check extension changing the depth) all reads the child
+  state, and probing first removes the window the F1 prefetch hides in. About 1% at best for delicate reordering.
+- **Both colours at once with SSE2** (flip Black's bitboards, run White's code on a two-lane vector). Portable to every
+  x86-64, but table lookups dominate the eval and the pawn part is already cached by the pawn hash.
+- **Feeding the eval's attack sets into movegen.** F7 measured that attack recomputation is not where movegen's time goes.
+- **Incremental material + PST in `make_move`.** Exact only if the eval sums before blending; v2 blends per type and per
+  side, and `make_move` runs more often than the eval. Revisit when pair mode (`EVAL_V2_PAIR`) ships.
+
+### 15.4 Toolchain
+- **A newer compiler.** The profile's `libstdc++.so.6.0.30` suggests GCC 11 or 12. GCC 14 and current Clang differ by a few
+  percent either way on engines. One build each, bench identity, then 15.1's instruction count for an exact comparison.
+- **Function-local `thread_local` vectors** in movegen carry a first-use guard check on each access. The search is
+  single-threaded, so file-scope statics would do. Tiny; fold into another batch.
+
+### 15.5 Order
+1. 15.1 (yardstick) and 15.2 (Memcheck on the v1 bench): both are one-off runs and change what can be trusted or measured.
+2. F27, then F28 with the `make_move` line profile.
+3. F30 in any batch.
+4. F29 and F31 with search v2.

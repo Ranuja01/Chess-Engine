@@ -434,6 +434,10 @@ namespace sv2
 		       (entry.flag == TTFlag::UPPERBOUND && stored <= root_alpha);
 	}
 
+	template <bool RootSide>
+	static inline bool child_reaches_late_path(int alpha, int beta, int rd, const Move &move, std::unordered_map<uint64_t, int> &position_count,
+	                                           uint64_t child_zobrist, const BoardState &cs, int plies);
+
 	/*
 	 * Late-move pruning decided before the move is made (SV2_PRUNE_EARLY). True only when score_move, given the made move,
 	 * would return its pruned sentinel through late-move pruning: every test that comes before it there gives the same
@@ -474,6 +478,76 @@ namespace sv2
 			return false;
 		if (Config::ENABLE_LMP_HIST_EXEMPT && historyHeuristics[cs.turn][move.from_square][move.to_square] >= Config::LMP_HIST_EXEMPT)
 			return false;
+		return child_reaches_late_path<RootSide>(alpha, beta, rd, move, position_count, child_zobrist, cs, plies);
+	}
+
+	/*
+	 * Futility decided before the move is made (FUTILITY_PARENT): true when score_move, given the made move, would reach its
+	 * child-eval futility test (the LMR eligibility and guards, late-move pruning not reached, no history or SEE prune, the
+	 * futility depth window, no relevant pin in the child) and the node's own eval + that test's margin + FUTILITY_PARENT is
+	 * below alpha. node_eval is the node's static eval in the root frame; bound receives the value the caller counts as the
+	 * move's futility value, below alpha: the node's eval + the two margins, or + the test's margin only under
+	 * FUTILITY_PARENT_BOUND. Any case that needs
+	 * the child position itself, or a knob this test does not model, returns false and the move is made as usual.
+	 */
+	template <bool RootSide>
+	static inline bool futility_before_make(int alpha, int beta, int i, int cur_depth, int depth_limit, bool capture_move, bool currently_in_check,
+	                                        const Move &move, const Move &previous_move, std::unordered_map<uint64_t, int> &position_count,
+	                                        uint64_t child_zobrist, const BoardState &cs, int plies, int best_score, int node_eval, int &bound)
+	{
+		constexpr int s = RootSide ? 1 : -1;
+		if (capture_move || move.promotion != 1 || currently_in_check || i == 0 || !Config::ENABLE_LMR || !Config::ENABLE_FUTILITY)
+			return false;
+		const int rd = depth_limit - cur_depth;
+		if (rd < 2 || rd > 4 || depth_limit < 5 || !(RootSide || cur_depth > 1))
+			return false;
+		const int value = s * node_eval + FUTILITY_MARGINS_EFF[rd - 1];
+		if (value + Config::FUTILITY_PARENT >= alpha)
+			return false;
+		bound = Config::FUTILITY_PARENT_BOUND ? value : value + Config::FUTILITY_PARENT;
+		// Late-move pruning, history pruning and SEE pruning come before futility in score_move: a move one of them could
+		// take, or an exemption this test does not model, goes the normal way.
+		if (Config::ENABLE_LMP && rd <= Config::LMP_MAX_DEPTH && i >= Config::LMP_BASE + Config::LMP_SCALE * rd * rd)
+			return false;
+		if (Config::ENABLE_HIST_PRUNE || Config::ENABLE_SEE_PRUNE || Config::PE_PASSER_EXT > 0 || Config::ENABLE_PASSER_PRUNE_EXEMPT ||
+		    Config::PROTECT_TT_DEPTH || Config::PIN_FAST != 1)
+			return false;
+		// LMR guards, the capture-chain gate, the verification window, the pruning gates
+		if (Config::PROTECT_PV && (beta - alpha > 1) && i <= Config::PROTECT_MAX_IDX)
+			return false;
+		if (Config::PROTECT_KILLERS && i <= Config::PROTECT_MAX_IDX &&
+		    (killerMoves[cur_depth][0] == move || killerMoves[cur_depth][1] == move || counterMoves[previous_move.from_square][previous_move.to_square] == move))
+			return false;
+		if (Config::ENABLE_LMR_CAPCHAIN && g_captureChain[cur_depth] >= Config::CAPCHAIN_RUN_THRESH)
+			return false;
+		if (g_verify_no_reduce_until >= 0 && cur_depth <= g_verify_no_reduce_until)
+			return false;
+		if ((Config::PE_PRUNE_GATE && pe_pawns_only(cs)) || (Config::FIX_MATE_GATE && best_score <= -9000000))
+			return false;
+		// The pin rule reads the child's pieces only: a quiet, non-promoting, non-castling move shifts one piece.
+		const uint64_t from_bb = BB_SQUARES[move.from_square], to_bb = BB_SQUARES[move.to_square], ft = from_bb | to_bb;
+		BoardState child = cs;
+		child.occupied ^= ft;
+		child.occupied_colour[cs.turn] ^= ft;
+		for (uint64_t *bb : {&child.pawns, &child.knights, &child.bishops, &child.rooks, &child.queens, &child.kings})
+			if (*bb & from_bb)
+				*bb ^= ft;
+		if (relevant_pin_exists_fast(child))
+			return false;
+		return child_reaches_late_path<RootSide>(alpha, beta, rd, move, position_count, child_zobrist, cs, plies);
+	}
+
+	/*
+	 * The child-side tests a pre-make prune shares (lmp_before_make, futility_before_make): the move is not castling and gives
+	 * no check, and the child, with its key, castling rights, en passant square and halfmove clock built as update_state and
+	 * make_move build them, is not a repetition or a fifty-move draw and has no TT entry that would decide the move first. So
+	 * score_move, given the made move, would reach its late-move path. Anything that needs the child position itself returns
+	 * false.
+	 */
+	template <bool RootSide>
+	static inline bool child_reaches_late_path(int alpha, int beta, int rd, const Move &move, std::unordered_map<uint64_t, int> &position_count,
+	                                           uint64_t child_zobrist, const BoardState &cs, int plies)
+	{
 		const uint64_t from_bb = BB_SQUARES[move.from_square];
 		const bool is_pawn = (cs.pawns & from_bb) != 0;
 		const bool is_king = (cs.kings & from_bb) != 0;
@@ -1003,6 +1077,48 @@ namespace sv2
 				}
 			}
 
+			// Futility on this node's own eval before the move is made: what the loop below does after a futility return, with the
+			// prune's bound as the move's value. Not on a lazy node-entry eval (a bound, not a value).
+			if (Config::FUTILITY_PARENT > 0 && singular_extra == 0 && !mate_threat && rfp_eval != NO_STATIC_EVAL && !rfp_lazy)
+			{
+				uint64_t child_zobrist = zobrist;
+				updateZobristHashForMove(child_zobrist, move.from_square, move.to_square, capture_move, current_state.pawns, current_state.knights, current_state.bishops,
+				                         current_state.rooks, current_state.queens, current_state.kings, current_state.occupied_colour[true], current_state.occupied_colour[false],
+				                         move.promotion);
+				int fut_bound = 0;
+				if (futility_before_make<RootSide>(alpha, beta, (int)i, cur_depth, depth_limit, capture_move, currently_in_check, move, previous_move, position_count,
+				                                   child_zobrist, current_state, g, best_score, rfp_eval, fut_bound))
+				{
+#ifdef SV2_PRUNE_VERIFY
+					// The normal path must reach its futility test with this move (its child-eval test may keep the move: the extra
+					// prunes the parent test makes by design).
+					{
+						make_move(state_history, position_count, move, child_zobrist, capture_move);
+						bool fp = false;
+						g_best_mated = best_score <= -9000000;
+						g_mate_threat = mate_threat;
+						g_sv2_node_best = best_score;
+						bool &reached = g_sv2_fut_reached[cur_depth & (SV2_FUT_SLOTS - 1)];
+						reached = false;
+						score_move<RootSide>(alpha, beta, alpha_orig, beta_orig, (int)i, cur_depth, depth_limit, capture_move, currently_in_check, move,
+						                     previous_move, position_count, child_zobrist, t0, state_history, current_state, fp, num_iterations, is_in_null_search);
+						unmake_move(state_history, position_count, child_zobrist);
+						++g_sv2_fpar_checked;
+						g_sv2_fpar_unreached += !reached;
+						g_sv2_fpar_kept += reached && !fp;
+					}
+#endif
+					if (Config::ENABLE_CONT_HIST_2PLY && cur_depth < MAX_PLY)
+						g_searchStack[cur_depth] = move;
+					if (Config::ENABLE_HISTORY_MALUS && !Config::SV2_MALUS_SEARCHED_ONLY)
+						searched_quiets.push_back(move);
+					best_early_eval = std::max(best_early_eval, fut_bound);
+					if (Config::SV2_FUT_BOUND)
+						best_fut_bound = std::max(best_fut_bound, fut_bound);
+					continue;
+				}
+			}
+
 			updateZobristHashForMove(zobrist, move.from_square, move.to_square, capture_move, current_state.pawns, current_state.knights, current_state.bishops,
 			                         current_state.rooks, current_state.queens, current_state.kings, current_state.occupied_colour[true], current_state.occupied_colour[false],
 			                         move.promotion);
@@ -1400,6 +1516,9 @@ namespace sv2
 			{
 				// Futility of the child, on its static eval. Lazy eval (LAZY_V2 bit 4) may answer the eval early.
 				const int fut_margin = FUTILITY_MARGINS_EFF[depth_limit - cur_depth - 1];
+#ifdef SV2_PRUNE_VERIFY
+				g_sv2_fut_reached[cur_depth & (SV2_FUT_SLOTS - 1)] = Config::ENABLE_FUTILITY && !prune_gate;   // the test below is made
+#endif
 				const bool lazy_fut = (Config::LAZY_V2 & 4) && Config::ENABLE_FUTILITY && !prune_gate && !((Config::LAZY_V2_GUARDS & 2) && beta - alpha > 1);
 				if (lazy_fut)
 					lazy_request(!RootSide, s * (alpha - fut_margin - 1), LAZY_SITE_FUT);

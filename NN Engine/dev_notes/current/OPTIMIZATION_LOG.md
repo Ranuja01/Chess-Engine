@@ -1098,7 +1098,7 @@ futility 1000), keep + M 1000 / 2000, keep + no passer guard, and keep + cheap m
 
 The retune closed on gen 7 (#176), so close-out step 4 began. Owner 11-07: lazy eval is infrastructure for search v2, judged "not
 harmful", not live or die (memory `lazy-eval-is-infrastructure-for-search-v2`). Research supplement on the classic HCE engines
-(Crafty, Toga II, IvanHoe, Gull, Fruit, Arasan, Texel, SF's history) in `dev_notes/active/LAZY-EVAL-RESEARCH-2026-10-30.md` §1b:
+(Crafty, Toga II, IvanHoe, Gull, Fruit, Arasan, Texel, SF's history) in `dev_notes/archive/speed/LAZY-EVAL-RESEARCH-2026-10-30.md` §1b:
 window-aware lazy eval exists, two checkpoints were found independently, IvanHoe estimates from the parent's positional value.
 
 **Step 0 (probe build `-DLAZY_PROBE`, depth 10, WAC / STS300 / ksattack / 400 game positions, 4.8M sampled evals; reader
@@ -1483,7 +1483,7 @@ Not a verdict on rows: each smaller level also has a larger stress share, so the
 
 ## 🚢 2026-11-04 18:54 — GEN 6.6 INSTALLED (owner: lazy pass, keep the runs going): the mate-score bundle
 `FIX_TT_MATE 1` + `FIX_MDP 1` + `ENABLE_NULL_MATE_CLAMP 1` in the shipped preset (details, the WAC mate tests and the match in
-`dev_notes/active/SEARCH-CORRECTNESS-ITEMS-2026-11-02.md`). Production `chess_engine_uci` == `chess_engine_uci_g66pgo` (profile
+`dev_notes/archive/search/SEARCH-CORRECTNESS-ITEMS-2026-11-02.md`). Production `chess_engine_uci` == `chess_engine_uci_g66pgo` (profile
 `/mnt/e/chess_data/pgo_g66`); gen 6.5's binary stays as `chess_engine_uci_f15pgo`. Checked on the PGO build: default 252 /
 39,257,155 · the three at 0 → 252 / 36,960,934 · gen 6.4 knobs 249 / 36,991,901 · `V2_SHIP_GEN=5` 258 / 47,689,586 · v1 250 /
 35,310,778 · id "AlphaUX (v2 gen 6.6)"; Cython shipped 252 / 39,257,155 / 3.700, gen 6.5 knobs 252 / 36,960,934 / 3.813, v1 250 /
@@ -1530,7 +1530,7 @@ the nodes we still search 0.4 ply shallower, the node-efficiency gap search v2 i
 ## ⏸️ 2026-11-04 — FIX_TT_R50 ON A NEAR-50-MOVE VENUE (queue #144): +1.7 (−7.9 … +11.4), below its +2σ bar, not shipped
 eg_critical starts at halfmove 80 / move 40 (464 starts); live there (15 of 40 fixed-node games diverged, 8 results changed);
 `FIX_TT_R50=1` vs production, 10+0.1, no draw adjudication, 1,000 g: +210 −205 =585, pentanomial [10, 60, 353, 69, 8], 0 forfeits,
-0 disconnects. Not harmful, no gain. Details and the open adoption question in `dev_notes/active/SEARCH-CORRECTNESS-ITEMS-2026-11-02.md`.
+0 disconnects. Not harmful, no gain. Details and the open adoption question in `dev_notes/archive/search/SEARCH-CORRECTNESS-ITEMS-2026-11-02.md`.
 
 ## ✅ 2026-11-04 — OUTSIDE-OPPONENT READ FOR THE 11-03 SHIPS (queue #143): both within their registered bands, no harm
 Today's production line (gen 6.5 search fixes + speed batches 7 and 8) against gen 6.4 (`chess_engine_uci_g64pgo`; Cython via the
@@ -1772,7 +1772,7 @@ Gen 6.2 vs Stockfish 1.1 at time odds (us 60+0.6, it 20+0.2, #108): 21.0% (42/20
   `chess_engine_uci_g62pgo`.
 
 ## ✅ 2026-11-03 — QUEUE #139: every correctness item passes not-harmful; the gen 6.5 candidate is 0.0 ± 19.2; G5 did not replicate
-Step 2 of `dev_notes/active/SEARCH-CORRECTNESS-ITEMS-2026-11-02.md`. Binary `build_uci/chess_engine_uci_fix` both sides (no knob =
+Step 2 of `dev_notes/archive/search/SEARCH-CORRECTNESS-ITEMS-2026-11-02.md`. Binary `build_uci/chess_engine_uci_fix` both sides (no knob =
 gen 6.4, bench 36,991,901), knobs through `option.Knobs`, preflight 0 warnings + both echoes, 10+0.1, each match five pausable
 200-game chunks (seed base×10 + chunk) pooled by `fastchess_report.py`; 0 disconnects, 0 forfeits, 0 WSL dumps.
 
@@ -1808,7 +1808,7 @@ gen 6.4, bench 36,991,901), knobs through `option.Knobs`, preflight 0 warnings +
   MDP out rests on the benches, not on this difference. Passes the correctness ship rule; ship is the owner's call.
 
 ## ✅ 2026-11-02 — QUEUE #137: A4 `FIX_MAX_NULL=1` +8.3 ± 19.4 (UHO) · G5 `NULL_NPM_GUARD=2` +15.0 ± 12.8 on the transition starts (z 2.29)
-Step 1 of `dev_notes/active/SEARCH-CORRECTNESS-ITEMS-2026-11-02.md`, both vs gen 6.4 (production PGO binary both sides, knobs
+Step 1 of `dev_notes/archive/search/SEARCH-CORRECTNESS-ITEMS-2026-11-02.md`, both vs gen 6.4 (production PGO binary both sides, knobs
 through `option.Knobs`, preflight 0 warnings + both echoes), 10+0.1, 1,000 g each; 0 disconnects, 0 forfeits, 0 WSL dumps.
 
   | arm | venue, seed | result | Ptnml | registered |
@@ -1832,7 +1832,7 @@ on 0.22% of prunes, both in 30/30 games (registered < 5% of games ✗: general, 
 cutoffs at clock ≥ 90 only in eg_critical (20 in 2 games; 2.4% of TT cutoffs in 7 games) ✓; killer / counter swaps displace a
 capture on 2.7% of cache hits ✓; 22% of TT cutoffs have an open window. Full table and the plan changes it implies (MDP and the
 mate gate judged as general items; TT PV cutoffs to SEARCH V2 because this move loop gives most non-quiet moves the full window):
-`dev_notes/active/SEARCH-CORRECTNESS-ITEMS-2026-11-02.md` step 0.
+`dev_notes/archive/search/SEARCH-CORRECTNESS-ITEMS-2026-11-02.md` step 0.
 
 ## 📏 2026-11-02 — QUEUE #135: GEN 6.4 VS STOCKFISH 1.1 AT 4× AND 8× TIME ODDS ≈ 47-49%; the 3× rotation stays
 Not a ship gate: a calibration ladder. Us 60+0.6, SF 1.1 at a quarter / an eighth of that; UHO, 100 g each, 0 disconnects,

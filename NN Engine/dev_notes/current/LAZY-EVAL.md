@@ -3,7 +3,7 @@
 How AlphaUX's v2 eval may stop early when a search site only needs to know whether the score is past a bound. This is
 the reference for the system as of **2026-11-09**: **SHIPPED as gen 7.1** (keep_gate, on in the v2 shipped preset; production
 `chess_engine_uci` == `chess_engine_uci_g71pgo`, installed 11-09 12:56). `LAZY_V2=0` restores gen 7 exactly. The research, the
-reference-engine survey and the design history live in [LAZY-EVAL-RESEARCH-2026-10-30.md](../active/LAZY-EVAL-RESEARCH-2026-10-30.md);
+reference-engine survey and the design history live in [LAZY-EVAL-RESEARCH-2026-10-30.md](../archive/speed/LAZY-EVAL-RESEARCH-2026-10-30.md);
 the measured record is in [OPTIMIZATION_LOG.md](OPTIMIZATION_LOG.md) (2026-11-07 22:30, 2026-11-08 00:15, 05:40, 06:25, 09:50,
 13:05, 14:45, 16:10, 16:30, 17:45, 20:10, 2026-11-09 12:40).
 

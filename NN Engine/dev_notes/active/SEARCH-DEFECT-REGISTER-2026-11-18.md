@@ -298,7 +298,7 @@ S2-24 and S2-25 by reading. It did not read `pre_minimizer` (S2-4, S2-10, S2-20)
   59.1%, −7.3 pp ± 5.4, z −2.64. One seed per judge is a third of the hygiene bar's judge set, so it may be partly noise,
   but all three instruments lean the same way and the split (time-limited self-play ≈ −5, node-limited judges ≈ −25 Elo
   equivalent) is odd for a fix touching 3-7% of pre-search stores. Cause investigation (owner 11-20: an Opus agent when a
-  fix fails oddly): `dev_notes/active/S2-4-INVESTIGATION-2026-11-21.md` (Opus, read-only, 11-21 01:22-01:45). **Findings:
+  fix fails oddly): `dev_notes/archive/search/S2-4-INVESTIGATION-2026-11-21.md` (Opus, read-only, 11-21 01:22-01:45). **Findings:
   no defect in the port** (✔ only beta narrows, `beta = std::min(beta, lowest_score)` at the end of the move loop; ✔ the
   stored `alpha_orig, beta_orig` are dead fields, their one reader `use_tt_entry1` has no caller; the agent: replacement is
   by depth only). **The structural difference from gen 6.7:** the pre-search's own reduced probe takes EXACT entries only
@@ -502,7 +502,7 @@ below is unmeasured unless marked. Claims I re-checked in the code are marked �
 6. **End of phase H: a dedicated CCRL estimate (owner 11-20)** from a timed session against Stockfish 1.1 (≈ 2760 CCRL 40/15,
    to re-check): ~600 games at 60+0.6 plus ~150 at 180+1.8, a balanced book (not UHO), Mediocre at time odds as a second anchor;
    errors reported separately (statistics, anchor, TC / hardware). Plan in memory `later-test-vs-mediocre-for-an-absolute-rating`.
-7. **The s7 test build (2026-11-21, `chess_engine_uci_s7pgo`, commit 5ed88fc; knobs in `dev_notes/active/BUILD-S7-KNOBS-2026-11-21.md`).**
+7. **The s7 test build (2026-11-21, `chess_engine_uci_s7pgo`, commit 5ed88fc; knobs in `dev_notes/archive/search/BUILD-S7-KNOBS-2026-11-21.md`).**
    Built 13:59-14:03 under the owner's gaming pause (`_build_s7.sh`, log `/mnt/e/chess_data/build_s7.log`). Every gate passed:
    default 254 / 35,922,538 == g77pgo, game12 7/12 2,412,001, v1 250 / 35,310,775, and the s6pgo knobs reproduce (PS_TT_FLAG_FIX
    252 / 36,566,334; the mate bundle 252 / 35,107,909; CHECK_EXTENSION=0 248 / 35,451,696). One-sample bench time (owner gaming,

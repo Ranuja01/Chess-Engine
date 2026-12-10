@@ -209,7 +209,7 @@ Sources: `dev_notes/current/OPTIMIZATION_LOG.md` "SEARCH/EBF campaign (2026-06-2
 | **Reckless** | none (extensions: singular, and +1 for a first move at a low-depth cut node far below alpha) | direct checks are exempt from LMP, futility and bad-noisy futility; SEE pruning still applies to them; a move that gives check is reduced about 0.93 ply less | `reckless_src\src\search.rs:784`, `:795-834`, `:848`, `:899-901`, `:708-755`, `:857` |
 
 All VERIFIED by reading, except the SF15.1 step below. REPORTED from
-`dev_notes/active/research-2026-10-22/SEARCH-AUDIT-REDUCTIONS-EXTENSIONS.md` line 114: SF15.1 kept the extension only
+`dev_notes/archive/search/research-2026-10-22/SEARCH-AUDIT-REDUCTIONS-EXTENSIONS.md` line 114: SF15.1 kept the extension only
 at depth > 9 (~1 Elo), SF16+ dropped it, and Ethereal, Weiss and Gyatso still extend when in check.
 
 What this says for us:

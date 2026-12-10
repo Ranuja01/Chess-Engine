@@ -56,6 +56,25 @@ Facts any reorganisation must keep: gen 7.11 ≈ 2805 CCRL (#321); F1 parked (#3
 - 12-10: `NN Engine/graphs/` (an untracked for-fun readout, one page from 08-08) deleted on the owner's word. The
   collinearity doc stays in `current/` with a status line; the degeneracy map moved to `archive/eval/`; NN Engine/CLAUDE.md's
   retune bullet now says v1's eval was degenerate and v2 has the collinearity gate.
+- 12-10, phase B1 (closed files that needed no promotion): SESSION-HANDOFF-2026-10-22 → `archive/handoffs/`;
+  BUILD-S7-KNOBS, S2-4-INVESTIGATION, SWEEP3-TRIAGE, SWEEP3-S2-1-CHECK-EXTENSION, SWEEP3-S2-5-S2-2,
+  SWEEP3-S2-33-EXPLODING-ITERATION, SWEEP3-BUGHUNT-TM-PLY1, SEARCH-CORRECTNESS-ITEMS, SEARCH-CORRECTNESS-PLAN and the
+  `research-2026-10-22/` folder → `archive/search/`; LAZY-EVAL-RESEARCH → `archive/speed/`; EVAL-TRANSITION-ITEMS →
+  `archive/eval/`. Path references rewritten in dev_notes (OPTIMIZATION_LOG, the defect register, LAZY-EVAL,
+  MOVEGEN-AUDIT, movegen-giants, two SWEEP3 files) and memory; bare file names left as they are (each is unique).
+
+## After the tune (#326): path references in frozen files
+
+These are comments only (no script reads or writes the paths); rewrite `dev_notes/active/<name>` to the archive path once
+the engine chat releases the files:
+- `search_engine.h` (11: SWEEP3-S2-5-S2-2 ×2, SEARCH-CORRECTNESS-PLAN, SEARCH-CORRECTNESS-ITEMS, SWEEP3-TRIAGE ×3,
+  S2-4-INVESTIGATION, SWEEP3-S2-1-CHECK-EXTENSION, LAZY-EVAL-RESEARCH, SWEEP3-S2-33-EXPLODING-ITERATION),
+  `search_engine.cpp` (SEARCH-CORRECTNESS-ITEMS, LAZY-EVAL-RESEARCH, SEARCH-CORRECTNESS-PLAN), `eval_v2.h`
+  (LAZY-EVAL-RESEARCH ×2).
+- `diagnostics/`: `_build_theme_suites.py`, `_fix_firecount.py`, `_lazy_probe_read.py`.
+- `selfplay/`: `_build_s7.sh`, `_iso_s24.sh`, `_side_1121.sh`, `_queue_fc_fixes.sh` and the queue scripts #120, #136-#139,
+  #149, #286, #288, #290-#295, #300 (old queues; header comments only).
+- `active/owner-cpp-ideas.md` names some of these files by name only (the owner's file; left as is).
 
 ## Sweep findings: `current/`
 
@@ -133,8 +152,10 @@ register, BASELINE_PERF and OPTIMIZATION_LOG; the ship record in CLAUDE.md l.70-
 ## Remaining
 
 - **Open:** `selfplay/kp_*fens.txt` (untracked; after the tune).
-- **Phase B, archive moves:** the promotions above, then the moves, link rewrites and a `dev_notes reorganisation` commit.
-  Not during the tune for any file the engine chat appends to.
+- **Phase B, archive moves:** B1 done 12-10 (see Done). B2: the promotions above, then move TIME-MANAGER-RESEARCH,
+  the POT-REREAD pair, STACK-D-STAGE2-DESIGN, SWEEP3-BUGHUNT-TT-LAZY-ORDERING, SEARCH-TUNING-RESEARCH (or keep it beside
+  the plan) and `research-2026-10-08/` (FINAL-RETUNE-PREPLAN is partly a future plan: decide first). Not during the tune for
+  any file the engine chat appends to.
 - **Phase C, writing:** a `current/` search doc for search v2 as built; EVAL-V2-CURRENT-CONFIG rewritten to gen 7.11; the
   ENGINE-ORIENTATION file map; KING_SAFETY_MODEL and PAWN_MODEL for v2; the INSTRUMENT-MAP judge rows; the toolkit rows; a
   fresh handoff.

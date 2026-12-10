@@ -5,7 +5,7 @@ sizes, flags correctness concerns, and sets out options for a "best of all world
 
 Companion: [`reference/movegen-giants-2026-11-11.md`](../reference/movegen-giants-2026-11-11.md) (how Stockfish 19 / 11,
 Reckless, Ethereal and Berserk do it). Not repeated here: the history tables' keys and update rules
-([`research-2026-10-22/SEARCH-AUDIT-MOVE-ORDERING.md`](research-2026-10-22/SEARCH-AUDIT-MOVE-ORDERING.md)), and the speed
+([`research-2026-10-22/SEARCH-AUDIT-MOVE-ORDERING.md`](../archive/search/research-2026-10-22/SEARCH-AUDIT-MOVE-ORDERING.md)), and the speed
 items F4, F5, F7, F16, F17, F27-F30 of [`owner-cpp-ideas.md`](owner-cpp-ideas.md), which are cited by number.
 
 Read-only: nothing was built, run or measured. Code facts carry file:line from the working tree of 2026-11-11 (HEAD

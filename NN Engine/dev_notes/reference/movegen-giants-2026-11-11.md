@@ -6,7 +6,7 @@ audited in [`active/MOVEGEN-AUDIT-2026-11-11.md`](../active/MOVEGEN-AUDIT-2026-1
 
 This note covers generation, legality, the picker's mechanics and speed. The contents of the history tables (keys, bonus
 formulas, how they feed LMR and pruning) are already in
-[`active/research-2026-10-22/SEARCH-AUDIT-MOVE-ORDERING.md`](../active/research-2026-10-22/SEARCH-AUDIT-MOVE-ORDERING.md)
+[`archive/search/research-2026-10-22/SEARCH-AUDIT-MOVE-ORDERING.md`](../archive/search/research-2026-10-22/SEARCH-AUDIT-MOVE-ORDERING.md)
 §2b-2c and are not repeated here.
 
 Read-only research: nothing was built or run. Every statement about a reference engine carries a file:line for the

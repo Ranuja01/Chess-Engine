@@ -1,0 +1,9 @@
+[
+ {"name": "RFP_MARGIN",               "init": 570,  "min": 300,   "max": 1200, "c_end": 45},
+ {"name": "RFP_IMPROVING_PCT",        "init": 100,  "min": 0,     "max": 150,  "c_end": 10},
+ {"name": "LMP_BASE",                 "init": 2,    "min": 0,     "max": 5,    "c_end": 0.5},
+ {"name": "LMP_NOTIMP_CUT",           "init": 25,   "min": 0,     "max": 75,   "c_end": 7},
+ {"name": "CORR2_WP",                 "init": 350,  "min": 0,     "max": 1000, "c_end": 40},
+ {"name": "CORR2_WN",                 "init": 400,  "min": 0,     "max": 1000, "c_end": 45},
+ {"name": "CORR2_CUT_PCT",            "init": 40,   "min": 10,    "max": 100,  "c_end": 7}
+]

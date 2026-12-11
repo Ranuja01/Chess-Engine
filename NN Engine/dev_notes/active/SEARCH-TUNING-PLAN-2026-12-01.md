@@ -189,6 +189,27 @@ each at 10+0.1 on g711pgo, no base knobs; spec `selfplay/spsa_block2.json`, tags
 - Registered: most levers end inside ±1 c_end (|r| < 2); 0-3 trend the same way in both runs; a verified gain 0 … +10,
   likely NEUTRAL at 2,000 g, then a finalist. The verification is the next queue, written after both runs.
 
+### 5f. Block 3, S4's form (drafted 2026-12-11; runs after block 2's two runs, not before)
+The "way back" step 3 (S4 audit 12-10): the improving form was compared on constants block 1B fitted to the incumbent's
+form, so before any further comparison its own constants get a short tune. Spec `selfplay/spsa_s4_form.json`; both sides
+carry the form's switches as base knobs (`--base SV2_NODE_EVAL_ALL=1,CORR2=1,CORR2_QS=0,CORR2_LEARN=7`), on a plain build that
+has them (`chess_engine_uci_corrl` or its successor). Two runs (seeds 1, 2) as block 2; a lever is established only if both
+runs move it the same way.
+
+| lever | start | range | c_end | why |
+|---|---|---|---|---|
+| `RFP_MARGIN` | 570 | 300-1200 | 45 | fitted (block 1B) with no improving step and no correction |
+| `RFP_IMPROVING_PCT` | 100 | 0-150 | 10 | the improving step (100 = SF's whole step); above 100 the step can cut below beta at rd 1, which the tune is free to reject |
+| `LMP_BASE` | 2 | 0-5 | 0.5 | fitted with one threshold for every node |
+| `LMP_NOTIMP_CUT` | 25 | 0-75 | 7 | iel (50) read +0.7 against ie's +8.3, so it starts halfway |
+| `CORR2_WP` / `CORR2_WN` | 350 / 400 | 0-1000 | 40 / 45 | #339: full weights decide best at reverse futility (k ≈ 1) |
+| `CORR2_CUT_PCT` | 40 | 10-100 | 7 | #339: 40 beat 100 at equal cuts |
+
+- Which form it tunes follows #341: coie as above if its games keep it a finalist; without the correction (drop the three
+  `CORR2_*` levers and the `CORR2` base knobs) if they do not.
+- Budget: 800 points × 8 pairs a run (7 levers; block 2 used 600 for 5). Not registered yet; the prediction is written when it
+  is launched, with #341's result in hand.
+
 ## 6. Decisions for the owner
 1. **Budget per tune:** small (~4-5 days), medium (~7-9 days) or large (~2 weeks) calendar, replication included.
 2. **Cadence:** block re-tune after each structural change + a full pass at the end, or a calendar slot, or end-only.

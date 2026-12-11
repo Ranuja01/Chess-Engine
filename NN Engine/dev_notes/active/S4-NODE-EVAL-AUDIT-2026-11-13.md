@@ -634,6 +634,34 @@ it or `RFP_IMPROVING_PCT` is on. Plain build `chess_engine_uci_rfpl` (default 25
   STS-specific artefact is the next question (memory `sts-per-theme-deltas-do-not-replicate`): a second positional ruler
   (the regret sets, `INSTRUMENT-MAP` §B) on ie and iel before any form change.
 
+**2026-12-10: what the improving arms taught, and the way back (agreed with the owner the same evening).**
+- Sound and measured: improving separates safe from unsafe pruning (#328: 97.3% vs 92.6% held; #333: 0.46% vs 2.39% raised);
+  the speed is real (time 0.937 / 0.919; +0.3 ply a move in #332's games); tactics rise at equal work in every screen.
+- ~~The cost sits in one cell: STS at the largest budget falls for every arm that prunes more (ie −68, iel −112; #324's
+  ply-gate arms −59 … −125). A sum over budgets hid a cost that grows with search effort; read the 249k cell (or the trend
+  over budgets) on its own from now on.~~ **Corrected the same evening: INSTRUMENT-MAP §C measures STS300's arm-vs-arm
+  resolution at ±150 ("do not rank inside ±150"; a near-inert arm read −151). Every STS delta of #324-#334 is inside it, and
+  the STS bars these screens used (±30 … ±60 a budget, sum ≥ −60) sat far below what the suite resolves. The "falls at 249k"
+  pattern also fits one shared control reading: ctl's STS jumps 1946 → 2118 from 100k to 249k, and most arms read positive at
+  100k and negative at 249k (memory `a-shared-baseline-correlates-every-arm-of-its-seed`). So no positional cost is shown;
+  the instrument was asked a question below its resolution. The STS clause comes out of the games bar; WAC (±5-6 solves) and
+  pinned time stay.**
+- The comparison was tilted: block 1B (12-07) fitted `RFP_MARGIN` and `LMP_BASE` to the incumbent's form, and the improving
+  arms ran on those constants (JUDGING-SEARCH-IDEAS: complete and tuned before comparing). ie's NEUTRAL +8 is a floor for the
+  form, not its value.
+- Counted nodes overstate a pruning arm's saving when the pruned moves are cheap (iel −11% nodes vs ie, −3% time; F1 the
+  same): register and judge time.
+- Interim game reads were quoted without the registered prior beside them (+21 at 1,000 g, +8.3 at 2,000): quote both.
+- The verify build's counters (`-DSV2_RFP_VERIFY`: reverse futility's errors, near misses, late-move pruning's band) answer a
+  pruning premise in about a minute of bench, before any build of the rule itself.
+- Check an instrument's measured resolution in INSTRUMENT-MAP before setting a screen's bar on it (the STS clause above).
+- **The way back, in order:** (1) a second positional ruler (the game-regret sets) on ie and iel, as a check, not a gate (with
+  the STS clause void, iel passes the games bar on time 0.919 and WAC +21: its games, #335, wait on the owner's word); (2) if it does, find what is lost (the STS positions iel misses, the quiet moves the
+  cut takes there) and shape the form to keep them (a history exemption from `LMP_NOTIMP_CUT`, or the cut only at rd ≥ 3),
+  not the constant; (3) a short SPSA block on the improving form's own constants (`RFP_MARGIN`, `RFP_IMPROVING_PCT`,
+  `LMP_BASE`, `LMP_NOTIMP_CUT`) before the comparison; (4) games sized for the effect: 4,000 g, or the bundle with S4's next
+  parts.
+
 ## 10. Open questions for the owner
 
 1. **Eval at every node, or only where it is computed anyway?** Option 1 in full costs evals at PV nodes and at

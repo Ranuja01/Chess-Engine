@@ -221,6 +221,23 @@ raw corpus fit. Never render the corpus objective as a chart.
 
 ---
 
+### ⭐ Is a STATIC CUT more accurate? — count wrong cuts at EQUAL CUTS (2026-12-11, #337-#339)
+For anything that moves a static cut's decision (an eval correction, a margin form, improving, a new eval term read by reverse
+futility or the stand-pat): sample the nodes near the cut's bar, search each one for the truth, and histogram them by (raw eval
++ k × the change) less the bar. Counting from the top gives the wrong cuts at ANY number of cuts, so each k is compared with the
+raw eval (k = 0) at the SAME number of cuts. Tool: `-DSV2_CORR_PROBE` + `diagnostics/corr_probe.py` (real games replayed at 150k
+nodes a move, warm tables; the truth searches read no corrections).
+- ☠️ **Why equal cuts:** at the nodes reverse futility tests, the search reads ~0.95 pawn above the raw eval on average, so a
+  constant alone takes 47-50% of the squared error. #337 scored a correction by the share of that error it removes, and every
+  learning that drifted upward passed (28-30%) for the constant's sake; "same sign 36%" from the same run was the same artefact.
+  Taking a constant out per group (#338) fixes the regression, but it still weighs errors far from any decision and ranked the
+  arms the OTHER way from the decisions (old learning 6% vs the fixed one 1-3%). Equal cuts is the read a flat margin shift
+  cannot pass and that weighs only what play uses.
+- Resolution measured: two sets of 30 games agreed within 1-4 points on every arm (reverse futility −33 / −32%, stand-pat +20 /
+  +19% for the same arm). The truth is a search of the same engine at the node's own depth (two plies for the stand-pat), so
+  it is "what the search would have said", not a game result; and near-bar cuts are a small share of all cuts (reverse
+  futility ~1.2% wrong near the bar, ~0.3% overall).
+
 ## § D — "Is the tree smaller / the engine faster?"
 
 | instrument | resolves | baseline | how it lies |
@@ -234,7 +251,7 @@ raw corpus fit. Never render the corpus objective as a chart.
 | **timed matches from EPD / FEN starts** (11-03) | the clock a start is really played at | — | ☠️ EPD lines carry no move number, so every start is move 1, and the clock rule's sudden-death share grows with the game ply (`TM_OPT_PLY`: ≈ 2% of the remaining time per move at move 1, ≈ 4% at move 40). Endgame starts (`eg_critical.epd`, `capped.epd`, …) are therefore budgeted as if the whole game lay ahead: both arms alike, so an A/B stays fair, but the effective clock is faster than its label. Seen in UI tests at 30/20/10+0 from a move-1 endgame FEN: 20-48% of the clock used, and the 10+0 game spent 0.41 s on the move the 30+0 game found at 0.76 s. For an absolute read, give the FEN a realistic move number |
 | **perf `CALLERS=1` + `_malloc_census.py`** (11-03) | WHERE non-engine time goes (libc/libstdc++), and the exact allocation sites + mallocs per node | malloc/free 3.47% of engine samples, 0.525 mallocs/node → 1.65% / 0.073 with SCRATCH_REUSE | perf's frame-pointer chains BREAK inside glibc's malloc (2.85 of 3.47 points unattributed) — the census, which unwinds `.eh_frame`, is the attribution; it counts calls, not time. |
 | **printed EBF** | ☠️ **nothing comparable** | 3.784 | The formula is `pow(num_iterations, 1/depth_limit)` over a **cumulative** counter (aspiration attempts, presearch, qsearch, TT bookkeeping) divided by the loop's **exit** depth, not the nominal one. It is internally inconsistent — two rows of one table implied a 63% and a 2% cut for the same arithmetic. ✅ Keep it for byte-identity fingerprints and same-definition A/B; **never judge on it**. The marginal EBF **1.914** (quiet, 249,014) is the comparable figure. |
-| ⭐ **The equal-work ladder** (`selfplay/_ladder_equal_work.sh`, 12-03; WAC and STS300 at 25k / 100k / 249k nodes for us, SF11 and SF1.1; arms through `selfplay/_arm_screen.sh`) | accuracy per unit of work, the screen before games for a pruning or reduction change (memory `pruning-quality-is-what-it-leaves-behind`) | gen 7.10 / gen 7.11 rows in `REFERENCE-BENCH-LADDER.md` | A screen, not a judge: an arm reads on 3 budgets × 2 suites, and the step-shaped equal-work response means one budget can mislead (memory `node-limit-equal-work-is-step-shaped-use-multiple-budgets`). ⚠️ **Open 12-10:** STS at 249k read −59 … −127 for arms whose games were neutral or better (the improving arm ie −68 at 249k, then +8.3 in games); whether that loss is real is being checked on a second positional ruler (the regret sets). Until then a 249k STS loss alone does not reject an arm |
+| ⭐ **The equal-work ladder** (`selfplay/_ladder_equal_work.sh`, 12-03; WAC and STS300 at 25k / 100k / 249k nodes for us, SF11 and SF1.1; arms through `selfplay/_arm_screen.sh`) | accuracy per unit of work, the screen before games for a pruning or reduction change (memory `pruning-quality-is-what-it-leaves-behind`) | gen 7.10 / gen 7.11 rows in `REFERENCE-BENCH-LADDER.md` | A screen, not a judge: an arm reads on 3 budgets × 2 suites, and the step-shaped equal-work response means one budget can mislead (memory `node-limit-equal-work-is-step-shaped-use-multiple-budgets`). ⚠️ STS at 249k read −59 … −127 for arms whose games were neutral or better (ie −68, then +8.3 in games). **Closed 12-11:** those reads sit inside STS300's ±150 arm-vs-arm resolution (§ C), and the regret sets at the same budget showed no positional cost (#336, § B). A 249k STS loss alone does not reject an arm |
 
 ### ☠️ THE SPEED BAR — most of this class is closed by arithmetic
 **±0.5 ply is Elo-neutral** (measured: bought +0.44/+0.49 ply and lost 5 WAC solves; spent 0.55–0.66 ply and

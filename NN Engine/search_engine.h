@@ -2935,6 +2935,12 @@ namespace Config
     // improving needs the eval two plies back, missing today at PV nodes and at remaining depth 7+ (#327: 65% of reverse
     // futility's cuts could not be classed). Option 0's count (12-02): about 1.6% more interior evals. 0 = off (byte-identical).
     inline int SV2_NODE_EVAL_ALL = 0;
+    // Search v2's late-move pruning at a node known NOT to be improving (as RFP_IMPROVING_PCT defines it; unknown is neither):
+    // the move-count threshold (LMP_BASE + LMP_SCALE · rd²) loses this percentage, so such a node prunes sooner (SF's
+    // (3 + d²) / (2 − improving) halves it: 50). Queue #333 (12-10, gen 7.11 bench, SV2_NODE_EVAL_ALL=1): the late quiet moves a
+    // halved threshold would prune beat alpha 0.46% of the time at not-improving nodes (854,532 moves), 2.39% at improving ones.
+    // 0 = off (byte-identical).
+    inline int LMP_NOTIMP_CUT = 0;
     inline bool ENABLE_NULL_EVAL_GATE = false; // only attempt null move when static eval is past beta/alpha
 
     // ProbCut: node-level, non-PV, not-in-check. At depth to spare, a strong capture whose reduced

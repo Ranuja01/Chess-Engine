@@ -49,10 +49,21 @@ struct Sv2RfpVerify
 	long long near_seen = 0;
 };
 inline Sv2RfpVerify g_sv2_rv{};
+// Late-move pruning's band (same build, counting only): at a null-window node, a late quiet move that late-move pruning would
+// take if its threshold were halved (index in [threshold / 2, threshold): SF's (3 + d²) / (2 − improving) halves it at a node
+// that is not improving) is counted as today's search scores it; "raised" = its score beat alpha, a cutoff the halved
+// threshold would lose. [class as above][rd 1..5, 6+]
+struct Sv2LmpBand
+{
+	long long searched[3][6] = {};
+	long long raised[3][6] = {};
+};
+inline Sv2LmpBand g_sv2_lb{};
 inline constexpr int SV2_RV_SLOTS = 256;
 inline int g_sv2_rv_eval[SV2_RV_SLOTS] = {};   // the node-entry eval per ply, written at every v2 interior node
 inline int g_sv2_rv_skip = -1;                  // the ply whose next node entry skips the cut (the verification search)
 inline int g_sv2_rv_depth = 0;                  // > 0 inside a verification search
+inline bool g_sv2_lmp_band[SV2_RV_SLOTS] = {};   // set by score_move: this ply's move is in late-move pruning's band
 inline int sv2_rv_stride()
 {
 	static const int n = [] { const char *e = std::getenv("SV2_RV_STRIDE"); return e ? std::atoi(e) : 0; }();

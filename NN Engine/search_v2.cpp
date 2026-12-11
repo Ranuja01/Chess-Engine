@@ -40,6 +40,19 @@ namespace sv2
 	static bool g_static_cut = false;     // the last child returned through reverse futility (SV2_STATIC_CUT_STORE)
 	static int g_sv2_node_best = 0;       // the node's best score so far, handed to score_move (SV2_RESEARCH_ADJ reads it)
 	static int g_sv2_node_eval[MAX_PLY + 2];   // RFP_IMPROVING_PCT: each node's exact node-entry eval by ply (root frame), or NO_STATIC_EVAL
+	// Each node's improving state by ply, for the consumers in score_move: 0 unknown (also plies 0-1, which are not v2 nodes and
+	// never write it), 1 improving, 2 not improving. Written at every v2 node while RFP_IMPROVING_PCT or LMP_NOTIMP_CUT is on.
+	static int g_sv2_node_imp[MAX_PLY + 2];
+
+	// Late-move pruning's move-count threshold at remaining depth rd for the node at ply cur_depth; LMP_NOTIMP_CUT removes that
+	// percentage of it at a node known not to be improving.
+	static inline int lmp_threshold(int rd, int cur_depth)
+	{
+		const int t = Config::LMP_BASE + Config::LMP_SCALE * rd * rd;
+		if (Config::LMP_NOTIMP_CUT && cur_depth < MAX_PLY + 2 && g_sv2_node_imp[cur_depth] == 2)
+			return t - t * Config::LMP_NOTIMP_CUT / 100;
+		return t;
+	}
 	static long g_resadj[3];              // SV2_RESEARCH_ADJ: re-searches made one ply deeper, one shallower, skipped (shallower ≤ scout)
 	static long g_lmr_frac_deeper[2];     // LMR_FRAC 2: reduced moves the depth-graded amount reduced past today's, by node type
 	static inline int hist_bucket(int v) { return std::min(std::max(v, 0), 7); }
@@ -458,7 +471,7 @@ namespace sv2
 		if (capture_move || !quiet_kind || currently_in_check || i == 0 || !Config::ENABLE_LMR || !Config::ENABLE_LMP)
 			return false;
 		const int rd = depth_limit - cur_depth;
-		if (rd < 1 || rd > Config::LMP_MAX_DEPTH || i < Config::LMP_BASE + Config::LMP_SCALE * rd * rd)
+		if (rd < 1 || rd > Config::LMP_MAX_DEPTH || i < lmp_threshold(rd, cur_depth))
 			return false;
 		const bool full_window_rd1 = RootSide ? (Config::FIX_MIN_RD1 == 2) : (Config::FIX_MIN_RD1 != 1);
 		if (full_window_rd1 && rd == 1)
@@ -508,7 +521,7 @@ namespace sv2
 		bound = Config::FUTILITY_PARENT_BOUND ? value : value + Config::FUTILITY_PARENT;
 		// Late-move pruning, history pruning and SEE pruning come before futility in score_move: a move one of them could
 		// take, or an exemption this test does not model, goes the normal way.
-		if (Config::ENABLE_LMP && rd <= Config::LMP_MAX_DEPTH && i >= Config::LMP_BASE + Config::LMP_SCALE * rd * rd)
+		if (Config::ENABLE_LMP && rd <= Config::LMP_MAX_DEPTH && i >= lmp_threshold(rd, cur_depth))
 			return false;
 		if (Config::ENABLE_HIST_PRUNE || Config::ENABLE_SEE_PRUNE || Config::PE_PASSER_EXT > 0 || Config::ENABLE_PASSER_PRUNE_EXEMPT ||
 		    Config::PROTECT_TT_DEPTH || Config::PIN_FAST != 1)
@@ -726,12 +739,15 @@ namespace sv2
 		// RFP_IMPROVING_PCT: an improving node (its exact eval better for the side to move than two plies back) cuts with part
 		// of one margin step less. A lazy estimate never counts as improving: lazy eval answered against the full margin's bound.
 		int rfp_margin = Config::RFP_MARGIN * (depth_limit - cur_depth);
-		if (Config::RFP_IMPROVING_PCT && cur_depth < MAX_PLY + 2)
+		if ((Config::RFP_IMPROVING_PCT || Config::LMP_NOTIMP_CUT) && cur_depth < MAX_PLY + 2)
 		{
 			g_sv2_node_eval[cur_depth] = rfp_lazy ? NO_STATIC_EVAL : rfp_eval;
 			// plies 0 and 1 are not search v2 nodes, so the first ply with a v2 node two plies back is 4
 			const int back = cur_depth >= 4 ? g_sv2_node_eval[cur_depth - 2] : NO_STATIC_EVAL;
-			if (!rfp_lazy && rfp_eval != NO_STATIC_EVAL && back != NO_STATIC_EVAL && (RootSide ? rfp_eval > back : rfp_eval < back))
+			const bool known = !rfp_lazy && rfp_eval != NO_STATIC_EVAL && back != NO_STATIC_EVAL;
+			const bool improving = known && (RootSide ? rfp_eval > back : rfp_eval < back);
+			g_sv2_node_imp[cur_depth] = !known ? 0 : (improving ? 1 : 2);
+			if (improving)
 				rfp_margin -= Config::RFP_MARGIN * Config::RFP_IMPROVING_PCT / 100;
 		}
 #ifdef SV2_RFP_VERIFY
@@ -1214,6 +1230,9 @@ namespace sv2
 			                         move.promotion);
 			make_move(state_history, position_count, move, zobrist, capture_move);
 			int score;
+#ifdef SV2_RFP_VERIFY
+			g_sv2_lmp_band[cur_depth & (SV2_RV_SLOTS - 1)] = false;   // score_move sets it when it reaches late-move pruning's band
+#endif
 			{
 				SingularExtensionGuard seg(singular_extra > 0);   // bounds a chain of singular extensions by SINGULAR_MAX_EXT
 				CheckExtensionGuard reg(reply_extra > 0);         // a single reply counts against CHECK_EXTENSION's path cap
@@ -1254,6 +1273,15 @@ namespace sv2
 			if (time_up.load(std::memory_order_relaxed))
 				return 0;
 			zobrist = cur_hash;
+#ifdef SV2_RFP_VERIFY
+			if (g_sv2_lmp_band[cur_depth & (SV2_RV_SLOTS - 1)] && (beta - alpha) == 1 && g_sv2_rv_depth == 0)
+			{
+				const int lb_cls = rv_class();
+				const int lb_rd = std::min(depth_limit - cur_depth, 6) - 1;
+				++g_sv2_lb.searched[lb_cls][lb_rd];
+				g_sv2_lb.raised[lb_cls][lb_rd] += score > alpha;
+			}
+#endif
 
 			if (score > best_score)
 			{
@@ -1549,8 +1577,12 @@ namespace sv2
 		// Late-move pruning (forcing moves are never do_lmr, so never pruned).
 		if (Config::ENABLE_LMP && do_lmr && !prune_gate && !(Config::ENABLE_LMR_CAPCHAIN && g_captureChain[cur_depth] >= Config::CAPCHAIN_RUN_THRESH))
 		{
-			const bool lmp_reached = rd >= 1 && rd <= Config::LMP_MAX_DEPTH && (int)i >= Config::LMP_BASE + Config::LMP_SCALE * rd * rd;
+			const bool lmp_reached = rd >= 1 && rd <= Config::LMP_MAX_DEPTH && (int)i >= lmp_threshold(rd, cur_depth);
 			const bool lmp_exempt = Config::ENABLE_LMP_HIST_EXEMPT && historyHeuristics[current_state.turn][move.from_square][move.to_square] >= Config::LMP_HIST_EXEMPT;
+#ifdef SV2_RFP_VERIFY
+			g_sv2_lmp_band[cur_depth & (SV2_RV_SLOTS - 1)] = !lmp_reached && !lmp_exempt && rd >= 1 && rd <= Config::LMP_MAX_DEPTH &&
+			                                                   2 * (int)i >= Config::LMP_BASE + Config::LMP_SCALE * rd * rd;
+#endif
 			if (lmp_reached && !lmp_exempt)
 			{
 #ifdef SV2_MOVE_PROBE

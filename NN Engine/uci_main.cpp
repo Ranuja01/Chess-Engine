@@ -389,6 +389,7 @@ namespace
 #endif
 #ifdef SV2_RFP_VERIFY
         g_sv2_rv = Sv2RfpVerify{};
+        g_sv2_lb = Sv2LmpBand{};
 #endif
 #ifdef SV2_MOVE_PROBE
         g_sv2_probe = Sv2MoveProbe{};
@@ -487,6 +488,22 @@ namespace
                 say("info string rfp near " + std::string(CLS[c]) + ": near misses " + std::to_string(nn) + " checked " + std::to_string(ch) +
                     " held " + std::to_string(hd) + " (" + rate + ") | held/checked by rd 1..6,7+:" + by_rd +
                     " | by deficit (thirds of the margin):" + by_def);
+            }
+            // late-move pruning's band: moves a halved threshold would prune, as searched today; raised = beat alpha (a lost cutoff)
+            for (int c = 0; c < 3; ++c)
+            {
+                const Sv2LmpBand &b = g_sv2_lb;
+                long long se = 0, ra = 0;
+                std::string by_rd;
+                for (int r = 0; r < 6; ++r)
+                {
+                    se += b.searched[c][r]; ra += b.raised[c][r];
+                    by_rd += " " + std::to_string(b.raised[c][r]) + "/" + std::to_string(b.searched[c][r]);
+                }
+                char rate[32];
+                std::snprintf(rate, sizeof(rate), "%.2f%%", se > 0 ? 100.0 * ra / se : 0.0);
+                say("info string lmp band " + std::string(CLS[c]) + ": searched " + std::to_string(se) + " raised alpha " + std::to_string(ra) +
+                    " (" + rate + ") | raised/searched by rd 1..5,6+:" + by_rd);
             }
         }
 #endif

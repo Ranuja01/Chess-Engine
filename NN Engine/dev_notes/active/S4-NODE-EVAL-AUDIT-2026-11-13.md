@@ -589,6 +589,51 @@ within-round ratios):
 - Queue #332 (`_queue_332.sh`): ie (= i100e1) vs ctl on `rfpe`, A 2,000 g 10+0.1 (registered −6 … +18, centre +6, a NEUTRAL
   read likely), C + judges only if A passes; the block 2 tune paused for the run.
 
+**2026-12-10: #332 leg A — ie +8.3 (95% −3.1 … +19.8), NEUTRAL; a finalist.** 2,000 g 10+0.1 UHO, +629 −581 =790 (51.2%),
+pentanomial [75, 231, 349, 261, 84]; 0 warnings, forfeits, stalls. Depth per move 12.5 vs 12.2 (registered +0.05 … +0.3: met at
+the edge); nps 1.39 M vs 1.35 M. Inside the registered band, 2 above its centre. Per 200-game chunk 50.75 / 53.5 / 53.25 / 52.75 /
+55.0 / 49.75 / 52.0 / 45.75 / 46.5 / 52.75%: spread ±3.2 pp against ±2.7 expected from chance alone, so no chunk is anomalous
+(each opening is played with both colours). Not a ship (a search change keeps the +2σ bar); no C leg, no judges. ie stays the
+base for S4's next consumers of improving, which are read stacked on it (late-move pruning by improving next, #333), so the
+bundle's effect can reach a size the games resolve.
+
+**2026-12-10: late-move pruning's band by improving (#333): a halved threshold at not-improving nodes clears the rule.** The
+verify build counts, at null-window nodes, the late quiet moves a halved threshold would prune (index in [T / 2, T), T =
+`LMP_BASE + LMP_SCALE · rd²`), as today's search scores them; "raised" = the score beat alpha (a cutoff the halving would lose).
+Counting only, bench set; stride off bench = production. With `SV2_NODE_EVAL_ALL=1` (the base the consumer sits on):
+
+| class | band moves | raised alpha | rd 1 | rd 2 | rd 3 | rd 4 | rd 5 |
+|---|---|---|---|---|---|---|---|
+| improving | 226,113 | 2.39% | 5.9% | 4.2% | 1.2% | 0.49% | 0.11% |
+| not improving | **854,532** | **0.46%** | 1.39% | 0.93% | 0.27% | 0.10% | 0.01% |
+| unknown | 309,645 | 0.64% | 3.5% | 1.6% | 0.69% | 0.27% | 0.05% |
+
+(Without the knob: improving 2.56%, not improving 0.54%, unknown 0.63%, with 723k of 1.36M band moves unclassed.)
+- Registered: overall 1 … 8% (**missed low: 0.81%**); not-improving ≤ 0.7× improving at equal rd (**met: 0.19× overall,
+  0.2-0.25× at rd 1-4**); decision rule not-improving ≤ 3% with the knob (**met: 0.46%**) ⇒ build and screen on ie.
+- The band at not-improving nodes is large (855k moves a bench), so the halving's node saving can be large too, at a cost of
+  about one lost cutoff in 200 of the moves it prunes, mostly at rd 1-2.
+
+**2026-12-10: `LMP_NOTIMP_CUT=50` on ie (#334): faster and better at tactics, worse at positional play; misses the games bar on
+STS.** `LMP_NOTIMP_CUT` (default 0, byte-identical): late-move pruning's threshold (`lmp_threshold`) loses that percentage at
+a node known not to be improving; improving's state per ply is kept in `g_sv2_node_imp` (0 unknown, 1 improving, 2 not) while
+it or `RFP_IMPROVING_PCT` is on. Plain build `chess_engine_uci_rfpl` (default 252 / 23,695,629; ie = #331's 251 / 22,371,149).
+
+| arm | bench | nodes vs ctl | pinned time / ctl (x7, load ~1.0) | WAC − ctl | STS − ctl |
+|---|---|---|---|---|---|
+| ie | 251 | −5.6% | 0.937 (7 / 7) | +6 / +5 / +4 | −48 / +84 / −68 |
+| **iel** (ie + cut 50) | 252 | **−16.1%** (−11.1% vs ie) | **0.919** (7 / 7); 0.970 vs ie (5 / 7) | **+9 / +5 / +7** | −45 / +30 / **−112** |
+
+- Registered: nodes vs ie −4 … −15% (met), time vs ctl 0.85 … 0.95 (met), WAC −8 … +6 per budget (+9 at 25k, over on the good
+  side), STS ±60 per budget (**−112 at 249k: missed**). The counted nodes fall 11% against ie but the time only 3%: the pruned
+  moves are cheap late quiets near the horizon (the counter's evals overstate the work saved, as with F1).
+- **Games bar: time 0.919 and WAC +21 pass; STS sum −127 fails (≥ −60). No games (#335, written, not launched).**
+- The pattern across today's arms: more pruning near improving / not-improving nodes buys tactics (WAC up at every budget) and
+  costs positional choice at the largest budget (STS at 249k: e1 +25, i100 −6, ie −68, iel −112; the null-move ply-gate arms
+  of #324 −59 … −125). STS at 249k is the instrument the S4 arms keep failing; whether it is a real positional cost or an
+  STS-specific artefact is the next question (memory `sts-per-theme-deltas-do-not-replicate`): a second positional ruler
+  (the regret sets, `INSTRUMENT-MAP` §B) on ie and iel before any form change.
+
 ## 10. Open questions for the owner
 
 1. **Eval at every node, or only where it is computed anyway?** Option 1 in full costs evals at PV nodes and at

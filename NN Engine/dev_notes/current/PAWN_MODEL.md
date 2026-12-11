@@ -1,8 +1,34 @@
 # PAWN_MODEL — the pawn valuation system: mapping, evidence, and what would falsify it
 
-> **Status 2026-12-10:** this document still describes the **v1** pawn system (§1b is dated 2026-08-05). It stays the
-> canonical pawn document; a rewrite for v2 is pending. Until then, v2's pawn terms are described in
-> `EVAL-V2-CURRENT-CONFIG.md`.
+> **Status 2026-12-10:** §V below describes **v2's pawn evaluation as it plays today** (gen 7.11). Everything from §1 on
+> describes the **v1** system (`EVAL_ARM=0`; §1b is dated 2026-08-05) and is kept: its principles, case book and refutation
+> record (§8a) were measured on v1, so check whether a finding carries over before applying it to v2.
+
+## V. v2 PAWNS AS BUILT (gen 7.11; added 2026-12-10)
+
+Source: `eval_v2.cpp` (functions named below) and the `V2_PRESET=shipped` block in `search_engine.cpp`. Values are the shipped
+preset's; "fitted" means cell tables compiled in `ship_tables_v5.h` since gen 7 (gen 2 introduced most of them).
+
+| layer | function | what it does | knobs (shipped) |
+|---|---|---|---|
+| **detectors** | `build_pawn_entry` → `PawnEntry` | a pure function of the two pawn bitboards: passed, candidate, isolated, doubled, backward, phalanx, supported, opposed, lever, blocked, stop-held, pawn attacks, open and half-open files. No piece, king or side to move is read, so it is cached per pawn structure | pawn hash `PAWN_HASH 1` (keyed by both pawn sets, compared exactly; also holds the structure legs and KS-B's shelter legs) |
+| **structure** | `pawn_structure_mp` | doubled, isolated (file table, mg leg 0), backward (rank table, mg leg 0); weak-unopposed, endgame leg only; the rear pawn of a doubled pair earns no passer credit; **connected pawns** in SF11's shape (one rank-keyed term, phalanx and support as modifiers), as fitted cells since gen 2 | `PS_V2_MAG 100`, `PS_V2_WEAKUNOPP_EG 127`, `PS_V2_REAR_DOUBLED 2`, `CONN_V2 1`, `C1_V2_FIT 1` |
+| **passers** | `passer_value_mp`, `px_counts` | the passer value (endgame leg), plus **PX**: 51 fitted count cells per side (most split by the passer's rank): blockade by piece type, stop square free / not attacked, whole path free, stop attacked by us, defended by a pawn, phalanx passer, each king's distance to the stop and to the square after it, own or enemy rook / queen behind, distance from the edge, the square rule | `PASSER_V2_MAG 100`, `PX_V2 1` (gen 2) |
+| **endgame scale** | `win_scale_adjust`, `win_inputs` | winnability: the endgame leg is scaled by `f = clamp(64 − 37 + 34 × the leader's pawns − 80 × [opposite bishops only], 0, 64) / 64`, then class cells (pure pawn endings, one-minor endings), then the caps, last (gen 7.10: a lone minor against pawns scales to a draw) | `POT_V2_WIN 1` (10-01), `POT_V2_WIN_PAWNEND 64`, `POT_V2_WIN_ONEMINOR 16` (gen 4), `POT_V2_CAP_LAST 1`, `POT_V2_WIN_LONEMINOR -64` (gen 7.10) |
+| **exact draws** | `kpk_probe`, `kpk_drawn` | an exact KPK bitbase (165,676 states; 0 false draws, 0 false wins) inside the draw classifier | `DRAW_V2_CLASS 1`, `DRAW_V2_KPK_EXACT 1` |
+| parked | POT race | the pawn-race term | at 0 |
+
+**In the search, not the eval:** a true passer's advanced push is never reduced or pruned, and shares the check extension's
+per-path counter; with only pawns left there is no shallow pruning (`PE_PRUNE_GATE`). See `SEARCH-V2.md` §3.
+
+**What changed from v1:** v1 scored structure as two separate FILE-keyed terms (`chain_file × support + wall_file × phalanx`),
+which cannot express "file matters at rank 7 but not at rank 3"; v2 uses one rank-keyed term with modifiers. v1's file-keyed
+chain bonus measured harmful on 6 of 6 corpora once `PAWN_CLAMP` stopped masking it (09-12). **v2 has no per-pawn clamp.**
+
+**Open, from games (12-10):** game 61 vs lichess level 8 read a queenless ending about half a pawn too optimistic, deeper in
+the tree than the root statics (memory `ui-game-2026-12-09-lichess-l8-endgame-optimism`). The remaining eval gap is mostly
+endgame-structural (memory `the-remaining-eval-gap-is-endgame-structural`); the parked endgame items wait for the retune at
+the new play depth (EVAL-V2-PARKED-REGISTER).
 
 **Canonical document.** Read this before changing anything in the pawn evaluation, and **update it if you
 change the system** — a stale model doc is worse than none. Sibling of `OPTIMIZATION_LOG.md`: both hold

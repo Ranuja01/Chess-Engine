@@ -193,9 +193,21 @@ register, BASELINE_PERF and OPTIMIZATION_LOG; the ship record in CLAUDE.md l.70-
   space eg leg). Next: add one dynamic-lane row to the parked register's focused-eval-arc table (with the owner), consider
   moving its §3 (how the giants tune) to `reference/`, then archive the folder (SEARCH-TRANSITION-PREPLAN → planning,
   POT-DESIGN-PREPLAN and EVAL-NUANCES-VS-GIANTS → eval; the parked register cites EVAL-NUANCES at its l.231).
-- **Phase C, writing:** a `current/` search doc for search v2 as built; EVAL-V2-CURRENT-CONFIG rewritten to gen 7.11; the
-  ENGINE-ORIENTATION file map; KING_SAFETY_MODEL and PAWN_MODEL for v2; the INSTRUMENT-MAP judge rows; the toolkit rows; a
-  fresh handoff.
+- **Phase C, writing: done 12-10.**
+  - New `current/SEARCH-V2.md`: the layers, a node and a move step by step (knob, shipped value, on or built-but-off),
+    qsearch and ordering, the work in progress, every search ship since gen 5.
+  - EVAL-V2-CURRENT-CONFIG: a new status block and §1a (every eval change since gen 4); the old status lines moved to an
+    "Update history" section at the end; the 09-13 to 09-18 fingerprint rows marked as history.
+  - ENGINE-ORIENTATION: the file map (search_v2, sv2_probe, ship_tables_v5, build scripts, nnue not compiled), the two score
+    frames, the data flow through the root, ply 1 and v2.
+  - KING_SAFETY_MODEL and PAWN_MODEL: a §V "v2 as built" at the top of each; the v1 sections stay below, unchanged.
+  - INSTRUMENT-MAP: rows for the outside judges and the absolute SF1.1 read (§A) and the equal-work ladder (§D), plus a dated
+    note under the 35% speed bar (gens 7.9 and 7.11 cut ~19% nodes and gained; reduction-shape changes).
+  - DIAGNOSTICS-TOOLKIT: a section for 11-17 to 12-10 (`sf11_guard.py`, the equal-work ladder, `_arm_screen.sh`, the SPSA
+    tools, the verification builds, the ship template); the subsystem maps marked as archived v1; the deleted `graphs/` noted.
+  - `active/SESSION-HANDOFF-2026-12-10.md` written; the 11-29 handoff moved to `archive/handoffs/`.
+  - NN Engine/CLAUDE.md pointers updated (198 lines).
+  - ⚠️ For the owner: `_arm_screen.sh`'s gate fingerprints are still gen 7.10's (it lives in `selfplay/`, so it waits for #326).
 - **Step 4:** `NN Engine/CLAUDE.md` to rules and pointers (drop the gen-by-gen history at l.53-129 and the stale l.132-138;
   keep the third-judge, `option.Knobs` and timed-work rules as bullets; repoint l.274-296 as docs move).
 - **Step 5:** memory: move the running state log and the large registers into dev_notes whole (the state log after the tune,

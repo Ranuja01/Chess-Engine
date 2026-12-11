@@ -6,19 +6,14 @@
 Update at the END OF EVERY RUNG. The design docs carry reasoning, `EVAL-V2-REBUILD-LOG.md` carries history;
 this carries only the standing state, so a disagreement about "what are we going with" is settled here.
 
-Last updated: **2026-10-03** — ★ **Kaufman (fitted cells) + joint KS/KS-B shipped; NEW FINGERPRINT WAC d10 `255 / 47,218,480 / EBF 4.007`** (C3 doc §18). Previously **2026-09-27** — ★★ **Texel fit A shipped (`PST_V2_TAPERED=2`, compiled tables): +111 self-play, +38 vs
-SF18.** ⚠️ **NEW CURRENT FINGERPRINT: WAC d10 `249 / 53,405,821 / EBF 3.973`** (v1 verified unchanged). Previously
-**2026-09-26** — ★ **Bundle A shipped (`PS_V2_WEAKUNOPP_EG=127 PS_V2_REAR_DOUBLED=2
-PST_V2_KING_EG_ONLY=1`), ≈ +8 Elo pooled over 12,741 games.** ⚠️ **NEW CURRENT FINGERPRINT: WAC d10 `255 / 50,578,535 /
-EBF 4.018`** (`V2_PRESET=shipped`; v1 verified unchanged at `250 / 35,310,778`). Previously **2026-09-24** — ★ **joint retune shipped: `PASSER_V2_MAG` 60→100, `MOB_V2_EG_PCT` 100→125, ≈ +10 Elo
-(SPRT H1, 6,104 games).** ⚠️ **NEW CURRENT FINGERPRINT: WAC d10 `254 / 52,965,774 / EBF 4.003`** (with
-`RFP_MARGIN=1000`); every older fingerprint below is now a PRE-RETUNE config. Previously updated **2026-09-19**. Since the 09-13 revision: placement bundle E games-confirmed (≈ +13) · mobility AREA
-shipped (≈ +31) · the collinearity gate completed to 40 columns across all five subsystems · the margin re-sweep run
-under `EVAL_ARM=1` for the first time and **`RFP_MARGIN=1000` shipped** (−17.0% nodes at identical solves, free) ·
-the **first v1-vs-v2 showdown ever played** (1500 games, **elo −9.5 ±20.7 ⇒ indistinguishable**) · v2 placed on the
-**reference-accuracy ladder** (245.46 → **155.72**, closing 59.7% of the gap to SF11's 95.26) · **slice 3 CLOSED with
-Kaufman parked, five concepts for five parks**. ⚠️ Fingerprint rows below are ordered newest-first; the CURRENT one
-is the `RFP_MARGIN=1000` row.
+**Status (2026-12-10): production is gen 7.11; its eval layer is gen 7's tables + gen 7.10's lone-minor cap.**
+- **§1a lists every eval change since gen 4** (the eval-relevant gens: 6, 6.4, 7, 7.1, 7.2, 7.5's speed batch, 7.10). The
+  gen 4 env block in §1 below is still the base layer: every line in it is still set, but the fitted tables and piece
+  values it names were replaced at gen 7, and `RFP_MARGIN` (a search knob) is 570 now.
+- **Fingerprints:** the current one is in `BASELINE_PERF.md` "CURRENT ENGINE" (gen 7.11: 252 / 23,695,629 / 3.708); the
+  chain is in `BASELINE-FINGERPRINTS-REGISTER.md`. Every fingerprint quoted on this page is a pre-gen-5 config, kept as history.
+- **Search changes** since gen 4 are in [`SEARCH-V2.md`](SEARCH-V2.md) §6, not here.
+- The status lines this page carried before 12-10 (09-19 to 10-03) are at the end, under "Update history".
 
 ---
 
@@ -34,7 +29,30 @@ where it fires) ⇒ `candidate == shipped` = **258 / 47,689,413 / 3.926**; `V2_S
 |---|---|---|
 | C64 → gen 4 (10-19) — winnability class cells | `POT_V2_WIN_PAWNEND=64 POT_V2_WIN_ONEMINOR=16` | depth (own pawn rows) d10 169.9 → 75.6, d12 141.3 → 61.1, bias fixed · critical venue +15.4 ± 26.3 · balanced +11.9 / timed +13.3 · standard −0.3 ± 17.9 · SF18 @1100 −0.25 pts · games by start type: pawn-only and one-minor starts each pooled z ≈ +2.9 · no cycle cost. ⚠️ ONEMINOR is static-MIS-calibrated on SF18 WDL (+14% where it fires) though positive in games ⇒ re-read at the final retune (parked register) |
 
-## 1. THE SHIPPED CONFIGURATION
+**Still empty on 2026-12-10** (the `candidate` branch of the preset sets nothing), so `candidate` == `shipped` == gen 7.11.
+
+## 1a. THE EVAL SINCE GEN 4 (set by the `V2_PRESET=shipped` block on top of §1)
+
+Each row is set in the preset's gen 6 or gen 7 branch (`search_engine.cpp`); the preset comment beside it gives the evidence
+and the knobs that restore the previous gen. Search-only gens (5, 6.1, 6.3, 6.5, 6.7, 7.3, 7.4, 7.6-7.9, 7.11) are in
+`SEARCH-V2.md` §6.
+
+| gen (date) | change | knobs (shipped) | evidence | restore the previous gen |
+|---|---|---|---|---|
+| 6 (10-24) | the eval cache holds the fixed Black-positive value, right for either side to move (mates are not cached); normal-engine table sizes | `EVAL_CACHE_FORM 2` | same scores | `V2_SHIP_GEN=5` |
+| 6.4 (10-30) | **threats in the eval**: the middlegame half at 50%, the endgame half at full weight, with the hanging, king and pawn-target parts; the more accurate eval made a tighter `RFP_MARGIN` (600) safe | `THREAT_V2_PCT 100`, `THREAT_V2_MG_PCT 50`, `THREAT_V2_EG_PCT 100`, `THREAT_V2_HANGING 1`, `THREAT_V2_KING 1`, `THREAT_V2_PAWN_TARGETS 1` | OPTIMIZATION_LOG, ship checks for candidate C. ⚠️ Threats had been parked as move-null on 09-18 (the "six consecutive concepts" note at the end of §2); this ship supersedes that verdict | `THREAT_V2_PCT=0 RFP_MARGIN=1000` |
+| 7 (11-07) | **the big retune, stage 1**: one hybrid fit of every v2 table (C1, KS-B, KFL, KPROT, PX, CONN, Kaufman cells, PST) and the piece values, on 1.19M rows with the stress slices at half weight; tables in `ship_tables_v5.h` | piece values `V2_VAL_MG` N/B/R/Q 1 / 11 / −128 / −36, `V2_VAL_EG` −45 / −91 / 135 / −83, `EVAL_V2_PAWN_MG 1021` | timed self-play +16.0 (95% +6.2 … +25.8) over 4,000 games; the outside judges not harmful | `V2_SHIP_GEN=6` |
+| 7.1 (11-09) | **lazy eval** at the stand-pat cut, reverse futility and the futility of a child; records kept across the null move; no lazy exit after a capture or a null move | `LAZY_V2 7`, `LAZY_V2_KEEP 1`, `LAZY_V2_GATE 3` | a speed ship: +12.9 over 2,000 games, Mediocre not negative. Model: `LAZY-EVAL.md` | `LAZY_V2=0` |
+| 7.2 (11-11) | the bare-king technique value at SF15.1's scale | `MOPUP_V2 100` | K+B+N vs K mated 30 / 30 at 1M nodes (was 1); two bishops 30 / 30 at 100k (was 15) | `MOPUP_V2=0` |
+| 7.5 (11-16) | eval speed, the same score for every position: the piece-count part cached per exact material, king-pawn distance from rings, the attack build per piece type, PX skipping a side with no passer | `EVAL_MAT_CACHE 1`, `EVAL_FAST 31` | bench unchanged; −4.7% bench time | `EVAL_MAT_CACHE=0,EVAL_FAST=0` |
+| 7.10 (11-30) | **a lone minor against pawns is a draw**: when the side ahead has no pawns, no rook or queen and at most one minor, its winnability factor is 0, and the caps act after the confidence cells | `POT_V2_CAP_LAST 1`, `POT_V2_WIN_LONEMINOR -64` | tablebase: 4,100 positions of the class, one real win (a mate in 7, still found); 868 games from lone-minor starts +9.6 (95% +3.2 … +16.0); UHO self-play +4.9; the outside judges not harmful | `POT_V2_CAP_LAST=0,POT_V2_WIN_LONEMINOR=0` |
+
+**What comes next for the eval** (it waits on search v2 raising play depth; memory `retune-depth-follows-play-depth`): the
+focused eval arc and the final retune at the new depth, with the parked endgame items. Parked items and their triggers:
+[`EVAL-V2-PARKED-REGISTER.md`](EVAL-V2-PARKED-REGISTER.md) (live misreads from games, such as the king stranded in the
+centre, have rows there too).
+
+## 1. THE SHIPPED CONFIGURATION — the gen 4 layer (still set; tables and values replaced at gen 7, see §1a)
 
 > **Gen 4 (2026-10-19) = everything below (gen 3) + C64** (`POT_V2_WIN_PAWNEND=64 POT_V2_WIN_ONEMINOR=16`, §0) — set by
 > `V2_SHIP_GEN >= 4` in the `V2_PRESET=shipped` block (`search_engine.cpp`); `V2_SHIP_GEN=3` restores gen 3.
@@ -170,6 +188,9 @@ Everything else is at its default, and the defaults encode the decisions below.
 | `PS_V2_REAR_DOUBLED` | **0** | ✅ **A DEFECT FIX THAT PASSES ITS HARM CHECK — the one item of the 09-21 bundle worth shipping, on CORRECTNESS.** v2 flagged `passed` on a clear ENEMY span alone, never asking whether one of OUR OWN pawns is ahead on the file ⇒ two stacked own pawns both flagged and **both paid in full** ([eval_v2.cpp](../../eval_v2.cpp) `if (!st){ pb \|= m; continue; }`). Only the front pawn can promote. 1 = demote rear to candidate · 2 = Ethereal, no credit. ✅ byte-identical at 0, symmetry 0/800. 📏 Fire rate **3.4%**, median 78 mp, max 386. ✅ Harm check (mode 2): **WAC 252/300 (+2)**, nodes **−0.6%**, STS 1829 (−25, inside floor). ☠️ **Deliberately NOT benefit-measured**: at 3.4% fire the move-change rate is ~1-2%, below the d7 gate's resolution BY CONSTRUCTION ⇒ this is a correctness decision, not a measurement one, and it is the owner's call. ⚠️ Mode 1 built but untested |
 | `PASSER_V2_PATH_PCT` | **0** | ☠️☠️ **REJECTED ON MEASUREMENT 2026-09-21 — 7 arms, 3 channels, null-to-negative in all.** Keep at 0. d7 regret vs a neutral arm (−0.1522): weight-increasing arms +0.037 / −0.071 / +0.031; **mass-compensated arms +0.217 / +0.053 / +0.175 WORSE** ⇒ at constant passer mass the ladder is worse than flat, so the shape carries no information and the first ladder's mild win% gain was the extra weight. WAC `246 / 50,795,598 / 4.032` (−4 solves, **+2.7% nodes**); STS **1765 vs 1854**. ☠️ **This closes P3 (rook-behind-passer) too** — both halves of it live inside this ladder in SF and shipped in these arms. ⚠️ Untested alternative: our `unsafe` uses the shared `KS_V2_XRAY` map, strictly larger than SF's plain `attackedBy`, so every `k` may sit one rung low. Full record in the gap audit. **The code stays in, gated at 0, because the build is verified and the next question (`KS_V2_XRAY=0`) reuses it.** ★★ **The PASSER PATH-SAFETY LADDER (gap audit P1+P2), built 2026-09-21.** SF11 `evaluate.cpp:626-635`: `k = 35/20/9/0` by how far the enemy's attacks reach up the forward span, `+5` for a defended stop square or our own R/Q behind, all × the `w = 5r−13` v2 already shipped WITHOUT its ladder. ☠️ **This is also the only home for rook-behind-passer (P3)** — SF spends R/Q-behind twice inside it (an ENEMY R/Q behind keeps the span maximally unsafe; our OWN is the +5), so a standalone P3 bonus would be a third invented form. ✅ Gates: byte-identical at 0 (`250 / 49,440,513 / EBF 4.031`), colour symmetry **0/800** at 100. 📏 Fire rate on the play distribution (4,000 pos): **25.3%**, median **93 mp**, p90 **662 mp**, max **2,069 mp**, **signed mean −4.9 mp** ⇒ it reshapes without shifting the mean, the profile the twelve nulls lacked. ⚠️ Carries its own magnitude because `PASSER_V2_MAG=60` was tuned against a ladder-LESS passer (the ladder more than triples a rank-7 passer, faithfully to SF's own 3.6× ratio) ⇒ expect a `MAG` re-sweep. ⚠️ Needs the shared attack build; inert with KS/mobility/space/threats all off, and the toggles dump says so. ⚠️ Uses the shared x-ray map (`KS_V2_XRAY`), so `unsafe` is strictly larger than SF's plain `attackedBy` — one rung more pessimistic by construction |
 | `TEMPO_V2_MG` / `_EG` | **0 / 0** | Recommend PERMANENT closure — on the re-swept margin its node effect FLIPPED SIGN (+1.67/+2.50% vs September's −5.06/−5.10%) ⇒ threshold coupling, not evaluation |
+
+⚠️ **History (09-13 to 09-18).** The rows marked "CURRENT" below were current then; today's fingerprint is in
+`BASELINE_PERF.md` "CURRENT ENGINE".
 
 | measured | value |
 |---|---|
@@ -474,3 +495,21 @@ won-case magnitude outstanding) · 5 last, under the stricter invented-term gate
 ☠️★★ **SIX CONSECUTIVE CONCEPTS HAVE NOW DIED MOVE-NULL** (central · pair · space · threats · Kaufman · tier-2b),
 every one of them reading POSITIVE on static accuracy first. ⇒ before building the next one, run the move test
 FIRST: the win-preservation suite (`_draw_oracle.py EMIT_EPD=`) would have retired tier-2b before any C++ existed.
+
+---
+
+## Update history (the page's status lines before 2026-12-10, moved here unchanged)
+
+Last updated: **2026-10-03** — ★ **Kaufman (fitted cells) + joint KS/KS-B shipped; NEW FINGERPRINT WAC d10 `255 / 47,218,480 / EBF 4.007`** (C3 doc §18). Previously **2026-09-27** — ★★ **Texel fit A shipped (`PST_V2_TAPERED=2`, compiled tables): +111 self-play, +38 vs
+SF18.** ⚠️ **NEW CURRENT FINGERPRINT: WAC d10 `249 / 53,405,821 / EBF 3.973`** (v1 verified unchanged). Previously
+**2026-09-26** — ★ **Bundle A shipped (`PS_V2_WEAKUNOPP_EG=127 PS_V2_REAR_DOUBLED=2
+PST_V2_KING_EG_ONLY=1`), ≈ +8 Elo pooled over 12,741 games.** ⚠️ **NEW CURRENT FINGERPRINT: WAC d10 `255 / 50,578,535 /
+EBF 4.018`** (`V2_PRESET=shipped`; v1 verified unchanged at `250 / 35,310,778`). Previously **2026-09-24** — ★ **joint retune shipped: `PASSER_V2_MAG` 60→100, `MOB_V2_EG_PCT` 100→125, ≈ +10 Elo
+(SPRT H1, 6,104 games).** ⚠️ **NEW CURRENT FINGERPRINT: WAC d10 `254 / 52,965,774 / EBF 4.003`** (with
+`RFP_MARGIN=1000`); every older fingerprint below is now a PRE-RETUNE config. Previously updated **2026-09-19**. Since the 09-13 revision: placement bundle E games-confirmed (≈ +13) · mobility AREA
+shipped (≈ +31) · the collinearity gate completed to 40 columns across all five subsystems · the margin re-sweep run
+under `EVAL_ARM=1` for the first time and **`RFP_MARGIN=1000` shipped** (−17.0% nodes at identical solves, free) ·
+the **first v1-vs-v2 showdown ever played** (1500 games, **elo −9.5 ±20.7 ⇒ indistinguishable**) · v2 placed on the
+**reference-accuracy ladder** (245.46 → **155.72**, closing 59.7% of the gap to SF11's 95.26) · **slice 3 CLOSED with
+Kaufman parked, five concepts for five parks**. ⚠️ Fingerprint rows below are ordered newest-first; the CURRENT one
+is the `RFP_MARGIN=1000` row.

@@ -14,21 +14,25 @@ already exists, or "adding" a technique the search already has.
 | File | Role | Key contents |
 | --- | --- | --- |
 | `ChessAI.pyx` | Cython entry point / Python↔C++ bridge (every diagnostic uses it; the UI's legacy `AlphaUX` route) | `ChessAI` class; `alphaBetaWrapper()` gets a move; opening-book lookup (python-chess polyglot, `M11.2.bin`); `ev_breakdown()` for diagnostics; `extern` declarations into the C++ headers; converts results back to `chess.Move` (UCI) |
-| `setupAI.py` | Build script | Compiles `cpp_bitboard.cpp`, `threadpool.cpp`, `search_engine.cpp`, `ChessAI.pyx` into the `ChessAI` extension; OpenMP + C++20 + native-arch flags |
-| `search_engine.cpp` / `search_engine.h` | Search entry point & core algorithm | `get_engine_move()` (C++ entry from Cython); iterative deepening; `alpha_beta()`, `minimizer()` / `maximizer()`, `qSearch()`; PVS, null-move pruning, LMR, futility, razoring; structs `BoardState`, `MoveData`, `SearchData`, `TTEntry`; search constants (`MAX_QDEPTH`, `MIN_MATERIAL_FOR_NULL_MOVE`, futility margins, time-check interval). **`namespace Config` holds every knob.** |
+| `setupAI.py` | Build script (the Cython module) | Compiles `cpp_bitboard.cpp`, `eval_v2.cpp`, `threadpool.cpp`, `search_engine.cpp` (which `#include`s `search_v2.cpp`), `ChessAI.pyx` into the `ChessAI` extension; OpenMP + C++20 + native-arch flags. `nnue.cpp` is not compiled |
+| `search_engine.cpp` / `search_engine.h` | Search entry, the root, v1's interior, every knob | `get_engine_move()` (the C++ entry for Cython and UCI); iterative deepening with aspiration and the time manager; the root `alpha_beta()` (ply 0), the pre-search `pre_minimizer()`, the ply-1 `minimizer()`; v1's interior `maximizer()` and `qSearch()` (used only with `SEARCH_ARM=0`); `reduced_search_depth` and `lmr_frac_graded_target` (the LMR base both searches share); structs `BoardState`, `MoveData`, `SearchData`, `TTEntry`. **`namespace Config` holds every knob, and the `V2_PRESET=shipped` block (in the start-up reads) sets the production values, with a comment per gen saying what it changed and how to restore the previous one** |
+| ★ `search_v2.cpp` / `search_v2.h` | **Search v2: the interior search in production** (`SEARCH_ARM 1` since gen 7.3, 11-14) | `sv2::negamax<RootSide>()` (every node from ply 2 down), `sv2::score_move<RootSide>()` (extensions, pruning, LMR and the re-search rules for one move), `sv2::qsearch()`. Negamax in the side-to-move frame; the shared tables stay in the root frame and every access converts. **Not a separate translation unit**: `search_engine.cpp` includes it at its end, so never add it to a build script. How it works: [`SEARCH-V2.md`](SEARCH-V2.md) |
+| `sv2_probe.h` | Verification and probe counters for search v2 | compiled only under `-DSV2_PRUNE_VERIFY`, `-DSV2_RFP_VERIFY`, `-DSV2_MOVE_PROBE`, `-DSV2_NODE_EVAL_PROBE` and similar; each such build must still bench the production fingerprint with its sampling off. `bench` prints the summaries |
 | `move_gen.h` | Legal move generation + ordering | `generateLegalMoves()`, `generatePseudoLegalMoves()`, `generateEvasions()`, castling / en-passant / pawn move gen; `generateLegalMovesReordered()` — scores captures by MVV-LVA + SEE and quiets by history / killer / counter-move / move-frequency heuristics; precomputed attack masks |
 | `cache_management.h` | Hashing, caches, heuristics | Zobrist hashing (`generateZobristHash`, incremental update); transposition table (`searchEvalCache` + `TTEntry`, depth-preferred replacement); eval / quiescence / move-gen caches; killer / counter-move / history / move-frequency tables and their decay functions |
 | `cpp_bitboard.cpp` / `cpp_bitboard.h` | **v1** evaluation (`EVAL_ARM=0`, the legacy CONTROL since 2026-10-19) + bitboard ops & move-gen impl | `placement_and_piece_eval()` — v1 static eval; per-piece midgame/endgame evaluators; placement / attacking layers; `advanced_endgame_eval()`, `get_latent_threat_score()`; `update_state()` (apply a move); attack tables (`initialize_attack_tables`) |
-| ★ `eval_v2.cpp` / `eval_v2.h` | **v2 evaluation — THE ENGINE's eval** (2026-10-19: official; `V2_PRESET=shipped` = gen 4) | the rebuilt eval: PST, mobility, pawn structure, passers (PX), KS / KS-B / KFL / KPROT, connected pawns, Kaufman cells, threats (at 0), winnability scale (`win_scale_adjust` incl. the C64 class cells), POT race (parked at 0), draw classes. Config doc: `EVAL-V2-CURRENT-CONFIG.md`; history: `EVAL-V2-REBUILD-LOG.md` |
-| `ship_tables_v2.h` / `_v3.h` / `_v4.h`, `pst_v2_fitted.h` | Compiled-in fitted v2 tables | gen 1 / gen 2 / gen 3-4 tables selected by `V2_SHIP_GEN` (the `V2_PRESET=shipped` block in `search_engine.cpp`) — no files needed at runtime |
-| ★ `uci_main.cpp`, `position.h/.cpp`, `book.h/.cpp`, `book_keys.h` | **Native UCI binary** (2026-10-19; built by `selfplay/build_uci.sh`, NOT by setupAI.py) | UCI loop + worker-thread search + `info`/`bestmove` + `bench` (== WAC fingerprint) · FEN / UCI moves / perft over the search's generator · native polyglot book. Design: `UCI-BINARY-DESIGN-2026-10-19.md`; memory `uci-binary-and-fastchess` |
+| ★ `eval_v2.cpp` / `eval_v2.h` | **v2 evaluation — THE ENGINE's eval** (official since 2026-10-19; `V2_PRESET=shipped` = gen 7.11, whose eval layer is gen 7's tables + gen 7.10's lone-minor cap) | the rebuilt eval: PST, mobility, pawn structure, passers (PX), KS / KS-B / KFL / KPROT, connected pawns, Kaufman cells, threats (on since gen 6.4), winnability scale (`win_scale_adjust` incl. the class cells and the lone-minor cap), POT race (parked at 0), draw classes, the bare-king technique value (`MOPUP_V2`, gen 7.2), lazy eval (gen 7.1). Config doc: `EVAL-V2-CURRENT-CONFIG.md`; history: `EVAL-V2-REBUILD-LOG.md` |
+| `ship_tables_v2.h` … `_v5.h`, `pst_v2_fitted.h` | Compiled-in fitted v2 tables | selected by `V2_SHIP_GEN` (the `V2_PRESET=shipped` block in `search_engine.cpp`): `_v2.h` the 10-03 KS-B and Kaufman cells, `_v3.h` gen 2, `_v4.h` gens 3 to 6.7, `_v5.h` gen 7 on (the big retune's stage 1). No files needed at runtime |
+| ★ `uci_main.cpp`, `position.h/.cpp`, `book.h/.cpp`, `book_keys.h` | **Native UCI binary = production** (2026-10-19; built by `selfplay/build_uci.sh`, NOT by setupAI.py) | UCI loop + worker-thread search + `info`/`bestmove` + `bench` (== WAC fingerprint; prints the probe summaries in a probe build) · FEN / UCI moves / perft over the search's generator · native polyglot book. Design: `UCI-BINARY-DESIGN-2026-10-19.md`; memory `uci-binary-and-fastchess` |
 | `Cython_Chess.pyx` / `.cpp` (+ `setupChess.py`) | Legacy Cython helper | still imported by `ChessAI.pyx` for one start-up call (`inititalize()`, initialises its own copy of the tables — redundant for the search) |
-| `nnue.cpp` / `nnue.h` | Old NNUE inference hooks | compiled into the module, calls commented out (the owner's NN phase comes later) |
+| `nnue.cpp` / `nnue.h` | Old NNUE inference hooks | not compiled (removed from `setupAI.py`'s sources); kept for the owner's NN phase |
 | `ThreadPool.cpp` / `ThreadPool.h` | Worker thread pool | `enqueue()` / `wait()` work-stealing pool. Compiled in (`setupAI.py` lists it as `threadpool.cpp`, which resolves on the case-insensitive `/mnt/c` mount), but **not currently wired into the active search** — treat as latent / future SMP. |
 | `legacy/` | Inactive history (2026-10-19 tidy) | the owner's earlier Python / NN engine, trained models, old modules, old tests — see `legacy/README.md` |
 
-⚠️ The engine is **non-negamax**: separate `minimizer()` / `maximizer()` / `pre_minimizer()` / `qSearch()`,
-an **absolute Black-positive** eval flipped once at the root, and **millipawn** units.
+⚠️ **Two score frames.** The root (`alpha_beta()`, ply 0) and its children (`minimizer()`, ply 1) are the old
+**non-negamax** code: an **absolute Black-positive** eval flipped once at the root into the root side's frame. From ply 2
+down, search v2 is **negamax** in the side-to-move frame. The TT, q-cache and corrections stay in the root frame, so v2
+converts at every access (`search_v2.h`). Units are **millipawns** throughout.
 
 ## Data flow
 
@@ -36,10 +40,12 @@ an **absolute Black-positive** eval flipped once at the root, and **millipawn** 
 pygame UI (ChessUI/chess_ui_v2.py)
   → ChessAI.alphaBetaWrapper()           [ChessAI.pyx — Cython bridge]
   → get_engine_move()                    [search_engine.cpp — C++ entry]
-  → iterative deepening
-  → alpha_beta()  →  minimizer()/maximizer()   (+ transposition table, LMR,
-                                                  null-move/futility/razoring,
-                                                  qSearch at the horizon)
+  → iterative deepening (aspiration, time manager)
+  → alpha_beta()           ply 0, the root (pre_minimizer() = the pre-search that orders it)
+  → minimizer()            ply 1, the root's children
+  → sv2::negamax<…>()      ply 2 and below   [search_v2.cpp; v1's maximizer() only with SEARCH_ARM=0]
+      → sv2::score_move()  per move: extensions, pruning, LMR, re-searches
+      → sv2::qsearch()     at the horizon
   → v2 eval (eval_v2.cpp, V2_PRESET=shipped) / v1 placement_and_piece_eval() (cpp_bitboard.cpp, EVAL_ARM=0)
   → best MoveData  →  UCI  →  chess.Move back to Python
 
@@ -53,6 +59,9 @@ Move ordering at each node comes from `generateLegalMovesReordered()` (`move_gen
 heuristic tables in `cache_management.h`.
 
 ## Search techniques already present — reuse, don't reinvent
+
+The full list, node by node with each part's knob, shipped value and status (shipped / built but off / not built), is in
+[`SEARCH-V2.md`](SEARCH-V2.md). The short form:
 
 - Alpha-beta (fail-soft) with Principal Variation Search (null-window scout + re-search)
 - Iterative deepening with time control; a **root pre-search** that warms the TT and ordering

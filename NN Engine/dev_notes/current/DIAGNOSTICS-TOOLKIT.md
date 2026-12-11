@@ -220,19 +220,23 @@ winner is real. Noise: mean DEPTH stable ±0.001 (rank on it); solves ±4; STS-s
 ---
 
 ## Subsystem maps (check these too — and check their DATE)
+
+⚠️ **All four maps below describe v1 (eval `EVAL_ARM=0`, search `SEARCH_ARM=0`) and are in `archive/`.** For the engine as it
+plays today read [`SEARCH-V2.md`](SEARCH-V2.md) (search), [`EVAL-V2-CURRENT-CONFIG.md`](EVAL-V2-CURRENT-CONFIG.md) (eval), and the
+v2 sections of [`KING_SAFETY_MODEL.md`](KING_SAFETY_MODEL.md) and [`PAWN_MODEL.md`](PAWN_MODEL.md).
+
 | doc | covers | ⚠️ |
 |---|---|---|
-| `passed-pawn-subsystem-map-2026-07-18.md` | all 22 passer eval channels, gates, double-counts | **has a 2026-08-01 delta header** — V3 shipped and changed which channels are live |
-| `king-safety-subsystem-map-2026-07-23.md` | KS terms, modulators, clamp stack | pre-dates the `MOD_KS_REALIZ` ship |
-| `search-architecture-map-2026-07-15.md` · `search-ordering-pruning-map-2026-07-14.md` | search structure | |
+| `archive/pawns/passed-pawn-subsystem-map-2026-07-18.md` | all 22 v1 passer eval channels, gates, double-counts | **has a 2026-08-01 delta header** — V3 shipped and changed which channels are live |
+| `archive/king-safety/king-safety-subsystem-map-2026-07-23.md` | v1 KS terms, modulators, clamp stack | pre-dates the `MOD_KS_REALIZ` ship |
+| `archive/search/search-architecture-map-2026-07-15.md` · `archive/search/search-ordering-pruning-map-2026-07-14.md` | v1 search structure | superseded by `SEARCH-V2.md` |
 ⚠️ **A subsystem map goes stale the moment a gate ships.** Before trusting one, check its date against the
 baseline register and the commit log. When you ship a default, stamp the affected map in the SAME session —
 a stale map is worse than none, because it reads as authoritative.
 
-## Rendered readouts → [`../graphs/`](../../graphs/README.md)
-Self-contained HTML charts over measurements already taken, one file per readout
-(`YYYY-MM-DD-<subject>.html`), plus a README carrying the authoring conventions. Use it when the finding
-is a **shape** a table hides — the 2026-08-08 page shows a clamp sweep that is one flat smear inside its
+## Rendered readouts (the `graphs/` folder was deleted 2026-12-10; the rules below still apply to any chart)
+It held self-contained HTML charts over measurements already taken, one file per readout. A chart helps when the finding
+is a **shape** a table hides — the 2026-08-08 page showed a clamp sweep that is one flat smear inside its
 own noise band, and a six-candidate triage in which exactly one clears the resolvability bar.
 🚨 **Same epistemic status as reading source code:** admissible for FINDING a candidate, never for
 EXPLAINING a measurement — a persuasive picture makes a wrong story more convincing. Ablate instead.
@@ -372,6 +376,20 @@ EXPLAINING a measurement — a persuasive picture makes a wrong story more convi
 | knobs `MATE_TEST_VERIFY`, `PREFETCH_TABLES`, `EVAL_CACHE_FORM`, UCI `Hash` | quick legal-move test checker · four-table prefetch (default 15) · eval cache form (gen 6 = 2) · TT size in MB |
 | side-by-side speed (two binaries benched concurrently, start order swapped) | the only bench speed reading that held up under load; a single loaded bench moved ±30% |
 | per-move nps from fastchess PGNs (`n=` / `s` comments, moves > 0.3 s) | engine speed and spread at a concurrency (median: positions differ per run) |
+
+## Added 2026-11-17 to 12-10 (the outside judges, the equal-work ladder, SPSA, arm screens, verification builds)
+| Tool | What it does |
+|---|---|
+| ★ `selfplay/sf11_guard.py <engine> [crash log]` | UCI crash guard for **Stockfish 1.1**, the third judge (it segfaults about once per 2,000 games in `see()`, which kills fastchess and loses the leg). A proxy that forwards every line unchanged, restarts the engine on a crash, replays the session, and logs one line per crash; after 2 crashes on one `go` it answers `bestmove 0000` (a loss for the judge). Every SF1.1 leg runs through it (memory `sf11-legs-run-through-the-crash-guard`). Its check: `selfplay/_side_sf11_guard_check.sh` (fault injection; test with SIGSEGV, never SIGKILL) |
+| ★ `selfplay/_ladder_equal_work.sh` (`BUDGETS="25000 100000 249014"`, `UCI_ONLY=1`) | the **equal-work WAC / STS ladder**: us, SF11 and (from Windows, `diagnostics/sf_ceiling_win.py`) SF1.1 on `wac.epd` and `sts300.epd` at fixed node budgets. Accuracy at EQUAL WORK, never at fixed depth (memory `pruning-quality-is-what-it-leaves-behind`). Pauses the running tune and lifts the pause on any exit. Output `/mnt/e/chess_data/ladder_ew.log` |
+| ★ `selfplay/_arm_screen.sh <out-name> <label> <KNOB=V,…>` | build a default-off arm as its own binary, check its fingerprints (the default bench must equal production; the arm must differ), and read it on the equal-work ladder, inside one pause of the running tune. Never touches production or the tune's binary. ⚠️ The gate fingerprints in its header are the gen 7.10 ones; update them at each ship |
+| ★ `selfplay/spsa_uci.py` + spec `selfplay/spsa_<block>.json` | **SPSA tuning of search knobs in games** (fastchess, the UCI binary, knobs via `Knobs`); OpenBench / fishtest schedule. Design: `active/SEARCH-TUNING-PLAN-2026-12-01.md` |
+| ★ `selfplay/spsa_progress.py <run dir> [last=N]` | live read of a run: per-lever z (is the drift real?), Elo of the higher value, current theta. Read-only, safe while the run goes |
+| ★ `selfplay/spsa_agree.py <run1> <run2>` | which levers two replicated runs AGREE on, by the rule registered in SEARCH-TUNING-PLAN §5b (the same sign in both runs with each |z| ≥ 1, pooled |z| ≥ 2.5, both end values moved that way, and the tested value differs from the start; end value = the tail mean over the last 15% of points); prints the `KNOBS=` string the verification queue tests. Memory `spsa-tuning-needs-replication-not-convergence-stats` |
+| `diagnostics/_spsa_replication.py <tag> <tag> … [TAIL=60] [SPEC=]` | the older replication verdict (the eval SPSA, September): per knob and run the drift z and tail mean; across runs direction agreement, size ratio, combined (Stouffer) z; pass = same direction everywhere, similar size, combined \|z\| ≥ 2 |
+| verification builds `-DSV2_PRUNE_VERIFY`, `-DSV2_RFP_VERIFY` (stride env `SV2_RV_STRIDE`), `-DSV2_MOVE_PROBE`, `-DSV2_NODE_EVAL_PROBE` | counters in `sv2_probe.h`, printed by `bench`: every early prune checked against the normal path (must stay 0 mismatches), reverse futility's error rate by improving / depth / clearance, the move source's behaviour, the node-entry eval. Each must bench the production fingerprint with its sampling off |
+| `selfplay/_queue_175.sh` | the ship template: build, fingerprints, pinned bench, install (memory `uci-binary-and-fastchess`) |
+| `selfplay/GAMES-INDEX.csv` · `selfplay/machine_health.ps1` · `selfplay/archive_games.ps1` | the index of every match · disk / OneDrive / games-folder check at each handoff · archive old game tags to `E:\chess_data\archive\games\` (NN Engine/CLAUDE.md, the games routine) |
 
 ## Added 2026-10-19/20 (POT close-out, WDL labels, the native UCI binary + fastchess, v2 record, search fixes)
 | Tool | What it does |

@@ -1,8 +1,55 @@
 # KING SAFETY MODEL
 
-> **Status 2026-12-10:** this document still describes the **v1** king-safety system (measured on v1; last updated
-> 2026-09-09). It stays the canonical king-safety document; a rewrite for v2 is pending. Until then, v2's king safety
-> (KS-A, KS-B) is described in `EVAL-V2-CURRENT-CONFIG.md`. The refutation record (§4a) records what was measured on v1.
+> **Status 2026-12-10:** §V below describes **v2's king safety as it plays today** (gen 7.11). Everything from §0 on
+> describes the **v1** system (`EVAL_ARM=0`, last updated 2026-09-09) and is kept: its measurements, instruments and
+> refutation record (§4a) were taken on v1, so check whether a finding carries over before applying it to v2.
+
+## V. v2 KING SAFETY AS BUILT (gen 7.11; added 2026-12-10)
+
+Source: `eval_v2.cpp` (functions named below) and the `V2_PRESET=shipped` block in `search_engine.cpp`. Values are the shipped
+preset's. v2 prices king safety in **four parts**, each a separate term:
+
+**1. KS-A, attack units → danger** (`build_side_attacks`, `ks_channels`, `ks_units`, `ks_danger_mp`). Per king, units are summed
+and turned into millipawns by a saturating curve:
+
+```
+units  = w_att × (256 + (n_att − 1) × COORD) / 256       attacker weights N 37 · B 40 · R 31 · Q 61, COORD 243
+       + WEAK × weak zone squares (78) + ADJ × attacked squares next to the king (49)
+       + safe checks, once per piece type: Q 247 · R 249 · B 155 · N 165
+       − NO_QUEEN (252) when the attacker has no queen
+       + the balance channels: ADJ_INST −14 · UNSAFE 30 · BLOCKERS −20 · FLANK_ATT 21 (+ FLANK_ATT2 −3, quadratic)
+         · KNIGHT_DEF 24 (subtracted) · CONTEST_EXCESS 11 · CONTEST_SQ 39 (+ CONTEST_SQ_Q 16 with a queen)
+       − ONSET (450), floored at 0             ⇒ a quiet position contributes exactly 0
+danger = MAX × u² / (u² + HALF²)             MAX 5315, HALF 772 (a saturating rational, not SF's capped quadratic)
+```
+
+- The zone is SF-shaped (`KS_V2_ZONE_SF 1`); bishop and rook attacks see through batteries (`KS_V2_XRAY 1`, SF11's x-ray).
+- There is **no phase gate**: danger decays with the attackers. The endgame leg is weighted `KS_V2_EG_PCT 66`.
+- Fitted jointly with KS-B on the depth target (SF18 d14 vs our d10 search), shipped 2026-10-03: SF18 @800 +6.0 over
+  2,000 paired games, self-play +17.7 ± 17.9. The attack constants have not been refitted since; the gen 2 and gen 7 retunes
+  refit the cell tables below, not these.
+- Knobs: `KS_V2_*` in `search_engine.h`; built but off: `KS_V2_SHELTER_K` (shelter damps the units), `KS_V2_DEFAWARE`,
+  `KS_V2_GATE`, `KS_V2_FLANK_DEF`.
+
+**2. KS-B, shelter and storm** (`ksb_side`, `ksb_legs`; `KSB_V2 1`). For a 3-file window in front of the king (centre clamped to
+b..g), our nearest pawn at or ahead of the king's rank (shelter) and theirs (storm), each as one-hot cells by rank gap, with a
+lever-attacked shelter cell. A direct (mg, eg) score, separate from the units. Cells fitted (10-03), refitted at gen 2 and gen 7
+(`ship_tables_v5.h`). The pawn hash keeps the shelter legs for up to four king squares per side.
+
+**3. KFL, pawnless flank + king-to-pawn distance** (`kfl_side`, C3-b; `KFL_V2 1` since gen 2) and **4. KPROT, KingProtector**
+(`kprot_side`, `kprot_counts`, C3-c; `KPROT_V2 1` since gen 2): per own knight and bishop, its distance to our king, one-hot
+1 … 6+, value to the minor's side (minors only, by the owner's call: rooks and queens defend from range). Both are fitted
+cells. Design for KS-B, KFL and KPROT: `archive/eval/TEXEL-C3-DETECTORS-DESIGN-2026-09-27.md` §3 and §8.
+
+**Related terms elsewhere:** the threats term's king part (`THREAT_V2_KING 1`, gen 6.4) and the king PSTs (`PST_V2_TAPERED 2`).
+
+**What v1 had that v2 does not:** the attacking-layer heat map (retired decomposed, `eval_v2.cpp` header), OvD (it became
+POT, king-free), v1's hard phase gate `KS_PHASE_ZERO`.
+
+**Open, from games (12-10):** a displaced middlegame king read wrongly (games 58 and 60; memory
+`ui-game-2026-12-09-displaced-king-eval-blind`) and the king stranded in the centre against a piece (EVAL-V2-PARKED-REGISTER).
+§0's headline (v1 misses half of SF's king dangers) has not been re-measured on v2 in this doc; measure it before assuming it
+carries over.
 
 **Canonical subsystem doc for king safety**, in the role `PAWN_MODEL.md` plays for pawns. It records the
 measured system, the reference architectures with provenance, the instruments and *their resolution*, and a

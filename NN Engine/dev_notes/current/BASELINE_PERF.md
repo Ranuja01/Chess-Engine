@@ -2,7 +2,8 @@
 
 The full fingerprint chain (every gen's default bench and the knob string that restores it, the v1 control) is in
 [`BASELINE-FINGERPRINTS-REGISTER.md`](BASELINE-FINGERPRINTS-REGISTER.md). At a ship, update the CURRENT ENGINE section
-here, that register and OPTIMIZATION_LOG.
+here, that register, OPTIMIZATION_LOG, and the "as built" page of what changed: [`SEARCH-V2.md`](SEARCH-V2.md) §2-§4 and §6
+for a search ship, [`EVAL-V2-CURRENT-CONFIG.md`](EVAL-V2-CURRENT-CONFIG.md) §1a for an eval ship.
 
 ## 📋 PER-BUILD TRACKING (owner 11-04: keep the bench and NPS numbers tracked)
 Every new production build gets a row in the ledger below, before or at install:

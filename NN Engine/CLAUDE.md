@@ -14,8 +14,9 @@ says where new docs go.
 | --- | --- |
 | the production build, its bench fingerprint, the previous gen's knob string | [`dev_notes/current/BASELINE_PERF.md`](dev_notes/current/BASELINE_PERF.md) "CURRENT ENGINE" |
 | the ship record, newest first | [`dev_notes/current/OPTIMIZATION_LOG.md`](dev_notes/current/OPTIMIZATION_LOG.md) |
-| where the work stands today | the latest handoff in [`dev_notes/active/`](dev_notes/active/) and the top of OPTIMIZATION_LOG; memory `state-2026-11-06-retune-arm-s` (top entries) while the handoff lags |
-| file map · data flow · what the search already has · symmetry defect shapes · triangulation | [`dev_notes/current/ENGINE-ORIENTATION.md`](dev_notes/current/ENGINE-ORIENTATION.md) (its file map predates search v2: the interior search is in `search_v2.cpp`) |
+| where the work stands today | the latest `SESSION-HANDOFF-*` in [`dev_notes/active/`](dev_notes/active/) and the top of OPTIMIZATION_LOG; the running state log in memory (named in MEMORY.md's CURRENT line) is newer than both |
+| file map · data flow · symmetry defect shapes · triangulation | [`dev_notes/current/ENGINE-ORIENTATION.md`](dev_notes/current/ENGINE-ORIENTATION.md) |
+| the search as built, part by part (knob, shipped value, on or off) | [`dev_notes/current/SEARCH-V2.md`](dev_notes/current/SEARCH-V2.md) |
 | which probe exists | [`dev_notes/current/DIAGNOSTICS-TOOLKIT.md`](dev_notes/current/DIAGNOSTICS-TOOLKIT.md) |
 | **what a probe can RESOLVE and how it LIES** | [`dev_notes/current/INSTRUMENT-MAP.md`](dev_notes/current/INSTRUMENT-MAP.md) |
 | has this been tried, and was it RESOLVED or just UNREADABLE | the `record-check` agent, or memory `KNOWLEDGE-MAP.md` |
@@ -176,12 +177,12 @@ Each records the measured system, the evidence and **what would falsify each cla
   games mislead when the engine was tuned around the incumbent; complete before comparing, register every non-winner with a
   trigger, compare finalists only after tuning, never delete the incumbent.
 - **Time manager → [`TIME-MANAGER.md`](dev_notes/current/TIME-MANAGER.md)**; **lazy eval → [`LAZY-EVAL.md`](dev_notes/current/LAZY-EVAL.md)**;
-  **eval v2 → [`EVAL-V2-CURRENT-CONFIG.md`](dev_notes/current/EVAL-V2-CURRENT-CONFIG.md)** (stops at gen 4 until its rewrite;
-  later changes in OPTIMIZATION_LOG) and [`EVAL-V2-PARKED-REGISTER.md`](dev_notes/current/EVAL-V2-PARKED-REGISTER.md).
-- **Pawns → [`PAWN_MODEL.md`](dev_notes/current/PAWN_MODEL.md)** (tables, chain & wall, passers and realizability, the per-pawn
-  clamp; §8a refutation record: check it before re-proposing a killed idea). v1 today; a v2 rewrite is pending.
-- **King safety → [`KING_SAFETY_MODEL.md`](dev_notes/current/KING_SAFETY_MODEL.md)** (§4a refutation record; v1 today, v2 rewrite
-  pending) and memory `ks-twelve-attempt-history-and-the-channel-law`. No additive KS change has won (subtractive ones have),
+  **eval v2 → [`EVAL-V2-CURRENT-CONFIG.md`](dev_notes/current/EVAL-V2-CURRENT-CONFIG.md)** (§1a: every eval change since gen 4)
+  and [`EVAL-V2-PARKED-REGISTER.md`](dev_notes/current/EVAL-V2-PARKED-REGISTER.md); **search v2 → [`SEARCH-V2.md`](dev_notes/current/SEARCH-V2.md)**.
+- **Pawns → [`PAWN_MODEL.md`](dev_notes/current/PAWN_MODEL.md)** (§V = v2 as built; the rest is v1: tables, chain & wall, passers,
+  the per-pawn clamp; §8a refutation record: check it before re-proposing a killed idea).
+- **King safety → [`KING_SAFETY_MODEL.md`](dev_notes/current/KING_SAFETY_MODEL.md)** (§V = v2 as built; the rest is v1, with the §4a
+  refutation record) and memory `ks-twelve-attempt-history-and-the-channel-law`. No additive KS change has won (subtractive ones have),
   but the 09-06 audit found ~4 resolved negatives and ~7 unresolved nulls, not 11 refutations: read it before ruling either way.
 - **Before ANY eval RETUNE → [`collinearity-why-the-eval-cannot-be-tuned.md`](dev_notes/current/collinearity-why-the-eval-cannot-be-tuned.md)**.
   v1's eval was degenerate (~30 terms, ~2 signals; the −85.6-Elo fit); v2 has a 40-column collinearity gate. ★ Fix by

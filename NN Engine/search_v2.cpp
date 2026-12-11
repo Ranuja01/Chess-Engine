@@ -837,6 +837,19 @@ namespace sv2
 					q.pw[r][side_bit] += pawn * pieces;
 					q.cut(0, raw - rfp_margin - beta, value >= beta, Config::CORR2_WP * pawn + Config::CORR2_WN * pieces);
 				}
+				// Razoring's question at the same node, when its eval is below alpha: does the quiescence search fail low where the
+				// node's own search on its own window does?
+				if (raw < alpha && rd <= SV2_CP_RAZOR_RD && !time_up.load(std::memory_order_relaxed))
+				{
+					int q_nodes = 0, t_nodes = 0;
+					++g_sv2_cp_depth;
+					const int qv = qsearch_entry<RootSide>(alpha, beta, cur_depth, t0, state_history, current_state, position_count, zobrist, previous_move, q_nodes);
+					const int tv = negamax<RootSide>(cur_depth, depth_limit, alpha, beta, t0, state_history, position_count, zobrist, previous_move, t_nodes,
+					                                 last_move_was_capture, last_move_was_null_move, true);
+					--g_sv2_cp_depth;
+					if (!time_up.load(std::memory_order_relaxed))
+						g_sv2_cp.razor(rd, alpha - raw, qv <= alpha, tv <= alpha, q_nodes, t_nodes);
+				}
 			}
 		}
 #endif
@@ -927,6 +940,19 @@ namespace sv2
 			}
 		}
 #endif
+
+		// Razoring: far enough below alpha at a null-window node, the quiescence search decides (RAZOR_MARGIN, search_engine.h). Only
+		// on an exact eval: a lazy estimate is a bound, and a node holding one has already cut.
+		if (Config::RAZOR_MARGIN > 0 && rfp_eval != NO_STATIC_EVAL && !rfp_lazy && (beta - alpha) == 1 && alpha > -9000000 && alpha < 9000000 &&
+		    (depth_limit - cur_depth) <= Config::RAZOR_MAX_RD &&
+		    s * rfp_eval < alpha - Config::RAZOR_MARGIN - Config::RAZOR_SLOPE * (depth_limit - cur_depth) * (depth_limit - cur_depth))
+		{
+			const int q = qsearch_entry<RootSide>(alpha, beta, cur_depth, t0, state_history, current_state, position_count, zobrist, previous_move, num_iterations);
+			if (time_up.load(std::memory_order_relaxed))
+				return 0;
+			if (!Config::RAZOR_VERIFY || q <= alpha)
+				return q;
+		}
 
 		// Null move. The depth gate has one knob per side (NULLMOVE_CURDEPTH_MAXI / _MINI). FIX_NULL_LOSS_BETA (S2-14): not
 		// against a losing-mate beta, where a reduced null search would only "prove" the side is not mated within its horizon.

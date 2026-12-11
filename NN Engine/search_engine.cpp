@@ -3046,6 +3046,10 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
         Config::RFP_MAX_DEPTH = env_int("RFP_MAX_DEPTH", Config::RFP_MAX_DEPTH);
         Config::RFP_EVAL_MODE = env_int("RFP_EVAL_MODE", Config::RFP_EVAL_MODE);
         Config::RFP_RETURN_BLEND = env_int("RFP_RETURN_BLEND", Config::RFP_RETURN_BLEND);
+        Config::RAZOR_MARGIN = env_int("RAZOR_MARGIN", Config::RAZOR_MARGIN);
+        Config::RAZOR_SLOPE = env_int("RAZOR_SLOPE", Config::RAZOR_SLOPE);
+        Config::RAZOR_MAX_RD = env_int("RAZOR_MAX_RD", Config::RAZOR_MAX_RD);
+        Config::RAZOR_VERIFY = env_int("RAZOR_VERIFY", Config::RAZOR_VERIFY);
         Config::RFP_IMPROVING_PCT = env_int("RFP_IMPROVING_PCT", Config::RFP_IMPROVING_PCT);
         Config::SV2_NODE_EVAL_ALL = env_int("SV2_NODE_EVAL_ALL", Config::SV2_NODE_EVAL_ALL);
         Config::LMP_NOTIMP_CUT = env_int("LMP_NOTIMP_CUT", Config::LMP_NOTIMP_CUT);

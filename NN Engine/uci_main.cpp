@@ -426,6 +426,30 @@ namespace
             }
             say(l);
         }
+        // razoring: for each margin below alpha, of the nodes it would razor, how many the node's own search contradicts (form 0:
+        // the quiescence search's class differs from the search's; form 1, RAZOR_VERIFY: it failed low and the search did not),
+        // and the share of the node's search the quiescence search costs
+        for (int r = 0; r < SV2_CP_RAZOR_RD; ++r)
+        {
+            std::string l = "info string corr razor rd " + std::to_string(r + 1) + ": margin: razored, wrong form 0, wrong form 1, nodes q / full, nodes saved";
+            for (const int m : {500, 1000, 1500, 2000, 3000, 4000})
+            {
+                long long n = 0, w0 = 0, w1 = 0, qn = 0, tn = 0;
+                for (int b = m / SV2_CP_RAZOR_BIN; b < SV2_CP_RAZOR_BINS; ++b)
+                {
+                    const long long both = q.rz_both[r][b], ql = q.rz_qlow[r][b], tl = q.rz_tlow[r][b];
+                    n += q.rz_n[r][b];
+                    w0 += (ql - both) + (tl - both);   // one fails low and the other does not
+                    w1 += ql - both;                   // the quiescence search failed low, the search did not
+                    qn += q.rz_qnodes[r][b], tn += q.rz_tnodes[r][b];
+                }
+                char c[160];
+                std::snprintf(c, sizeof(c), " | %d: %lld, %.2f%%, %.2f%%, %.3f, %lld", m, n, n ? 100.0 * w0 / n : 0.0, n ? 100.0 * w1 / n : 0.0, tn ? (double)qn / tn : 0.0,
+                              tn - qn);
+                l += c;
+            }
+            say(l);
+        }
     }
 #endif
 

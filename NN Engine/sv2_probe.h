@@ -81,6 +81,7 @@ inline int sv2_rv_stride()
 // The sums give the least-squares weight of each table after a constant per group is taken out: the search's value is about
 // a pawn above the static eval on average at these nodes, and a constant is the margins' business, not the correction's.
 // A measuring build only: the extra searches write the TT and the history tables.
+#include <algorithm>
 #include <cmath>
 #include <cstdlib>
 
@@ -88,6 +89,9 @@ inline constexpr int SV2_CP_WINDOW = 2000;   // millipawns
 inline constexpr int SV2_CP_BIN = 25;        // the width of a cut bin, millipawns
 inline constexpr int SV2_CP_BINS = 80;       // a pawn either side of the bar
 inline constexpr double SV2_CP_K[4] = {0.0, 0.5, 1.0, 2.0};
+inline constexpr int SV2_CP_RAZOR_RD = 4;     // razoring is read at remaining depth 1-4
+inline constexpr int SV2_CP_RAZOR_BIN = 250;  // millipawns below alpha
+inline constexpr int SV2_CP_RAZOR_BINS = 24;  // the last bin holds 5,750 and more
 struct Sv2CorrProbe
 {
 	// [remaining depth 1, 2-3, 4-6][the side to move is the root side]
@@ -100,10 +104,23 @@ struct Sv2CorrProbe
 	// cuts, how many are wrong, so each k is compared with the raw eval (k = 0) at the same number of cuts: a flat shift of the
 	// margin cannot look like an improvement.
 	long long cut_n[2][4][SV2_CP_BINS] = {}, cut_held[2][4][SV2_CP_BINS] = {};
+	// Razoring at the same sampled nodes whose eval is below alpha: [remaining depth 1..SV2_CP_RAZOR_RD][alpha less the raw eval,
+	// in bins of SV2_CP_RAZOR_BIN]: nodes; the quiescence search failed low; the node's own search failed low; both; and the
+	// nodes each of the two searches spent.
+	long long rz_n[SV2_CP_RAZOR_RD][SV2_CP_RAZOR_BINS] = {}, rz_qlow[SV2_CP_RAZOR_RD][SV2_CP_RAZOR_BINS] = {};
+	long long rz_tlow[SV2_CP_RAZOR_RD][SV2_CP_RAZOR_BINS] = {}, rz_both[SV2_CP_RAZOR_RD][SV2_CP_RAZOR_BINS] = {};
+	long long rz_qnodes[SV2_CP_RAZOR_RD][SV2_CP_RAZOR_BINS] = {}, rz_tnodes[SV2_CP_RAZOR_RD][SV2_CP_RAZOR_BINS] = {};
 	// what the tables are taught: [cutoff, exact, fail-low], [up, down]; and lessons the bound rule refused
 	long long taught[3][2] = {}, refused[3] = {};
 	long long seen = 0, seen_q = 0;
 
+	void razor(int rd, int below, bool q_low, bool t_low, int q_nodes, int t_nodes)
+	{
+		const int r = rd - 1, b = std::min(below / SV2_CP_RAZOR_BIN, SV2_CP_RAZOR_BINS - 1);
+		++rz_n[r][b];
+		rz_qlow[r][b] += q_low, rz_tlow[r][b] += t_low, rz_both[r][b] += q_low && t_low;
+		rz_qnodes[r][b] += q_nodes, rz_tnodes[r][b] += t_nodes;
+	}
 	// One node near a static cut: over = its raw eval less the bar, corr = its correction (millipawns).
 	void cut(int site, int over, bool held, double corr)
 	{

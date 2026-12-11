@@ -16,6 +16,9 @@ the error, the CORR2_WP / CORR2_WN that fit, and the share those take. "cut" lin
 ones that decide: near a reverse-futility or stand-pat decision, how many of the cuts the search contradicts, at the same
 number of cuts for every k (k = 0.0 is the raw eval; a useful correction has fewer wrong cuts there), then the wrong cuts
 and all cuts at today's bar.
+"razor" lines (interior razoring, RAZOR_MARGIN): at each margin below alpha, the nodes razoring would hand to the quiescence
+search, how often the node's own search disagrees with it (form 0: either way; form 1, RAZOR_VERIFY: the quiescence search
+failed low and the search did not), and what the quiescence search costs as a share of the search it replaces.
 ⚠️ The weights a run is given change what its tables learn (the residual is taken from the corrected eval), so a weight
 read off one run must be run again at that weight. ⚠️ The extra searches write the TT and the history tables: a measuring
 build, not the engine's own play.

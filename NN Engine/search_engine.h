@@ -2923,6 +2923,16 @@ namespace Config
     //   0  = return the raw eval (identity, byte-identical)
     //   50 = SF16's (eval+bound)/2      67 = SF18's (2*bound+eval)/3
     inline int RFP_RETURN_BLEND = 0;
+    // Search v2's interior razoring (S5 audit: Stockfish has it, we had root razoring only): at a null-window node out of check
+    // with remaining depth up to RAZOR_MAX_RD, an exact node-entry eval more than RAZOR_MARGIN + RAZOR_SLOPE * rd² millipawns
+    // below alpha hands the node to the quiescence search. RAZOR_VERIFY 1 returns that result only when it also fails low
+    // (the older Stockfish form); 0 returns it whatever it is (Stockfish 19's). RAZOR_MARGIN 0 = off (byte-identical). Measured
+    // before any game by the -DSV2_CORR_PROBE build's razor counters (how often the full search disagrees, by margin).
+    inline int RAZOR_MARGIN = 0;
+    inline int RAZOR_SLOPE = 0;
+    inline int RAZOR_MAX_RD = 3;
+    inline int RAZOR_VERIFY = 1;
+
     // Search v2's reverse futility at an improving node: the margin loses this percentage of one step (RFP_MARGIN), so such a
     // node cuts sooner (SF's margin × (depth − improving) is 100). Improving = the node's exact node-entry eval is better for
     // the side to move than the same eval two plies back; unknown (no eval there, plies 0-3, a lazy estimate) keeps the full

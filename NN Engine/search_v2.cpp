@@ -673,6 +673,26 @@ namespace sv2
 				                  current_state.kings, current_state.knights, current_state.pawns, current_state.occupied_colour[!current_state.turn]))
 					static_leaf = false;
 			}
+#ifdef SV2_CORR_PROBE
+			// The correction's accuracy at a stand-pat decision (sv2_probe.h): two plies searched at beta, against the raw eval.
+			if (Config::CORR2 && g_sv2_cp_depth == 0 && sv2_cp_stride() > 0 && beta > -9000000 && beta < 9000000 && ++g_sv2_cp.seen_q % sv2_cp_stride() == 0 &&
+			    !is_check(current_state.turn, current_state.occupied, current_state.queens | current_state.rooks, current_state.queens | current_state.bishops,
+			              current_state.kings, current_state.knights, current_state.pawns, current_state.occupied_colour[!current_state.turn]))
+			{
+				const int raw = s * eval_by_mode(Config::QSTANDPAT_EVAL_MODE, state_history, zobrist, num_iterations);
+				if (std::abs(raw - beta) <= SV2_CP_BINS / 2 * SV2_CP_BIN)
+				{
+					const int corr = corr2_stm(current_state, corr2_slots(current_state));
+					int probe_nodes = 0;
+					++g_sv2_cp_depth;
+					const int value = negamax<RootSide>(cur_depth, depth_limit + 2, beta - 1, beta, t0, state_history, position_count, zobrist, previous_move,
+					                                    probe_nodes, last_move_was_capture, last_move_was_null_move, true);
+					--g_sv2_cp_depth;
+					if (!time_up.load(std::memory_order_relaxed))
+						g_sv2_cp.cut(1, raw - beta, value >= beta, corr);
+				}
+			}
+#endif
 			if (USE_Q_SEARCH && !static_leaf)
 				return qsearch_entry<RootSide>(alpha, beta, cur_depth, t0, state_history, current_state, position_count, zobrist, previous_move, num_iterations);
 			// S2-2 (count only): a horizon that takes the static eval instead of the qsearch
@@ -781,6 +801,42 @@ namespace sv2
 				const int cls = back == NO_STATIC_EVAL ? 2 : ((RootSide ? rfp_eval > back : rfp_eval < back) ? 0 : 1);
 				++p.rfp_test[cls];
 				p.rfp_fire[cls] += (s * rfp_eval - Config::RFP_MARGIN * (depth_limit - cur_depth) >= beta);
+			}
+		}
+#endif
+
+#ifdef SV2_CORR_PROBE
+		// The correction's accuracy at the nodes reverse futility tests (sv2_probe.h): the node's error as its own search sees it.
+		if (Config::CORR2 && g_sv2_cp_depth == 0 && rfp_eval != NO_STATIC_EVAL && (beta - alpha) == 1 && beta > -9000000 && beta < 9000000 &&
+		    (depth_limit - cur_depth) >= Config::RFP_MIN_DEPTH && (depth_limit - cur_depth) <= Config::RFP_MAX_DEPTH)
+		{
+			const int stride = sv2_cp_stride();
+			if (stride > 0 && ++g_sv2_cp.seen % stride == 0)
+			{
+				const int rd = depth_limit - cur_depth;
+				const Corr2Slots slots = corr2_slots(current_state);
+				const int t = current_state.turn;
+				const double pawn = g_corr2_pawn[t][slots.pawn] / (double)CORR2_LIMIT;
+				const double pieces = (g_corr2_npw[t][slots.white] + g_corr2_npb[t][slots.black]) / (double)CORR2_LIMIT;
+				// a lazy node-entry eval is a bound: the error is measured from the full one
+				const int raw = s * (rfp_lazy ? eval_by_mode(Config::RFP_EVAL_MODE, state_history, zobrist, num_iterations) : rfp_raw_eval);
+				int probe_nodes = 0;
+				++g_sv2_cp_depth;
+				const int value = negamax<RootSide>(cur_depth, depth_limit, raw - SV2_CP_WINDOW, raw + SV2_CP_WINDOW, t0, state_history, position_count, zobrist,
+				                                    previous_move, probe_nodes, last_move_was_capture, last_move_was_null_move, true);
+				--g_sv2_cp_depth;
+				if (!time_up.load(std::memory_order_relaxed))
+				{
+					Sv2CorrProbe &q = g_sv2_cp;
+					const int r = rd <= 1 ? 0 : (rd <= 3 ? 1 : 2);
+					const double y = std::max(-SV2_CP_WINDOW, std::min(SV2_CP_WINDOW, value - raw));
+					++q.n[r][side_bit];
+					q.y[r][side_bit] += y, q.yy[r][side_bit] += y * y;
+					q.p[r][side_bit] += pawn, q.pp[r][side_bit] += pawn * pawn, q.py[r][side_bit] += pawn * y;
+					q.w[r][side_bit] += pieces, q.ww[r][side_bit] += pieces * pieces, q.wy[r][side_bit] += pieces * y;
+					q.pw[r][side_bit] += pawn * pieces;
+					q.cut(0, raw - rfp_margin - beta, value >= beta, Config::CORR2_WP * pawn + Config::CORR2_WN * pieces);
+				}
 			}
 		}
 #endif
@@ -1099,6 +1155,34 @@ namespace sv2
 		// A fail-high in this node's frame: a root-frame lower bound for the maximizer, an upper bound for the minimizer.
 		constexpr TTFlag tt_fail_high = RootSide ? TTFlag::LOWERBOUND : TTFlag::UPPERBOUND;
 
+		// Teaches the correction tables from this node's result (its own frame, never a mate score), against the raw node-entry
+		// eval, or a fresh one where the node computed none.
+		auto learn_correction = [&](int value) {
+#ifdef SV2_CORR_PROBE
+			if (g_sv2_cp_depth > 0)
+				return;
+#endif
+			int se;
+			if (rfp_raw_eval != NO_STATIC_EVAL)
+			{
+				se = rfp_raw_eval;
+				g_corrhist_eval_reused++;
+			}
+			else
+			{
+				se = eval_by_mode(Config::RFP_EVAL_MODE, state_history, zobrist, num_iterations);
+				g_corrhist_eval_computed++;
+			}
+			const int root_value = s * value;
+			const int ra = root_lo<RootSide>(alpha_orig, beta_orig), rb = root_hi<RootSide>(alpha_orig, beta_orig);
+			if (Config::ENABLE_CORR_HIST)
+				corrhist_update(current_state, side_bit, se, root_value);
+			if (Config::CORR2)
+				corr2_update(current_state, side_bit, se, root_value, depth_limit - cur_depth, ra, rb);
+			if (Config::ENABLE_CORRHIST_LOG)
+				corrhist_log(current_state, side_bit, se, root_value, depth_limit - cur_depth, ra, rb);
+		};
+
 		if (Config::ENABLE_KILLER_CHILD_CLEAR && cur_depth + 1 < MAX_PLY)
 		{
 			killerMoves[cur_depth + 1][0] = Move{};
@@ -1343,6 +1427,9 @@ namespace sv2
 					quiet_cutoff_history(current_state, move, previous_move, cur_depth, depth_limit, searched_quiets);
 				else if (Config::ENABLE_CAPTURE_HIST)
 					capture_cutoff_history(current_state, move, cur_depth, depth_limit, searched_captures);
+				if (Config::CORR2 && (Config::CORR2_LEARN & Config::CORR2_LEARN_CUT) && !capture_move && !currently_in_check && !excluding &&
+				    std::abs(best_score) < 9000000)
+					learn_correction(best_score);
 				store_node_tt(zobrist, current_state, state_history, s * best_score, cur_depth, depth_limit, root_lo<RootSide>(alpha_orig, beta_orig),
 				              root_hi<RootSide>(alpha_orig, beta_orig), best_move);
 				return best_score;
@@ -1383,30 +1470,13 @@ namespace sv2
 				else
 					exit_hist += (depth_limit - cur_depth);
 			}
-			if ((Config::ENABLE_CORR_HIST || Config::ENABLE_CORRHIST_LOG || Config::CORR2) && std::abs(best_score) < 9000000 &&
-			    !is_check(current_state.turn, current_state.occupied, current_state.queens | current_state.rooks, current_state.queens | current_state.bishops, current_state.kings,
-			              current_state.knights, current_state.pawns, current_state.occupied_colour[!current_state.turn]))
-			{
-				int se;   // the raw node-entry eval when this node computed one
-				if (rfp_raw_eval != NO_STATIC_EVAL)
-				{
-					se = rfp_raw_eval;
-					g_corrhist_eval_reused++;
-				}
-				else
-				{
-					se = eval_by_mode(Config::RFP_EVAL_MODE, state_history, zobrist, num_iterations);
-					g_corrhist_eval_computed++;
-				}
-				const int root_best = s * best_score;
-				const int ra = root_lo<RootSide>(alpha_orig, beta_orig), rb = root_hi<RootSide>(alpha_orig, beta_orig);
-				if (Config::ENABLE_CORR_HIST)
-					corrhist_update(current_state, side_bit, se, root_best);
-				if (Config::CORR2)
-					corr2_update(current_state, side_bit, se, root_best, depth_limit - cur_depth, ra, rb);
-				if (Config::ENABLE_CORRHIST_LOG)
-					corrhist_log(current_state, side_bit, se, root_best, depth_limit - cur_depth, ra, rb);
-			}
+		}
+		// A fail-low's highest-scoring move proved nothing, so under CORR2_LEARN_LOW a capture there does not block the lesson.
+		if ((Config::ENABLE_CORR_HIST || Config::ENABLE_CORRHIST_LOG || Config::CORR2) && std::abs(best_score) < 9000000 && !currently_in_check &&
+		    (!best_capture || ((Config::CORR2_LEARN & Config::CORR2_LEARN_LOW) && best_score <= alpha_orig)))
+		{
+			const bool with_pruned = (Config::CORR2_LEARN & Config::CORR2_LEARN_BOUND) && Config::SV2_FUT_BOUND;
+			learn_correction(with_pruned ? std::max(best_score, best_fut_bound) : best_score);
 		}
 		// S2-3 (count only): a futility-pruned move whose own value exceeds the bound this node returns
 		if (Config::ENABLE_LMR_COUNTERS && best_early_eval != no_move_score)

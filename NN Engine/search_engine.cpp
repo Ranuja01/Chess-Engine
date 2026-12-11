@@ -620,6 +620,10 @@ static inline int corr2_stm(const BoardState &st, const Corr2Slots &s)
 // The correction to add to a static eval in the search's root frame (counted as a read).
 static inline int corr2_root(const BoardState &st, int maxbit)
 {
+#ifdef SV2_CORR_PROBE
+    if (g_sv2_cp_depth > 0)
+        return 0;   // a probe search is the uncorrected engine
+#endif
     const Corr2Slots s = corr2_slots(st);
     ++g_corr2_reads;
     g_corr2_reads_set += g_corr2_pawn[st.turn][s.pawn] != 0;
@@ -641,13 +645,25 @@ static inline void corr2_update(const BoardState &st, int maxbit, int raw_eval, 
     const Corr2Slots s = corr2_slots(st);
     const int corr_root = maxbit ? corr2_stm(st, s) : -corr2_stm(st, s);
     const int se_corr = raw_eval + corr_root;
+#ifdef SV2_CORR_PROBE
+    // this node's result for the side to move: 0 a cutoff (the search's window is the root side's), 1 exact, 2 a fail-low
+    const int cp_cls = (maxbit ? best >= beta_orig : best <= alpha_orig) ? 0 : ((maxbit ? best <= alpha_orig : best >= beta_orig) ? 2 : 1);
+#endif
     if ((best >= beta_orig && best <= se_corr) || (best <= alpha_orig && best >= se_corr))
     {
         ++g_corr2_rejected;
+#ifdef SV2_CORR_PROBE
+        ++g_sv2_cp.refused[cp_cls];
+#endif
         return;
     }
     const int resid_stm = maxbit ? best - se_corr : se_corr - best;
-    const int bonus = std::max(-CORR2_LIMIT / 4, std::min(CORR2_LIMIT / 4, resid_stm * std::max(1, rd) / Config::CORR2_BDIV));
+#ifdef SV2_CORR_PROBE
+    ++g_sv2_cp.taught[cp_cls][resid_stm < 0];
+#endif
+    int bonus = std::max(-CORR2_LIMIT / 4, std::min(CORR2_LIMIT / 4, resid_stm * std::max(1, rd) / Config::CORR2_BDIV));
+    if (maxbit ? best >= beta_orig : best <= alpha_orig)   // a cutoff for the side to move
+        bonus = bonus * Config::CORR2_CUT_PCT / 100;
     const int t = st.turn;
     corr2_gravity(g_corr2_pawn[t][s.pawn], bonus);
     corr2_gravity(g_corr2_npw[t][s.white], bonus);
@@ -3617,6 +3633,8 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
         Config::CORR2_WN = env_int("CORR2_WN", Config::CORR2_WN);
         Config::CORR2_BDIV = std::max(1, env_int("CORR2_BDIV", Config::CORR2_BDIV));
         Config::CORR2_GLOBAL = env_int("CORR2_GLOBAL", Config::CORR2_GLOBAL);
+        Config::CORR2_LEARN = env_int("CORR2_LEARN", Config::CORR2_LEARN);
+        Config::CORR2_CUT_PCT = env_int("CORR2_CUT_PCT", Config::CORR2_CUT_PCT);
         Config::TM_SINGLE = env_int("TM_SINGLE", Config::TM_SINGLE);
         Config::TM_LOWCLOCK = env_int("TM_LOWCLOCK", Config::TM_LOWCLOCK);
         Config::TM_ITER_CAP = env_int("TM_ITER_CAP", Config::TM_ITER_CAP);

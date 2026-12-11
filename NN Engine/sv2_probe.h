@@ -71,6 +71,63 @@ inline int sv2_rv_stride()
 }
 #endif
 
+#ifdef SV2_CORR_PROBE
+// Correction history's accuracy (-DSV2_CORR_PROBE; S4 option 4, dev_notes/active/S4-NODE-EVAL-AUDIT-2026-11-13.md §7). At one in
+// SV2_CP_STRIDE (env; unset or 0 = off) of the nodes where reverse futility is tested, the node's own remaining depth is
+// searched with a window SV2_CP_WINDOW either side of its static eval: y = that search's value less the raw eval, the error a
+// correction should predict, clamped to the window. At one in as many horizon nodes near a stand-pat decision, two plies are
+// searched on a null window at beta. The tables are read before those searches, which read no corrections and teach none, so
+// every arm is measured against the same uncorrected search. Everything is from the side to move's view.
+// The sums give the least-squares weight of each table after a constant per group is taken out: the search's value is about
+// a pawn above the static eval on average at these nodes, and a constant is the margins' business, not the correction's.
+// A measuring build only: the extra searches write the TT and the history tables.
+#include <cmath>
+#include <cstdlib>
+
+inline constexpr int SV2_CP_WINDOW = 2000;   // millipawns
+inline constexpr int SV2_CP_BIN = 25;        // the width of a cut bin, millipawns
+inline constexpr int SV2_CP_BINS = 80;       // a pawn either side of the bar
+inline constexpr double SV2_CP_K[4] = {0.0, 0.5, 1.0, 2.0};
+struct Sv2CorrProbe
+{
+	// [remaining depth 1, 2-3, 4-6][the side to move is the root side]
+	long long n[3][2] = {};
+	double y[3][2] = {}, yy[3][2] = {};                                                    // the error and its square
+	double p[3][2] = {}, pp[3][2] = {}, w[3][2] = {}, ww[3][2] = {}, pw[3][2] = {};        // pawn entry, sum of the two non-pawn entries (full = 1)
+	double py[3][2] = {}, wy[3][2] = {};
+	// The two static cuts, near their bar: [reverse futility, stand-pat][k][eval + k times the correction, less the bar, in bins
+	// of SV2_CP_BIN]: nodes, and nodes where the search did beat beta. Counting the bins from the top gives, for any number of
+	// cuts, how many are wrong, so each k is compared with the raw eval (k = 0) at the same number of cuts: a flat shift of the
+	// margin cannot look like an improvement.
+	long long cut_n[2][4][SV2_CP_BINS] = {}, cut_held[2][4][SV2_CP_BINS] = {};
+	// what the tables are taught: [cutoff, exact, fail-low], [up, down]; and lessons the bound rule refused
+	long long taught[3][2] = {}, refused[3] = {};
+	long long seen = 0, seen_q = 0;
+
+	// One node near a static cut: over = its raw eval less the bar, corr = its correction (millipawns).
+	void cut(int site, int over, bool held, double corr)
+	{
+		const int half = SV2_CP_BINS / 2 * SV2_CP_BIN;
+		if (over < -half || over >= half)
+			return;
+		for (int k = 0; k < 4; ++k)
+		{
+			const int at = (int)std::floor((over + SV2_CP_K[k] * corr + half) / SV2_CP_BIN);
+			const int b = at < 0 ? 0 : (at >= SV2_CP_BINS ? SV2_CP_BINS - 1 : at);
+			++cut_n[site][k][b];
+			cut_held[site][k][b] += held;
+		}
+	}
+};
+inline Sv2CorrProbe g_sv2_cp{};
+inline int g_sv2_cp_depth = 0;   // > 0 inside a probe search
+inline int sv2_cp_stride()
+{
+	static const int n = [] { const char *e = std::getenv("SV2_CP_STRIDE"); return e ? std::atoi(e) : 0; }();
+	return n;
+}
+#endif
+
 #ifdef SV2_SEE_VERIFY
 // see_move's check (-DSV2_SEE_VERIFY): where the moving piece is the side's least valuable attacker, see_move must equal see.
 inline long long g_sv2_see_checked = 0, g_sv2_see_mismatch = 0;

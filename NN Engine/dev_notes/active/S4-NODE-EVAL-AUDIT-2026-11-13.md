@@ -697,6 +697,54 @@ at equal nodes on the binary, `chess_engine_uci_rfpl`). win% = the share of chan
   has not been run), so this is "no cost shown", not "no cost".
 - #334's STS losses at 249k (ie −68, iel −112) do not repeat on this ruler, as expected of readings inside STS300's ±150.
 
+**2026-12-11: option 4, correction history — what it is good for, measured before any game (#337-#340; owner: "go ahead with the
+next S4 part").** New knobs, all inert at their defaults (a plain build benches 252 / 23,695,629; CORR2 at quarter weights reads
+251 / 24,153,669 before and after): `CORR2_LEARN` (bit 1 = also a quiet beta cutoff, D1; bit 2 = a fail-low whatever its
+highest-scoring move, D2; bit 4 = a fail-low by the bound it returns, `SV2_FUT_BOUND` included) and `CORR2_CUT_PCT` (a cutoff's
+lesson weighs this percent; Stockfish weighs the two 12 against 18). Measuring build `-DSV2_CORR_PROBE` + `diagnostics/corr_probe.py`:
+real games from #335 replayed at 150k nodes a move so the tables stay warm; sampled nodes searched at their own depth without
+corrections, as the truth.
+
+- **#337's bar was void and is withdrawn.** It asked how much of the squared error (search value − raw eval) the fitted correction
+  removes: LEARN 1 / 3 / 7 read 28-30%, the old learning 2-3%. But the search reads ~0.95 pawn above the raw eval on average at
+  these nodes (a constant alone takes 47-50%), so any flat shift passes, and a flat shift is the margins' business. "Same sign
+  36% ⇒ the old learning points the wrong way", read off the same run, was the same artefact and is wrong too.
+- **#338, the constant taken out** per remaining depth and side: the OLD learning correlates better with the error over all
+  reverse-futility nodes (0.25 / 0.24, taking 6.1 / 5.5% at quarter weights; LEARN=7 0.8 / 0.9%, at full weights 3.2 / 3.5%).
+  #338's rule (LEARN=7 at least 1 point above the old) **failed**. D1 as a defect is therefore not what held CORR2 back.
+- **#339, the deciding measure** (fresh games s335002 / s335007, 30 each, 1 sample in 100; registered as the last probe round):
+  at the SAME number of cuts as the raw eval makes, how many cuts does the search contradict, within a pawn of the bar?
+
+| arm (correction at k = 1) | reverse futility, wrong of ~54,000 cuts | stand-pat, wrong of ~80,000 |
+|---|---|---|
+| q0: old learning, quarter weights | 652 → 582 / 643 → 595 (−11 / −7%) | 5,193 → 6,145 / 5,108 → 6,029 (**+18 / +18%**) |
+| f0: old learning, full weights | 644 → 464 / 601 → 434 (−28 / −28%) | 5,471 → 7,518 / 5,424 → 7,322 (**+37 / +35%**) |
+| f7: LEARN=7, full weights | 642 → 473 / 695 → 519 (−26 / −25%) | 5,213 → 6,749 / 4,998 → 6,246 (**+29 / +25%**) |
+| **f7b: f7 + CUT_PCT=40** | **669 → 445 / 689 → 470 (−33 / −32%)** | 5,341 → 6,394 / 5,195 → 6,172 (+20 / +19%) |
+
+  - **The correction helps reverse futility and hurts the stand-pat, in every form and on both sets.** Weights near full (k ≈ 1)
+    are best at reverse futility, not the quarter weights the games had pointed to; half weights hurt the stand-pat less (f7b
+    +3-4%) but never help it. The 10-27 and 11-10 games ran it at both decisions (`CORR2_QS=1`) apart from one 400-game arm
+    (`CORR2_QS=0`, full weights, old learning: −16.5 ± 28.7), so the two effects were read as one near-zero sum. Consistent with
+    that, not proof of it.
+  - The old learning mostly lowers the number of cuts at today's bar (f0 51,815 → 44,268: "too high" lessons 4 : 1); LEARN=7
+    raises it by a third, f7b by a fifth, with no more wrong cuts than today (669 → 649 of 66,007; 689 → 622 of 65,226).
+  - Scale: near-bar reverse-futility cuts are ~1.2% wrong, so this is accuracy at the margin, not a rescue.
+- **#340, the screen** (reverse futility alone: `CORR2=1,CORR2_QS=0,CORR2_WP=350,CORR2_WN=400,CORR2_LEARN=7,CORR2_CUT_PCT=40` = co;
+  coie = co + ie), plain build `chess_engine_uci_corrl`, pinned bench ×7 on core 5:
+
+| arm | bench | nodes vs ctl | time / ctl | WAC − ctl at 25k / 100k / 249k | STS − ctl (±150, not judged) |
+|---|---|---|---|---|---|
+| ie | 251 | −5.6% | 0.937 (7 / 7) | +6 / +5 / +4 (#331) | −48 / +84 / −68 |
+| co | 254 | +0.4% | **1.018** (2 / 7) | +6 / +4 / +2 | −43 / +57 / +6 |
+| **coie** | 253 | **−9.3%** (−4.0% vs ie) | **0.921** (7 / 7); 0.970 vs ie (7 / 7) | +7 / +6 / +1 | −40 / +2 / −26 |
+
+  - Registered: co nodes −2 … −10% (**missed: +0.4%**), time 0.92 … 1.01 (missed, 1.018); coie nodes −8 … −17% (met), time
+    0.86 … 0.97 (met); WAC −4 … +7 per budget (met). The bench clears the tables at every position, so it shows less of the
+    correction than play does.
+  - Games bar (time ≤ 1.00, WAC sum ≥ −6): co fails on time, **coie passes** ⇒ games, #341: coie vs ctl, 2,000 g 10+0.1,
+    registered −2 … +26, centre +11.
+
 ## 10. Open questions for the owner
 
 1. **Eval at every node, or only where it is computed anyway?** Option 1 in full costs evals at PV nodes and at

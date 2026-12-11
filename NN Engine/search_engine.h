@@ -3067,11 +3067,24 @@ namespace Config
     // the residual best - corrected eval, scaled by remaining depth / CORR2_BDIV, clamped to +-256, by the gravity update
     // e += bonus - e * |bonus| / 1024; a fail-high only teaches "eval too low", a fail-low only "eval too high".
     inline int CORR2 = 0;
-    inline int CORR2_QS = 1;      // also correct qsearch stand-pat and the horizon eval
+    inline int CORR2_QS = 1;      // also correct qsearch stand-pat and the horizon eval (12-11, #339: 18-37% more wrong stand-pat cuts)
     inline int CORR2_WP = 350;    // pawn table weight, millipawns at saturation
     inline int CORR2_WN = 400;    // weight of each non-pawn table, millipawns at saturation
     inline int CORR2_BDIV = 38;   // bonus = residual (mp) * remaining depth / CORR2_BDIV
     inline int CORR2_GLOBAL = 0;  // 1 = one slot per table and colour (a control: no position keying)
+    // What CORR2 learns from beyond its original rule, as a bit set (0 = byte-identical). The original rule sees only nodes
+    // that finish without a cutoff, so it is taught "eval too high" by every fail-low and "eval too low" almost never (S4 audit
+    // D1, D2; the third shape came with SV2_FUT_BOUND).
+    inline constexpr int CORR2_LEARN_CUT = 1;     // also a beta cutoff by a quiet move out of check ("eval too low")
+    inline constexpr int CORR2_LEARN_LOW = 2;     // a fail-low whatever its highest-scoring move (that move is no best move)
+    inline constexpr int CORR2_LEARN_BOUND = 4;   // a fail-low by the bound it returns (the pruned moves' worth included)
+    inline int CORR2_LEARN = 0;
+    // Weight of a cutoff's lesson in percent (a fail-low keeps 100). At the nodes reverse futility tests, the search finds
+    // about a pawn more than the static eval on average, so "too low" lessons outnumber "too high" ones two to one under
+    // CORR2_LEARN_CUT. Stockfish weighs the two 12 against 18.
+    // Queue #339 (12-11): CORR2_LEARN 7 with CORR2_CUT_PCT 40 at full weights, against the raw eval at the same number of cuts:
+    // 33% fewer wrong reverse-futility cuts near the bar, 20% more wrong stand-pat cuts (hence CORR2_QS 0).
+    inline int CORR2_CUT_PCT = 100;
     inline bool ENABLE_CUTOFF_CLASS = false; // diagnostic: tally beta-cutoff moves by class(cap/promo/killer/counter/quiet)×rank
 
     // Piece-type×to continuation history as a SEPARATE additive ordering term (SF-style coexistence), NOT a

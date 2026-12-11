@@ -360,6 +360,75 @@ namespace
         g_from_startpos = from_start;
     }
 
+#ifdef SV2_CORR_PROBE
+    // The correction history's accuracy counters so far (sv2_probe.h), one line a remaining-depth group and one for all.
+    void say_corr_probe()
+    {
+        const Sv2CorrProbe &q = g_sv2_cp;
+        static const char *const CLS[3] = {"cutoff", "exact", "fail-low"};
+        std::string t = "info string corr taught";
+        for (int c = 0; c < 3; ++c)
+            t += std::string(" | ") + CLS[c] + " up " + std::to_string(q.taught[c][0]) + " down " + std::to_string(q.taught[c][1]) + " refused " +
+                 std::to_string(q.refused[c]);
+        say(t);
+        static const char *const RD[4] = {"rd 1", "rd 2-3", "rd 4-6", "all"};
+        for (int r = 0; r < 4; ++r)
+        {
+            // sums about each group's own mean (a constant per remaining depth and side taken out), pooled over the groups
+            double n = 0, y = 0, raw = 0, yy = 0, pp = 0, ww = 0, pw = 0, py = 0, wy = 0;
+            for (int g = r < 3 ? r : 0; g <= (r < 3 ? r : 2); ++g)
+                for (int m = 0; m < 2; ++m)
+                {
+                    const double k = (double)q.n[g][m];
+                    if (k < 1) continue;
+                    n += k; y += q.y[g][m]; raw += q.yy[g][m];
+                    yy += q.yy[g][m] - q.y[g][m] * q.y[g][m] / k;
+                    pp += q.pp[g][m] - q.p[g][m] * q.p[g][m] / k;
+                    ww += q.ww[g][m] - q.w[g][m] * q.w[g][m] / k;
+                    pw += q.pw[g][m] - q.p[g][m] * q.w[g][m] / k;
+                    py += q.py[g][m] - q.p[g][m] * q.y[g][m] / k;
+                    wy += q.wy[g][m] - q.w[g][m] * q.y[g][m] / k;
+                }
+            if (n < 1 || yy <= 0) continue;
+            const double det = pp * ww - pw * pw;
+            const double fit_p = det > 0 ? (py * ww - wy * pw) / det : 0, fit_w = det > 0 ? (wy * pp - py * pw) / det : 0;
+            const double wp = Config::CORR2_WP, wn = Config::CORR2_WN;
+            const double cy = wp * py + wn * wy, cc = wp * wp * pp + 2 * wp * wn * pw + wn * wn * ww;
+            char b[512];
+            int k = std::snprintf(b, sizeof(b), "info string corr %s: n %.0f error mean %.0f, a constant takes %.1f%% of the square | beyond it: correlation %.3f, fitted weights pawn %.0f pieces %.0f take %.2f%% | left at k times this run's weights",
+                                  RD[r], n, y / n, 100.0 * (raw - yy) / raw, cc > 0 ? cy / std::sqrt(cc * yy) : 0.0, fit_p, fit_w, 100.0 * (fit_p * py + fit_w * wy) / yy);
+            for (const double f : {0.5, 1.0, 2.0, 4.0})
+                k += std::snprintf(b + k, sizeof(b) - k, " %.1f: %.2f%%", f, 100.0 * (yy - 2 * f * cy + f * f * cc) / yy);
+            say(b);
+        }
+        // each static cut: wrong cuts at the number of cuts the raw eval makes (bins from the top, the last one in part), then
+        // the cuts and wrong cuts the correction makes at today's bar
+        static const char *const SITE[2] = {"rfp", "stand-pat"};
+        for (int t2 = 0; t2 < 2; ++t2)
+        {
+            double target = 0;
+            for (int d = SV2_CP_BINS / 2; d < SV2_CP_BINS; ++d) target += q.cut_n[t2][0][d];
+            std::string l = std::string("info string corr cut ") + SITE[t2] + ": cuts " + std::to_string((long long)target) + ", wrong at that many (and at today's bar) for k";
+            for (int j = 0; j < 4; ++j)
+            {
+                double left = target, wrong = 0;
+                for (int d = SV2_CP_BINS - 1; d >= 0 && left > 0; --d)
+                {
+                    const double nb = q.cut_n[t2][j][d], take = std::min(left, nb);
+                    if (nb > 0) wrong += take * (nb - q.cut_held[t2][j][d]) / nb;
+                    left -= take;
+                }
+                long long at_n = 0, at_w = 0;
+                for (int d = SV2_CP_BINS / 2; d < SV2_CP_BINS; ++d) { at_n += q.cut_n[t2][j][d]; at_w += q.cut_n[t2][j][d] - q.cut_held[t2][j][d]; }
+                char c[96];
+                std::snprintf(c, sizeof(c), " | %.1f: %.0f (%lld of %lld)", SV2_CP_K[j], wrong, at_w, at_n);
+                l += c;
+            }
+            say(l);
+        }
+    }
+#endif
+
     // `bench [file] [depth]` — the WAC fingerprint, reproducing diagnostics/tactical_test.py run_one per position: a fresh
     // history holding only the root, side_to_play = side to move, clearSearchTables() (NOT clearAllCaches — the Python run
     // keeps the eval / move-gen caches across positions), LONG_FORMAT preset, fixed depth, the default resign threshold,
@@ -386,6 +455,9 @@ namespace
         const bool per_pos = std::getenv("BENCH_PER_POS") != nullptr;
 #ifdef SV2_NODE_EVAL_PROBE
         g_sv2_nep = Sv2NodeEvalProbe{};
+#endif
+#ifdef SV2_CORR_PROBE
+        g_sv2_cp = Sv2CorrProbe{};
 #endif
 #ifdef SV2_RFP_VERIFY
         g_sv2_rv = Sv2RfpVerify{};
@@ -506,6 +578,9 @@ namespace
                     " (" + rate + ") | raised/searched by rd 1..5,6+:" + by_rd);
             }
         }
+#endif
+#ifdef SV2_CORR_PROBE
+        say_corr_probe();
 #endif
 #ifdef SV2_PRUNE_VERIFY
         say("info string sv2 prune verify: checked " + std::to_string(g_sv2_prune_checked) + " mismatches " + std::to_string(g_sv2_prune_mismatch));
@@ -638,6 +713,9 @@ int main()
         else if (cmd == "go") cmd_go(in);
         else if (cmd == "stop") stop_search();
         else if (cmd == "quit") { stop_search(); break; }
+#ifdef SV2_CORR_PROBE
+        else if (cmd == "corrprobe") { wait_search(); say_corr_probe(); }
+#endif
         else if (cmd == "d") say(g_have_pos ? pos::to_fen(g_game.history.back()) : std::string("(no position)"));
         else if (cmd == "perft") cmd_perft(in, false);
         else if (cmd == "divide") cmd_perft(in, true);

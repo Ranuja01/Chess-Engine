@@ -103,6 +103,9 @@ cut, reverse futility and the futility of a child. Model: [`LAZY-EVAL.md`](LAZY-
   `LMP_NOTIMP_CUT` built 12-10, screened stacked on ie as **iel** (#334: −16% nodes, time 0.919, WAC +21; its STS −127 is
   inside STS300's ±150 arm-vs-arm resolution, so that clause of the games bar was void): iel's games, #335, read **+0.7 (95%
   −10.9 … +12.3), NEUTRAL** (12-11; +0.4 ply a move at equal time); a finalist beside ie, both off by default.
+- **S4 option 4, correction history** (`CORR2`, off): measured 12-11 (#339) to make a third fewer wrong reverse-futility cuts and
+  a fifth MORE wrong stand-pat cuts, so it is used at reverse futility alone (`CORR2_QS=0`, `CORR2_LEARN=7`, `CORR2_CUT_PCT=40`,
+  full weights); stacked on ie as **coie** (screen #340: time 0.921, WAC +14), its games are #341.
 - **The block 2 SPSA tune** (#326, five levers, [`../active/SEARCH-TUNING-PLAN-2026-12-01.md`](../active/SEARCH-TUNING-PLAN-2026-12-01.md) §5e).
 - **Parked items and their triggers:** [`../active/SEARCH-DEFECT-REGISTER-2026-11-18.md`](../active/SEARCH-DEFECT-REGISTER-2026-11-18.md)
   (search defects and forms), ROOT_SEARCH_MODEL §5 (root), SEARCH-V2-PLAN §0b (phase H items C1-C9).

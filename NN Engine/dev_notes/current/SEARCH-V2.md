@@ -101,7 +101,8 @@ cut, reverse futility and the futility of a child. Model: [`LAZY-EVAL.md`](LAZY-
 - **S4, the node-entry eval and its consumers** ([`../active/S4-NODE-EVAL-AUDIT-2026-11-13.md`](../active/S4-NODE-EVAL-AUDIT-2026-11-13.md)):
   arm **ie** (`RFP_IMPROVING_PCT=100,SV2_NODE_EVAL_ALL=1`) played +8.3 (95% −3.1 … +19.8) in #332, neutral, a finalist;
   `LMP_NOTIMP_CUT` built 12-10, screened stacked on ie as **iel** (#334: −16% nodes, time 0.919, WAC +21; its STS −127 is
-  inside STS300's ±150 arm-vs-arm resolution, so that clause of the games bar was void): iel's games are #335 (12-10 evening).
+  inside STS300's ±150 arm-vs-arm resolution, so that clause of the games bar was void): iel's games, #335, read **+0.7 (95%
+  −10.9 … +12.3), NEUTRAL** (12-11; +0.4 ply a move at equal time); a finalist beside ie, both off by default.
 - **The block 2 SPSA tune** (#326, five levers, [`../active/SEARCH-TUNING-PLAN-2026-12-01.md`](../active/SEARCH-TUNING-PLAN-2026-12-01.md) §5e).
 - **Parked items and their triggers:** [`../active/SEARCH-DEFECT-REGISTER-2026-11-18.md`](../active/SEARCH-DEFECT-REGISTER-2026-11-18.md)
   (search defects and forms), ROOT_SEARCH_MODEL §5 (root), SEARCH-V2-PLAN §0b (phase H items C1-C9).

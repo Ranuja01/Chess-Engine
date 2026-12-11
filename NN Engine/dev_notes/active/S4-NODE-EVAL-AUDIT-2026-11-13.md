@@ -662,6 +662,22 @@ it or `RFP_IMPROVING_PCT` is on. Plain build `chess_engine_uci_rfpl` (default 25
   `LMP_BASE`, `LMP_NOTIMP_CUT`) before the comparison; (4) games sized for the effect: 4,000 g, or the bundle with S4's next
   parts.
 
+**2026-12-11: #335 leg A — iel +0.7 (95% −10.9 … +12.3), NEUTRAL; a finalist beside ie.** 2,001 g 10+0.1 UHO on `rfpl`,
++592 −587 =822 (50.1%), pentanomial [91, 226, 350, 254, 79]; 0 warnings, forfeits, stalls (a hold cut chunk s335004 at 140 g;
+its PGN kept, the leg counts finished games from the PGNs). Per 200-game chunk 47.5 / 51.0 / 53.25 / 48.6 (140 g) / 54.5 / 46.25
+/ 50.5 / 49.0 / 48.5 / 52.25 / 49.1 (54 g)%: no chunk outside chance.
+- Registered −2 … +24, centre +11: **inside the band, 10 below its centre.**
+- Per move at equal time: depth **12.8 vs 12.4** (+0.4 ply; ie's #332 gain was +0.3), nodes 310 k vs 326 k (−4.8%), nps 1.38 M vs
+  1.45 M (−4.7%). The cut's extra depth over ie is about 0.1 ply, and the node-entry eval at every node costs nps (e1 alone
+  ~3% time, #331). Memory `half-a-ply-is-elo-neutral-the-speed-bar`: a 0.4-ply gain was not expected to read in 2,000 games.
+- ie vs iel cannot be ordered: +8.3 and +0.7 differ by 7.6 against a spread of about ±16 on the difference.
+- Not a ship; no C leg, no judges (the queue's rule). The block 2 tune resumed when the queue ended (its trap lifted
+  `b2_r1.pause`, 12-11 03:21).
+- **Where this leaves the improving form:** two arms, both neutral, both faster and more tactical at equal work, neither
+  resolving in 2,000 games. Per the way back above, the next step is (1) the regret-set positional check on ie and iel in a
+  tune pause (a check, not a gate), then (3) a short SPSA of the form's own constants before any further comparison; (4)
+  stacks the next S4 parts (`CORR2_LEARN_CUT`, option 3) on ie so the bundle's effect can reach a size the games resolve.
+
 ## 10. Open questions for the owner
 
 1. **Eval at every node, or only where it is computed anyway?** Option 1 in full costs evals at PV nodes and at

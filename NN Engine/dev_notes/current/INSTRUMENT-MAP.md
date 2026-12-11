@@ -120,6 +120,19 @@ a ±1.6pp spread across strata, and reading a stratum against a flat 50 misleads
 | ps4 end_far (≥80) | 1229 | **48.6** |
 | ☠️ cr4 CRITICAL | **19** | 47.4 — **unreadable** |
 
+#### 📌 MEASURED NULL — both game sets at EQUAL NODES, 249,014 a position, `ASPIRATION_DELTA=300` (2026-12-11, #336)
+The regret ruler for SEARCH arms: `diagnostics/uci_ladder.py` regret mode (the binary, node-limited; the d7 nulls above do not
+apply to it). Base gen 7.11.
+
+| set | n changed | **null win%** | opening / midgame / endgame |
+|---|---|---|---|
+| `game_regret_set` | 4332 (28.9%) | **48.8** | 52.4 / 46.7 / 48.8 |
+| `game_regret_set_v2` | 3407 (28.5%) | **49.9** | 51.4 / 48.3 / 51.1 |
+
+SE of arm − null ≈ 1.1 pp a set, 0.8 pp pooled over both. ⚠️ Its sensitivity to a search change of known Elo is not calibrated
+(no positive control yet, e.g. ctl at half the nodes): a null here reads "no difference shown", never "no Elo". Cost: four arms
+on both sets in parallel = 1.9 h.
+
 #### 📌 MEASURED NULL — `variant_regret_set` (whacky/960-no-castle), d7, `ASPIRATION_DELTA=300` (2026-09-09)
 | stratum | n changed | null win% |
 |---|---|---|

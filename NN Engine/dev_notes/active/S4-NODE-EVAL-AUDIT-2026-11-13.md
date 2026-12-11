@@ -678,6 +678,25 @@ its PGN kept, the leg counts finished games from the PGNs). Per 200-game chunk 4
   tune pause (a check, not a gate), then (3) a short SPSA of the form's own constants before any further comparison; (4)
   stacks the next S4 parts (`CORR2_LEARN_CUT`, option 3) on ie so the bundle's effect can reach a size the games resolve.
 
+**2026-12-11: the second positional ruler (#336) — no positional cost in ie or iel.** SF18 win%-regret on the moves an arm
+changes against ctl, at 249,014 nodes a position (`diagnostics/uci_ladder.py`, regret mode: the `_ks_footprint_regret.py` ruler
+at equal nodes on the binary, `chess_engine_uci_rfpl`). win% = the share of changed moves that are better; null =
+`ASPIRATION_DELTA=300`, the same run's neutral arm:
+
+| arm vs ctl | `game_regret_set` (15,000): changed · win% (− null) | `_v2` (11,940): changed · win% (− null) | pooled win% (− null) |
+|---|---|---|---|
+| null | 28.9% · 48.8 | 28.5% · 49.9 | 49.3 |
+| ie | 28.7% · 49.0 (+0.2) | 28.4% · 50.8 (+0.9) | 49.8 (+0.5) |
+| iel | 29.9% · 49.8 (+1.0) | 30.2% · 50.6 (+0.7) | 50.1 (+0.8) |
+| iel vs ie (the cut alone) | 28.5% · 50.4 | 28.4% · 49.8 | 50.1 |
+
+- Registered: null 48.5 … 51.5 on each set (met); ie and iel within ±2 pp of null on each set (met). The rule for a real cost
+  (≥ 2 pp below null on both sets) does not fire ⇒ the way back's step 2 (find what is lost) is skipped; step 3 is next.
+- Resolution: the SE of arm − null is about 1.1 pp on a set and 0.8 pp pooled, so the pooled read excludes a cost beyond
+  about 1 pp. How many Elo that is for a search change is not calibrated (a positive control, such as ctl at half the nodes,
+  has not been run), so this is "no cost shown", not "no cost".
+- #334's STS losses at 249k (ie −68, iel −112) do not repeat on this ruler, as expected of readings inside STS300's ±150.
+
 ## 10. Open questions for the owner
 
 1. **Eval at every node, or only where it is computed anyway?** Option 1 in full costs evals at PV nodes and at

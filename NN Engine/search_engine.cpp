@@ -3054,6 +3054,7 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
         Config::RFP_IMPROVING_PCT = env_int("RFP_IMPROVING_PCT", Config::RFP_IMPROVING_PCT);
         Config::SV2_NODE_EVAL_ALL = env_int("SV2_NODE_EVAL_ALL", Config::SV2_NODE_EVAL_ALL);
         Config::LMP_NOTIMP_CUT = env_int("LMP_NOTIMP_CUT", Config::LMP_NOTIMP_CUT);
+        Config::LMR_NOTIMP_RED = env_int("LMR_NOTIMP_RED", Config::LMR_NOTIMP_RED);
         Config::ENABLE_NULL_EVAL_GATE = env_flag("ENABLE_NULL_EVAL_GATE", Config::ENABLE_NULL_EVAL_GATE);
         Config::ENABLE_PROBCUT = env_flag("ENABLE_PROBCUT", Config::ENABLE_PROBCUT);
         Config::PROBCUT_MARGIN = env_int("PROBCUT_MARGIN", Config::PROBCUT_MARGIN);

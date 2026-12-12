@@ -59,7 +59,17 @@ struct Sv2LmpBand
 	long long raised[3][6] = {};
 };
 inline Sv2LmpBand g_sv2_lb{};
+// Late-move reduction by improving (same build, counting only; LMR_NOTIMP_RED's question): at a null-window node, a move the
+// reduction reduced, counted as today's search scores it (re-searches included); "raised" = its final score beat alpha. A class
+// whose reduced moves rarely raise alpha loses little from a deeper reduction. [class as above][rd 1..5, 6+][plies removed 1, 2, 3+]
+struct Sv2LmrClass
+{
+	long long searched[3][6][3] = {};
+	long long raised[3][6][3] = {};
+};
+inline Sv2LmrClass g_sv2_lr{};
 inline constexpr int SV2_RV_SLOTS = 256;
+inline int g_sv2_lmr_cut[SV2_RV_SLOTS] = {};     // set by score_move: plies this ply's move was reduced by (0 = not reduced)
 inline int g_sv2_rv_eval[SV2_RV_SLOTS] = {};   // the node-entry eval per ply, written at every v2 interior node
 inline int g_sv2_rv_skip = -1;                  // the ply whose next node entry skips the cut (the verification search)
 inline int g_sv2_rv_depth = 0;                  // > 0 inside a verification search

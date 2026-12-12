@@ -807,6 +807,19 @@ rz / ctl ≤ 1.00, coierz / coie ≤ 1.00 and the WAC sum ≥ −6.
   quiet moves (a reduced null-window search instead of quiescence) is built. The code stays, off by default; the `RAZOR_*`
   names are still to be renamed `INT_RAZOR_*` if it ever ships.
 
+**2026-12-12: where S4 stands, and option 2's LMR bit built (`LMR_NOTIMP_RED`, screen #345 registered, not run).** Of §7's
+options: 0 counted (12-02); 1 = `SV2_NODE_EVAL_ALL`; 2's reverse-futility bit = ie, its LMP bit = `LMP_NOTIMP_CUT` (iel neutral,
+#335); 3 = N1, which barely fires on gen 7.11 (−0.03% nodes, #319), the ply gates stay (#324); 4 = the correction, in coie
+(#341 passed A); 5 = F1 (`FUTILITY_PARENT`), parked as 8-10% slower (#320, #323); 6-7 later. Option 2's LMR bit on the
+node-entry eval was the consumer left untested.
+- `LMR_NOTIMP_RED` (default 0): at a node known not to be improving, a move the base reduction already reduces loses that many
+  more plies; pin defenders exempt; `LMR_RED_CAP` bounds the total, so at 1 it mostly deepens moves reduced by under 2 plies.
+  The improving state is computed while it is on (as for the other two consumers).
+- Probe (same `-DSV2_RFP_VERIFY` build as #333's LMP band): reduced moves at null-window nodes by class × remaining depth ×
+  plies removed, and how often their final score beat alpha.
+- Written during a gaming hold; a syntax-only compile passed (plain and probe), the first real build is #345's. Its predictions
+  and rule are in `selfplay/_queue_345.sh` (probe ratio ≤ 0.6, time / coie ≤ 0.99, WAC sum ≥ −6 ⇒ games vs coie).
+
 ## 10. Open questions for the owner
 
 1. **Eval at every node, or only where it is computed anyway?** Option 1 in full costs evals at PV nodes and at

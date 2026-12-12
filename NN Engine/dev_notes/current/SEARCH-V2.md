@@ -71,6 +71,7 @@ Values are the shipped preset's; "header" means the `Config` default applies. St
 | futility of the child | at rd 2-4 (depth limit ≥ 5, no relevant pin), a reducible move whose child eval + margin cannot reach alpha; lazy eval may answer early | `ENABLE_FUTILITY`, `FUTILITY_MARGINS_EFF`, `LAZY_V2` bit 4 | ✅ |
 | … on the parent's eval | the same test before the move is made | `FUTILITY_PARENT`, `SV2_PRUNE_EARLY` | ⏸️ (S4) |
 | LMR | the reduced scout's depth: base, history, cap, depth-graded minimum. **Full table: [`ENGINE-ORIENTATION.md`](ENGINE-ORIENTATION.md) "The interior LMR as it stands"** | `LMR_SHAPE 1`, `STATSCORE_OFFSET 422`, `LMR_RED_CAP 2`, `LMR_FRAC 2` | ✅ (gens 7.9, 7.11) |
+| … by improving | a move the reduction already reduces loses more plies at a node known not to be improving (the node-entry eval two plies back; pin defenders exempt; the cap still bounds it). The v1 form `ENABLE_IMPROVING` (surrogate eval) stays as it was | `LMR_NOTIMP_RED` | ⏸️ built 12-12; screen #345 |
 | scout | a null window at the node's own bound on both sides | `FIX_MIN_SCOUT 1` | ✅ gen 7.5 |
 | PVS re-search | a reduced move that beats the bound is searched again at full depth, on both sides; the minimizer's extra full window at rd 1 is gone | `FIX_RESEARCH 1`, `FIX_MIN_RD1 1` | ✅ gen 7.5 |
 | near-miss re-search | a reduced move that fails low narrowly is searched again 2 plies short | `VERIFY_MARGIN 0` (16000 restores it) | off since gen 7.9 (the cap carries its protection) |

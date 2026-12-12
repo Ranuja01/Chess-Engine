@@ -41,7 +41,8 @@ namespace sv2
 	static int g_sv2_node_best = 0;       // the node's best score so far, handed to score_move (SV2_RESEARCH_ADJ reads it)
 	static int g_sv2_node_eval[MAX_PLY + 2];   // RFP_IMPROVING_PCT: each node's exact node-entry eval by ply (root frame), or NO_STATIC_EVAL
 	// Each node's improving state by ply, for the consumers in score_move: 0 unknown (also plies 0-1, which are not v2 nodes and
-	// never write it), 1 improving, 2 not improving. Written at every v2 node while RFP_IMPROVING_PCT or LMP_NOTIMP_CUT is on.
+	// never write it), 1 improving, 2 not improving. Written at every v2 node while RFP_IMPROVING_PCT, LMP_NOTIMP_CUT or
+	// LMR_NOTIMP_RED is on.
 	static int g_sv2_node_imp[MAX_PLY + 2];
 
 	// Late-move pruning's move-count threshold at remaining depth rd for the node at ply cur_depth; LMP_NOTIMP_CUT removes that
@@ -759,7 +760,7 @@ namespace sv2
 		// RFP_IMPROVING_PCT: an improving node (its exact eval better for the side to move than two plies back) cuts with part
 		// of one margin step less. A lazy estimate never counts as improving: lazy eval answered against the full margin's bound.
 		int rfp_margin = Config::RFP_MARGIN * (depth_limit - cur_depth);
-		if ((Config::RFP_IMPROVING_PCT || Config::LMP_NOTIMP_CUT) && cur_depth < MAX_PLY + 2)
+		if ((Config::RFP_IMPROVING_PCT || Config::LMP_NOTIMP_CUT || Config::LMR_NOTIMP_RED) && cur_depth < MAX_PLY + 2)
 		{
 			g_sv2_node_eval[cur_depth] = rfp_lazy ? NO_STATIC_EVAL : rfp_eval;
 			// plies 0 and 1 are not search v2 nodes, so the first ply with a v2 node two plies back is 4
@@ -1342,6 +1343,7 @@ namespace sv2
 			int score;
 #ifdef SV2_RFP_VERIFY
 			g_sv2_lmp_band[cur_depth & (SV2_RV_SLOTS - 1)] = false;   // score_move sets it when it reaches late-move pruning's band
+			g_sv2_lmr_cut[cur_depth & (SV2_RV_SLOTS - 1)] = 0;        // ... and this when it reduces the move
 #endif
 			{
 				SingularExtensionGuard seg(singular_extra > 0);   // bounds a chain of singular extensions by SINGULAR_MAX_EXT
@@ -1390,6 +1392,14 @@ namespace sv2
 				const int lb_rd = std::min(depth_limit - cur_depth, 6) - 1;
 				++g_sv2_lb.searched[lb_cls][lb_rd];
 				g_sv2_lb.raised[lb_cls][lb_rd] += score > alpha;
+			}
+			if (const int lr_cut = g_sv2_lmr_cut[cur_depth & (SV2_RV_SLOTS - 1)]; lr_cut > 0 && (beta - alpha) == 1 && g_sv2_rv_depth == 0)
+			{
+				const int lr_cls = rv_class();
+				const int lr_rd = std::min(depth_limit - cur_depth, 6) - 1;
+				const int lr_r = std::min(lr_cut, 3) - 1;
+				++g_sv2_lr.searched[lr_cls][lr_rd][lr_r];
+				g_sv2_lr.raised[lr_cls][lr_rd][lr_r] += score > alpha;
 			}
 #endif
 
@@ -1775,6 +1785,7 @@ namespace sv2
 				}
 			}
 			int reduced_depth = reduced_search_depth(depth_limit, cur_depth, is_in_relavent_pin, i, current_state);
+			const bool base_reduced = reduced_depth < depth_limit;   // LMR_NOTIMP_RED only deepens a reduction the base already makes
 			int h_frac1024 = 0;   // LMR_FRAC: the history term in 1/1024 ply (positive = reduce less), after its extra and the pin rule
 			if (Config::ENABLE_HISTORY_LMR)
 			{
@@ -1813,6 +1824,9 @@ namespace sv2
 				if (!improving)
 					reduced_depth = std::clamp(reduced_depth - Config::IMPROVING_REDUCTION, 2, depth_limit);
 			}
+			// LMR_NOTIMP_RED: at a node known not to be improving on the node-entry eval, a reduced move loses more plies
+			if (Config::LMR_NOTIMP_RED && base_reduced && !is_in_relavent_pin && cur_depth < MAX_PLY + 2 && g_sv2_node_imp[cur_depth] == 2)
+				reduced_depth = std::clamp(reduced_depth - Config::LMR_NOTIMP_RED, 2, depth_limit);
 			if (Config::ENABLE_LMR_CAPCHAIN && Config::CAPCHAIN_REDUCE_LESS > 0 && g_captureChain[cur_depth] >= Config::CAPCHAIN_RUN_THRESH)
 				reduced_depth = std::min(reduced_depth + Config::CAPCHAIN_REDUCE_LESS, depth_limit);
 			if (Config::LMR_MIN_REM > 0 && (depth_limit - cur_depth - 1) < Config::LMR_MIN_REM)
@@ -1841,6 +1855,9 @@ namespace sv2
 			}
 			was_reduced = reduced_depth < depth_limit;
 			first_depth = reduced_depth;
+#ifdef SV2_RFP_VERIFY
+			g_sv2_lmr_cut[cur_depth & (SV2_RV_SLOTS - 1)] = depth_limit - reduced_depth;
+#endif
 #ifdef SV2_SHADOW_LOG
 			sh_scout_depth = reduced_depth;
 			sh_hf = h_frac1024;

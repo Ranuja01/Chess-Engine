@@ -486,6 +486,7 @@ namespace
 #ifdef SV2_RFP_VERIFY
         g_sv2_rv = Sv2RfpVerify{};
         g_sv2_lb = Sv2LmpBand{};
+        g_sv2_lr = Sv2LmrClass{};
 #endif
 #ifdef SV2_MOVE_PROBE
         g_sv2_probe = Sv2MoveProbe{};
@@ -600,6 +601,30 @@ namespace
                 std::snprintf(rate, sizeof(rate), "%.2f%%", se > 0 ? 100.0 * ra / se : 0.0);
                 say("info string lmp band " + std::string(CLS[c]) + ": searched " + std::to_string(se) + " raised alpha " + std::to_string(ra) +
                     " (" + rate + ") | raised/searched by rd 1..5,6+:" + by_rd);
+            }
+            // late-move reduction: reduced moves as searched today (re-searches included); raised = the final score beat alpha
+            for (int c = 0; c < 3; ++c)
+            {
+                const Sv2LmrClass &l = g_sv2_lr;
+                long long se = 0, ra = 0;
+                std::string by_rd, by_r;
+                for (int r = 0; r < 6; ++r)
+                {
+                    long long rse = 0, rra = 0;
+                    for (int k = 0; k < 3; ++k) { rse += l.searched[c][r][k]; rra += l.raised[c][r][k]; }
+                    se += rse; ra += rra;
+                    by_rd += " " + std::to_string(rra) + "/" + std::to_string(rse);
+                }
+                for (int k = 0; k < 3; ++k)
+                {
+                    long long kse = 0, kra = 0;
+                    for (int r = 0; r < 6; ++r) { kse += l.searched[c][r][k]; kra += l.raised[c][r][k]; }
+                    by_r += " " + std::to_string(kra) + "/" + std::to_string(kse);
+                }
+                char rate[32];
+                std::snprintf(rate, sizeof(rate), "%.2f%%", se > 0 ? 100.0 * ra / se : 0.0);
+                say("info string lmr class " + std::string(CLS[c]) + ": reduced " + std::to_string(se) + " raised alpha " + std::to_string(ra) +
+                    " (" + rate + ") | raised/reduced by rd 1..5,6+:" + by_rd + " | by plies removed 1, 2, 3+:" + by_r);
             }
         }
 #endif

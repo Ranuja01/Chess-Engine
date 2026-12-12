@@ -2954,6 +2954,12 @@ namespace Config
     // halved threshold would prune beat alpha 0.46% of the time at not-improving nodes (854,532 moves), 2.39% at improving ones.
     // 0 = off (byte-identical).
     inline int LMP_NOTIMP_CUT = 0;
+    // Search v2's late-move reduction at a node known NOT to be improving (as RFP_IMPROVING_PCT defines it; unknown is neither):
+    // a move the reduction already reduces loses this many more plies (S4 option 2, the LMR bit, on the node-entry eval; SF16
+    // adds one ply when not improving, later versions a fraction of the base). Pin defenders are exempt (only reduce-less may touch them), and
+    // LMR_RED_CAP still bounds the total. The v1 form (ENABLE_IMPROVING, a cheap surrogate eval) read -7 ± 20 and stays as it is.
+    // 0 = off (byte-identical).
+    inline int LMR_NOTIMP_RED = 0;
     inline bool ENABLE_NULL_EVAL_GATE = false; // only attempt null move when static eval is past beta/alpha
 
     // ProbCut: node-level, non-PV, not-in-check. At depth to spare, a strong capture whose reduced

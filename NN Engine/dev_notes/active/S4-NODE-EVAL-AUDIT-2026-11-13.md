@@ -786,6 +786,27 @@ not; saved = full − quiescence nodes over the samples × 100 / all nodes (1,76
   wrong cuts on the plain margin, but on top of ie this ruler shows no such gain. The stand-pat lines (k is hypothetical there,
   `CORR2_QS=0`) again read worse with the correction (+13-15%).
 
+**2026-12-12: interior razoring screened (#343, `RAZOR_MARGIN=4000,RAZOR_MIN_RD=2,RAZOR_MAX_RD=2`, form 1) — PARKED.** Build
+`chess_engine_uci_rzm` (`RAZOR_MIN_RD` added): default 252 / 23,695,629 and coie 253 / 21,484,635 (the razor inert at defaults).
+Registered: bench solved 246-253, nodes −0.5 … −4%, time 0.96 … 1.01, WAC ±4 per budget; rule: rides in the next bundle if
+rz / ctl ≤ 1.00, coierz / coie ≤ 1.00 and the WAC sum ≥ −6.
+
+| arm | bench (d10) | nodes | median time / base, pinned ×7 | WAC − ctl at 25k / 100k / 249k | STS300 − ctl |
+|---|---|---|---|---|---|
+| rz | 249 / 300 | +6.1% vs ctl | **1.049** vs ctl (faster 0 of 7) | −32 −6 −6 (**−44**) | +9 −2 −29 (−22) |
+| coierz | 248 / 300 | +6.0% vs coie | **1.064** vs coie (faster 1 of 7) | −21 −6 −1 (**−28**) | −81 −41 +38 (−84) |
+| coie (check) | 253 / 300 | — | 0.909 vs ctl (faster 7 of 7; #340 read 0.921) | +7 +6 +1 (+14, #340) | −64 (#340) |
+
+- All three clauses fail, and the node count went the wrong way (+6% where −0.5 … −4% was registered): the cut adds work at
+  fixed depth rather than saving it. Why is not established (no ablation run). Two untested candidates: the rd-2 nodes it
+  fires on may already be cheap under the child futility at rd 2-4, so the quiescence call is added cost; and a returned
+  quiescence value changes the parent's ordering and bounds.
+- ⚠️ #342's wrong-cut rate (≤ 1%) was measured on game positions; WAC's −32 at 25k shows the tactical cost the game corpus
+  under-sampled. A static-cut change still needs the WAC veto after the equal-cuts probe.
+- **Park trigger:** re-test if the rd 2-4 child futility is reshaped or removed (S4 option 5), or if a verify form that searches
+  quiet moves (a reduced null-window search instead of quiescence) is built. The code stays, off by default; the `RAZOR_*`
+  names are still to be renamed `INT_RAZOR_*` if it ever ships.
+
 ## 10. Open questions for the owner
 
 1. **Eval at every node, or only where it is computed anyway?** Option 1 in full costs evals at PV nodes and at

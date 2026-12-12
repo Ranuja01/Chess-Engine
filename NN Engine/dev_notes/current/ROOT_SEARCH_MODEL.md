@@ -29,6 +29,10 @@ Each iterative-deepening iteration (`get_engine_move` → `alpha_beta`):
    the loop ends and every later move is skipped. The threshold starts at `RAZOR_BASE` 300 (750 on the first iteration),
    decays by `RAZOR_DECAY_PCT` 75% per ply beyond depth 4, and floors at `RAZOR_FLOOR` 100 (200 on the first iteration). It
    widens when alpha jumps past move 0's stored value.
+   *Not to be confused with* **interior razoring** (S5, 12-11; `RAZOR_MARGIN` / `_SLOPE` / `_MIN_RD` / `_MAX_RD` / `_VERIFY`,
+   off by default): a node-level cut deep in the tree (rd 2) that drops into qsearch when the eval is far below alpha
+   ([`SEARCH-V2.md`](SEARCH-V2.md) §2). It never touches the root, and the two coexist. Its knobs are to be renamed
+   `INT_RAZOR_*` before any ship.
 5. **Ply 1** (`minimizer`, the `cur_depth == 1` branch): replies are searched in the carried order, sorted by the carried
    reply scores. The node has no null move, no reverse futility and no other node-level cut; a ply-1 razoring block exists in
    the code but is commented out. The first reply that refutes ends the node.

@@ -44,6 +44,7 @@ Values are the shipped preset's; "header" means the `Config` default applies. St
 | reverse futility | far enough above beta, return without searching: `eval ≥ beta + margin × rd`, rd 1-6 | `RFP_MARGIN 570`, `RFP_MAX_DEPTH 6` | ✅ (570 since gen 7.11; 600 since 6.4) |
 | … by improving | an improving node cuts with part of one margin step less | `RFP_IMPROVING_PCT`, `SV2_NODE_EVAL_ALL` | ⏸️ in games (§5) |
 | … threat gate | no RFP while a piece is attacked by a cheaper one | `RFP_THREAT_GATE` | ⏸️ |
+| interior razoring | at a null-window node with rd in [min, max] whose eval is below alpha − (margin + slope × rd²), run qsearch; form 1 (verify) returns only when qsearch also fails low. **Not the root razor**: the root razor (`RAZOR_BASE` / `_FLOOR` / `_DECAY_PCT` / `_BASE_FIRST` / `_FLOOR_FIRST`, [`ROOT_SEARCH_MODEL.md`](ROOT_SEARCH_MODEL.md)) stops walking the root move list early from the last iteration's scores; the two decide different things and coexist. The shared `RAZOR_` prefix is to be renamed (`INT_RAZOR_*`) before any ship | `RAZOR_MARGIN 0` (off), `RAZOR_SLOPE 0`, `RAZOR_MIN_RD 1`, `RAZOR_MAX_RD 3`, `RAZOR_VERIFY 1` | ⏸️ built 12-11; only rd 2 at 4,000 mp met #342's wrong-cut bar; screen #343 |
 | null move | depth `depth_reduction(depth_limit) − NULLMOVE_EXTRA`, one ply less again at depth ≥ 10; probes (beta − 1, beta); not for a side with only pawns, not against a losing-mate beta; ply gates per side | `NULLMOVE_EXTRA 2`, `NULLMOVE_CURDEPTH_MAXI 4` / `_MINI 3`, `FIX_MAX_NULL 1`, `NULL_NPM_GUARD 2` | ✅ (the ply gates stay, #324) |
 | … eval gate | null move only when the eval is past beta | `ENABLE_NULL_EVAL_GATE` | ⏸️ |
 | … mate threat | a null search that finds a mate against the side to move exempts every move from pruning | `SV2_NULL_THREAT` | ⏸️ (#4 of TACTICAL-EFFICIENCY-VS-SF1.1) |
@@ -96,7 +97,7 @@ traditional staged picker with a TT move first (S3 option B) is designed, not bu
 **Lazy eval** (gen 7.1, `LAZY_V2 7`, `LAZY_V2_KEEP 1`, `LAZY_V2_GATE 3`) answers the eval early at three sites: the stand-pat
 cut, reverse futility and the futility of a child. Model: [`LAZY-EVAL.md`](LAZY-EVAL.md).
 
-## 5. Work in progress on the search (12-10)
+## 5. Work in progress on the search (12-11)
 
 - **S4, the node-entry eval and its consumers** ([`../active/S4-NODE-EVAL-AUDIT-2026-11-13.md`](../active/S4-NODE-EVAL-AUDIT-2026-11-13.md)):
   arm **ie** (`RFP_IMPROVING_PCT=100,SV2_NODE_EVAL_ALL=1`) played +8.3 (95% −3.1 … +19.8) in #332, neutral, a finalist;
@@ -105,7 +106,11 @@ cut, reverse futility and the futility of a child. Model: [`LAZY-EVAL.md`](LAZY-
   −10.9 … +12.3), NEUTRAL** (12-11; +0.4 ply a move at equal time); a finalist beside ie, both off by default.
 - **S4 option 4, correction history** (`CORR2`, off): measured 12-11 (#339) to make a third fewer wrong reverse-futility cuts and
   a fifth MORE wrong stand-pat cuts, so it is used at reverse futility alone (`CORR2_QS=0`, `CORR2_LEARN=7`, `CORR2_CUT_PCT=40`,
-  full weights); stacked on ie as **coie** (screen #340: time 0.921, WAC +14), its games are #341.
+  full weights); stacked on ie as **coie** (screen #340: time 0.921, WAC +14), its games are #341: leg A **+22.1 (95% +10.7 …
+  +33.5), passes**; the 40+0.4 leg and the judges follow. What the gain comes from is not settled: on top of ie the correction's
+  equal-cuts gain did not replicate (#342), so a leave-one-out (coie vs ie) follows the ship decision.
+- **S5 interior razoring** (§2, off): #342 measured wrong cuts per margin and depth; only rd 2 at 4,000 mp stays under 1%
+  wrong on both sets. Screen #343 tests it alone and on coie.
 - **The block 2 SPSA tune** (#326, five levers, [`../active/SEARCH-TUNING-PLAN-2026-12-01.md`](../active/SEARCH-TUNING-PLAN-2026-12-01.md) §5e).
 - **Parked items and their triggers:** [`../active/SEARCH-DEFECT-REGISTER-2026-11-18.md`](../active/SEARCH-DEFECT-REGISTER-2026-11-18.md)
   (search defects and forms), ROOT_SEARCH_MODEL §5 (root), SEARCH-V2-PLAN §0b (phase H items C1-C9).

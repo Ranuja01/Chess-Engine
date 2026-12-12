@@ -745,6 +745,47 @@ corrections, as the truth.
   - Games bar (time ≤ 1.00, WAC sum ≥ −6): co fails on time, **coie passes** ⇒ games, #341: coie vs ctl, 2,000 g 10+0.1,
     registered −2 … +26, centre +11.
 
+**2026-12-11: #341 leg A — coie +22.1 (95% +10.7 … +33.5): A PASSES; C and the judges running.** 2,001 g 10+0.1 UHO on
+`corrl`, +664 −538 =799 (53.1%), pentanomial [65, 202, 378, 251, 104]; 0 warnings, forfeits, stalls (a gaming hold cut chunk
+s341002 at 100 g, kept). Per 200-game chunk 49.5 / 49.5 (100 g) / 54.0 / 54.75 / 54.75 / 54.0 / 53.0 / 55.5 / 54.25 / ...%.
+Depth per move 12.8 vs 12.5, nps 1.53 M vs 1.51 M.
+- Registered −2 … +26, centre +11: inside, near its top. Not a ship yet: C (40+0.4, 1,000 g) and the judges (SF18, SF1.1, 3
+  seeds each) follow in the same queue, then the owner's word.
+- ⚠️ **What the gain is from is NOT settled.** ie alone read +8.3 (−3.1 … +19.8) in #332; coie − ie ≈ +14 with a spread of about
+  ±16 on the difference, so the two cannot be ordered. And #342's correction lines (below) do not show the correction cutting
+  better ON TOP of ie. Candidates: the correction acting through improving (g_sv2_node_eval holds the CORRECTED eval, so it
+  changes which nodes count as improving), the 3% speed, or chance. A leave-one-out (coie vs ie, games) is the way to split it,
+  after the ship decision.
+
+**2026-12-11: interior razoring measured (#342, first compile of `RAZOR_*`), and the correction once more.** Builds `rz` (plain;
+default 252 / 23,695,629, coie 253 / 21,484,635 = the razor inert; `RAZOR_MARGIN=3000` 230 / 23,319,958, live) and `rzp` (probe).
+Fresh sets s335003 / s335008, 30 games each, sampled null-window nodes with the eval below alpha: the quiescence search against
+the node's own search on its own window. Form 1 (`RAZOR_VERIFY`) wrong = the quiescence search failed low and the search did
+not; saved = full − quiescence nodes over the samples × 100 / all nodes (1,766 × 150k and 2,179 × 150k).
+
+| margin below alpha | rd 1: form 1 wrong (a / b) · saved | rd 2 | rd 3 | rd 4 |
+|---|---|---|---|---|
+| 1,000 | 3.57 / 3.65% · 5.3 / 4.8% | 4.44 / 4.39% | 5.22 / 6.08% | 5.31 / 5.74% |
+| 2,000 | 1.86 / 1.44% · 3.8 / 3.4% | 2.01 / 1.85% | 2.39 / 2.72% | 2.80 / 2.56% |
+| 3,000 | 1.33 / 0.98% · 3.1 / 2.9% | 1.14 / 1.14% | 1.43 / 1.73% | 1.78 / 1.55% |
+| 4,000 | 1.18 / 0.93% · 2.6 / 2.3% | **0.89 / 0.98% · 3.0 / 2.7%** | 1.10 / 1.47% | 1.30 / 1.37% |
+
+- Registered: R1 (form 1 ≤ 1% at ≥ 2,000 at rd 1, ≥ 3,000 at rd 2-3) **missed** (rd 1 needs ~4,000 and still reads 1.18% on
+  one set; rd 3 is over 1% at every margin); R2 (form 0 ≤ 3% there) met at ≥ 3,000 except rd 4; R3 (5-25% of below-alpha nodes
+  razored at 2,000, rd 1): 19,976 of 41,234+ samples below 500 … within; R4 (saving < 3%) met at the safe margins.
+  Form 0 (Stockfish 19's) is 0.1-1.5 points worse than form 1 everywhere.
+- Decision rule (≤ 1% on both sets and ≥ 1% saved): **only rd 2 at 4,000 qualifies.** The knobs cannot express "rd 2 alone"
+  (no lower bound on rd; with `RAZOR_SLOPE`, rd 1 gets a smaller margin than rd 2), so a `RAZOR_MIN_RD` knob comes first; then
+  the pinned bench and the ladder. A ~3% counted-node saving is a speed item well under the half-ply bar, so it is worth a
+  screen, not a games slot of its own (memory `half-a-ply-is-elo-neutral-the-speed-bar`); it rides with the next S4/S5 bundle.
+- ⚠️ "Saved" counts evals on the probe's nested searches (warm TT after the first one) and overlaps across depths: indicative.
+- **The correction's third read did NOT replicate #339 — on coie's base.** Registered: reverse futility ≈ −30% wrong at equal
+  cuts, within 5 points. On coie (improving on): k = 1 1,683 → 1,601 (−5%), 1,935 → 1,957 (+1%); k = 0.5 −3 / −1%. #339 measured
+  it WITHOUT improving (f7b on production's margins: −33 / −32%). With improving, the near-bar population is larger (75-97k cuts
+  against 47-57k, 2.0-2.2% wrong against 1.1%) and the correction adds little there. So: the correction separates right from
+  wrong cuts on the plain margin, but on top of ie this ruler shows no such gain. The stand-pat lines (k is hypothetical there,
+  `CORR2_QS=0`) again read worse with the correction (+13-15%).
+
 ## 10. Open questions for the owner
 
 1. **Eval at every node, or only where it is computed anyway?** Option 1 in full costs evals at PV nodes and at

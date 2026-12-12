@@ -1,6 +1,6 @@
 # Search v2 — the search as built
 
-**Status: gen 7.11 (2026-12-09), bench 252 / 23,695,629 / EBF 3.708.** This page describes the search that plays today: where
+**Status: gen 7.12 (2026-12-12), bench 253 / 21,484,635 / EBF 3.687.** This page describes the search that plays today: where
 each part lives, its knob and shipped value, and what is built but switched off. It does not hold the plan (that is
 [`../active/SEARCH-V2-PLAN-2026-11-10.md`](../active/SEARCH-V2-PLAN-2026-11-10.md) and
 [`../active/SEARCH-TUNING-PLAN-2026-12-01.md`](../active/SEARCH-TUNING-PLAN-2026-12-01.md)) or the evidence (OPTIMIZATION_LOG).
@@ -40,9 +40,9 @@ Values are the shipped preset's; "header" means the `Config` default applies. St
 | mate distance | return the bound when mate-distance alone settles the window | `FIX_MDP` | ⏸️ (in gen 6.6's mate bundle, not kept) |
 | TT probe | a usable entry cuts (`tt_entry_cuts`); the bound flag is set against the window actually searched | `ENABLE_TT_FLAG_FIX` | ✅ gen 6.7 |
 | horizon | remaining depth 0 → qsearch; an endgame root's rare low-target horizon also goes to qsearch | `QPREC_FIX 3` | ✅ gen 7.8 |
-| node-entry eval | the static eval for RFP and the null gate, with the corrections read first | `CORR2` (corrhist) | eval ✅; corrhist ⏸️ |
+| node-entry eval | the static eval for RFP and the null gate, computed at every node out of check; correction history (pawn, white non-pawn, black non-pawn tables) nudges it before reverse futility, not at the qsearch stand-pat. It learns from quiet cutoffs, every fail-low and the pruned-move bound, with a cutoff's lesson at 40% | `SV2_NODE_EVAL_ALL 1`, `CORR2 1`, `CORR2_QS 0`, `CORR2_WP 350`, `CORR2_WN 400`, `CORR2_LEARN 7`, `CORR2_CUT_PCT 40` | ✅ gen 7.12 (eval at every node + corrhist) |
 | reverse futility | far enough above beta, return without searching: `eval ≥ beta + margin × rd`, rd 1-6 | `RFP_MARGIN 570`, `RFP_MAX_DEPTH 6` | ✅ (570 since gen 7.11; 600 since 6.4) |
-| … by improving | an improving node cuts with part of one margin step less | `RFP_IMPROVING_PCT`, `SV2_NODE_EVAL_ALL` | ⏸️ in games (§5) |
+| … by improving | a node better for the side to move than two plies ago cuts one margin step earlier | `RFP_IMPROVING_PCT 100` | ✅ gen 7.12 |
 | … threat gate | no RFP while a piece is attacked by a cheaper one | `RFP_THREAT_GATE` | ⏸️ |
 | interior razoring | at a null-window node with rd in [min, max] whose eval is below alpha − (margin + slope × rd²), run qsearch; form 1 (verify) returns only when qsearch also fails low. **Not the root razor**: the root razor (`RAZOR_BASE` / `_FLOOR` / `_DECAY_PCT` / `_BASE_FIRST` / `_FLOOR_FIRST`, [`ROOT_SEARCH_MODEL.md`](ROOT_SEARCH_MODEL.md)) stops walking the root move list early from the last iteration's scores; the two decide different things and coexist. The shared `RAZOR_` prefix is to be renamed (`INT_RAZOR_*`) before any ship | `RAZOR_MARGIN 0` (off), `RAZOR_SLOPE 0`, `RAZOR_MIN_RD 1`, `RAZOR_MAX_RD 3`, `RAZOR_VERIFY 1` | ⏸️ built 12-11; parked 12-12 (#343: rd 2 at 4,000 mp is 5-6% slower and −44 WAC; trigger in the S4 audit) |
 | null move | depth `depth_reduction(depth_limit) − NULLMOVE_EXTRA`, one ply less again at depth ≥ 10; probes (beta − 1, beta); not for a side with only pawns, not against a losing-mate beta; ply gates per side | `NULLMOVE_EXTRA 2`, `NULLMOVE_CURDEPTH_MAXI 4` / `_MINI 3`, `FIX_MAX_NULL 1`, `NULL_NPM_GUARD 2` | ✅ (the ply gates stay, #324) |
@@ -98,18 +98,16 @@ traditional staged picker with a TT move first (S3 option B) is designed, not bu
 **Lazy eval** (gen 7.1, `LAZY_V2 7`, `LAZY_V2_KEEP 1`, `LAZY_V2_GATE 3`) answers the eval early at three sites: the stand-pat
 cut, reverse futility and the futility of a child. Model: [`LAZY-EVAL.md`](LAZY-EVAL.md).
 
-## 5. Work in progress on the search (12-11)
+## 5. Work in progress on the search (12-12)
 
 - **S4, the node-entry eval and its consumers** ([`../active/S4-NODE-EVAL-AUDIT-2026-11-13.md`](../active/S4-NODE-EVAL-AUDIT-2026-11-13.md)):
-  arm **ie** (`RFP_IMPROVING_PCT=100,SV2_NODE_EVAL_ALL=1`) played +8.3 (95% −3.1 … +19.8) in #332, neutral, a finalist;
-  `LMP_NOTIMP_CUT` built 12-10, screened stacked on ie as **iel** (#334: −16% nodes, time 0.919, WAC +21; its STS −127 is
-  inside STS300's ±150 arm-vs-arm resolution, so that clause of the games bar was void): iel's games, #335, read **+0.7 (95%
-  −10.9 … +12.3), NEUTRAL** (12-11; +0.4 ply a move at equal time); a finalist beside ie, both off by default.
-- **S4 option 4, correction history** (`CORR2`, off): measured 12-11 (#339) to make a third fewer wrong reverse-futility cuts and
-  a fifth MORE wrong stand-pat cuts, so it is used at reverse futility alone (`CORR2_QS=0`, `CORR2_LEARN=7`, `CORR2_CUT_PCT=40`,
-  full weights); stacked on ie as **coie** (screen #340: time 0.921, WAC +14), its games are #341: leg A **+22.1 (95% +10.7 …
-  +33.5), passes**; the 40+0.4 leg and the judges follow. What the gain comes from is not settled: on top of ie the correction's
-  equal-cuts gain did not replicate (#342), so a leave-one-out (coie vs ie) follows the ship decision.
+  **coie shipped as gen 7.12** (12-12, #341 + #344; §2, §6): the eval at every node, reverse futility by improving, and
+  correction history at reverse futility only (#339 measured it to make a fifth MORE wrong stand-pat cuts, so `CORR2_QS 0`).
+  What the gain comes from is not settled: on top of ie the correction's equal-cuts gain did not replicate (#342), so a
+  leave-one-out (coie vs ie, i.e. `CORR2=0` on gen 7.12) follows. Earlier finalists: ie alone +8.3 (95% −3.1 … +19.8, #332);
+  iel (ie + `LMP_NOTIMP_CUT`) +0.7 (95% −10.9 … +12.3, #335), neutral, off.
+- **S4 option 2's LMR bit** (`LMR_NOTIMP_RED`, §3, off): built 12-12; screen #345 registered (games only if the probe, the time
+  and WAC clauses pass).
 - **S5 interior razoring** (§2, off): #342 measured wrong cuts per margin and depth; only rd 2 at 4,000 mp stays under 1%
   wrong on both sets. Screen #343 (12-12) **parked** it: +6% nodes, time 1.049 alone and 1.064 on coie, WAC −44 / −28.
 - **The block 2 SPSA tune** (#326, five levers, [`../active/SEARCH-TUNING-PLAN-2026-12-01.md`](../active/SEARCH-TUNING-PLAN-2026-12-01.md) §5e).
@@ -142,6 +140,7 @@ since). Every gen is restored by setting its knobs back as the preset comment sa
 | 7.9 (11-29) | the reduction carries the guard: `LMR_RED_CAP 2`, `VERIFY_MARGIN 0` | +35.9 | SF18 + SF1.1 +4.73 pp (z +2.97) |
 | 7.10 (11-30) | (eval) a lone minor against pawns scales to a draw | +4.9; lone-minor starts +9.6 | not harmful |
 | 7.11 (12-09) | the depth-graded reduction `LMR_FRAC 2` + the block 1B tune (`RFP_MARGIN 570`, `LMP_BASE 2`, `STATSCORE_OFFSET 422`, `HISTORY_BONUS_SCALE 109`) | +33.5; 40+0.4 +32.8 | +0.07 pp (z +0.04) |
+| 7.12 (12-12) | S4 "coie": the eval at every node, reverse futility by improving (`RFP_IMPROVING_PCT 100`, `SV2_NODE_EVAL_ALL 1`), correction history at reverse futility only (`CORR2 1`, `CORR2_QS 0`, `CORR2_LEARN 7`, `CORR2_CUT_PCT 40`) | +22.1; 40+0.4 +13.9 | +1.60 pp (z +1.03); SF1.1 +3.60 pp |
 
 Gen 6.6 (the mate-score bundle `FIX_TT_MATE`, `FIX_MDP`, `ENABLE_NULL_MATE_CLAMP`) was not kept: not harmful in self-play,
 SF18 −3.60 pp. Absolute strength: gen 7.8 ≈ 2755 CCRL 40/15, gen 7.11 ≈ 2805 (`REFERENCE-BENCH-LADDER.md`).

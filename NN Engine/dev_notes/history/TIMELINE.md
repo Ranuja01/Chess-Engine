@@ -93,3 +93,4 @@ Notes on the numbers:
 | 2026-12-09 | UI game 61: loss vs lichess level 8 at 15+10 | — | memory: ui-game-2026-12-09-lichess-l8-endgame-optimism |
 | 2026-12-10 | **Gen 7.11 absolute read vs Stockfish 1.1** | +45.4 (+22.9 … +68.4), 600 games ⇒ **≈ 2805 CCRL 40/15**; paired +50.1 over gen 7.8 | `current/REFERENCE-BENCH-LADDER.md` 2026-12-10 |
 | 2026-12-10 | Second search block tune starts (five levers, ~4-5 days) | — | `active/SEARCH-TUNING-PLAN-2026-12-01.md` §5e |
+| 2026-12-12 | **Gen 7.12**: S4 "coie", reverse futility by improving with correction history (eval at every node) | +22.1 (+10.7 … +33.5) at 10+0.1; +13.9 at 40+0.4; SF18 + SF1.1 +1.60 pp; bench 253 / 21,484,635 / 3.687 | OPTIMIZATION_LOG 2026-12-12; `current/BASELINE_PERF.md` |

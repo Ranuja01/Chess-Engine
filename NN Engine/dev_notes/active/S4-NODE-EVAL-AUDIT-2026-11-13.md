@@ -820,6 +820,12 @@ node-entry eval was the consumer left untested.
 - Written during a gaming hold; a syntax-only compile passed (plain and probe), the first real build is #345's. Its predictions
   and rule are in `selfplay/_queue_345.sh` (probe ratio ≤ 0.6, time / coie ≤ 0.99, WAC sum ≥ −6 ⇒ games vs coie).
 
+**2026-12-12: coie SHIPPED as gen 7.12** (owner's yes after the judges; install #344; full record OPTIMIZATION_LOG 12-12).
+#341: A +22.1 (95% +10.7 … +33.5); C at 40+0.4 +13.9 (95% −1.7 … +29.6), depth 15.4 vs 15.0; judges at equal nodes pooled
++1.60 pp (z +1.03), SF18 −0.40 pp (z −0.19), SF1.1 +3.60 pp (z +1.61). Bench 253 / 21,484,635 / EBF 3.687;
+`RFP_IMPROVING_PCT=0,SV2_NODE_EVAL_ALL=0,CORR2=0` restores gen 7.11 (252 / 23,695,629). Options 1, 2's RFP bit and 4 are now
+the default; the coie-vs-ie split (`CORR2=0` on gen 7.12) and #345 (`LMR_NOTIMP_RED` on gen 7.12) are next.
+
 ## 10. Open questions for the owner
 
 1. **Eval at every node, or only where it is computed anyway?** Option 1 in full costs evals at PV nodes and at

@@ -19,7 +19,24 @@ Every new production build gets a row in the ledger below, before or at install:
    107.7, SF18 WDL 384.2; OPTIMIZATION_LOG 10-30). Gen 6.5 and the gen 6.6 candidate are search-only. **Owner 11-04: re-run
    it after the full retune steps** (the final retune at the end of the transition arc).
 
-## ⭐⭐⭐⭐⭐ CURRENT ENGINE: v2 gen 7.11 + PGO (2026-12-09 01:08, owner), `chess_engine_uci_g711pgo` (before it: gen 7.10 `g710pgo` 11-30; gen 7.9 `g79pgo` 11-29;
+## ⭐⭐⭐⭐⭐ CURRENT ENGINE: v2 gen 7.12 + PGO (2026-12-12 18:52, owner), `chess_engine_uci_g712pgo` (before it: gen 7.11 `g711pgo` 12-09; gen 7.10 `g710pgo` 11-30; gen 7.9 `g79pgo` 11-29;
+- 12-12: gen 7.12 = S4 "coie" in the shipped preset: the eval at every node and reverse futility by improving
+  (`SV2_NODE_EVAL_ALL 1`, `RFP_IMPROVING_PCT 100`), correction history at reverse futility only (`CORR2 1`, `CORR2_QS 0`,
+  `CORR2_WP 350`, `CORR2_WN 400`, `CORR2_LEARN 7`, `CORR2_CUT_PCT 40`). A search change: more reverse-futility cuts.
+  - Bench **253 / 21,484,635 / EBF 3.687** (−9.3% nodes, +1 WAC at d10). The three switches off
+    (`RFP_IMPROVING_PCT=0,SV2_NODE_EVAL_ALL=0,CORR2=0`) = gen 7.11, 252 / 23,695,629 / 3.708. v1 250 / 35,310,775 (UCI) /
+    35,310,778 (Cython). game12 d10 **9/12, 1,592,767** (was 8/12, 1,873,127). Overrides: `CORR2=0` 251 / 22,371,149 (= ie),
+    `RFP_IMPROVING_PCT=0` 255 / 23,763,176, `CORR2_LEARN=0` 253 / 22,321,816.
+  - Pinned bench ×11 on core 5, g712 / g711 alternating (#344, 18:45-18:52):
+    - Medians: g712 17,866 ms / 1,202,505 nps · g711 19,241 / 1,231,483.
+    - Within-round g712 / g711: time **0.928** (g712 faster in 11 of 11), nps **0.977**. Fewer nodes at a slightly higher
+      cost each (the eval at every node): the bench's fixed depths cost ~7% less time.
+  - Real play (#341 on `corrl`, UHO, coie vs gen 7.11's settings): 10+0.1 nps **1,529,261 vs 1,512,028 (+1.1%)**, depth
+    **12.8 vs 12.5**, nodes/move 343,812 vs 341,073, time/move 0.225 vs 0.226 s; 40+0.4 nps 1,558,822 vs 1,545,999 (+0.8%),
+    depth **15.4 vs 15.0**. The bench reads nps −2.3% and real play +1%: the bench clears the tables at every position.
+  - Static ladder: not run (search-only change; mirror test 0 / 800).
+  - Profile `/mnt/e/chess_data/pgo_g712`. Backup `g711pgo`; old .so in `/mnt/e/chess_data/so_backup_g712/`. Queue #344.
+    OPTIMIZATION_LOG 12-12.
 - 12-09: gen 7.11 = `LMR_FRAC 2` + the block 1B tune in the shipped preset (`RFP_MARGIN 570, LMP_BASE 2, STATSCORE_OFFSET 422,
   HISTORY_BONUS_SCALE 109`). A search change: a smaller tree per ply.
   - Bench **252 / 23,695,629 / EBF 3.708** (−19.2% nodes, −2 WAC at d10). The five at their old values
@@ -106,7 +123,7 @@ Every new production build gets a row in the ledger below, before or at install:
   251 / 36,859,850 · v1 250 / 35,310,778. Id "AlphaUX (v2 gen 7.3)". Profile `/mnt/e/chess_data/pgo_g73`. Backups: `g72pgo`
   (gen 7.2), gen 7.2's .so in `/mnt/e/chess_data/so_backup_g72/`. Queue #217. Evidence and games: OPTIMIZATION_LOG 11-12 15:43.
 
-  The ledger table below runs from gen 7.3 to gen 7.7. Gen 7.8 to gen 7.11 are recorded in their dated entries above; the
+  The ledger table below runs from gen 7.3 to gen 7.7. Gen 7.8 to gen 7.12 are recorded in their dated entries above; the
   current production build is the one in this section's heading.
 
   | build (production from) | change | pinned UCI bench, same session | real-play nps (venue) | games check | Cython module (UI) |

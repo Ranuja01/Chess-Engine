@@ -4,6 +4,49 @@ Baseline (pre-everything): eval **−56**, **3,144,112** positions, ~**16.7 s**,
 
 > **⚠️ DEPTH-LABEL CONVENTION CHANGED 2026-06-03.** `MAX_DEPTH` is now **literal** — `MAX_DEPTH=10` searches to depth 10. Older commands/notes in this file used the off-by-one convention where the cap was `+1` (the iterative loop used `depth_limit + 1 < MAX_ITERATIVE_DEPTH`), so **a historical `MAX_DEPTH=11` ≡ today's `MAX_DEPTH=10`** ("d10"), `=12`≡`=11`, etc. When re-running any banked command below, subtract one from its `MAX_DEPTH`. New commands use the literal value.
 
+## 🚀 2026-12-12 18:52 — GEN 7.12 SHIPPED (owner, after the judges: "give me the ship info as well when we have it"): S4 "coie", reverse futility by improving with correction history
+**What (search, a FORM ship):** eight shipped-preset defaults, three switches.
+- **ie** (`SV2_NODE_EVAL_ALL 1`, `RFP_IMPROVING_PCT 100`): the static eval is computed at every node out of check, so
+  "improving" (better for the side to move than two plies ago) is defined everywhere; an improving node's reverse futility
+  cuts one margin step earlier. Alone: +8.3 (95% −3.1 … +19.8, #332).
+- **co** (`CORR2 1`, `CORR2_QS 0`, `CORR2_WP 350`, `CORR2_WN 400`, `CORR2_LEARN 7`, `CORR2_CUT_PCT 40`): correction history
+  (pawn, white non-pawn, black non-pawn tables) nudges the node-entry eval before reverse futility, not the qsearch stand-pat.
+  It learns from quiet cutoffs, every fail-low and the pruned-move bound, a cutoff's lesson weighing 40%. #339: a third
+  fewer wrong reverse-futility cuts at equal cuts, a fifth more wrong stand-pat cuts (hence `CORR2_QS 0`). On top of ie that
+  equal-cuts gain did not replicate (#342), so what the stack's gain comes from is not settled (leave-one-out next).
+
+Set before the start-up reads, so `RFP_IMPROVING_PCT=0,SV2_NODE_EVAL_ALL=0,CORR2=0` restores gen 7.11 exactly. Id "AlphaUX
+(v2 gen 7.12)". Bench **253 / 21,484,635 / EBF 3.687** (gen 7.11 252 / 23,695,629 / 3.708: −9.3% nodes, +1 WAC at d10).
+
+**Evidence (#341, both arms on the plain build `corrl`; ctl = gen 7.11's settings, coie = the eight knobs):**
+- **A, 10+0.1 UHO: 2,001 g +664 −538 =799, 53.1%, +22.1 (95% +10.7 … +33.5)**, registered −2 … +26, centre +11 (inside,
+  near its top). Depth 12.8 vs 12.5, nps 1.53 M vs 1.51 M.
+- **C, 40+0.4: 1,001 g +289 −249 =463, 52.0%, +13.9 (95% −1.7 … +29.6)**, read against A's registration (inside). Depth
+  15.4 vs 15.0. The gain holds with time at about two thirds of A's size.
+- **SF18 + SF1.1 at equal nodes** (ours 250k; 3 + 3 seeds × 250 g per arm): **pooled 63.0% vs 61.4%, +1.60 pp ± 3.04, z
+  +1.03**; SF18 69.8% vs 70.2% (−0.40 pp, z −0.19; seeds −0.2 / +1.0 / −2.0); SF1.1 56.2% vs 52.6% (**+3.60 pp, z +1.61**;
+  seeds −0.4 / +7.6 / +3.6). 0 warnings over 3,000 games; SF1.1 seed 3's coie leg ran at concurrency 1 under a gaming hold.
+- Screen #340 (pinned ×7): coie time 0.921 vs ctl (7 of 7), WAC +7 / +6 / +1 at 25k / 100k / 249k.
+- Bar: the ship rule (self-play 95% lower bound > 0, pooled outside z > −1, SF18 > −1σ, SF1.1 not negative), all met.
+- **Size, honestly:** A +22 and C +14 overlap; the outside judges' +1.6 pp is ≈ +11 Elo ± 22 (≈ 7.2 Elo per pp). The general
+  gain is probably in the +10 … +20 range. SF1.1 gained the most and SF18 nothing measurable.
+
+**Install (#344, 18:31-18:52):**
+- PGO `chess_engine_uci_g712pgo` (profile `/mnt/e/chess_data/pgo_g712`), built from the current sources (`LMR_NOTIMP_RED`
+  present, off).
+- Gates: default 253 / 21,484,635 == `corrl` + the eight == `SCRATCH_REUSE=2` == `EVAL_MAT_CACHE=2` == explicit `EvalArm 1`;
+  the three switches off == g711pgo 252 / 23,695,629; overrides live and each == `corrl` with the matching knobs:
+  `CORR2=0` 251 / 22,371,149 (= ie), `RFP_IMPROVING_PCT=0` 255 / 23,763,176, `CORR2_LEARN=0` 253 / 22,321,816; v1 250 /
+  35,310,775; game12 d10 default **9/12, 1,592,767** == `corrl` + the eight, switches off == g711pgo (8/12, 1,873,127);
+  `[toggles]` shows the eight values.
+- `build_uci/chess_engine_uci` == `g712pgo`, **backup `g711pgo`**.
+- Cython rebuilt (pre-7.12 .so → `/mnt/e/chess_data/so_backup_g712/`): shipped 253 / 21,484,635 / 3.687 (== the UCI binary),
+  switches off 252 / 23,695,629 / 3.708, v1 250 / 35,310,778 / 3.784. Mirror test at the shipped preset 0 / 800.
+- **Pinned bench ×11 on core 5:** g712 / g711 time **0.928** (faster in 11 of 11), nps 0.977 (BASELINE_PERF).
+
+**Next:** #345, `LMR_NOTIMP_RED` screened on gen 7.12 (registered in the queue); the coie-vs-ie leave-one-out (`CORR2=0` on
+gen 7.12, games); the block 2 tune continues on its own gen 7.11 copy, and its verification runs on gen 7.12.
+
 ## 🚀 2026-12-09 01:08 — GEN 7.11 SHIPPED (owner: "yes, ship it as gen 7.11"): the depth-graded reduction + the first search block tune
 **What (search, a CONSTANTS + FORM ship):** five shipped-preset defaults.
 - `LMR_FRAC 2` (S5 Stack D Stage 2, "S2d"): a reduced move also loses at least the depth-graded amount (the log product in

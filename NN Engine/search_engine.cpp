@@ -3017,6 +3017,23 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
                     Config::LMP_BASE = 2;
                     Config::STATSCORE_OFFSET = 422;
                     Config::HISTORY_BONUS_SCALE = 109;
+                    // ── GEN 7.12: reverse futility by improving, with correction history (S4 "coie"). The static eval is
+                    // computed at every node out of check, so "improving" (better for the side to move than two plies ago) is
+                    // defined everywhere, and an improving node cuts one margin step earlier. The node-entry eval is nudged by
+                    // correction history (pawn, white non-pawn and black non-pawn tables) with the fixed learning: quiet
+                    // cutoffs, every fail-low, the pruned-move bound, a cutoff's lesson at 40%; not at the stand-pat, where it
+                    // made a fifth more wrong cuts (#339). vs gen 7.11: self-play +22.1 (95% +10.7 … +33.5) over 2,001 games;
+                    // 40+0.4 +13.9 (95% -1.7 … +29.6); SF18 + SF1.1 at equal nodes +1.6 pp pooled (z +1.03; SF18 -0.4,
+                    // SF1.1 +3.6) (OPTIMIZATION_LOG, #341). Set before the start-up reads, so
+                    // RFP_IMPROVING_PCT=0,SV2_NODE_EVAL_ALL=0,CORR2=0 restores gen 7.11 exactly (252 / 23,695,629).
+                    Config::RFP_IMPROVING_PCT = 100;
+                    Config::SV2_NODE_EVAL_ALL = 1;
+                    Config::CORR2 = 1;
+                    Config::CORR2_QS = 0;
+                    Config::CORR2_WP = 350;
+                    Config::CORR2_WN = 400;
+                    Config::CORR2_LEARN = 7;
+                    Config::CORR2_CUT_PCT = 40;
                 }
                 // ── V2_PRESET=candidate (2026-10-18, owner's "LAZY SHIP"): the DEVELOPMENT BASE = the official ship + items that
                 // are NOT HARMFUL and positive where they fire but not yet proven alone (narrow-item pool). New items are tested on
@@ -4263,6 +4280,10 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
                   << " LMR_PRODUCT_K=" << Config::LMR_PRODUCT_K
                   << " LMR_PRODUCT_DIV=" << Config::LMR_PRODUCT_DIV
                   << " HISTORY_BONUS_SCALE=" << Config::HISTORY_BONUS_SCALE
+                  << " RFP_IMPROVING_PCT=" << Config::RFP_IMPROVING_PCT << " SV2_NODE_EVAL_ALL=" << Config::SV2_NODE_EVAL_ALL
+                  << " CORR2=" << Config::CORR2 << " CORR2_QS=" << Config::CORR2_QS
+                  << " CORR2_WP=" << Config::CORR2_WP << " CORR2_WN=" << Config::CORR2_WN
+                  << " CORR2_LEARN=" << Config::CORR2_LEARN << " CORR2_CUT_PCT=" << Config::CORR2_CUT_PCT
                   << " HONEST_ROOT_TT=" << Config::HONEST_ROOT_TT
                   << " ASPIRATION_DELTA=" << Config::ASPIRATION_DELTA
                   << " ASPIRATION_MIN_DEPTH=" << Config::ASPIRATION_MIN_DEPTH

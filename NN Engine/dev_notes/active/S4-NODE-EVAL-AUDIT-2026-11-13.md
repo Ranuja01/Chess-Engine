@@ -772,7 +772,7 @@ not; saved = full − quiescence nodes over the samples × 100 / all nodes (1,76
 
 - Registered: R1 (form 1 ≤ 1% at ≥ 2,000 at rd 1, ≥ 3,000 at rd 2-3) **missed** (rd 1 needs ~4,000 and still reads 1.18% on
   one set; rd 3 is over 1% at every margin); R2 (form 0 ≤ 3% there) met at ≥ 3,000 except rd 4; R3 (5-25% of below-alpha nodes
-  razored at 2,000, rd 1): 19,976 of 41,234+ samples below 500 … within; R4 (saving < 3%) met at the safe margins.
+  razored at 2,000, rd 1) not readable (the report starts at 500 below alpha); R4 (saving < 3%) met at the safe margins.
   Form 0 (Stockfish 19's) is 0.1-1.5 points worse than form 1 everywhere.
 - Decision rule (≤ 1% on both sets and ≥ 1% saved): **only rd 2 at 4,000 qualifies.** The knobs cannot express "rd 2 alone"
   (no lower bound on rd; with `RAZOR_SLOPE`, rd 1 gets a smaller margin than rd 2), so a `RAZOR_MIN_RD` knob comes first; then

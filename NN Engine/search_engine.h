@@ -2927,9 +2927,12 @@ namespace Config
     // with remaining depth up to RAZOR_MAX_RD, an exact node-entry eval more than RAZOR_MARGIN + RAZOR_SLOPE * rd² millipawns
     // below alpha hands the node to the quiescence search. RAZOR_VERIFY 1 returns that result only when it also fails low
     // (the older Stockfish form); 0 returns it whatever it is (Stockfish 19's). RAZOR_MARGIN 0 = off (byte-identical). Measured
-    // before any game by the -DSV2_CORR_PROBE build's razor counters (how often the full search disagrees, by margin).
+    // before any game by the -DSV2_CORR_PROBE build's razor counters (how often the full search disagrees, by margin). Queue #342
+    // (12-11, two sets of 30 games): form 1 is wrong <= 1% on both only at rd 2 from 4,000 below alpha (0.89 / 0.98%, saving
+    // ~3% of nodes); rd 1 reads 1.18 / 0.93% there and rd 3-4 more, hence RAZOR_MIN_RD.
     inline int RAZOR_MARGIN = 0;
     inline int RAZOR_SLOPE = 0;
+    inline int RAZOR_MIN_RD = 1;
     inline int RAZOR_MAX_RD = 3;
     inline int RAZOR_VERIFY = 1;
 

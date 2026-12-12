@@ -944,7 +944,7 @@ namespace sv2
 		// Razoring: far enough below alpha at a null-window node, the quiescence search decides (RAZOR_MARGIN, search_engine.h). Only
 		// on an exact eval: a lazy estimate is a bound, and a node holding one has already cut.
 		if (Config::RAZOR_MARGIN > 0 && rfp_eval != NO_STATIC_EVAL && !rfp_lazy && (beta - alpha) == 1 && alpha > -9000000 && alpha < 9000000 &&
-		    (depth_limit - cur_depth) <= Config::RAZOR_MAX_RD &&
+		    (depth_limit - cur_depth) >= Config::RAZOR_MIN_RD && (depth_limit - cur_depth) <= Config::RAZOR_MAX_RD &&
 		    s * rfp_eval < alpha - Config::RAZOR_MARGIN - Config::RAZOR_SLOPE * (depth_limit - cur_depth) * (depth_limit - cur_depth))
 		{
 			const int q = qsearch_entry<RootSide>(alpha, beta, cur_depth, t0, state_history, current_state, position_count, zobrist, previous_move, num_iterations);

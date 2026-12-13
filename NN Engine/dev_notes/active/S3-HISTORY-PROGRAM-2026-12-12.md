@@ -85,8 +85,28 @@ earns a pruning re-tune with it (memory `eval-accuracy-payoff-is-pruning`, the s
 2,000 games resolve: H1's parts are judged as one hygiene stack (memory `hygiene-fixes-ship-on-not-harmful`), H2 on its own,
 and their constants go to a block tune afterwards (memory `settle-forms-now-tune-constants-near-the-end`).
 
-## 6. Questions for the owner
+## 6. Questions for the owner — answered 12-12
 
-1. The history program as S3's next build, ahead of the staged picker (whose speed ceiling is ≈ 2%)?
-2. H1 as one hygiene stack (gravity everywhere + bonus form + per-search aging), judged on "not harmful", or each part alone?
-3. Move frequency is ours and has never been ablated: ablate it as information only (kept unless clearly worse)?
+1. The history program as S3's next build: **yes** ("the history program affects a lot, including first cutoffs, ...
+   pruning strength given how safe we feel about late scorers and ... quick ordering").
+2. H1 as one bundle: **yes** ("H1 as one bundle is fine").
+3. The move-frequency ablation: **yes** ("go ahead with the ablation"), as information.
+
+## 7. Built 12-12 (during a gaming hold; syntax-checked only, plain and `-DSV2_RFP_VERIFY`; the first real build is the screen's)
+
+- **`MOVE_FREQ_PCT`** (default 100 = byte-identical; 0 = the ablation): scales `mf_get`, the only reader of
+  `moveFrequency` (capture and quiet ordering); the table is still written.
+- **`HIST_H1`** (default 0 = byte-identical), with `HIST_BONUS_C1 384`, `HIST_BONUS_C0 −128`, `HIST_BONUS_CAP 3584` (22% of
+  `MAX_HISTORY` at the cap) and `HIST_AGE 729`:
+  - bit 1: `presearch_cutoff_history_h1` replaces the pre-search's raw cutoff writes at both of its cutoff sites (bonus
+    `hist_bonus(rd)` through `hist_update`; no malus, the pre-search keeps no tried-quiet list); the end-of-node credit in
+    `minimizer` and `pre_minimizer` goes through `hist_update` with the same bonus, and only when the node's best score
+    improved the bound it was searched with (`beta_in`). `maximizer` (v1's interior, unused at `SEARCH_ARM 1`) is unchanged.
+  - bit 2: `hist_bonus(rd)` (all eight cutoff-bonus sites now call it; at bit 2 off it is the old `rd² × scale / 100`)
+    returns the capped linear form.
+  - bit 4: `ageHistoryPerSearch()` at the start of each search (butterfly and capture history × 729 / 1024); the node-count
+    halving of those two tables is skipped (the continuation tables keep their node-count decay).
+- `[toggles]` prints `HIST_H1`, the bonus triple, `HIST_AGE`, `MOVE_FREQ_PCT`.
+- **Still to do before games:** the statScore constants for bit 2 (re-derived from `ENABLE_STATSCORE_PROFILE` on the H1
+  arm, keeping the tuned offset's share of a divisor), the screen (gates, the late-mover probe, pinned time, the ladder),
+  predictions registered in it.

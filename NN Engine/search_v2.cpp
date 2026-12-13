@@ -367,7 +367,7 @@ namespace sv2
 	{
 		storeKillerMove(cur_depth, move);
 		counterMoves[previous_move.from_square][previous_move.to_square] = move;
-		const int b = ((depth_limit - cur_depth) * (depth_limit - cur_depth) * Config::HISTORY_BONUS_SCALE) / 100;
+		const int b = hist_bonus(depth_limit - cur_depth);
 		const Move p2 = (cur_depth >= 2) ? g_searchStack[cur_depth - 2] : Move{};
 		const bool p2v = Config::ENABLE_CONT_HIST_2PLY && p2.from_square != p2.to_square;
 		if (Config::ENABLE_HISTORY_SATURATION)
@@ -420,7 +420,7 @@ namespace sv2
 	// Capture history after a capture's cutoff (ENABLE_CAPTURE_HIST), with the malus on the captures searched before it.
 	static inline void capture_cutoff_history(const BoardState &cs, const Move &move, int cur_depth, int depth_limit, std::vector<Move> &searched_captures)
 	{
-		const int b = ((depth_limit - cur_depth) * (depth_limit - cur_depth) * Config::HISTORY_BONUS_SCALE) / 100;
+		const int b = hist_bonus(depth_limit - cur_depth);
 		if (Config::ENABLE_HISTORY_SATURATION)
 			hist_update(capture_hist_ref(cs.turn, move.from_square, move.to_square, cs), b);
 		else

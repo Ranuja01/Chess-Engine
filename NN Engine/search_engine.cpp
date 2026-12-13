@@ -3609,6 +3609,11 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
         Config::ENABLE_QSEE_RESORT = env_flag("ENABLE_QSEE_RESORT", Config::ENABLE_QSEE_RESORT);
         Config::LMR_EXTRA = env_int("LMR_EXTRA", Config::LMR_EXTRA);
         Config::HISTORY_BONUS_SCALE = env_int("HISTORY_BONUS_SCALE", Config::HISTORY_BONUS_SCALE);
+        Config::HIST_H1 = env_int("HIST_H1", Config::HIST_H1);
+        Config::HIST_BONUS_C1 = env_int("HIST_BONUS_C1", Config::HIST_BONUS_C1);
+        Config::HIST_BONUS_C0 = env_int("HIST_BONUS_C0", Config::HIST_BONUS_C0);
+        Config::HIST_BONUS_CAP = env_int("HIST_BONUS_CAP", Config::HIST_BONUS_CAP);
+        Config::HIST_AGE = env_int("HIST_AGE", Config::HIST_AGE);
         // Honest root/preliminary TT bound flags (default off = hardcoded EXACT); required for
         // sound aspiration windows.
         Config::HONEST_ROOT_TT = env_flag("HONEST_ROOT_TT", Config::HONEST_ROOT_TT);
@@ -3628,6 +3633,7 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
         Config::PREFETCH_EARLY = env_int("PREFETCH_EARLY", Config::PREFETCH_EARLY);
         Config::HIST_DIRTY_GATE = env_int("HIST_DIRTY_GATE", Config::HIST_DIRTY_GATE);
         Config::MF_PRESENCE = env_int("MF_PRESENCE", Config::MF_PRESENCE);
+        Config::MOVE_FREQ_PCT = env_int("MOVE_FREQ_PCT", Config::MOVE_FREQ_PCT);
         Config::TM_MODE = env_int("TM_MODE", Config::TM_MODE);
         Config::TM_PARTIAL = env_int("TM_PARTIAL", Config::TM_PARTIAL);
         Config::LAZY_V2 = env_int("LAZY_V2", Config::LAZY_V2);
@@ -4284,6 +4290,8 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
                   << " CORR2=" << Config::CORR2 << " CORR2_QS=" << Config::CORR2_QS
                   << " CORR2_WP=" << Config::CORR2_WP << " CORR2_WN=" << Config::CORR2_WN
                   << " CORR2_LEARN=" << Config::CORR2_LEARN << " CORR2_CUT_PCT=" << Config::CORR2_CUT_PCT
+                  << " HIST_H1=" << Config::HIST_H1 << " HIST_BONUS=" << Config::HIST_BONUS_C1 << "/" << Config::HIST_BONUS_C0
+                  << "/" << Config::HIST_BONUS_CAP << " HIST_AGE=" << Config::HIST_AGE << " MOVE_FREQ_PCT=" << Config::MOVE_FREQ_PCT
                   << " HONEST_ROOT_TT=" << Config::HONEST_ROOT_TT
                   << " ASPIRATION_DELTA=" << Config::ASPIRATION_DELTA
                   << " ASPIRATION_MIN_DEPTH=" << Config::ASPIRATION_MIN_DEPTH
@@ -4721,6 +4729,8 @@ MoveData get_engine_move(std::vector<BoardState> &state_history, std::unordered_
     TimePoint t0 = Clock::now();
 
     decayMoveFrequency();
+    if (Config::HIST_H1 & 4)
+        ageHistoryPerSearch();
     g_iter_depth = depth_limit;
     g_tm_iter_limit_s = TM_CAP_OFF;   // the first iteration is never capped
     g_tm_cap_cross_s = -1.0;
@@ -7000,6 +7010,7 @@ int minimizer(int cur_depth, int depth_limit, int alpha, int beta, const TimePoi
               RootScore &out_entry, std::vector<BoardState> &state_history, std::unordered_map<uint64_t, int> &position_count, uint64_t zobrist, Move previousMove,
               int &num_iterations, bool last_move_was_capture, bool last_move_was_null_move, bool is_in_null_search)
 {
+    const int beta_in = beta;   // HIST_H1 bit 1: the end-of-node history credit needs the bound the node was searched with
     // Classify this node for the accuracy map before the window is narrowed by the move loop.
     if (Config::ENABLE_CUTNODE_PROBE)
         note_node_type(cur_depth, alpha, beta);
@@ -7423,7 +7434,7 @@ int minimizer(int cur_depth, int depth_limit, int alpha, int beta, const TimePoi
                     }
                     storeKillerMove(cur_depth, move);
                     counterMoves[previousMove.from_square][previousMove.to_square] = move;
-                    int b = ((depth_limit - cur_depth) * (depth_limit - cur_depth) * Config::HISTORY_BONUS_SCALE) / 100;
+                    int b = hist_bonus(depth_limit - cur_depth);
                     if (Config::ENABLE_QCUT)
                     {
                         qcut_update(g_qcut[current_state.turn][move.from_square][move.to_square], b, Config::QCUT_MAX);
@@ -7481,7 +7492,7 @@ int minimizer(int cur_depth, int depth_limit, int alpha, int beta, const TimePoi
                 }
                 else if (Config::ENABLE_CAPTURE_HIST)
                 {
-                    int b = ((depth_limit - cur_depth) * (depth_limit - cur_depth) * Config::HISTORY_BONUS_SCALE) / 100;
+                    int b = hist_bonus(depth_limit - cur_depth);
                     if (Config::ENABLE_HISTORY_SATURATION)
                         hist_update(capture_hist_ref(current_state.turn, move.from_square, move.to_square, current_state), b);
                     else
@@ -7996,7 +8007,7 @@ int minimizer(int cur_depth, int depth_limit, int alpha, int beta, const TimePoi
                 {
                     storeKillerMove(cur_depth, move);
                     counterMoves[previousMove.from_square][previousMove.to_square] = move;
-                    int b = ((depth_limit - cur_depth) * (depth_limit - cur_depth) * Config::HISTORY_BONUS_SCALE) / 100;
+                    int b = hist_bonus(depth_limit - cur_depth);
                     Move p2 = (cur_depth >= 2) ? g_searchStack[cur_depth - 2] : Move{};
                     bool p2v = Config::ENABLE_CONT_HIST_2PLY && p2.from_square != p2.to_square;
                     if (Config::ENABLE_HISTORY_SATURATION)
@@ -8047,7 +8058,7 @@ int minimizer(int cur_depth, int depth_limit, int alpha, int beta, const TimePoi
                 }
                 else if (Config::ENABLE_CAPTURE_HIST)
                 {
-                    int b = ((depth_limit - cur_depth) * (depth_limit - cur_depth) * Config::HISTORY_BONUS_SCALE) / 100;
+                    int b = hist_bonus(depth_limit - cur_depth);
                     if (Config::ENABLE_HISTORY_SATURATION)
                         hist_update(capture_hist_ref(current_state.turn, move.from_square, move.to_square, current_state), b);
                     else
@@ -8104,7 +8115,10 @@ int minimizer(int cur_depth, int depth_limit, int alpha, int beta, const TimePoi
 
     if (!capture_move)
     {
-        historyHeuristics[current_state.turn][best_move.from_square][best_move.to_square] += (depth_limit - cur_depth);
+        if (!(Config::HIST_H1 & 1))
+            historyHeuristics[current_state.turn][best_move.from_square][best_move.to_square] += (depth_limit - cur_depth);
+        else if (lowest_score < beta_in)   // only a best move that improved the bound, through the saturating update
+            hist_update(historyHeuristics[current_state.turn][best_move.from_square][best_move.to_square], hist_bonus(depth_limit - cur_depth));
         if ((Config::ENABLE_CORR_HIST || Config::ENABLE_CORRHIST_LOG || Config::CORR2) && std::abs(lowest_score) < 9000000 &&
             !is_check(current_state.turn, current_state.occupied, current_state.queens | current_state.rooks, current_state.queens | current_state.bishops, current_state.kings, current_state.knights, current_state.pawns, current_state.occupied_colour[!current_state.turn]))
         {
@@ -8751,7 +8765,7 @@ int maximizer(int cur_depth, int depth_limit, int alpha, int beta, const TimePoi
             {
                 storeKillerMove(cur_depth, move);
                 counterMoves[previousMove.from_square][previousMove.to_square] = move;
-                int b = ((depth_limit - cur_depth) * (depth_limit - cur_depth) * Config::HISTORY_BONUS_SCALE) / 100;
+                int b = hist_bonus(depth_limit - cur_depth);
                 Move p2 = (cur_depth >= 2) ? g_searchStack[cur_depth - 2] : Move{};
                 bool p2v = Config::ENABLE_CONT_HIST_2PLY && p2.from_square != p2.to_square;
                 if (Config::ENABLE_HISTORY_SATURATION)
@@ -8802,7 +8816,7 @@ int maximizer(int cur_depth, int depth_limit, int alpha, int beta, const TimePoi
             }
             else if (Config::ENABLE_CAPTURE_HIST)
             {
-                int b = ((depth_limit - cur_depth) * (depth_limit - cur_depth) * Config::HISTORY_BONUS_SCALE) / 100;
+                int b = hist_bonus(depth_limit - cur_depth);
                 if (Config::ENABLE_HISTORY_SATURATION)
                     hist_update(capture_hist_ref(current_state.turn, move.from_square, move.to_square, current_state), b);
                 else
@@ -9369,8 +9383,36 @@ SearchData reorder_legal_moves(int alpha, int beta, int depth_limit, const TimeP
     return returnData;
 }
 
+// HIST_H1 bit 1: the pre-search's cutoff history through the saturating update with the interior's bonus (in place of the
+// unbounded ply^2 / ply^3 additions). The pre-search keeps no list of the quiets it tried, so there is no malus here.
+static inline void presearch_cutoff_history_h1(const BoardState &cs, const Move &move, const Move &prevMove, int cur_depth, int depth_limit,
+                                               bool capture_move)
+{
+    const int b = hist_bonus(depth_limit - cur_depth);
+    if (!capture_move)
+    {
+        storeKillerMove(cur_depth, move);
+        counterMoves[prevMove.from_square][prevMove.to_square] = move;
+        hist_update(historyHeuristics[cs.turn][move.from_square][move.to_square], b);
+        if (Config::ENABLE_THREAT_HIST)
+            threat_hist_update(cs.turn, node_threats_of(cs), move.from_square, move.to_square, b, true);
+        hist_update(cmh_ref(cs.turn, prevMove, move, cs), b);
+        if (Config::ENABLE_PIECE_CONTHIST)
+            hist_update(pieceContHist[cs.turn][pcont_ctx_key(prevMove, cs)][pcont_ent_key(move, cs)], b);
+        if (Config::ENABLE_CONT_HIST_2PLY && cur_depth >= 2)
+        {
+            const Move p2 = g_searchStack[cur_depth - 2];
+            if (p2.from_square != p2.to_square)
+                hist_update(ch2_ref(cs.turn, p2, move, cs), b / Config::CONT2_GRAVITY_DIV);
+        }
+    }
+    else if (Config::ENABLE_CAPTURE_HIST)
+        hist_update(capture_hist_ref(cs.turn, move.from_square, move.to_square, cs), b);
+}
+
 int pre_minimizer(int cur_depth, int depth_limit, int alpha, int beta, const TimePoint &t0, std::vector<int> &preliminary_scores, std::vector<Move> &pre_moves_list, std::vector<BoardState> &state_history, std::unordered_map<uint64_t, int> &position_count, uint64_t zobrist, Move prevMove, int &num_iterations)
 {
+    const int beta_in = beta;   // HIST_H1 bit 1: the end-of-node history credit needs the bound the node was searched with
 
     BoardState current_state = state_history.back();
 
@@ -9531,7 +9573,9 @@ int pre_minimizer(int cur_depth, int depth_limit, int alpha, int beta, const Tim
                         unmake_move(state_history, position_count, zobrist);
                         preliminary_scores.push_back(score);
                         updateMoveCacheForBetaCutoff(cur_hash, current_state.castling_rights, current_state.ep_square, move, moves_list, state_history);
-                        if(!capture_move){
+                        if (Config::HIST_H1 & 1)
+                            presearch_cutoff_history_h1(current_state, move, prevMove, cur_depth, depth_limit, capture_move);
+                        else if(!capture_move){
                             storeKillerMove(cur_depth, move);
                             historyHeuristics[current_state.turn][move.from_square][move.to_square] += cur_depth * cur_depth;
                             if (Config::ENABLE_THREAT_HIST) threat_hist_update(current_state.turn, node_threats_of(current_state), move.from_square, move.to_square, cur_depth * cur_depth, false);
@@ -9730,7 +9774,9 @@ int pre_minimizer(int cur_depth, int depth_limit, int alpha, int beta, const Tim
             if (i != 0)
                 updateMoveCacheForBetaCutoff(zobrist, current_state.castling_rights, current_state.ep_square, move, moves_list, state_history);
 
-            if (!capture_move)
+            if (Config::HIST_H1 & 1)
+                presearch_cutoff_history_h1(current_state, move, prevMove, cur_depth, depth_limit, capture_move);
+            else if (!capture_move)
             {
                 storeKillerMove(cur_depth, move);
                 historyHeuristics[current_state.turn][move.from_square][move.to_square] += (depth_limit - cur_depth) * (depth_limit - cur_depth);
@@ -9771,7 +9817,10 @@ int pre_minimizer(int cur_depth, int depth_limit, int alpha, int beta, const Tim
 
     if (!capture_move)
     {
-        historyHeuristics[current_state.turn][best_move.from_square][best_move.to_square] += (depth_limit - cur_depth);
+        if (!(Config::HIST_H1 & 1))
+            historyHeuristics[current_state.turn][best_move.from_square][best_move.to_square] += (depth_limit - cur_depth);
+        else if (lowest_score < beta_in)   // only a best move that improved the bound, through the saturating update
+            hist_update(historyHeuristics[current_state.turn][best_move.from_square][best_move.to_square], hist_bonus(depth_limit - cur_depth));
     }
 
     return lowest_score;
@@ -10669,9 +10718,12 @@ inline void increment_node_count_with_decay(int &num_iterations)
         return;
     if (num_iterations % Config::DECAY_INTERVAL != 0)
         return;
-    decayHistoryHeuristics();
-    if (Config::ENABLE_CAPTURE_HIST)
-        decayCaptureHistory();
+    if (!(Config::HIST_H1 & 4))   // HIST_H1 bit 4 ages these two once per search instead (ageHistoryPerSearch)
+    {
+        decayHistoryHeuristics();
+        if (Config::ENABLE_CAPTURE_HIST)
+            decayCaptureHistory();
+    }
 
     // A multiple of DECAY_INTERVAL * 16 is also a multiple of DECAY_INTERVAL, so this test only needs to run here.
     if ((num_iterations % (Config::DECAY_INTERVAL * 16)) == 0)

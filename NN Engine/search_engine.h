@@ -3681,6 +3681,24 @@ namespace Config
     inline int LMR_EXTRA = 0;
     inline int HISTORY_BONUS_SCALE = 100;
 
+    // HIST_H1 (S3-HISTORY-PROGRAM H1, history hygiene; judged as ONE bundle, owner 12-12), one bit per part, 0 = byte-identical:
+    //   1 = every history write the root side still makes raw goes through the saturating hist_update with the interior's
+    //       bonus: the pre-search's cutoffs (butterfly, continuation, piece continuation, threat, capture history; they added
+    //       ply^2 / ply^3 unbounded) and the end-of-node credit to the best move (minimizer, pre-search), which also now
+    //       requires that the best move improved the node's bound (at a node that failed low it is an arbitrary move).
+    //   2 = the cutoff bonus takes the capped linear form of the reference engines, min(HIST_BONUS_C1 x rd + HIST_BONUS_C0,
+    //       HIST_BONUS_CAP), in place of rd^2 x HISTORY_BONUS_SCALE / 100 (about 0.7% of MAX_HISTORY at rd 10, where the
+    //       references use 10-35%: our tables learn ~50x more slowly and are mostly near zero). The statScore constants
+    //       (STATSCORE_OFFSET / DIVISOR) are fitted to today's scale and must be re-derived for this bit.
+    //   4 = history ages once per search (x HIST_AGE / 1024 on the butterfly and capture tables, Stockfish's form) in place of
+    //       halving the butterfly table every DECAY_INTERVAL nodes. The 134 MB continuation tables are not aged (as today).
+    // Defaults for bit 2: 22% of MAX_HISTORY at the cap, the share Stockfish 16's bonus reaches of its own bound.
+    inline int HIST_H1 = 0;
+    inline int HIST_BONUS_C1 = 384;
+    inline int HIST_BONUS_C0 = -128;
+    inline int HIST_BONUS_CAP = 3584;
+    inline int HIST_AGE = 729;
+
     // LMR_SHAPE: how the late-move reduction combines remaining depth with move number.
     //   0 = the original form: an absolute target from DEPTH_REDUCTION[depth_limit] (the ITERATION depth,
     //       so the reduction is the same constant at every node of the iteration) MINUS log2(move)/scale.
@@ -3799,6 +3817,11 @@ namespace Config
     // of [side][from], set on every write, cleared with the table), so the never-written entries, nearly all of them,
     // read 0 without touching the 32 KB table. 2 = verify mode as above. owner-cpp-ideas F26.
     inline int MF_PRESENCE = 0;
+    // MOVE_FREQ_PCT: the weight, in percent, of moveFrequency in move ordering (ours: the PV moves of each finished iteration,
+    // read at every node; no reference engine has it, and it had never been ablated). Only the read is scaled, the table is
+    // still written. 100 = as built (byte-identical); 0 = the ablation, measured for information (owner 12-12: kept unless
+    // clearly worse; S3-HISTORY-PROGRAM H4).
+    inline int MOVE_FREQ_PCT = 100;
     // TM_MODE (UCI clock games only; `go movetime`, fixed depth / nodes and the Cython path are unaffected): 0 = the
     // placeholder clock rule (a new iteration starts while the last one took at most the preset's MOVE_TIMES share of the
     // budget), 1 = an optimum / maximum allocation with a soft stop between iterations once the total elapsed time passes

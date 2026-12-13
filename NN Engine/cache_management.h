@@ -1448,6 +1448,8 @@ inline int cmh_get_bb(int side, const Move &ctx, uint8_t from, uint8_t to, uint6
 extern uint64_t g_mf_present[2][64];
 inline int mf_get(int side, int from, int to)
 {
+    if (Config::MOVE_FREQ_PCT != 100)   // the weight knob; at 100 the read below is unchanged
+        return Config::MOVE_FREQ_PCT == 0 ? 0 : moveFrequency[side][from][to] * Config::MOVE_FREQ_PCT / 100;
     if (Config::MF_PRESENCE)
     {
         const bool present = (g_mf_present[side][from] >> to) & 1;
@@ -1564,6 +1566,27 @@ inline void hist_update(int &h, int delta) {
     else if (delta < -Config::MAX_HISTORY) delta = -Config::MAX_HISTORY;
     int ad = delta < 0 ? -delta : delta;
     h += delta - h * ad / Config::MAX_HISTORY;
+}
+
+// The history bonus of a cutoff at remaining depth rd: rd^2 x HISTORY_BONUS_SCALE / 100 as built, or with HIST_H1 bit 2 the
+// capped linear form of the reference engines (never below 0).
+inline int hist_bonus(int rd) {
+    if (Config::HIST_H1 & 2)
+        return std::max(0, std::min(Config::HIST_BONUS_C1 * rd + Config::HIST_BONUS_C0, Config::HIST_BONUS_CAP));
+    return (rd * rd * Config::HISTORY_BONUS_SCALE) / 100;
+}
+
+// HIST_H1 bit 4: history ages once per search (x HIST_AGE / 1024) on the butterfly and capture tables, in place of the
+// node-count halving.
+inline void ageHistoryPerSearch() {
+    for (int side = 0; side < 2; ++side) {
+        for (int from = 0; from < 64; ++from) {
+            for (int to = 0; to < 64; ++to) {
+                historyHeuristics[side][from][to] = historyHeuristics[side][from][to] * Config::HIST_AGE / 1024;
+                captureHistory[side][from][to] = captureHistory[side][from][to] * Config::HIST_AGE / 1024;
+            }
+        }
+    }
 }
 
 inline void decayMoveFrequency() {

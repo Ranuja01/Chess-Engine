@@ -76,7 +76,11 @@ on the summed history) as a pair with its exemption.
 ## 5. How each step is read (the 10-22 ladder, cheapest first)
 
 1. The new term fires (counter on the taken branch); 2. first-move cutoff rate and cutoff-index histogram, the zero-history
-bucket share; 3. nodes at fixed depth and the equal-work ladder (WAC / STS at 25k / 100k / 249k); 4. pinned time; 5. games
+bucket share; 2b. **how safe the late moves are** (owner 12-12: history decides first cutoffs, quick ordering, and how
+safely late movers are pruned): the `-DSV2_RFP_VERIFY` probes already count, per remaining depth, how often a move in the
+late-move-pruning band (#333's "lmp band") and a reduced move (#345's "lmr class") beats alpha when searched. Better ordering
+should LOWER those rates (fewer good moves left late), which is what makes more pruning safe; a history arm that lowers them
+earns a pruning re-tune with it (memory `eval-accuracy-payoff-is-pruning`, the same law for ordering); 3. nodes at fixed depth and the equal-work ladder (WAC / STS at 25k / 100k / 249k); 4. pinned time; 5. games
 (10+0.1, 2,000) for the survivors, the ship rule for a winner. Pure ordering changes are worth a few Elo each, below what
 2,000 games resolve: H1's parts are judged as one hygiene stack (memory `hygiene-fixes-ship-on-not-harmful`), H2 on its own,
 and their constants go to a block tune afterwards (memory `settle-forms-now-tune-constants-near-the-end`).

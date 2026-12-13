@@ -71,7 +71,7 @@ Values are the shipped preset's; "header" means the `Config` default applies. St
 | futility of the child | at rd 2-4 (depth limit ≥ 5, no relevant pin), a reducible move whose child eval + margin cannot reach alpha; lazy eval may answer early | `ENABLE_FUTILITY`, `FUTILITY_MARGINS_EFF`, `LAZY_V2` bit 4 | ✅ |
 | … on the parent's eval | the same test before the move is made | `FUTILITY_PARENT`, `SV2_PRUNE_EARLY` | ⏸️ (S4) |
 | LMR | the reduced scout's depth: base, history, cap, depth-graded minimum. **Full table: [`ENGINE-ORIENTATION.md`](ENGINE-ORIENTATION.md) "The interior LMR as it stands"** | `LMR_SHAPE 1`, `STATSCORE_OFFSET 422`, `LMR_RED_CAP 2`, `LMR_FRAC 2` | ✅ (gens 7.9, 7.11) |
-| … by improving | a move the reduction already reduces loses more plies at a node known not to be improving (the node-entry eval two plies back; pin defenders exempt; the cap still bounds it). The v1 form `ENABLE_IMPROVING` (surrogate eval) stays as it was | `LMR_NOTIMP_RED` | ⏸️ built 12-12; screen #345 |
+| … by improving | a move the reduction already reduces loses more plies at a node known not to be improving (the node-entry eval two plies back; pin defenders exempt; the cap still bounds it). The v1 form `ENABLE_IMPROVING` (surrogate eval) stays as it was | `LMR_NOTIMP_RED` | ⏸️ built 12-12; parked 12-12 (#345: +2.25% nodes, time 1.005, WAC ±0; trigger in the S4 audit) |
 | scout | a null window at the node's own bound on both sides | `FIX_MIN_SCOUT 1` | ✅ gen 7.5 |
 | PVS re-search | a reduced move that beats the bound is searched again at full depth, on both sides; the minimizer's extra full window at rd 1 is gone | `FIX_RESEARCH 1`, `FIX_MIN_RD1 1` | ✅ gen 7.5 |
 | near-miss re-search | a reduced move that fails low narrowly is searched again 2 plies short | `VERIFY_MARGIN 0` (16000 restores it) | off since gen 7.9 (the cap carries its protection) |
@@ -106,8 +106,9 @@ cut, reverse futility and the futility of a child. Model: [`LAZY-EVAL.md`](LAZY-
   What the gain comes from is not settled: on top of ie the correction's equal-cuts gain did not replicate (#342), so a
   leave-one-out (coie vs ie, i.e. `CORR2=0` on gen 7.12) follows. Earlier finalists: ie alone +8.3 (95% −3.1 … +19.8, #332);
   iel (ie + `LMP_NOTIMP_CUT`) +0.7 (95% −10.9 … +12.3, #335), neutral, off.
-- **S4 option 2's LMR bit** (`LMR_NOTIMP_RED`, §3, off): built 12-12; screen #345 registered (games only if the probe, the time
-  and WAC clauses pass).
+- **S4 option 2's LMR bit** (`LMR_NOTIMP_RED`, §3, off): built 12-12, **parked** by screen #345 (12-12): the probe separates
+  well (not-improving reduced moves beat alpha at 0.20× the improving rate), but one more ply made the fixed-depth tree 2.25%
+  larger and no faster (1.005). Re-test as a tune lever or in a fractional form.
 - **S5 interior razoring** (§2, off): #342 measured wrong cuts per margin and depth; only rd 2 at 4,000 mp stays under 1%
   wrong on both sets. Screen #343 (12-12) **parked** it: +6% nodes, time 1.049 alone and 1.064 on coie, WAC −44 / −28.
 - **The block 2 SPSA tune** (#326, five levers, [`../active/SEARCH-TUNING-PLAN-2026-12-01.md`](../active/SEARCH-TUNING-PLAN-2026-12-01.md) §5e).

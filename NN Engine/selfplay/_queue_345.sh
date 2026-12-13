@@ -68,7 +68,7 @@ fp "" > "$W/g_def" & fpb "$PROD" "" > "$W/g_prod" & fp "${KN[coie]}" > "$W/g_coi
 d=$(cat "$W/g_def"); p=$(cat "$W/g_prod"); x=$(cat "$W/g_coie"); y=$(cat "$W/g_coiel")
 pct() { awk -v a="$(echo "$1" | grep -oE 'nodes [0-9]+' | cut -d' ' -f2)" -v b="$(echo "$2" | grep -oE 'nodes [0-9]+' | cut -d' ' -f2)" 'BEGIN { printf "%+.2f%%", 100 * (b / a - 1) }'; }
 say "lmri default [$d] == production [$p] (gen 7.11 or 7.12) · coie [$x] (want $COFP) · coiel [$y] ($(pct "$x" "$y") nodes vs coie)"
-[ -n "$d" ] && [ "$d" = "$p" ] && { [ "$d" = "$G711FP" ] || [ "$d" = "$COFP" ]; } && [[ "$x" == "$COFP"* ]] && [ -n "$y" ] && [ "${y%% failed*}" != "${x%% failed*}" ] \
+[ -n "$d" ] && [ "$d" = "$p" ] && { [ "${d%% failed*}" = "$G711FP" ] || [ "${d%% failed*}" = "$COFP" ]; } && [[ "$x" == "$COFP"* ]] && [ -n "$y" ] && [ "${y%% failed*}" != "${x%% failed*}" ] \
 	|| { say "☠️ a gate failed — QUEUE 345 ABORTED"; exit 1; }
 
 # ── the probe: reduced moves by improving class (counting only) ──────────────────────────────────────────────────────────

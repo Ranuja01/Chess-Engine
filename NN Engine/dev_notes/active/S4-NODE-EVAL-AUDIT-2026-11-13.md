@@ -826,6 +826,28 @@ node-entry eval was the consumer left untested.
 `RFP_IMPROVING_PCT=0,SV2_NODE_EVAL_ALL=0,CORR2=0` restores gen 7.11 (252 / 23,695,629). Options 1, 2's RFP bit and 4 are now
 the default; the coie-vs-ie split (`CORR2=0` on gen 7.12) and #345 (`LMR_NOTIMP_RED` on gen 7.12) are next.
 
+**2026-12-12: option 2's LMR bit screened (#345, `LMR_NOTIMP_RED=1` on coie = gen 7.12) — PARKED on time.** Builds
+`chess_engine_uci_lmri` (plain) and `lmrv` (probe); lmri default == production 253 / 21,484,635 == coie; coiel 253 /
+21,967,238. (The first launch aborted at its own gate: the bench line now ends "failed to cut 0", and the production
+comparison was exact; fixed to compare the fingerprint part, as the coie comparison already did.)
+
+| clause (registered) | result | bar |
+|---|---|---|
+| probe: raised-alpha rate of reduced moves, not improving / improving | 0.12% / 0.61% = **0.20** (1,182,592 and 239,829 reduced) | ≤ 0.6 ✅ |
+| nodes vs coie | **+2.25%** | −4 … −12% ❌ (prediction) |
+| time coiel / coie, pinned ×7 | **1.005** (faster in 3 of 7; rounds 0.97 … 1.08, round 1 disturbed) | ≤ 0.99, 5 of 7 ❌ |
+| WAC − coie at 25k / 100k / 249k | −1 / 0 / +1 (sum 0) | sum ≥ −6 ✅ |
+| STS300 − coie | −20 / +16 / −48 (not judged, ±150) | — |
+
+- The separation is real and large: at a node known not to be improving, a move the reduction already reduces beats alpha
+  a fifth as often as at an improving node (unknown nodes 0.13%, like not improving). But one more ply on those moves made
+  the fixed-depth tree LARGER, not smaller, and no faster. Why is not established (not ablated). Untested candidates: more
+  reduced scouts fail high at the shallower depth and pay a full-depth re-search; shallower entries in the TT cost ordering
+  elsewhere; `LMR_RED_CAP 2` leaves the extra ply mostly to moves reduced by under 2.
+- **Park trigger:** test again as a lever in a search tune (a block that holds the LMR constants), or in a fractional form
+  (a share of a ply through the depth-graded reduction's 1/1024 scale) if one is built; or if `LMR_RED_CAP` changes.
+  The code stays, off by default.
+
 ## 10. Open questions for the owner
 
 1. **Eval at every node, or only where it is computed anyway?** Option 1 in full costs evals at PV nodes and at

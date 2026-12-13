@@ -44,8 +44,9 @@ Set before the start-up reads, so `RFP_IMPROVING_PCT=0,SV2_NODE_EVAL_ALL=0,CORR2
   switches off 252 / 23,695,629 / 3.708, v1 250 / 35,310,778 / 3.784. Mirror test at the shipped preset 0 / 800.
 - **Pinned bench ×11 on core 5:** g712 / g711 time **0.928** (faster in 11 of 11), nps 0.977 (BASELINE_PERF).
 
-**Next:** #345, `LMR_NOTIMP_RED` screened on gen 7.12 (registered in the queue); the coie-vs-ie leave-one-out (`CORR2=0` on
-gen 7.12, games); the block 2 tune continues on its own gen 7.11 copy, and its verification runs on gen 7.12.
+**Next:** the coie-vs-ie leave-one-out (`CORR2=0` on gen 7.12, games); the block 2 tune continues on its own gen 7.11
+copy, and its verification runs on gen 7.12. #345 (`LMR_NOTIMP_RED` on gen 7.12, 19:05) **parked** it: time 1.005, +2.25%
+nodes, WAC ±0 (S4 audit 12-12).
 
 ## 🚀 2026-12-09 01:08 — GEN 7.11 SHIPPED (owner: "yes, ship it as gen 7.11"): the depth-graded reduction + the first search block tune
 **What (search, a CONSTANTS + FORM ship):** five shipped-preset defaults.

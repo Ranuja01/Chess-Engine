@@ -209,6 +209,17 @@ runs move it the same way.
   `CORR2_*` levers and the `CORR2` base knobs) if they do not.
 - Budget: 800 points × 8 pairs a run (7 levers; block 2 used 600 for 5). Not registered yet; the prediction is written when it
   is launched, with #341's result in hand.
+- **12-12: coie shipped as gen 7.12**, so the form is the production default: block 3 runs on `chess_engine_uci_g712pgo` with
+  no base knobs (every start value above equals gen 7.12's, except `LMP_NOTIMP_CUT`, off in production, which starts at 25).
+  The coie-vs-ie leave-one-out does not gate block 3 (the tune can drive the correction weights toward 0 on its own); it
+  runs in #347 with block 2's verification, before block 3 starts.
+
+### 5g. After block 2 (queues written 12-12, not launched)
+- **#346**, the anchor gate (no tune lever involved): builds SF 1.4 / 1.5.1 / 2.0.1 from verified sources, UCI and bench
+  gates, a 100-game crash check each vs gen 7.12 (REFERENCE-BENCH-LADDER 12-12).
+- **#347**, waits for #326 DONE: `spsa_agree.py b2_r1 b2_r2` → leg A (b2 vs gen 7.12, 10+0.1, 2,000 g; registered §5e:
+  0 … +10, likely NEUTRAL) when any lever agrees; leg L (`CORR2=0` vs gen 7.12, 2,000 g; registered ie − coie centre −8, band
+  −24 … +8); A passing ⇒ C at 40+0.4 and the judges.
 
 ## 6. Decisions for the owner
 1. **Budget per tune:** small (~4-5 days), medium (~7-9 days) or large (~2 weeks) calendar, replication included.

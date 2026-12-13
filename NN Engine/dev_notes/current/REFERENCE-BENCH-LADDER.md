@@ -508,3 +508,27 @@ guard, 600 games ⇒ paired game for game with gen 7.8's run. 0 warnings, 0 time
   of that shows against an outside engine at 60+0.6.
 - The same caveats as #304: the anchor ±20 and the TC / hardware gap ±50 on top of the statistical range.
 - Reproduce: `selfplay/_queue_321.sh` (log `/mnt/e/chess_data/q321.log`).
+
+## 2026-12-12 — ANCHOR LADDER: old Stockfish versions on today's CCRL 40/15 list (for the next absolute reads)
+From the full CCRL 40/15 list (`computerchess.org.uk/ccrl/4040/rating_list_all.html`, read 12-12), single-CPU 64-bit rows
+(the 32-bit rows read 20-40 lower; we compile 64-bit). Gen 7.12 is estimated at ≈ 2815-2820 (gen 7.11's 2805 + its gain).
+
+| version | CCRL 40/15 | games | note |
+|---|---|---|---|
+| 1.01 | 2740 ±22 | 450 | (no bitness given) |
+| 1.1 | ≈ 2760 | — | no row; interpolated (the anchor of #304 / #321) |
+| 1.2 | 2779 ±17 | 803 | "Default" |
+| 1.4 | 2866 ±16 | 844 | |
+| **1.5.1** | **2911 ±20** | 524 | the near-50% anchor for a "2900?" read |
+| 1.6.3 | 2994 ±15 | 953 | |
+| 1.7.1 | 3037 ±17 | 743 | |
+| 1.8 | 3055 ±16 | 867 | |
+| 1.9.1 | 3060 ±16 | 875 | |
+| **2.0.1** | **3060 ±19** | 611 | in hand: `E:\chess_data\engines\stockfish-201-ja` |
+| 2.1.1 / 2.2.2 / 2.3.1 | 3082 / 3101 / 3111 | | |
+
+- **SF 2.0.1 verified:** the package's `src/` equals the official tag `sf_2.0.1` file for file (51 files, line-ending-insensitive
+  diff; against `sf_2.0` 18 files differ, so the check discriminates). Not yet compiled or gated (bench, crash check). At
+  ~250 above gen 7.12 it is an upper anchor for later; today we would score ~20% against it.
+- The official repo (`official-stockfish/Stockfish`) has release tags for the old versions (`sf_2.0` … `sf_2.3.1` seen), so any
+  version obtained elsewhere can be verified the same way before use.

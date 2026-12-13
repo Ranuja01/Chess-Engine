@@ -64,8 +64,9 @@ pgrep -f "[f]astchess-linux-x86-64/fastchess" >/dev/null && { say "☠️ games 
 sleep 20
 
 # ── 1 builds and gates ───────────────────────────────────────────────────────────────────────────────────────────────────
-OUT=chess_engine_uci_h1 bash selfplay/build_uci.sh > "$W/build.out" 2>&1
-OUT=chess_engine_uci_h1v EXTRA_FLAGS='-DSV2_RFP_VERIFY' bash selfplay/build_uci.sh > "$W/buildv.out" 2>&1
+fresh() { [ -x "$1" ] && [ "$1" -nt search_v2.cpp ] && [ "$1" -nt search_engine.cpp ] && [ "$1" -nt search_engine.h ] && [ "$1" -nt cache_management.h ] && [ "$1" -nt uci_main.cpp ]; }
+fresh "$B" && say "$(basename "$B") is newer than every source: reused" || OUT=chess_engine_uci_h1 bash selfplay/build_uci.sh > "$W/build.out" 2>&1
+fresh "$V" && say "$(basename "$V") is newer than every source: reused" || OUT=chess_engine_uci_h1v EXTRA_FLAGS='-DSV2_RFP_VERIFY' bash selfplay/build_uci.sh > "$W/buildv.out" 2>&1
 for x in "$B" "$V"; do
 	[ -x "$x" ] && [ "$x" -nt search_v2.cpp ] && [ "$x" -nt search_engine.cpp ] && [ "$x" -nt search_engine.h ] && [ "$x" -nt cache_management.h ] \
 		|| { say "☠️ the build did not produce a fresh $(basename "$x") — QUEUE 348 ABORTED"; tail -5 "$W/build.out" "$W/buildv.out"; exit 1; }
@@ -80,7 +81,8 @@ for x in "$b1" "$b2" "$b4" "$b7" "$m0"; do [ -n "$x" ] && [ "$x" != "$d" ] || ok
 [ $ok = 1 ] || { say "☠️ a gate failed (byte-identity at the defaults, or a knob that does not move the engine) — QUEUE 348 ABORTED"; exit 1; }
 
 # ── 2 the statScore re-fit for h1 ────────────────────────────────────────────────────────────────────────────────────────
-prof() { printf 'setoption name Knobs value %s\nbench\nquit\n' "$1" | "$B" 2>&1 | grep -E 'P2\.5=' | tail -1; }
+# Debug=true: the UCI binary sends the engine's diagnostic prints (the profile, the first-move cutoff line) nowhere otherwise
+prof() { printf 'setoption name Debug value true\nsetoption name Knobs value %s\nbench\nquit\n' "$1" | "$B" 2>&1 | grep -E 'P2\.5=' | tail -1; }
 pc=$(prof "ENABLE_STATSCORE_PROFILE=1"); ph=$(prof "HIST_H1=7,ENABLE_STATSCORE_PROFILE=1")
 say "statScore profile ctl: ${pc:-none}"
 say "statScore profile h1 : ${ph:-none}"
@@ -97,7 +99,7 @@ ARMS=(ctl h1 mf0)
 # ── 3 reads per arm ──────────────────────────────────────────────────────────────────────────────────────────────────────
 for a in "${ARMS[@]}"; do
 	k=""; [ -n "${KN[$a]}" ] && k="setoption name Knobs value ${KN[$a]}"
-	printf '%s\nbench\nquit\n' "$k" | "$B" > "$W/bench_$a.txt" 2>&1
+	printf 'setoption name Debug value true\n%s\nbench\nquit\n' "$k" | "$B" > "$W/bench_$a.txt" 2>&1
 	bs=$(grep -oE 'solved [0-9]+/300 nodes [0-9]+' "$W/bench_$a.txt" | head -1)
 	fm=$(grep -E '^\[search\] first_move_cutoff=' "$W/bench_$a.txt" | tail -1 | grep -oE 'first_move_cutoff=[0-9.]+%' )
 	say "$a: bench [$bs] ($(pct "$DEF" "$bs") vs ctl) · $fm"

@@ -109,4 +109,42 @@ and their constants go to a block tune afterwards (memory `settle-forms-now-tune
 - `[toggles]` prints `HIST_H1`, the bonus triple, `HIST_AGE`, `MOVE_FREQ_PCT`.
 - **Still to do before games:** the statScore constants for bit 2 (re-derived from `ENABLE_STATSCORE_PROFILE` on the H1
   arm, keeping the tuned offset's share of a divisor), the screen (gates, the late-mover probe, pinned time, the ladder),
-  predictions registered in it.
+  predictions registered in it. *(Done 12-13: §8.)*
+
+## 8. The screen, queue #348 (2026-12-13 00:46-01:08, a tune pause; log `E:\chess_data\q348.log`)
+
+The first launch stopped at the re-fit with an empty profile: the UCI binary sends the engine's diagnostic prints (the
+statScore profile, the `[search] first_move_cutoff` line) nowhere unless `setoption name Debug value true` (`uci_main.cpp`
+`set_debug`). The queue now sets Debug for those two reads; Debug redirects output only.
+
+**Gates passed.** The h1 build's default bench = production = gen 7.12 (253 / 21,484,635); `MOVE_FREQ_PCT=100` = default. Each
+knob is live: `HIST_H1=1` 255 / +1.07% nodes, `=2` 250 / −9.32%, `=4` 253 / −1.49%, `=7` 252 / −5.75% (before the re-fit);
+`MOVE_FREQ_PCT=0` 250 / +0.49%.
+
+**The statScore re-fit.** Gen 7.12's profile does not resolve: P2.5 = P50 = P97.5 = 0 (95% of the summed history sits inside
+one 1,024-wide bucket; mean 51, max 30,046), which is the small-bonus finding of §1 seen from the reduction's side. Under
+`HIST_H1=7`: P2.5 −7,168, P50 0, P97.5 +7,168 (bucket-coarse, ±1,024), mean −748. The registered rule gives
+`STATSCORE_DIVISOR 4779`, `STATSCORE_OFFSET 2952` (gen 7.12: 683 / 422). The h1 arm = `HIST_H1=7,STATSCORE_OFFSET=2952,STATSCORE_DIVISOR=4779`.
+
+| read | ctl (gen 7.12) | h1 | registered h1 | mf0 (`MOVE_FREQ_PCT=0`) | registered mf0 |
+|---|---|---|---|---|---|
+| bench solved / nodes | 253 / 21,484,635 | 254 / −5.14% | 248…256 / −10…+10% | 250 / +0.49% | — / 0…+6% |
+| first-move cutoff rate | 89.64% | 90.67% (+1.03) | +0.5…+3 | 89.75% (+0.11) | −0.5…0 (just above) |
+| pinned time ×7 (median ratio to ctl; faster in) | 19,482 ms | 0.946 (5 of 7) | 0.93…1.05 | 0.999 (4 of 7) | 0.98…1.04 |
+| WAC at 25k / 100k / 249k minus ctl | 210 / 245 / 257 | −1 / 0 / +8 (sum +7) | −6…+6 each | +1 / −3 / +2 (sum 0) | −5…+3 each |
+| STS300 at 25k / 100k / 249k minus ctl | 1733 / 1948 / 2092 | +94 / −8 / +2 | (±150 resolves) | +22 / +26 / −119 | (±150 resolves) |
+
+The ladder's ctl is #340's coie read (the same search as gen 7.12, built before the H1 code; its fingerprint is gen 7.12's).
+
+**Late movers** (raised alpha per move searched in the lmp band, per reduced move in the lmr class; h1 vs ctl): lmp band
+improving 1.57% vs 1.64% (−4%), not improving 0.37% vs 0.44% (−16%), unknown 0.60% vs 0.60%; reduced, improving 0.59% vs
+0.61% (−3%), not improving 0.102% vs 0.117% (−13%), unknown 0.122% vs 0.126% (−3%). Registered 5-25% lower: met in the two
+not-improving classes (the bulk of late movers), short in the others, higher in none. The h1 arm also reduces a different
+set of moves (the re-fitted constants), so these rates read the bundle, not ordering alone. mf0's rates are unchanged
+(1.69 / 0.45 / 0.61 / 0.11 vs 1.64 / 0.44 / 0.61 / 0.12).
+
+**Verdicts by the registered rules.** h1 → games (WAC sum +7 ≥ −10, solved 254 ≥ 246, time 0.946 ≤ 1.08); every h1 read is
+inside its registered band except the 249k WAC (+8, one above, on the good side). mf0 → games (WAC sum 0 ≥ −6, time 0.999 ≤
+1.02): move frequency is not load-bearing at fixed depth, so the games decide whether it earns its place. Both games are vs
+gen 7.12 at 10+0.1, 2,000 g, on the h1 binary; they wait for the block 2 tune to end and run after #346 / #347 (see
+SEARCH-TUNING-PLAN §5g).

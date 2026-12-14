@@ -389,6 +389,15 @@ namespace sv2
 				pieceContHist[cs.turn][pcont_ctx_key(previous_move, cs)][pcont_ent_key(move, cs)] += 4 * b;
 		}
 		threat_hist_on_cutoff(cs, move, searched_quiets, b, Config::ENABLE_HISTORY_SATURATION, Config::MALUS_DIV, Config::ENABLE_HISTORY_MALUS);
+		// CONT_FORM: plies 2, 4 and 6 of the reference-form table (ply 1 went through cmh_ref above), always saturating
+		if (Config::CONT_FORM)
+		{
+			cf_more_update(cs.turn, cur_depth, pcont_ent_key(move, cs), b);
+			if (Config::ENABLE_HISTORY_MALUS)
+				for (const Move &q : searched_quiets)
+					if (!(q == move))
+						cf_more_update(cs.turn, cur_depth, pcont_ent_key(q, cs), -b / Config::MALUS_DIV);
+		}
 		if (Config::ENABLE_HISTORY_MALUS)
 		{
 			for (const Move &q : searched_quiets)
@@ -657,6 +666,8 @@ namespace sv2
 			g_captureChain[cur_depth] = last_move_was_capture ? g_captureChain[cur_depth - 1] + 1 : std::max(0, g_captureChain[cur_depth - 1] - 1);
 
 		BoardState current_state = state_history.back();
+		if (Config::CONT_FORM)
+			cf_push_incoming(cur_depth, previous_move, current_state);
 		if (cur_depth >= depth_limit)
 		{
 			if (Config::ENABLE_LMR_COUNTERS)

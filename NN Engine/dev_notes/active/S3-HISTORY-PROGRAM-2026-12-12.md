@@ -148,3 +148,28 @@ inside its registered band except the 249k WAC (+8, one above, on the good side)
 1.02): move frequency is not load-bearing at fixed depth, so the games decide whether it earns its place. Both games are vs
 gen 7.12 at 10+0.1, 2,000 g, on the h1 binary; they wait for the block 2 tune to end and run after #346 / #347 (see
 SEARCH-TUNING-PLAN §5g).
+
+## 9. H2 built 12-13 (during a gaming hold; syntax-checked only, plain and `-DSV2_RFP_VERIFY`; nothing run)
+
+`CONT_FORM` (default 0 = byte-identical) with `CF_W2` / `CF_W4` / `CF_W6` (default 50 each, percent of the ply-1 term,
+Stockfish's half; 0 = that ply off, neither read nor written):
+
+- **The table:** `contHistF[side to move][context][entry]`, 13 × 64 contexts (block 0 = the null / no-move sentinel, 1-6 the
+  mover's own pieces, 7-12 the opponent's) × 7 × 64 entries, 3 MB. One table for every ply, as in Stockfish; the colour split
+  keeps the ply-1 context (an opponent move) apart from the own-move contexts at plies 2, 4 and 6.
+- **Ply 1** goes through `cmh_ref` / `cmh_get` and their mask twins, so every existing ply-1 read and write (v2's cutoff,
+  the ply-1 minimizer, the pre-search, the three ordering sites, the statScore) uses the new table when the form is on; the
+  piece is the one standing on the previous move's destination.
+- **Plies 2, 4 and 6:** `cf_push_incoming` at the entry of v2's `negamax`, `minimizer` and `pre_minimizer` records each
+  node's incoming move and its piece in `g_searchStack` / `g_searchPiece` (the stack was otherwise pushed only under the
+  unused `ENABLE_CONT_HIST_2PLY`, so the root move is now recorded too). Read in the three quiet-ordering sites
+  (`cf_more_sum`), at ply 2 in the statScore (`cf_ply`, weight `STATSCORE_CONT2_W`, in place of the from x to 2-ply read);
+  written at v2's quiet cutoff with the same bonus at each ply and the malus on the quiets searched before
+  (`cf_more_update`, always saturating). The minimizer and pre-search nodes sit at ply 1, so they have no deeper context.
+- Cleared with the search tables, halved where the from x to counter-move table is halved (`decayContHistF`), not aged per
+  search (as today's continuation tables). `[toggles]` prints `CONT_FORM` and the three weights.
+
+**Screen to write** (after H1's games, on their base): arms `CONT_FORM=1,CF_W2=0,CF_W4=0,CF_W6=0` (the 1-ply piece × to key
+alone: the resolved-neutral key, plus the speed item of a 3 MB table against 134 MB) and `CONT_FORM=1` (the reach); the
+statScore gains a ply-2 term, so its constants are re-fitted as in #348; gates, first-move cutoffs, the late-mover probe,
+pinned time, the ladder, then games for a survivor.

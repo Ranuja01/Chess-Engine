@@ -1405,6 +1405,7 @@ inline void generateLegalMovesReordered(std::vector<Move>& converted_moves, uint
 		return bh + static_tb + killerBonus(ply, cur)
 			   + counterMoveBonus + cmh_get_bb(turn, prevMove, from, to, pawnsMask, knightsMask, bishopsMask, rooksMask, queensMask, kingsMask)
 			   + cont2 + check_bonus + threat_order + pcont
+			   + (Config::CONT_FORM ? cf_more_sum(turn, ply, pcont_ent_key_bb(from, to, pawnsMask, knightsMask, bishopsMask, rooksMask, queensMask, kingsMask)) : 0)
 			   + promo_bonus + mf_get(turn, from, to);
 	};
 
@@ -1572,6 +1573,7 @@ inline int score_quiet(uint8_t from, uint8_t to, uint8_t promo, bool turn, int p
 	return bh + static_tb + killerBonus(ply, cur)
 		   + counterMoveBonus + cmh_get_bb(turn, prevMove, from, to, pawnsMask, knightsMask, bishopsMask, rooksMask, queensMask, kingsMask)
 		   + cont2 + check_bonus + pcont
+		   + (Config::CONT_FORM ? cf_more_sum(turn, ply, pcont_ent_key_bb(from, to, pawnsMask, knightsMask, bishopsMask, rooksMask, queensMask, kingsMask)) : 0)
 		   + promo_bonus + mf_get(turn, from, to);
 }
 
@@ -1716,7 +1718,8 @@ inline void generateLegalMovesReordered1(std::vector<uint8_t>& startPos, std::ve
 		int bh = Config::ENABLE_THREAT_HIST ? threat_hist_term(turn, node_threats, from, to) : historyHeuristics[turn][from][to];
 		return bh + killerBonus(ply, Move(quietStartPos[i], quietEndPos[i], quietPromotions[i]))
 			   + counterMoveBonus + cmh_get_bb(turn, prevMove, from, to, pawnsMask, knightsMask, bishopsMask, rooksMask, queensMask, kingsMask)
-			   + pcont + quietPromotions[i] * 5000 + mf_get(turn, from, to);
+			   + pcont + quietPromotions[i] * 5000 + mf_get(turn, from, to)
+			   + (Config::CONT_FORM ? cf_more_sum(turn, ply, pcont_ent_key_bb(from, to, pawnsMask, knightsMask, bishopsMask, rooksMask, queensMask, kingsMask)) : 0);
 	};
 
 	std::stable_sort(indices.begin(), indices.end(), [&](size_t a, size_t b) {

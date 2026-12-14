@@ -1961,7 +1961,9 @@ inline int history_lmr_delta(const Move &move, const Move &previousMove, const B
         if (previousMove.from_square != previousMove.to_square)
             statScore += (long)Config::STATSCORE_CONT1_W *
                          cmh_get(cs.turn, previousMove, move, cs);
-        if (ply >= 2)
+        if (Config::CONT_FORM)
+            statScore += (long)Config::STATSCORE_CONT2_W * cf_ply(cs.turn, ply, 2, pcont_ent_key(move, cs));
+        else if (ply >= 2)
         {
             Move p2 = g_searchStack[ply - 2];
             if (p2.from_square != p2.to_square)
@@ -3472,6 +3474,10 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
         Config::ENABLE_CAPTURE_HIST = env_flag("ENABLE_CAPTURE_HIST", Config::ENABLE_CAPTURE_HIST);
         Config::CAPTURE_HIST_VICTIM = env_int("CAPTURE_HIST_VICTIM", Config::CAPTURE_HIST_VICTIM);
         Config::CONT_HIST_PIECE_KEY = env_int("CONT_HIST_PIECE_KEY", Config::CONT_HIST_PIECE_KEY);
+        Config::CONT_FORM = env_int("CONT_FORM", Config::CONT_FORM);
+        Config::CF_W2 = env_int("CF_W2", Config::CF_W2);
+        Config::CF_W4 = env_int("CF_W4", Config::CF_W4);
+        Config::CF_W6 = env_int("CF_W6", Config::CF_W6);
         Config::ENABLE_CHECK_ORDER = env_flag("ENABLE_CHECK_ORDER", Config::ENABLE_CHECK_ORDER);
         Config::ENABLE_TT_MOVE = env_flag("ENABLE_TT_MOVE", Config::ENABLE_TT_MOVE);
         Config::TT_MOVE_POLICY = env_int("TT_MOVE_POLICY", Config::TT_MOVE_POLICY);
@@ -4228,6 +4234,7 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
                   << " ENABLE_CAPTURE_HIST=" << Config::ENABLE_CAPTURE_HIST
                   << " CAPTURE_HIST_VICTIM=" << Config::CAPTURE_HIST_VICTIM
                   << " CONT_HIST_PIECE_KEY=" << Config::CONT_HIST_PIECE_KEY
+                  << " CONT_FORM=" << Config::CONT_FORM << " CF_W=" << Config::CF_W2 << "/" << Config::CF_W4 << "/" << Config::CF_W6
                   << " ENABLE_CHECK_ORDER=" << Config::ENABLE_CHECK_ORDER
                   << " THREAT_ORDER_W=" << Config::THREAT_ORDER_W
                   << " ENABLE_HISTORY_SATURATION=" << Config::ENABLE_HISTORY_SATURATION
@@ -4549,7 +4556,9 @@ void clearSearchTables()
 	std::fill(&g_mf_present[0][0],             &g_mf_present[0][0]             + 2LL * 64,          0);
 	std::fill(&captureHistory[0][0][0],        &captureHistory[0][0][0]        + 2LL * 64 * 64,     0);
 	std::fill(&captureHistoryV[0][0][0][0],    &captureHistoryV[0][0][0][0]    + 2LL * 7 * 7 * 64,  0);
-	if (Config::CONT_HIST_PIECE_KEY)
+	if (Config::CONT_FORM)
+		std::fill(&contHistF[0][0][0], &contHistF[0][0][0] + 2LL * CF_CTX * CF_ENT, 0);
+	else if (Config::CONT_HIST_PIECE_KEY)
 		std::fill(&counterMoveHeuristicsP[0][0][0], &counterMoveHeuristicsP[0][0][0] + 2LL * PCONT_DIM * PCONT_DIM, 0);
 	else
 		clearCounterMoveHeuristics();
@@ -4612,6 +4621,8 @@ MoveData get_engine_move(std::vector<BoardState> &state_history, std::unordered_
     std::fill(&killerMoves[0][0], &killerMoves[0][0] + 64 * 2, Move{});
     std::fill(&counterMoves[0][0], &counterMoves[0][0] + 64 * 64, Move{});
     std::fill(&g_searchStack[0], &g_searchStack[0] + MAX_PLY, Move{});
+    if (Config::CONT_FORM)
+        std::fill(&g_searchPiece[0], &g_searchPiece[0] + MAX_PLY, (uint8_t)0);
     if (Config::ENABLE_CUTCAL_LOG)
         std::fill(&g_tf_count[0][0][0], &g_tf_count[0][0][0] + 2 * 64 * 64, 0L);
     if (Config::ENABLE_QCUT)
@@ -7035,6 +7046,8 @@ int minimizer(int cur_depth, int depth_limit, int alpha, int beta, const TimePoi
     }
     // pv_length[cur_depth] = 0;
     BoardState current_state = state_history.back();
+    if (Config::CONT_FORM)
+        cf_push_incoming(cur_depth, previousMove, current_state);   // the root move, for the deeper plies' contexts
 
     // Mate-distance bounds: the best this side can reach is mating at the next ply, the worst is being mated here
     FIXCNT_NODE(beta <= -9999999 + (static_cast<int>(state_history.size()) + 1) ||
@@ -9415,6 +9428,8 @@ int pre_minimizer(int cur_depth, int depth_limit, int alpha, int beta, const Tim
     const int beta_in = beta;   // HIST_H1 bit 1: the end-of-node history credit needs the bound the node was searched with
 
     BoardState current_state = state_history.back();
+    if (Config::CONT_FORM)
+        cf_push_incoming(cur_depth, prevMove, current_state);   // the root move, for the deeper plies' contexts
 
     // The preliminary pass has no incoming capture context; start its capture-chain density fresh.
     g_captureChain[cur_depth] = 0;
@@ -10728,7 +10743,10 @@ inline void increment_node_count_with_decay(int &num_iterations)
     // A multiple of DECAY_INTERVAL * 16 is also a multiple of DECAY_INTERVAL, so this test only needs to run here.
     if ((num_iterations % (Config::DECAY_INTERVAL * 16)) == 0)
     {
-        decayCounterMoveHeuristics();
+        if (Config::CONT_FORM)
+            decayContHistF();
+        else
+            decayCounterMoveHeuristics();
         if (Config::ENABLE_CONT_HIST_2PLY)
             decayContHist2();
         if (Config::ENABLE_PIECE_CONTHIST)

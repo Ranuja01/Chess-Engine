@@ -311,8 +311,32 @@ extern int contHist2P[2][PCONT_DIM][PCONT_DIM];
 // touches a small part of the 134 MB table). Reads use cmh_get, which does not mark. Cleared with the table.
 extern uint64_t g_cmh_dirty[2 * 4096];
 extern long long g_gate_mismatch;   // verify mode of HIST_DIRTY_GATE / MF_PRESENCE: gated reads that would have differed
+
+// CONT_FORM 1: continuation history in the reference form. ONE table, [side to move][context][entry], read at plies 1, 2, 4
+// and 6 as Stockfish does. A context is the move made k plies back, keyed by its piece and destination: block 0 is the null
+// / no-move sentinel, blocks 1-6 are the mover's own pieces (even k), 7-12 the opponent's (odd k), so a ply-1 context never
+// shares a block with an own-move context. An entry is this move's piece (1-6) and destination. 3 MB in all, against 134 MB
+// for each from x to table. Ply 1 goes through cmh_ref / cmh_get (so every ply-1 site reads and writes this table when the
+// form is on); plies 2, 4 and 6 through cf_more_sum / cf_more_update / cf_ply, from the per-ply stacks g_searchStack and
+// g_searchPiece (each node writes its incoming move and that move's piece on entry, cf_push_incoming).
+constexpr int CF_CTX = 13 * 64;
+constexpr int CF_ENT = 7 * 64;
+extern int contHistF[2][CF_CTX][CF_ENT];
+extern uint8_t g_searchPiece[MAX_PLY];
+inline int cf_key(int piece, int to, bool opponent)
+{
+    return piece ? (piece + (opponent ? 6 : 0)) * 64 + to : 0;
+}
+// The ply-1 context: the previous move's piece is the one standing on its destination now (0 for a null move).
+inline int cf_ctx1(const Move &prev, int piece_on_to)
+{
+    return prev.from_square != prev.to_square ? cf_key(piece_on_to, prev.to_square, true) : 0;
+}
+
 inline int &cmh_ref(int side, const Move &ctx, const Move &ent, const BoardState &st)
 {
+    if (Config::CONT_FORM)
+        return contHistF[side][cf_ctx1(ctx, piece_type_at(st, ctx.to_square))][pcont_ent_key(ent, st)];
     if (Config::CONT_HIST_PIECE_KEY)
         return counterMoveHeuristicsP[side][pcont_ctx_key(ctx, st)][pcont_ent_key(ent, st)];
     const int c = cont_ctx_key(ctx, st), e = cont_ent_key(ent, st);
@@ -340,6 +364,8 @@ inline int cmh_read_gated(int side, int c, int e)
 }
 inline int cmh_get(int side, const Move &ctx, const Move &ent, const BoardState &st)
 {
+    if (Config::CONT_FORM)
+        return contHistF[side][cf_ctx1(ctx, piece_type_at(st, ctx.to_square))][pcont_ent_key(ent, st)];
     if (Config::CONT_HIST_PIECE_KEY)
         return counterMoveHeuristicsP[side][pcont_ctx_key(ctx, st)][pcont_ent_key(ent, st)];
     return cmh_read_gated(side, cont_ctx_key(ctx, st), cont_ent_key(ent, st));
@@ -1429,6 +1455,9 @@ inline void decayHistoryHeuristics() {
 inline int &cmh_ref_bb(int side, const Move &ctx, uint8_t from, uint8_t to, uint64_t pM, uint64_t nM,
                        uint64_t bM, uint64_t rM, uint64_t qM, uint64_t kM)
 {
+    if (Config::CONT_FORM)
+        return contHistF[side][cf_ctx1(ctx, piece_type_at_bb(ctx.to_square, pM, nM, bM, rM, qM, kM))]
+                               [pcont_ent_key_bb(from, to, pM, nM, bM, rM, qM, kM)];
     if (Config::CONT_HIST_PIECE_KEY)
         return counterMoveHeuristicsP[side][pcont_ctx_key_bb(ctx, pM, nM, bM, rM, qM, kM)]
                                           [pcont_ent_key_bb(from, to, pM, nM, bM, rM, qM, kM)];
@@ -1439,6 +1468,9 @@ inline int &cmh_ref_bb(int side, const Move &ctx, uint8_t from, uint8_t to, uint
 inline int cmh_get_bb(int side, const Move &ctx, uint8_t from, uint8_t to, uint64_t pM, uint64_t nM,
                       uint64_t bM, uint64_t rM, uint64_t qM, uint64_t kM)
 {
+    if (Config::CONT_FORM)
+        return contHistF[side][cf_ctx1(ctx, piece_type_at_bb(ctx.to_square, pM, nM, bM, rM, qM, kM))]
+                               [pcont_ent_key_bb(from, to, pM, nM, bM, rM, qM, kM)];
     if (Config::CONT_HIST_PIECE_KEY)
         return counterMoveHeuristicsP[side][pcont_ctx_key_bb(ctx, pM, nM, bM, rM, qM, kM)]
                                           [pcont_ent_key_bb(from, to, pM, nM, bM, rM, qM, kM)];
@@ -1574,6 +1606,67 @@ inline int hist_bonus(int rd) {
     if (Config::HIST_H1 & 2)
         return std::max(0, std::min(Config::HIST_BONUS_C1 * rd + Config::HIST_BONUS_C0, Config::HIST_BONUS_CAP));
     return (rd * rd * Config::HISTORY_BONUS_SCALE) / 100;
+}
+
+// CONT_FORM: a node at ply `ply` records its incoming move and that move's piece (the piece now on its destination; 0 for a
+// null move) in the per-ply stacks, so the contexts 2, 4 and 6 plies back are always the current path's.
+inline void cf_push_incoming(int ply, const Move &prev, const BoardState &st)
+{
+    if (ply < 1 || ply > MAX_PLY)
+        return;
+    g_searchStack[ply - 1] = prev;
+    g_searchPiece[ply - 1] = prev.from_square != prev.to_square ? (uint8_t)piece_type_at(st, prev.to_square) : 0;
+}
+// CONT_FORM: the context block of the move made k plies before a node at `ply` (k even = the mover's own move), or -1.
+inline int cf_ctx_back(int ply, int k)
+{
+    const int d = ply - k;
+    if (d < 0 || !g_searchPiece[d])
+        return -1;
+    return cf_key(g_searchPiece[d], g_searchStack[d].to_square, k & 1);
+}
+// CONT_FORM: the table's value for an entry at one ply back (0 when that ply has no move).
+inline int cf_ply(int side, int ply, int k, int ent)
+{
+    const int c = cf_ctx_back(ply, k);
+    return c < 0 ? 0 : contHistF[side][c][ent];
+}
+// CONT_FORM: the ordering's plies 2, 4 and 6, weighted CF_W2 / CF_W4 / CF_W6 percent of the ply-1 term (Stockfish: half each).
+inline int cf_more_sum(int side, int ply, int ent)
+{
+    static constexpr int K[3] = {2, 4, 6};
+    const int w[3] = {Config::CF_W2, Config::CF_W4, Config::CF_W6};
+    int s = 0;
+    for (int j = 0; j < 3; ++j)
+    {
+        if (!w[j])
+            continue;
+        const int c = cf_ctx_back(ply, K[j]);
+        if (c >= 0)
+            s += contHistF[side][c][ent] * w[j] / 100;
+    }
+    return s;
+}
+// CONT_FORM: a cutoff's bonus (or a malus, delta < 0) at plies 2, 4 and 6, the same delta at each ply as in Stockfish 15; a ply
+// whose ordering weight is 0 is neither read nor written.
+inline void cf_more_update(int side, int ply, int ent, int delta)
+{
+    static constexpr int K[3] = {2, 4, 6};
+    const int w[3] = {Config::CF_W2, Config::CF_W4, Config::CF_W6};
+    for (int j = 0; j < 3; ++j)
+    {
+        if (!w[j])
+            continue;
+        const int c = cf_ctx_back(ply, K[j]);
+        if (c >= 0)
+            hist_update(contHistF[side][c][ent], delta);
+    }
+}
+// CONT_FORM: the periodic halving, where the from x to counter-move table is halved.
+inline void decayContHistF() {
+    int *p = &contHistF[0][0][0];
+    for (long i = 0; i < 2L * CF_CTX * CF_ENT; ++i)
+        p[i] >>= DECAY_FACTOR;
 }
 
 // HIST_H1 bit 4: history ages once per search (x HIST_AGE / 1024) on the butterfly and capture tables, in place of the

@@ -228,6 +228,7 @@ alignas(64) int counterMoveHeuristicsP[2][PCONT_DIM][PCONT_DIM] = {};  // piece 
 alignas(64) int contHist2P[2][PCONT_DIM][PCONT_DIM] = {};              // piece x to twin (CONT_HIST_PIECE_KEY)
 
 alignas(64) int pieceContHist[2][PCONT_DIM][PCONT_DIM] = {};
+alignas(64) int contHistF[2][CF_CTX][CF_ENT] = {};   // the reference-form continuation table (CONT_FORM)
 
 alignas(64) int threatHist[2][2][2][64][64] = {};
 
@@ -237,6 +238,7 @@ alignas(64) int captureHistory[2][64][64] = {};
 alignas(64) int captureHistoryV[2][7][7][64] = {};   // [side][attacker][victim][to] (CAPTURE_HIST_VICTIM)
 
 alignas(64) Move g_searchStack[MAX_PLY] = {};
+alignas(64) uint8_t g_searchPiece[MAX_PLY] = {};   // the piece of g_searchStack[d]'s move (CONT_FORM), 0 = none
 alignas(64) Move g_excluded_move[MAX_PLY] = {};
 long g_sing_eligible = 0, g_sing_gatepass = 0, g_sing_fire = 0;
 alignas(64) int g_evalStack[MAX_PLY] = {};

@@ -1645,6 +1645,15 @@ namespace Config
     // Re-key counterMoveHeuristics/contHist2 from [from x to][from x to] (4096^2, 134MB each) to
     // piece x to (PCONT_DIM^2, 2MB each). See cmh_ref in cache_management.h. 0 = OFF = byte-identical.
     inline int CONT_HIST_PIECE_KEY = 0;
+    // CONT_FORM 1 (S3 history program H2, dev_notes/active/S3-HISTORY-PROGRAM-2026-12-12.md §4): continuation history in the
+    // reference form, one 3 MB piece x to table (contHistF) read at plies 1, 2, 4 and 6, in place of the from x to tables.
+    // Ply 1 replaces counterMoveHeuristics in ordering, the statScore and every write; plies 2 / 4 / 6 are added to the
+    // quiet ordering at CF_W2 / CF_W4 / CF_W6 percent of the ply-1 term (Stockfish's half each; 0 = that ply off), ply 2 to the
+    // statScore at STATSCORE_CONT2_W, and all three take the cutoff bonus and malus. 0 = OFF = byte-identical.
+    inline int CONT_FORM = 0;
+    inline int CF_W2 = 50;
+    inline int CF_W4 = 50;
+    inline int CF_W6 = 50;
     inline int CAPTURE_HIST_VICTIM = 0;
     inline bool ENABLE_CAPTURE_HIST = true;    // SHIPPED 2026-07-30 as part of gravcap (+33.0 Elo, 1203 games).
                                                // Looked "marginal" pre-gravity (+0.7 STS/+1 WAC, +2.6% nodes) because

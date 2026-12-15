@@ -188,6 +188,24 @@ each at 10+0.1 on g711pgo, no base knobs; spec `selfplay/spsa_block2.json`, tags
   gen 7.11's values.
 - Registered: most levers end inside ±1 c_end (|r| < 2); 0-3 trend the same way in both runs; a verified gain 0 … +10,
   likely NEUTRAL at 2,000 g, then a finalist. The verification is the next queue, written after both runs.
+- **Result (12-15 11:12; 118.9 h for both runs, with pauses): NO LEVER AGREES ⇒ block 2 changes nothing; gen 7.12 keeps its
+  five values.** `spsa_agree.py b2_r1 b2_r2` (the 12-03 rule):
+
+  | lever | z run 1 | z run 2 | pooled | end 1 / end 2 | why it drops |
+  |---|---|---|---|---|---|
+  | `ASPIRATION_DELTA` | −0.04 | −1.01 | −0.74 | 500.1 / 483.5 | run 1 flat |
+  | `ASPIRATION_WIDEN_PCT` | **−2.43** | −0.17 | −1.84 | 189.5 / 198.3 | run 2 flat (it read −1.25 at k 390, then lost it) |
+  | `ASPIRATION_MIN_DEPTH` | +0.09 | −0.01 | +0.06 | 4.97 / 5.08 | both flat |
+  | `THREAT_ORDER_W` | −1.42 | −0.40 | −1.29 | 94.4 / 99.0 | run 2 flat |
+  | `PROTECT_MAX_IDX` | +0.36 | −0.07 | +0.21 | 8.18 / 7.98 | both flat |
+
+  The registered prediction held: every lever ended inside ±1 c_end; only run 1's widening passed |r| 2 (−2.9); two levers
+  (widening, threat ordering) leaned the same way in both runs and neither passed. Replication did its job: run 1's one
+  lever was mostly that run's luck. #347 therefore skips leg A (and the 150 line search) and runs leg L alone.
+  **Parked, not rejected** (trigger: the final tuning pass, or earlier if the root window's form changes):
+  `ASPIRATION_WIDEN_PCT` (pooled −1.84, lower) and `THREAT_ORDER_W` (−1.29, lower) re-enter that pass's block with a larger
+  budget; a lean this small needs more than 600 points a run to resolve, and a single 2,000-game test at a guessed step
+  would not read it either.
 
 ### 5f. Block 3, S4's form (drafted 2026-12-11; runs after block 2's two runs, not before)
 The "way back" step 3 (S4 audit 12-10): the improving form was compared on constants block 1B fitted to the incumbent's
@@ -226,9 +244,15 @@ runs move it the same way.
   fail) in its place, a step further along the measured slope; any other agreed lever keeps its agreed value. Registered:
   centre +4, band −4 … +12, likely NEUTRAL (then a finalist). Stockfish's x1.33 growth is corroboration only. No agreement
   on widening ⇒ #347 as written.
+  **12-15 11:12: no lever agreed (§5e result), so leg A and the line search do not run. #346, #347 and #349 were launched
+  in that order at 11:12 (#346 checks for other queues only at its start; #347 waits for #346, #349 for both).**
 - **The history program's games** (S3-HISTORY-PROGRAM §8; #348's screen passed both arms 12-13): h1 (`HIST_H1=7` with the
   re-fitted statScore constants) and mf0 (`MOVE_FREQ_PCT=0`), each vs gen 7.12 at 10+0.1, 2,000 g, on the h1 binary; queue to
   be written once #347's outcome sets the baseline (gen 7.12, or gen 7.12 + the b2 levers if they ship).
+  **12-15: written as #349**, chained after #347 (block 2 agreed on no lever, so the baseline is gen 7.12 whatever #347's leg
+  L reads). Legs H (h1, registered centre +4, band −6 … +14) and M (mf0, centre −1, band −9 … +7), 2,000 g each at 10+0.1;
+  H not harmful (z > −1, the hygiene rule) ⇒ C at 40+0.4 (1,000 g) and the judges (3 SF18 + 3 SF1.1 seeds), then the
+  owner's yes. M is information: move frequency's removal is the owner's call.
 - **Block 3 after the history games**: a landed H1 changes the history scale the statScore and pruning levers read, so block 3
   tunes on top of it (settle forms before constants).
 

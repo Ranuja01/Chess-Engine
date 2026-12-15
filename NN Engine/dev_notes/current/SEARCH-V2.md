@@ -104,7 +104,9 @@ cut, reverse futility and the futility of a child. Model: [`LAZY-EVAL.md`](LAZY-
   **coie shipped as gen 7.12** (12-12, #341 + #344; §2, §6): the eval at every node, reverse futility by improving, and
   correction history at reverse futility only (#339 measured it to make a fifth MORE wrong stand-pat cuts, so `CORR2_QS 0`).
   What the gain comes from is not settled: on top of ie the correction's equal-cuts gain did not replicate (#342), so a
-  leave-one-out (coie vs ie, i.e. `CORR2=0` on gen 7.12) follows. Earlier finalists: ie alone +8.3 (95% −3.1 … +19.8, #332);
+  leave-one-out (coie vs ie, i.e. `CORR2=0` on gen 7.12) follows. **12-15, #347 leg L: `CORR2=0` −13.2 (95% −24.8 … −1.6),
+  2,000 g at 10+0.1: the correction carries about +13 of the stack's gain**, though how it acts (through improving or at the
+  cut) is still not split. Earlier finalists: ie alone +8.3 (95% −3.1 … +19.8, #332);
   iel (ie + `LMP_NOTIMP_CUT`) +0.7 (95% −10.9 … +12.3, #335), neutral, off.
 - **S4 option 2's LMR bit** (`LMR_NOTIMP_RED`, §3, off): built 12-12, **parked** by screen #345 (12-12): the probe separates
   well (not-improving reduced moves beat alpha at 0.20× the improving rate), but one more ply made the fixed-depth tree 2.25%

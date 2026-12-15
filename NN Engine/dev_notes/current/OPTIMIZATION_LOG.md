@@ -47,6 +47,9 @@ Set before the start-up reads, so `RFP_IMPROVING_PCT=0,SV2_NODE_EVAL_ALL=0,CORR2
 **Next:** the coie-vs-ie leave-one-out (`CORR2=0` on gen 7.12, games); the block 2 tune continues on its own gen 7.11
 copy, and its verification runs on gen 7.12. #345 (`LMR_NOTIMP_RED` on gen 7.12, 19:05) **parked** it: time 1.005, +2.25%
 nodes, WAC ±0 (S4 audit 12-12).
+**12-15, the leave-one-out (#347 leg L, `CORR2=0` vs gen 7.12, 10+0.1, 2,000 g): +540 −616 =844, 48.1%, −13.2 (95% −24.8 …
+−1.6)**, registered centre −8, band −24 … +8 (inside). Both parts of the stack hold: ie +8.3 (#332, vs gen 7.11) plus the
+correction's ≈ +13 ≈ #341's +22. Block 2 (#326) agreed on no lever, so gen 7.12 stays as shipped (SEARCH-TUNING-PLAN §5e).
 
 ## 🚀 2026-12-09 01:08 — GEN 7.11 SHIPPED (owner: "yes, ship it as gen 7.11"): the depth-graded reduction + the first search block tune
 **What (search, a CONSTANTS + FORM ship):** five shipped-preset defaults.

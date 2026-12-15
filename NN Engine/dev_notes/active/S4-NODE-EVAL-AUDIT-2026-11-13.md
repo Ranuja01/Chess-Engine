@@ -755,7 +755,7 @@ Depth per move 12.8 vs 12.5, nps 1.53 M vs 1.51 M.
   ±16 on the difference, so the two cannot be ordered. And #342's correction lines (below) do not show the correction cutting
   better ON TOP of ie. Candidates: the correction acting through improving (g_sv2_node_eval holds the CORRECTED eval, so it
   changes which nodes count as improving), the 3% speed, or chance. A leave-one-out (coie vs ie, games) is the way to split it,
-  after the ship decision.
+  after the ship decision. **→ 12-15 (#347 leg L): not chance; the correction adds ≈ +13 on top of ie (entry 12-15 below).**
 
 **2026-12-11: interior razoring measured (#342, first compile of `RAZOR_*`), and the correction once more.** Builds `rz` (plain;
 default 252 / 23,695,629, coie 253 / 21,484,635 = the razor inert; `RAZOR_MARGIN=3000` 230 / 23,319,958, live) and `rzp` (probe).
@@ -847,6 +847,21 @@ comparison was exact; fixed to compare the fingerprint part, as the coie compari
 - **Park trigger:** test again as a lever in a search tune (a block that holds the LMR constants), or in a fractional form
   (a share of a ply through the depth-graded reduction's 1/1024 scale) if one is built; or if `LMR_RED_CAP` changes.
   The code stays, off by default.
+
+**2026-12-15: the coie-vs-ie split (#347 leg L) — the correction ADDS.** ie = gen 7.12 with `CORR2=0` (251 / 22,371,149) vs
+gen 7.12 (253 / 21,484,635), one PGO binary, 10+0.1, 2,000 g in ten 200-game chunks (46.5 … 51.5% each).
+
+| | result |
+|---|---|
+| ie vs gen 7.12 | +540 −616 =844, 48.1%, **−13.2 (95% −24.8 … −1.6)**; pentanomial [100, 249, 347, 235, 69] |
+| registered (ie − coie) | centre −8, band −24 … +8: inside, below the centre |
+| per move | depth 12.4 both; nodes 293,595 vs 287,544; nps 1.29 M vs 1.27 M (ie ~2% faster per node) |
+
+- The ⚠️ of 12-12 above is half answered. The gain is not chance, and not speed: without the correction the engine searches
+  ~2% faster per node and still loses ~13. ie +8.3 (#332, vs gen 7.11) plus ≈ +13 here ≈ #341's +22.
+- Still open: HOW it earns that. #342 found no better cuts on top of ie at equal cuts, so the candidates left are the
+  corrected eval changing which nodes count as improving (g_sv2_node_eval holds the corrected value), or effects the
+  equal-cuts count does not see (the cuts' depth spread, the null gate). Not ablated; block 3 tunes its weights anyway.
 
 ## 10. Open questions for the owner
 

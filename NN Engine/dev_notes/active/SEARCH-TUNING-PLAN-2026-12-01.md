@@ -246,6 +246,8 @@ runs move it the same way.
   on widening ⇒ #347 as written.
   **12-15 11:12: no lever agreed (§5e result), so leg A and the line search do not run. #346, #347 and #349 were launched
   in that order at 11:12 (#346 checks for other queues only at its start; #347 waits for #346, #349 for both).**
+  **#347 DONE 17:06: leg L (`CORR2=0` vs gen 7.12) −13.2 (95% −24.8 … −1.6), inside its band; the correction adds ≈ +13 on
+  top of ie (S4 audit 12-15), so block 3 keeps the correction levers.**
 - **The history program's games** (S3-HISTORY-PROGRAM §8; #348's screen passed both arms 12-13): h1 (`HIST_H1=7` with the
   re-fitted statScore constants) and mf0 (`MOVE_FREQ_PCT=0`), each vs gen 7.12 at 10+0.1, 2,000 g, on the h1 binary; queue to
   be written once #347's outcome sets the baseline (gen 7.12, or gen 7.12 + the b2 levers if they ship).

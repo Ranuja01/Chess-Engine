@@ -540,3 +540,7 @@ From the full CCRL 40/15 list (`computerchess.org.uk/ccrl/4040/rating_list_all.h
   j = 100 and does not run), so `-fno-aggressive-loop-optimizations` restores their behaviour with the code unchanged. Queue
   #350 rebuilds both with it into `E:\chess_data\engines\sf1.4-nalo` / `sf1.5.1-nalo` (the crashing builds stay where they
   are) and repeats the gates and crash checks; it runs after #349. These versions also write `bench.txt` to the current folder.
+  **2.0.1's crash check (gen 7.12 vs SF 2.0.1, 10+0.1, 8moves, 100 g): +9 −69 =22, 20.0% for us**, exactly the registered ~20%
+  (≈ −240 ± 70, so gen 7.12 ≈ 2820 against 2.0.1's 3060: a sanity check, not a rating; the TC is not CCRL's); 0 crashes, 0
+  warnings, 0 forfeits. Usable raw. The seven crash dumps from 1.4 / 1.5.1 (876 MB) were moved off C: to
+  `E:\chess_data\crash_dumps\q346_sf14_sf151\` in case #350's rebuild still crashes.

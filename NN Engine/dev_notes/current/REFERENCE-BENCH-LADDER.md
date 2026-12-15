@@ -532,3 +532,11 @@ From the full CCRL 40/15 list (`computerchess.org.uk/ccrl/4040/rating_list_all.h
   ~250 above gen 7.12 it is an upper anchor for later; today we would score ~20% against it.
 - The official repo (`official-stockfish/Stockfish`) has release tags for the old versions (`sf_2.0` … `sf_2.3.1` seen), so any
   version obtained elsewhere can be verified the same way before use.
+- **12-15, queue #346 (the gate): 2.0.1 builds and runs (bench depth 10, 16 MB, 1 thread: 45,347 nodes). 1.4 and 1.5.1 BUILD
+  BUT CRASH on their first search** under today's g++: no bench node count, both 100-game crash checks ended within 2 s, and a
+  plain `go depth 9` on 1.4 exits 139. Cause (both build logs): evaluate.cpp's `SafetyTable` set-up loop reads
+  `SafetyTable[i+1]` at i = 99, one past the array ("iteration 99 invokes undefined behavior [-Waggressive-loop-optimizations]"),
+  so g++ may drop the loop's exit test. In the 2009 binaries the stray read changed nothing (at i = 99 the inner loop starts at
+  j = 100 and does not run), so `-fno-aggressive-loop-optimizations` restores their behaviour with the code unchanged. Queue
+  #350 rebuilds both with it into `E:\chess_data\engines\sf1.4-nalo` / `sf1.5.1-nalo` (the crashing builds stay where they
+  are) and repeats the gates and crash checks; it runs after #349. These versions also write `bench.txt` to the current folder.

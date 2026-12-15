@@ -1618,10 +1618,11 @@ inline void cf_push_incoming(int ply, const Move &prev, const BoardState &st)
     g_searchPiece[ply - 1] = prev.from_square != prev.to_square ? (uint8_t)piece_type_at(st, prev.to_square) : 0;
 }
 // CONT_FORM: the context block of the move made k plies before a node at `ply` (k even = the mover's own move), or -1.
+// qsearch orders at plies up to MAX_PLY + MAX_QDEPTH, past the stacks' end: those slots have no context.
 inline int cf_ctx_back(int ply, int k)
 {
     const int d = ply - k;
-    if (d < 0 || !g_searchPiece[d])
+    if (d < 0 || d >= MAX_PLY || !g_searchPiece[d])
         return -1;
     return cf_key(g_searchPiece[d], g_searchStack[d].to_square, k & 1);
 }

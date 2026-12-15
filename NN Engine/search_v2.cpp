@@ -2155,6 +2155,9 @@ namespace sv2
 		}
 
 		BoardState current_state = state_history.back();
+		// CONT_FORM: q-nodes record their incoming move too, so deeper q-plies' evasion ordering reads this path's contexts
+		if (Config::CONT_FORM)
+			cf_push_incoming(cur_depth + q_depth, prev_move, current_state);
 		increment_node_count_with_decay(num_iterations);
 		int cache_result;
 		// The q-cache holds root-frame scores: probe with the root-frame window.

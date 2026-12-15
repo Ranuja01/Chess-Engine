@@ -220,6 +220,12 @@ runs move it the same way.
 - **#347**, waits for #326 DONE: `spsa_agree.py b2_r1 b2_r2` → leg A (b2 vs gen 7.12, 10+0.1, 2,000 g; registered §5e:
   0 … +10, likely NEUTRAL) when any lever agrees; leg L (`CORR2=0` vs gen 7.12, 2,000 g; registered ie − coie centre −8, band
   −24 … +8); A passing ⇒ C at 40+0.4 and the judges.
+  **12-14, the widening line search (owner OK; written while run 2 was at k 362, before its end):** run 1 ended with one real
+  lever, `ASPIRATION_WIDEN_PCT` (z −2.43, lower wins; end value ≈ 190), the other four noise (|z| ≤ 1.42). The runs' mean
+  sits ~10 units from 200, a step 2,000 g cannot read, so when the two runs agree on lowering it, leg A tests 150 (x1.5 per
+  fail) in its place, a step further along the measured slope; any other agreed lever keeps its agreed value. Registered:
+  centre +4, band −4 … +12, likely NEUTRAL (then a finalist). Stockfish's x1.33 growth is corroboration only. No agreement
+  on widening ⇒ #347 as written.
 - **The history program's games** (S3-HISTORY-PROGRAM §8; #348's screen passed both arms 12-13): h1 (`HIST_H1=7` with the
   re-fitted statScore constants) and mf0 (`MOVE_FREQ_PCT=0`), each vs gen 7.12 at 10+0.1, 2,000 g, on the h1 binary; queue to
   be written once #347's outcome sets the baseline (gen 7.12, or gen 7.12 + the b2 levers if they ship).

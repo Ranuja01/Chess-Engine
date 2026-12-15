@@ -8,6 +8,14 @@
 #    they are read on gen 7.12 directly.
 #    REGISTERED (SEARCH-TUNING-PLAN §5e, 12-10, before the runs): a verified gain 0 … +10; likely NEUTRAL at 2,000 g (then the
 #    tuned point is a finalist, as block 1B's rule §5c).
+#    THE WIDENING LINE SEARCH (owner OK 12-14, written before run 2 ended): when the two runs agree on lowering
+#    ASPIRATION_WIDEN_PCT, leg A tests WIDEN_LS = 150 (x1.5 per fail; production 200 = x2) in place of the runs' mean. The mean
+#    sits near 190, a step 2,000 g cannot read; the runs' signal is a slope (run 1 at k 600: the higher side −6.6 Elo across
+#    about 36 units, z −2.43), so the test takes a step further along it. Stockfish grows its window by 1/3 (x1.33):
+#    corroboration only. Any other agreed lever keeps its agreed value.
+#    REGISTERED for the line search (12-14, before run 2 ended): centre +4, band −4 … +12 (run 1's slope, linear to 150 ≈ +9,
+#    halved for curvature and for a lever picked by its z); 2,000 g resolves about +11 or more, so likely NEUTRAL, then a
+#    finalist.
 #  3 leg L, the leave-one-out: ie = gen 7.12 + CORR2=0 vs ctl = gen 7.12, 10+0.1 UHO, 2,000 g (seeds 347101+). What does the
 #    correction add ON TOP of ie?
 #    REGISTERED (12-12, before any game): ie − coie centre −8, band −24 … +8. Basis: coie − ctl +22.1 (#341), ie − ctl +8.3
@@ -45,6 +53,7 @@ DUMPS=/mnt/c/Users/Kumodth/AppData/Local/Temp/wsl-crashes
 DEF="solved 253/300 nodes 21484635"
 IEFP="solved 251/300 nodes 22371149"
 IE="CORR2=0"
+WIDEN_LS=150
 N11=320000
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 cd "$ND" || exit 1
@@ -73,6 +82,13 @@ cmp -s "$PROD" "$ENG" || { echo "[q347] ☠️ production is not g712pgo — QUE
 AG=$($PY selfplay/spsa_agree.py "$D/b2_r1" "$D/b2_r2" 2>&1)
 echo "[q347] spsa_agree b2_r1 b2_r2:"; echo "$AG" | show
 KNOBS=$(echo "$AG" | tail -1 | grep -oE '^KNOBS=.*' | sed 's/^KNOBS=//')
+AGREED=$KNOBS
+WMEAN=$(echo "$KNOBS" | grep -oE '(^|,)ASPIRATION_WIDEN_PCT=[0-9]+' | grep -oE '[0-9]+$')
+LS=0
+if [ -n "$WMEAN" ] && [ "$WMEAN" -lt 200 ]; then
+	KNOBS=$(echo "$KNOBS" | sed -E "s/(^|,)ASPIRATION_WIDEN_PCT=[0-9]+/\1ASPIRATION_WIDEN_PCT=$WIDEN_LS/"); LS=1
+	echo "[q347] the widening line search: the runs agree on lowering ASPIRATION_WIDEN_PCT (mean $WMEAN) ⇒ leg A tests $WIDEN_LS"
+fi
 a=$(fp "$ENG" ""); i=$(fp "$ENG" "$IE")
 b=""; [ -n "$KNOBS" ] && b=$(fp "$ENG" "$KNOBS")
 echo "[q347] g712pgo default [$a] (want $DEF) · ie ($IE) [$i] (want $IEFP) · b2 [${KNOBS:-none agreed}] [$b]"
@@ -124,7 +140,8 @@ read_leg() {  # leg, arm name, registered text → prints the pooled report; set
 A_PASS=0
 if [ -n "$KNOBS" ]; then
 	selfplay_leg A b2 "$KNOBS" 10+0.1 2000 347001
-	read_leg A b2 "0 … +10, likely NEUTRAL at 2,000 g"; A_LO=$LO; A_HI=$HI
+	if [ $LS = 1 ]; then A_REG="the line search: centre +4, band −4 … +12, likely NEUTRAL at 2,000 g"; else A_REG="0 … +10, likely NEUTRAL at 2,000 g"; fi
+	read_leg A b2 "$A_REG"; A_LO=$LO; A_HI=$HI
 	awk -v l="$A_LO" 'BEGIN { exit !(l != "" && l + 0 > 0) }' && A_PASS=1
 	echo "[q347] A $([ $A_PASS = 1 ] && echo PASSES || echo 'does not pass: b2 is a finalist') (95% $A_LO … $A_HI)"
 else
@@ -203,7 +220,7 @@ if [ $A_PASS = 1 ]; then
 	{ cmpr b2 ctl /tmp/q347_ext.txt "POOLED"; cmpr b2 ctl /tmp/q347_g18.txt "SF18  "; cmpr b2 ctl /tmp/q347_s11.txt "SF1.1 "; } | show
 	echo "[q347] C at 40+0.4: 95% $C_LO … $C_HI"
 fi
-echo "[q347] knobs: b2 [${KNOBS:-none}] · ie [$IE]"
+echo "[q347] knobs: b2 [${KNOBS:-none}] (agreed by the runs [${AGREED:-none}]) · ie [$IE]"
 echo "[q347] TIME: timed self-play $(hrs $T_SP) · total $(hrs $(( $(date +%s) - T0 )))"
 echo "[q347] new WSL crash dumps since $START:"
 find "$DUMPS" -newermt "$START" -name '*.dmp' 2>/dev/null | show

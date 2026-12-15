@@ -168,6 +168,16 @@ Stockfish's half; 0 = that ply off, neither read nor written):
   (`cf_more_update`, always saturating). The minimizer and pre-search nodes sit at ply 1, so they have no deeper context.
 - Cleared with the search tables, halved where the from x to counter-move table is halved (`decayContHistF`), not aged per
   search (as today's continuation tables). `[toggles]` prints `CONT_FORM` and the three weights.
+- **Review 12-14 (a re-read during a hold, before any build), two fixes:** (1) `cf_ctx_back` now refuses a slot at or past
+  `MAX_PLY` (64). qsearch orders at plies `cur_depth + q_depth`, up to about 60 + 10; such a read was past `g_searchPiece`'s
+  end, and a garbage byte would have become a context index outside `contHistF`. (2) v2's `qsearch` pushes its incoming move
+  too (`cf_push_incoming(cur_depth + q_depth, …)`), so evasion ordering two or more q-plies down reads this path's contexts,
+  not a slot left over from an earlier branch (its first node repeats the calling node's push: same ply, same move).
+  Checked and unchanged: the stack convention matches the old 2-ply code's (`g_searchStack[d]` = the move from depth d to
+  d + 1); only `minimizer` and `pre_minimizer` call into v2, and both push; the null move is `Move{}` (from = to) ⇒ the
+  sentinel; entry keys reach 447 of 448, contexts 831 of 832; every old-table access goes through the routed helpers; under
+  H1 bit 4 `contHistF` keeps the node-count halving. The old `ENABLE_CONT_HIST_2PLY` reads (`g_searchStack[ply - 2]`) have
+  the same missing upper bound: off by default, superseded by this form, left as they are. Syntax-checked, both builds.
 
 **Screen to write** (after H1's games, on their base): arms `CONT_FORM=1,CF_W2=0,CF_W4=0,CF_W6=0` (the 1-ply piece × to key
 alone: the resolved-neutral key, plus the speed item of a 3 MB table against 134 MB) and `CONT_FORM=1` (the reach); the

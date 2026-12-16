@@ -271,3 +271,25 @@ runs move it the same way.
 2. The lever list from a source read + `knob-audit`.
 3. The run as a queue (`_queue_NNN.sh`) around the driver, with the usual read wording and a checkpoint verification step.
 4. Tier B afterwards: the v2 shadow logger (default off, byte-identical), the fit script, then the label collection.
+
+## 8. Parked: PACE as a pre-screen for the block tunes (owner 12-15)
+
+**What it is.** PACE (June 2026; memory `agentic-eval-tuning-system`; the retired skill is kept at
+`dev_notes/archive/eval/eval-tune-skill-2026-06-29.md`): a fast inner loop on a cheap stand-in measure picks the candidates,
+rare games confirm them, and a log of stand-in reading against games result (`selfplay/tune_data/proxy_elo.csv`) calibrates
+the stand-in. The promise was ~5-10× fewer games than SPSA plus games, once the stand-in is calibrated.
+
+**Why parked, not rejected (class UNREADABLE).** The loop worked; no stand-in it was given predicted games. Move-match on STS:
+cut-H +1.23% played +0.7 ± 17.8 Elo, the placement bundle +2.37% played −0.5 ± 21.5, and single-theme gains reversed on the
+full suite. Shallow fixed-depth self-play and the king-attack bench both over-credit king safety at low depth. Static fits run
+opposite to Elo. The calibration log never got a point that discriminated. The 06-23 plan to use it on search constants was
+not run (part 1, the plans table). What has changed since: many 2,000-game search results now each have cheap screens run
+before them (nodes at fixed depth, the equal-work WAC / STS ladder, pinned time, the late-move "beats alpha" rates, cutoff
+statistics), which June did not have.
+
+**Triggers (checked by Claude at each ship, each handoff and before each block tune; the owner need not remember them):**
+1. **The offline check** (no box time; any quiet stretch): tabulate every games-judged search arm since search v2 with its
+   screen readings from before the games, and ask whether any reading predicts the games' sign and rough size beyond chance.
+   Yes ⇒ PACE returns as a pre-screen that picks each block's levers and ranges (block 2 spent 118.9 h of box and moved
+   nothing). No ⇒ write the result here; the item stays parked with it.
+2. **Before the final tuning pass** (the largest tune), if (1) has not run by then.

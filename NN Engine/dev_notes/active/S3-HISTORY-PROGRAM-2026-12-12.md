@@ -211,3 +211,33 @@ above its band (z ≈ 1.3 toward removal), on gen 7.12's base, not h1's.
 
 **Next (in the queue):** C, h1 vs ctl at 40+0.4, 1,000 g (from 12-16 06:05); then the judges (3 SF18 + 3 SF1.1 seeds, ctl
 and h1, 250 g each); then the ship rule and the owner's yes. H2's screen and block 3 then run on h1's base.
+
+## 11. H2's screen and games, queue #351 (written 12-16 ~17:00 while #349's leg C played; waits for #350; log `E:\chess_data\q351.log`)
+
+Base = h1 by knobs on both sides (`HIST_H1=7,STATSCORE_OFFSET=2952,STATSCORE_DIVISOR=4779`), so the queue does not depend on
+h1's install. Arms: **cf1** = `CONT_FORM=1,CF_W2=0,CF_W4=0,CF_W6=0` (the 1-ply piece × to key alone) and **cf** = `CONT_FORM=1`
+(plies 2, 4 and 6 at 50% of ply 1 in ordering, ply 2 in the statScore at `STATSCORE_CONT2_W 1`). Each arm's statScore
+constants are re-fitted to its own profile by #348's rule, the profile taken under h1's constants. (Under cf1 the statScore's
+ply-2 read sees only own-move blocks, which nothing writes when `CF_W2 0`, so it adds 0.)
+
+- **Builds:** plain `chess_engine_uci_h2`, probe `_h2v` (`-DSV2_RFP_VERIFY`), and `_h2asan` (address sanitizer; the H2 code's
+  first real build, and the 12-14 review found an out-of-bounds read class). ASan runs the base first: a report there is
+  production's search, reported and not blamed on H2; a report in an arm with a clean base aborts the queue.
+- **Gates:** h2 default == production (gen 7.12, or gen 7.13 = h1 if installed first); h2 + h1's knobs == 254 / 20,379,868;
+  cf1 and cf move the engine and differ.
+- **Reads:** bench, first-move cutoffs, the late-mover probe, pinned time ×7 (h1 / cf1 / cf rotating), the equal-work ladder
+  for cf1 and cf (h1's = #348's read).
+
+**Registered (12-16, before any build):**
+
+| read | cf (the reach) | cf1 (the key alone) |
+|---|---|---|
+| bench nodes vs h1 | −8 … +6% | −4 … +4% |
+| first-move cutoffs vs h1 | +0.2 … +1.5 points | −0.5 … +0.5 |
+| pinned time / h1 | 0.93 … 1.05 | 0.96 … 1.01 (the 3 MB table) |
+| WAC − h1 per budget | −6 … +6 | −5 … +5 |
+| late movers, not improving | 0 … 15% lower | — |
+| games vs h1, 10+0.1, 2,000 g | centre +6, band −6 … +18 | centre +2, band −8 … +12 |
+
+**Rules:** cf → games unless WAC sum < −10, solved < 246 or time / h1 > 1.08; cf1 → games unless WAC sum < −10, solved < 246
+or time / h1 > 1.05. Leg F (cf, seeds 351001+) then leg K (cf1, 351101+). Their reading (C, the judges) is a later queue.

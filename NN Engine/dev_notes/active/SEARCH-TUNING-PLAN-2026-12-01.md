@@ -257,6 +257,8 @@ runs move it the same way.
   owner's yes. M is information: move frequency's removal is the owner's call.
   **12-16 06:05: H +42.6 (95% +31.3 … +54.0), far above its band (depth +0.7 ply at equal nodes); M +7.8 (−3.7 … +19.3),
   unresolved, move frequency stays. C and the judges running (S3-HISTORY-PROGRAM §10).**
+  **12-16 17:15: C (40+0.4, 1,000 g) +35.6 (95% +19.7 … +51.5), depth +1.0 ply; the judges follow. #351 (H2 on h1's base,
+  S3-HISTORY-PROGRAM §11) waits for #350.**
 - **Block 3 after the history games**: a landed H1 changes the history scale the statScore and pruning levers read, so block 3
   tunes on top of it (settle forms before constants).
 

@@ -209,6 +209,10 @@ leg C (40+0.4) and the judges are that check.
 **M: unresolved; move frequency stays** (the queue's rule; removing it is the owner's call). Its centre, +7.8, sits just
 above its band (z ≈ 1.3 toward removal), on gen 7.12's base, not h1's.
 
+**C (12-16 06:05-17:15), h1 vs ctl at 40+0.4, 1,000 g: +321 −219 =460, 55.1%, +35.6 (95% +19.7 … +51.5)**, pentanomial
+[30, 91, 170, 165, 44]; clean. Depth 16.2 vs 15.2 (+1.0 ply), nps 1.482 M vs 1.441 M (+2.9%), nodes per move about equal.
+The gain holds with 4× the time (C ≈ 84% of H; gen 7.12 held about two thirds) and the depth lead grows.
+
 **Next (in the queue):** C, h1 vs ctl at 40+0.4, 1,000 g (from 12-16 06:05); then the judges (3 SF18 + 3 SF1.1 seeds, ctl
 and h1, 250 g each); then the ship rule and the owner's yes. H2's screen and block 3 then run on h1's base.
 

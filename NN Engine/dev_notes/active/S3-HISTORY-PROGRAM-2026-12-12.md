@@ -183,3 +183,31 @@ Stockfish's half; 0 = that ply off, neither read nor written):
 alone: the resolved-neutral key, plus the speed item of a 3 MB table against 134 MB) and `CONT_FORM=1` (the reach); the
 statScore gains a ply-2 term, so its constants are re-fitted as in #348; gates, first-move cutoffs, the late-mover probe,
 pinned time, the ladder, then games for a survivor.
+
+## 10. The games, queue #349 (from 2026-12-15 17:09; log `E:\chess_data\q349.log`)
+
+Both legs vs gen 7.12 on the h1 binary (its default bench = gen 7.12's), 10+0.1, 2,000 g, UHO openings. Clean: 0 warnings,
+disconnects, time forfeits or unfinished games. A gaming hold (12-15 21:01-22:47) cut chunk s349007 at 180 games; they are
+kept and the leg finished with a fresh chunk.
+
+| leg | arm | result | pentanomial | registered |
+|---|---|---|---|---|
+| H | h1 (`HIST_H1=7`, statScore 4779 / 2952) | +717 −473 =810, 56.1%, **+42.6 (95% +31.3 … +54.0)** | [54, 170, 370, 290, 116] | centre +4, band −6 … +14 |
+| M | mf0 (`MOVE_FREQ_PCT=0`) | +609 −564 =827, 51.1%, +7.8 (95% −3.7 … +19.3) | [81, 225, 341, 274, 79] | centre −1, band −9 … +7 |
+
+Per searched move: H: depth h1 13.3 vs ctl 12.6, nodes 311,685 vs 311,317, nps 1.394 M vs 1.360 M (+2.5%), mean time 0.224
+vs 0.229 s. M: depth 12.8 both, nodes equal, nps 1.560 M vs 1.549 M.
+
+**H is far above its registered band** (its lower bound, +31, is above the band's top, +14). The prediction treated h1 as a
+hygiene stack of ordering changes worth a few Elo each; the games say otherwise. The visible mechanism is depth: +0.7 ply at
+the same nodes per move and time, so the same nodes buy a deeper search (the screen's −5.1% bench nodes and +1.03 first-move
+cutoff rate pointed the same way, smaller). Not split: which of the three bits, or the re-fitted statScore constants (which
+move the reduction's centre, 683 / 422 → 4779 / 2952), earns it; the re-fit is part of the bundle by rule (§3, "revert
+together or never"), so h1 is read as one bundle. A self-play gain against the parent can shrink against other engines;
+leg C (40+0.4) and the judges are that check.
+
+**M: unresolved; move frequency stays** (the queue's rule; removing it is the owner's call). Its centre, +7.8, sits just
+above its band (z ≈ 1.3 toward removal), on gen 7.12's base, not h1's.
+
+**Next (in the queue):** C, h1 vs ctl at 40+0.4, 1,000 g (from 12-16 06:05); then the judges (3 SF18 + 3 SF1.1 seeds, ctl
+and h1, 250 g each); then the ship rule and the owner's yes. H2's screen and block 3 then run on h1's base.

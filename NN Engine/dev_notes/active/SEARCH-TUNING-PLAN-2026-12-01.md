@@ -255,6 +255,8 @@ runs move it the same way.
   L reads). Legs H (h1, registered centre +4, band −6 … +14) and M (mf0, centre −1, band −9 … +7), 2,000 g each at 10+0.1;
   H not harmful (z > −1, the hygiene rule) ⇒ C at 40+0.4 (1,000 g) and the judges (3 SF18 + 3 SF1.1 seeds), then the
   owner's yes. M is information: move frequency's removal is the owner's call.
+  **12-16 06:05: H +42.6 (95% +31.3 … +54.0), far above its band (depth +0.7 ply at equal nodes); M +7.8 (−3.7 … +19.3),
+  unresolved, move frequency stays. C and the judges running (S3-HISTORY-PROGRAM §10).**
 - **Block 3 after the history games**: a landed H1 changes the history scale the statScore and pruning levers read, so block 3
   tunes on top of it (settle forms before constants).
 

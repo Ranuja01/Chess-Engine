@@ -312,3 +312,61 @@ off. **Re-test triggers:**
 
 A later read should pool more games (4,000+) or use the 40+0.4 venue, where history has more nodes to learn from. #353 does
 not take step 2 (neither lower bound > 0), so it goes to h1's per-part check.
+
+## 12. h1's mechanism profile, queue #353 step 1 (2026-12-17 10:24-10:41; log `E:\chess_data\q353.log`)
+
+The owner asked (12-16) to see what a search ship changes beyond EBF and NPS. Tool: `-DSV2_ORDER_PROBE` with
+`diagnostics/_order_profile.py` (DIAGNOSTICS-TOOLKIT). Gen 7.13 vs gen 7.12 (`HIST_H1=0,STATSCORE_OFFSET=422,STATSCORE_DIVISOR=683`)
+on one probe build; its gates were equal (default 254 / 20,379,868, switches off 253 / 21,484,635, profile on == default).
+**Cold** = the 300-position bench, tables fresh, the same positions for both. **Warm** = 100 games gen 7.13 vs gen 7.12 at
+250,000 nodes a move (+34 −30 =36), each engine process dumping its counts at quit (3 per arm). Warm counts come from
+each arm's own positions, so the position mix differs between arms. The counts run to millions, so the shares carry little
+sampling noise; the position mix is the larger caveat.
+
+**Registered (12-16, before the build) vs measured, gen 7.13 − gen 7.12:**
+
+| read | registered | cold | warm |
+|---|---|---|---|
+| first move decides a cut node | +0.5 … +3 points | 90.7 vs 89.6 (**+1.1**) | 89.4 vs 87.7 (**+1.7**) |
+| a cutting history quiet is the first quiet searched | +2 … +10 points | 74.1 vs 71.7 (**+2.4**) | 77.8 vs 73.1 (**+4.7**) |
+| statScore samples near zero (\|s\| < 1024) | far lower | 66.9% vs 98.9% | 27.6% vs 89.7% |
+| every difference larger warm than cold | — | — | yes, for all three rows above and the late movers |
+
+All four held.
+
+**What else the profile shows (warm unless marked):**
+- **Cut nodes** search fewer moves before the cut: 1.25 / 1.22 / 1.12 vs 1.29 / 1.26 / 1.15 at rd 1-2 / 3-5 / 6+ (about −3%);
+  quiets before the cut 0.65 vs 0.69 at rd 1-2. The first-move gain is largest shallow (rd 1-2 +1.8, rd 3-5 +1.3, rd 6+ +0.5).
+  The cutting move's class moves a little from killers (22.6% vs 23.7%) to counters (6.2 vs 5.7) and history quiets (17.1 vs 16.4).
+- **Exact nodes** (raised alpha, no cut): the best move is first about as often (66.3% vs 65.6%), but a best history quiet
+  is the first quiet searched more often (58.2% vs 55.5%). Moves searched at rd 3-5: 13.48 vs 14.05; at fail-low rd 3-5:
+  8.75 vs 8.98.
+- **Late movers raise alpha less often although more of them are reduced:**
+
+  | late movers raising alpha | gen 7.13 | gen 7.12 |
+  |---|---|---|
+  | LMP band, not improving | 1.1% | 1.3% |
+  | LMP band, improving | 2.0% | 2.3% |
+  | reduced (LMR), not improving | 0.2% | 0.3% |
+  | reduced (LMR), improving | 0.7% | 0.8% |
+
+  Cold, all four rates are equal at 0.1% resolution.
+- **The largest change is the reduction, not the order.** Warm, gen 7.13 reduces 1.19 moves per node that runs the move
+  loop against gen 7.12's 1.00 (221.6 M vs 182.0 M over 185.5 M vs 182.5 M nodes): **+20%**. Cold it is 1.22 vs 1.19. The
+  statScore spread warm is −10,240 / −1,700 / +12,636 against gen 7.12's 0 / 0 / +3,420.
+  - **Reading (from the formula, NOT tested):** the reduction moves by (s − OFFSET) × 1024 / DIVISOR / 1024 plies, clamped to ±2
+    (`STATSCORE_CLAMP`, `LMR_FRAC 2`). Both gens give a zero-history quiet −0.62 ply (more reduction), because #348's rule kept
+    the ratio. Gen 7.12 left 90% of quiets there and sent the few with history straight to the ±2 clamp (+3,420 → +4.4, clamped).
+    Gen 7.13's median quiet (−1,700) gets −0.97, and the tails are graded up to ±2.
+  - **The likely link:** more moves whose base reduction rounded to 0 now round to 1, and the reduced set is the right one,
+    since late movers raise alpha less often.
+  - **The test:** the reduction distribution by statScore bucket, one of the profile gaps (below).
+
+**What it means.** The ordering gains are real but modest (1-5 points). They are the visible half. The bigger mechanism is
+that history became a graded signal for the reduction. Before, the reduction saw almost nothing; now it sees a spread.
+That fits the games' +0.7 ply at equal nodes (+42.6 Elo). The cold screen (#348) predicted +4 because the effect needs warm
+tables: cold, the reduced count barely moved.
+
+**Profile gaps** (the next probe build): the reduction applied, by statScore bucket and depth; per-rule pruning counts (LMP,
+futility, history pruning, SEE); EBF by depth. **The mechanism-profile rule** (memory `search-ships-get-a-mechanism-profile`):
+run cold AND warm at every search ship; cold alone would have missed most of h1.

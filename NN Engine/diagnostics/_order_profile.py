@@ -119,10 +119,11 @@ def main(argv):
         print("no op_* lines found")
         return 1
     order = list(arms)
-    width = max(14, max(len(n) for n in order) + 2)
+    width = max(20, max(len(n) for n in order))
 
     def row(label, cells):
-        print(f"  {label:<44}" + "".join(f"{c:>{width}}" for c in cells))
+        # two spaces before every cell keep a cell wider than the column (the work triples, the statScore line) apart
+        print(f"  {label:<44}" + "".join(f"  {c:>{width}}" for c in cells))
 
     print("arms: " + " · ".join(f"{n} ({arms[n]['files']} file(s))" for n in order))
     A = {n: arms[n]["arrays"] for n in order}

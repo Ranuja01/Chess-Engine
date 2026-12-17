@@ -28,6 +28,9 @@
 #     nb4 = HIST_H1=3 (no aging per search)             centre −6,  band −20 … +8  (seeds 353601+)
 #     nb1 = HIST_H1=6 (no gravity / improved-bound credit) centre −6, band −20 … +8 (seeds 353701+)
 #   (with 2,000 g each read resolves about ±11: a part worth under ~10 reads unresolved.)
+#   12-17 10:43 stopped before nb2's first game and relaunched: nb2's profile was zero-width (P2.5 = P50 = P97.5 = 0, as
+#   gen 7.12's), and the rule gave DIVISOR 1 / OFFSET 0. A zero-width profile now keeps gen 7.12's 683 / 422, so nb2 =
+#   gen 7.12 + bits 1 and 4 (prediction unchanged). nb4 (4437 / 2741) and nb1 (4437 / 2741) are as first fitted.
 # HOLDS: gaming.pause or q353.pause hold the timed legs (a guard interrupts running games within ~15 s; finished games are
 #   kept); node-limited work (the warm profile, the judges) runs at concurrency 1 under a hold. Stop: touch
 #   /mnt/e/chess_data/q353.stop (between steps or chunks). Never edit this file or its binaries while it runs. Resume by
@@ -89,10 +92,15 @@ say "production [$p] · g713pgo [$e] (want $G713FP)"
 
 # ── 1 the mechanism profile ──────────────────────────────────────────────────────────────────────────────────────────────
 PROF=1
-quiet_wait "the profile build"
-fresh "$OP" && say "$(basename "$OP") is newer than every source: reused" \
-	|| OUT=chess_engine_uci_op EXTRA_FLAGS='-DSV2_ORDER_PROBE -DSV2_RFP_VERIFY' bash selfplay/build_uci.sh > "$W/build_op.out" 2>&1
-fresh "$OP" || { PROF=0; say "☠️ the probe build failed — no profile (the games below still run)"; tail -5 "$W/build_op.out" | show; }
+# a relaunch after the profile finished (12-17: stopped to fix nb2's re-fit) goes straight to step 2 or 3
+if [ -s "$W/warm_summary.txt" ]; then
+	PROF=0; say "the profile ran already ($W/cold_summary.txt, warm_summary.txt): not repeated"
+else
+	quiet_wait "the profile build"
+	fresh "$OP" && say "$(basename "$OP") is newer than every source: reused" \
+		|| OUT=chess_engine_uci_op EXTRA_FLAGS='-DSV2_ORDER_PROBE -DSV2_RFP_VERIFY' bash selfplay/build_uci.sh > "$W/build_op.out" 2>&1
+	fresh "$OP" || { PROF=0; say "☠️ the probe build failed — no profile (the games below still run)"; tail -5 "$W/build_op.out" | show; }
+fi
 if [ $PROF = 1 ]; then
 	a=$(fpb "$OP" ""); b=$(fpb "$OP" "$OFF"); c=$(fpb "$OP" "ENABLE_STATSCORE_PROFILE=1")
 	say "probe build: default [$a] (want $G713FP) · switches off [$b] (want $G712FP) · with the statScore profile [$c] (== default)"
@@ -251,6 +259,10 @@ else
 	refit() {  # profile line → "DIV OFF" (#348's rule), or nothing
 		local lo md hi; lo=$(q "$1" 'P2\.5'); md=$(q "$1" 'P50'); hi=$(q "$1" 'P97\.5')
 		[ -n "$lo" ] && [ -n "$md" ] && [ -n "$hi" ] || return 1
+		# A zero-width profile (every sample in the zero bucket, as gen 7.12's and nb2's are) has no scale to fit: the rule
+		# would give DIVISOR 1, which turns any non-zero history into a full-clamp reduction change. Keep gen 7.12's
+		# constants, the ones the old bonus scale ran with.
+		[ "$lo" = "$hi" ] && { echo "683 422"; return 0; }
 		awk -v l=$lo -v m=$md -v h=$hi 'BEGIN { d = int((h - l) / 2 / 1.5 + 0.5); if (d < 1) d = 1; printf "%d %d\n", d, m + 422 * d / 683 }'
 	}
 	quiet_wait "the re-fit"

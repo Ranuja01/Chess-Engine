@@ -1,0 +1,81 @@
+# S5 singular extension: isolating the exclusion search (design, 2026-12-17)
+
+**Status: design only.** The code waits until queue #355 has built its binaries: #355 compiles from the sources on disk when
+it starts, so a change made before then would sit inside the binaries it measures (and dormant code can still move speed
+through layout). Written during the owner's gaming hold of 12-17.
+
+## 1. Why singular needs this first
+
+Singular extension (`ENABLE_SINGULAR`, off) has never had a fair test:
+- before 08-24 it was starved: no site wrote the node's own move, so it never fired (memory
+  `node-tt-dependency-starved-singular-and-ttmove`);
+- the 08-24 "mirage" verdict (+9 WAC at fixed depth, -1 at equal nodes, STS -56) was measured with the shared move-list
+  defect live (MOVEGEN-AUDIT C1) and with a margin about five to eight times tighter than its model (S5 audit D4);
+- v2's exclusion search inherits most of S5 audit D2 (below).
+
+So the record says "untested", not "neutral". SEARCH-DEFECT-REGISTER already lists it that way.
+
+## 2. The exclusion search today (`sv2::negamax`, search_v2.cpp)
+
+When the move loop reaches the TT move and the gate passes, the node calls `negamax` again **at the same ply**
+(`cur_depth`) to half the remaining depth, with `g_excluded_move[cur_depth]` set and the window `(sb - 1, sb)`,
+`sb = tt_score - SINGULAR_MARGIN * rem`. What that inner call shares with the node that called it:
+
+| part | inside the exclusion search | effect on the calling node | SF19 |
+|---|---|---|---|
+| move list | `buildMoveListFromReordered(..., cur_depth, ...)` refills the per-ply buffer `g_moveBuf[ply]` that the caller is iterating by reference | the caller resumes at index i + 1 of a list rebuilt from the cache with the history as it is now; a move is skipped or searched twice whenever the order changed (MOVEGEN-AUDIT C1) | each call owns its `MovePicker` |
+| null move | runs: `excluding` is computed after it | a null cut returns at least `sb`, "not singular" for a reason that has nothing to do with the alternatives | gated `!excludedMove` |
+| IIR | can take a ply off (`ENABLE_IIR`, off today) | an exclusion search shallower than `rem / 2` | not gated |
+| ProbCut | runs (`ENABLE_PROBCUT`, off today) and can choose the excluded TT move itself | the excluded move can cut the search meant to exclude it | skips `excludedMove` |
+| cutoff: move-cache promotion (`updateMoveCacheForBetaCutoff`) | an alternative moves to the front of this position's cached list | the next visit searches that alternative ahead of the node's real best move | no persistent list |
+| killers, history, capture history (cutoff), the node-exit history write | written from a search that lacks the best move | ordering learns from it | not gated |
+| correction history | gated at the cutoff (`!excluding`), **not** at the fail-low exit | the exit lesson is a value without the best move, biased low: the correction tables drift pessimistic at singular nodes | not gated (inferred) |
+| TT move write at a cutoff, `store_node_tt` | gated | none | gated |
+| PV row (`updatePV(move, cur_depth)`) | written | the caller overwrites it when one of its own moves raises alpha; at a caller that fails low the row holds the exclusion's line, which nothing reads | none |
+| `MalusList` (searched quiets / captures) | taken from the stack pool | none: the inner call gets its own entry | own lists |
+
+## 3. Design: `SINGULAR_ISO`, one bit per part, default 0
+
+`SINGULAR_ISO` is read only when `ENABLE_SINGULAR` is on, so production stays byte-identical whatever its value.
+
+- **Bit 1, LIST.** Before the exclusion call, copy the caller's `moves_list` into a local vector; copy it back after.
+  This gives SF19's semantics (the inner call has its own list) with a four-line change. The cost is one copy per
+  singular test, and tests are rare (08-24 count: 3.8 M gate passes against 134 M eligible nodes).
+  - Considered: Reckless's route, which runs the test once before the node builds its list and applies the extension when
+    the loop reaches the TT move. It avoids the copy but moves the test ahead of ProbCut and of the list-dependent probes,
+    and needs the extension carried to the TT move's index. **Recommendation (S5 audit open question 5): SF19's semantics
+    through the copy now; revisit with S3's staged picker, which would give each call its own list anyway.** This is the
+    owner's call; the copy is what gets built unless they say otherwise.
+- **Bit 2, GATES.** Compute `excluding` at node entry, before the null move. Inside the exclusion search: no null move,
+  no IIR, ProbCut skips the excluded move, and no move-cache promotion at a cutoff.
+- **Bit 4, LEARN.** Inside the exclusion search: no killer, history or capture-history writes (cutoff and exit), and no
+  correction learning at the exit. SF19 keeps these, so the arms are `SINGULAR_ISO 3` (its semantics plus our cache) and
+  `7`.
+- **Debug check** (`-DSV2_SING_CHECK`, counting only): with bit 1 off, compare the caller's list before and after the
+  exclusion call and count the mismatches, which says how often C1 has been firing. MOVEGEN-AUDIT asked for this check.
+
+## 4. Prerequisites and companions
+
+- **The node's own move.** The cutoff write onto the node's existing TT entry runs when `ENABLE_SINGULAR` is on, but
+  whether the parent's later store of that position keeps the move is unverified. `ENABLE_NODE_TT 1` (the node stores its
+  own best move) is the safe base. The first measurement is the counters `g_sing_eligible`, `g_sing_gatepass` and
+  `g_sing_fire` at fixed depth, with and without `ENABLE_NODE_TT`.
+- **The margin (D4).** `SINGULAR_MARGIN 2` is SF11's per-ply number read in our millipawns, five to eight times tighter
+  than SF11's model. Convert it by positional scale, not by the pawn (memory
+  `convert-reference-constants-by-positional-scale-not-by-the-pawn`). Candidates are about 8 to 16 per ply. Test the form at
+  one sensible value; the constant waits for the tuning pass (memory `settle-forms-now-tune-constants-near-the-end`).
+- **Lazy generation (D3).** Turning singular on turns lazy generation off. `SV2_LAZY_GEN` is 0 today, so there is no
+  effect.
+- **The check extension.** Both extend forcing lines. A 2 x 2 with `CHECK_EXTENSION` comes after singular is shown live.
+- **Later forms** (multi-cut, the negative extension, double extensions) come after the plain form has a fair read.
+
+## 5. Plan, after #355's build
+
+1. Code bits 1, 2 and 4 and the debug check; all default off. Verify the default bench is unchanged
+   (254 / 20,379,868) and syntax-check with and without the debug flag.
+2. Counters at fixed depth (bench, WAC 300 at depth 10): `ENABLE_NODE_TT` alone, then with `ENABLE_SINGULAR` at `SINGULAR_ISO`
+   0, 3 and 7. Report eligible, gate passes, fires and C1 mismatches.
+3. An equal-work screen (pinned time and nodes; memory: measure node-increasing changes at equal work, not at fixed depth).
+4. Register predictions, then play games: `ENABLE_NODE_TT` alone as the control arm, and node TT + singular +
+   `SINGULAR_ISO 7` + the converted margin, each 2,000 games at 10+0.1 against gen 7.13. If either gains, follow with
+   40+0.4: extensions often gain more at longer time controls.

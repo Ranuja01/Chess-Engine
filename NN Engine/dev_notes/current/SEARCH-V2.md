@@ -50,7 +50,7 @@ Values are the shipped preset's; "header" means the `Config` default applies. St
 | … mate threat | a null search that finds a mate against the side to move exempts every move from pruning | `SV2_NULL_THREAT` | ⏸️ (#4 of TACTICAL-EFFICIENCY-VS-SF1.1) |
 | IIR | one ply less on a first visit with depth to spare | `ENABLE_IIR` | ⏸️ |
 | ProbCut | a good capture that holds above beta + margin at reduced depth cuts | `ENABLE_PROBCUT`, `PROBCUT_MARGIN 2200` | ⏸️ |
-| singular | extend a TT move no other move comes close to | `ENABLE_SINGULAR` | ⏸️; prerequisite S5 D2 (the exclusion search is not isolated) |
+| singular | extend a TT move no other move comes close to | `ENABLE_SINGULAR` | ⏸️; prerequisite S5 D2 (the exclusion search is not isolated); the fix is designed, not built: [`../active/S5-SINGULAR-ISOLATION-DESIGN-2026-12-17.md`](../active/S5-SINGULAR-ISOLATION-DESIGN-2026-12-17.md) |
 | move list | the cached list with promote-to-front, or a fresh ordered list (§4); lazy generation would defer the quiets | `SV2_LAZY_GEN` | cache ✅; lazy generation ⏸️ (+3.6, neutral) |
 | move loop | each move through `score_move` (§3); the PV is written on a move above alpha | `PV_FIX 3` | ✅ gen 7.8 |
 | node exit | history and correction updates; a node that pruned moves and failed low returns a bound that includes what the pruned moves could be worth | `SV2_FUT_BOUND 1`, `HYG_FIX 31` | ✅ gen 7.8 |

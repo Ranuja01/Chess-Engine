@@ -1948,6 +1948,25 @@ inline int eval_by_mode(int mode, std::vector<BoardState> &state_history, uint64
     return get_board_evaluation(state_history, zobrist, num_iterations);
 }
 
+// A quiet's summed history: the butterfly entry and the 1-ply and 2-ply continuation entries, with the weights the
+// reduction's statScore gives them (history_lmr_delta below adds the same three, then its own extra terms and offset).
+// HIST_PRUNE_FORM 1 keys history pruning and the LMP history exemption on it.
+inline long quiet_history_sum(const Move &move, const Move &previousMove, const BoardState &cs, int ply)
+{
+    long s = (long)Config::STATSCORE_MAIN_W * historyHeuristics[cs.turn][move.from_square][move.to_square];
+    if (previousMove.from_square != previousMove.to_square)
+        s += (long)Config::STATSCORE_CONT1_W * cmh_get(cs.turn, previousMove, move, cs);
+    if (Config::CONT_FORM)
+        s += (long)Config::STATSCORE_CONT2_W * cf_ply(cs.turn, ply, 2, pcont_ent_key(move, cs));
+    else if (ply >= 2)
+    {
+        const Move p2 = g_searchStack[ply - 2];
+        if (p2.from_square != p2.to_square)
+            s += (long)Config::STATSCORE_CONT2_W * ch2_ref(cs.turn, p2, move, cs);
+    }
+    return s;
+}
+
 inline int history_lmr_delta(const Move &move, const Move &previousMove, const BoardState &cs, int ply, int *frac1024 = nullptr)
 {
     // frac1024 (LMR_FRAC): when given, the statScore path also writes the same delta in 1/1024 ply, unrounded; the tiered
@@ -2390,6 +2409,8 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
         Config::ENABLE_HIST_PRUNE = env_flag("ENABLE_HIST_PRUNE", Config::ENABLE_HIST_PRUNE);
         Config::HIST_PRUNE_COEF = env_int("HIST_PRUNE_COEF", Config::HIST_PRUNE_COEF);
         Config::HIST_PRUNE_MAX_DEPTH = env_int("HIST_PRUNE_MAX_DEPTH", Config::HIST_PRUNE_MAX_DEPTH);
+        Config::HIST_PRUNE_FORM = env_int("HIST_PRUNE_FORM", Config::HIST_PRUNE_FORM);
+        Config::CAPHIST_QUIET_MALUS = env_int("CAPHIST_QUIET_MALUS", Config::CAPHIST_QUIET_MALUS);
         Config::ENABLE_LAZY_RESORT = env_flag("ENABLE_LAZY_RESORT", Config::ENABLE_LAZY_RESORT);
         Config::PROMOTE_TOP_K = env_int("PROMOTE_TOP_K", Config::PROMOTE_TOP_K);
         Config::RESORT_AFTER_REUSES = env_int("RESORT_AFTER_REUSES", Config::RESORT_AFTER_REUSES);
@@ -3945,6 +3966,8 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
                   << " ENABLE_HIST_PRUNE=" << Config::ENABLE_HIST_PRUNE
                   << " HIST_PRUNE_COEF=" << Config::HIST_PRUNE_COEF
                   << " HIST_PRUNE_MAX_DEPTH=" << Config::HIST_PRUNE_MAX_DEPTH
+                  << " HIST_PRUNE_FORM=" << Config::HIST_PRUNE_FORM
+                  << " CAPHIST_QUIET_MALUS=" << Config::CAPHIST_QUIET_MALUS
                   << " ENABLE_LAZY_RESORT=" << Config::ENABLE_LAZY_RESORT
                   << " PROMOTE_TOP_K=" << Config::PROMOTE_TOP_K
                   << " RESORT_AFTER_REUSES=" << Config::RESORT_AFTER_REUSES

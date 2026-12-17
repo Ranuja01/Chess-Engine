@@ -1671,7 +1671,8 @@ inline void decayContHistF() {
 }
 
 // HIST_H1 bit 4: history ages once per search (x HIST_AGE / 1024) on the butterfly and capture tables, in place of the
-// node-count halving.
+// node-count halving. The victim-keyed capture table (CAPTURE_HIST_VICTIM) is the capture table in use when that knob is
+// on, so it ages with them; the node-count halving covers it the same way (decayCaptureHistory).
 inline void ageHistoryPerSearch() {
     for (int side = 0; side < 2; ++side) {
         for (int from = 0; from < 64; ++from) {
@@ -1680,6 +1681,13 @@ inline void ageHistoryPerSearch() {
                 captureHistory[side][from][to] = captureHistory[side][from][to] * Config::HIST_AGE / 1024;
             }
         }
+    }
+    if (Config::CAPTURE_HIST_VICTIM) {
+        for (int side = 0; side < 2; ++side)
+            for (int a = 0; a < 7; ++a)
+                for (int v = 0; v < 7; ++v)
+                    for (int to = 0; to < 64; ++to)
+                        captureHistoryV[side][a][v][to] = captureHistoryV[side][a][v][to] * Config::HIST_AGE / 1024;
     }
 }
 

@@ -1413,6 +1413,15 @@ namespace Config
     inline bool ENABLE_HIST_PRUNE = false;
     inline int HIST_PRUNE_COEF = 512;
     inline int HIST_PRUNE_MAX_DEPTH = 4;
+    // HIST_PRUNE_FORM (S3 H3, dev_notes/active/S3-HISTORY-PROGRAM-2026-12-12.md §13): what both of the above read. 0 = the
+    // butterfly entry alone (as built). 1 = the quiet's summed history, the terms and weights the reduction's statScore adds
+    // (butterfly + 1-ply + 2-ply continuation, quiet_history_sum), whose range is three tables' (about ±49,000 against one
+    // table's ±16,384), so its thresholds are about three times the butterfly's. The pruning never fired before the malus
+    // existed (OPTIMIZATION_LOG 07-26), and the tables sat near zero until gen 7.13 spread them to about ±7,000.
+    inline int HIST_PRUNE_FORM = 0;
+    // CAPHIST_QUIET_MALUS (S3 H4, G1): when a quiet move cuts, the captures searched before it take the capture-history
+    // malus, as when a capture cuts (the reference engines' form). 0 = OFF = byte-identical.
+    inline int CAPHIST_QUIET_MALUS = 0;
 
     // Root pre-search (reorder_legal_moves) depth = depth_limit - this. The pre-search is a full-width shallow
     // search of the root run every iteration to order moves (and generate the 2nd-level lists). 1 = byte-id

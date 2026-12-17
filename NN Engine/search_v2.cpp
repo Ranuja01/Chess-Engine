@@ -484,6 +484,20 @@ namespace sv2
 		}
 	}
 
+	// CAPHIST_QUIET_MALUS: after a quiet move's cutoff, the captures searched before it take the capture-history malus they
+	// would take had a capture cut (the reference engines penalise every capture searched before the best move).
+	static inline void capture_malus_on_quiet_cut(const BoardState &cs, int cur_depth, int depth_limit, const std::vector<Move> &searched_captures)
+	{
+		const int m = hist_bonus(depth_limit - cur_depth) / Config::MALUS_DIV;
+		for (const Move &q : searched_captures)
+		{
+			if (Config::ENABLE_HISTORY_SATURATION)
+				hist_update(capture_hist_ref(cs.turn, q.from_square, q.to_square, cs), -m);
+			else
+				capture_hist_ref(cs.turn, q.from_square, q.to_square, cs) -= m;
+		}
+	}
+
 	// use_tt_entry's cut test without its side effect (the node count): would this child entry decide the move?
 	static inline bool tt_entry_cuts(const TTEntry &entry, int root_alpha, int root_beta, int halfmove_clock, int plies)
 	{
@@ -497,6 +511,14 @@ namespace sv2
 	template <bool RootSide>
 	static inline bool child_reaches_late_path(int alpha, int beta, int rd, const Move &move, std::unordered_map<uint64_t, int> &position_count,
 	                                           uint64_t child_zobrist, const BoardState &cs, int plies);
+
+	// The history the LMP exemption and history pruning read (HIST_PRUNE_FORM): the butterfly entry, or the quiet's summed
+	// history. cs is the position the move is played from.
+	static inline long prune_history(const Move &move, const Move &previous_move, const BoardState &cs, int ply)
+	{
+		return Config::HIST_PRUNE_FORM ? quiet_history_sum(move, previous_move, cs, ply)
+		                               : (long)historyHeuristics[cs.turn][move.from_square][move.to_square];
+	}
 
 	/*
 	 * Late-move pruning decided before the move is made (SV2_PRUNE_EARLY). True only when score_move, given the made move,
@@ -536,7 +558,7 @@ namespace sv2
 			return false;
 		if ((Config::PE_PRUNE_GATE && pe_pawns_only(cs)) || (Config::FIX_MATE_GATE && best_score <= -9000000))
 			return false;
-		if (Config::ENABLE_LMP_HIST_EXEMPT && historyHeuristics[cs.turn][move.from_square][move.to_square] >= Config::LMP_HIST_EXEMPT)
+		if (Config::ENABLE_LMP_HIST_EXEMPT && prune_history(move, previous_move, cs, cur_depth) >= Config::LMP_HIST_EXEMPT)
 			return false;
 		return child_reaches_late_path<RootSide>(alpha, beta, rd, move, position_count, child_zobrist, cs, plies);
 	}
@@ -1544,7 +1566,11 @@ namespace sv2
 						markMoveGenCacheQuietsPending(zobrist, current_state.castling_rights, current_state.ep_square);
 				}
 				if (!capture_move)
+				{
 					quiet_cutoff_history(current_state, move, previous_move, cur_depth, depth_limit, searched_quiets);
+					if (Config::CAPHIST_QUIET_MALUS && Config::ENABLE_CAPTURE_HIST && Config::ENABLE_HISTORY_MALUS)
+						capture_malus_on_quiet_cut(current_state, cur_depth, depth_limit, searched_captures);
+				}
 				else if (Config::ENABLE_CAPTURE_HIST)
 					capture_cutoff_history(current_state, move, cur_depth, depth_limit, searched_captures);
 				if (Config::CORR2 && (Config::CORR2_LEARN & Config::CORR2_LEARN_CUT) && !capture_move && !currently_in_check && !excluding &&
@@ -1772,7 +1798,7 @@ namespace sv2
 		if (Config::ENABLE_LMP && do_lmr && !prune_gate && !(Config::ENABLE_LMR_CAPCHAIN && g_captureChain[cur_depth] >= Config::CAPCHAIN_RUN_THRESH))
 		{
 			const bool lmp_reached = rd >= 1 && rd <= Config::LMP_MAX_DEPTH && (int)i >= lmp_threshold(rd, cur_depth);
-			const bool lmp_exempt = Config::ENABLE_LMP_HIST_EXEMPT && historyHeuristics[current_state.turn][move.from_square][move.to_square] >= Config::LMP_HIST_EXEMPT;
+			const bool lmp_exempt = Config::ENABLE_LMP_HIST_EXEMPT && prune_history(move, previous_move, current_state, cur_depth) >= Config::LMP_HIST_EXEMPT;
 #ifdef SV2_RFP_VERIFY
 			g_sv2_lmp_band[cur_depth & (SV2_RV_SLOTS - 1)] = !lmp_reached && !lmp_exempt && rd >= 1 && rd <= Config::LMP_MAX_DEPTH &&
 			                                                   2 * (int)i >= Config::LMP_BASE + Config::LMP_SCALE * rd * rd;
@@ -1785,9 +1811,9 @@ namespace sv2
 				return -MATE;
 			}
 		}
-		// History pruning of a late quiet with very negative butterfly history.
+		// History pruning of a late quiet with very negative history (butterfly, or summed under HIST_PRUNE_FORM 1).
 		if (Config::ENABLE_HIST_PRUNE && do_lmr && !prune_gate && rd >= 1 && rd <= Config::HIST_PRUNE_MAX_DEPTH &&
-		    historyHeuristics[current_state.turn][move.from_square][move.to_square] < -Config::HIST_PRUNE_COEF * rd)
+		    prune_history(move, previous_move, current_state, cur_depth) < -(long)Config::HIST_PRUNE_COEF * rd)
 		{
 #ifdef SV2_MOVE_PROBE
 			++g_sv2_probe.pruned_hist[probe_rd(rd)];

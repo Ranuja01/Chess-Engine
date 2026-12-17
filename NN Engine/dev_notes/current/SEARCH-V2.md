@@ -65,7 +65,7 @@ Values are the shipped preset's; "header" means the `Config` default applies. St
 | no-pruning cases | only pawns left, the best line already mated, or under the null mate threat: no shallow pruning | `PE_PRUNE_GATE`, `FIX_MATE_GATE 1` | ✅ |
 | late-move pruning | a late quiet beyond `LMP_BASE + LMP_SCALE × rd²` at rd ≤ 5 is skipped | `LMP_BASE 2`, `LMP_SCALE 1`, `LMP_MAX_DEPTH 5` | ✅ (base 2 since gen 7.11) |
 | … by improving | the threshold loses a percentage at a node known not to be improving | `LMP_NOTIMP_CUT` | ⏸️ built 12-10 (#333-#335) |
-| history pruning | a late quiet with very negative history | `ENABLE_HIST_PRUNE` | ⏸️ |
+| history pruning | a late quiet with very negative history: the butterfly entry, or with `HIST_PRUNE_FORM 1` the summed history (butterfly + 1- and 2-ply continuation, the statScore's terms), below −coef × rd; `HIST_PRUNE_FORM` also keys the LMP history exemption | `ENABLE_HIST_PRUNE`, `HIST_PRUNE_COEF 512`, `HIST_PRUNE_MAX_DEPTH 4`, `HIST_PRUNE_FORM 0` | ⏸️ (inert until the malus; first real read in #355, S3-HISTORY-PROGRAM §13) |
 | SEE pruning, quiets | a quiet whose moved piece the recapture wins | `ENABLE_SEE_PRUNE` | ⏸️ |
 | SEE pruning, captures | a capture losing more than a minor at rd ≤ 3 (a checking capture is never pruned) | `SEE_PRUNE_CAPTURES`, `SEE_PRUNE_CAPTURE_MARGIN 1000` | ✅ |
 | futility of the child | at rd 2-4 (depth limit ≥ 5, no relevant pin), a reducible move whose child eval + margin cannot reach alpha; lazy eval may answer early | `ENABLE_FUTILITY`, `FUTILITY_MARGINS_EFF`, `LAZY_V2` bit 4 | ✅ |

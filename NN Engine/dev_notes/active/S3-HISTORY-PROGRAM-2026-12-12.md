@@ -370,3 +370,51 @@ tables: cold, the reduced count barely moved.
 **Profile gaps** (the next probe build): the reduction applied, by statScore bucket and depth; per-rule pruning counts (LMP,
 futility, history pruning, SEE); EBF by depth. **The mechanism-profile rule** (memory `search-ships-get-a-mechanism-profile`):
 run cold AND warm at every search ship; cold alone would have missed most of h1.
+
+## 13. H3 / H4 on gen 7.13, queue #355 (designed 12-17 ~12:45 on the owner's "yes go ahead with item 1"; waits for #353)
+
+**Why now.** §12 found that gen 7.13 turned history into a graded signal (warm statScore near-zero share 28% against 90%), and
+that the late movers it leaves are safer (raised-alpha rates 10-25% lower). The consumers that failed or never fired on a
+flat table deserve their first real read:
+- **History pruning** (`ENABLE_HIST_PRUNE`) was INERT when built: it prunes on negative history, which the tables never
+  held before the malus (OPTIMIZATION_LOG 07-26). They stayed near zero until gen 7.13. It has never had a fair test.
+
+**Built 12-17** (code only, during #353's games; the first compile is #355's build, its gate).
+
+| knob | what it does | default |
+|---|---|---|
+| `HIST_PRUNE_FORM` | what history pruning and the LMP history exemption read: 0 = the butterfly entry (as built); 1 = `quiet_history_sum`, the butterfly + 1-ply + 2-ply continuation sum the reduction's statScore adds (same weights, no offset) | 0 |
+| `CAPHIST_QUIET_MALUS` | G1: when a quiet move cuts, the captures searched before it take the capture-history malus (`capture_malus_on_quiet_cut`, the size a capture cut gives) | 0 |
+| (fix) `ageHistoryPerSearch` | the victim-keyed capture table (`CAPTURE_HIST_VICTIM`, G2) now ages per search with the others. Under gen 7.13's `HIST_H1` bit 4 it was never aged (the node-count halving is off). Production does not use the table, so this is byte-identical | — |
+
+**Arms** (all against gen 7.13 on one binary):
+- **hp** = `ENABLE_HIST_PRUNE=1,HIST_PRUNE_FORM=1,HIST_PRUNE_COEF=3000`, rd 1-4. The 3000 is Stockfish's −4107 × depth,
+  scaled by range (memory `convert-reference-constants-by-positional-scale-not-by-the-pawn`): three ±16,384 tables against
+  SF's two ±30,000 and one ±8,192, about 6% of the range per ply.
+- **hpx** = hp + `ENABLE_LMP_HIST_EXEMPT=1,LMP_HIST_EXEMPT=12000`. This is the pair (memory
+  `guard-rescues-aggression-but-knobs-are-chaotic`: test the prune and its exemption together). 12000 ≈ the summed
+  history's warm P97.5 in §12.
+- **cap** = `CAPHIST_QUIET_MALUS=1,CAPTURE_HIST_VICTIM=1`, G1 + G2, one capture-history arm. Both parts change only the
+  capture table, so they stay readable as one bundle.
+- **lmp1** = `LMP_BASE=1`, late-move pruning one move earlier at every depth (the margin re-fit §12 suggests; gen 7.11
+  tuned it to 2 on flat history).
+- **Screen-only:** hpb (the old butterfly form on today's tables), cmal and cvic (cap's parts).
+
+**Registered (12-17, before any build):**
+
+| arm | nodes vs gen 7.13 | time / base | WAC − base per budget | other | games, 10+0.1, 2,000 g |
+|---|---|---|---|---|---|
+| hp | −3 … −12% | 0.90 … 1.00 | −5 … +5 | history prunes 5-50% of the LMP prunes, at every rd 1-4; first-move cutoffs ±0.3 | as hpx |
+| hpx | hp's +0 … +4% | — | — | — | centre +6, band −8 … +20 |
+| cap | −1 … −6% | 0.95 … 1.01 | −5 … +5 | first-move cutoffs +0 … +0.6 | centre +3, band −8 … +14 |
+| lmp1 | −2 … −6% | 0.95 … 1.00 | −6 … +2 | — | centre +3, band −9 … +15 |
+| hpb | moves the engine now; −1 … −8% | — | — | — | — |
+
+**Rules.**
+- **The pruning pair:** hpx → games unless WAC sum < −10, solved < 246 or time > 1.02 (a pruning arm must not be
+  slower); if hpx fails and hp passes, hp plays.
+- **cap** → games unless WAC < −10, solved < 246 or time > 1.05.
+- **lmp1** → games under the pruning bar (1.02).
+- **Legs:** P (pruning, seeds 355001+), C (cap, 355101+), L (lmp1, 355201+), each 2,000 g at 10+0.1 UHO vs gen 7.13.
+  Each resolves about ±11, so a part worth under ~10 reads unresolved.
+- **A gain** (95% lower bound > 0) goes to 40+0.4 and the judges in a later queue, then to the owner.

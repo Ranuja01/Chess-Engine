@@ -2397,3 +2397,180 @@ Nb4 { [%eval 0.79] } 10. dxe5
 { [%eval -3.0] } 43. Ra4
 { [%eval -3.2] | AlphaUX: -1.60 d20 109.7M 81.7s clock 1:33.4 } 43... Bd5
 { [%eval -3.06] White resigns. } 0-1
+
+[Event "#62 · 12-17 · gen 7.13 (10+0.1) vs Stockfish 1.1 (10+0.1, 1 thread), engine vs engine in the UI · win (checkmate)"]
+[Site "ChessUI (local)"]
+[Date "2026.12.17"]
+[Round "62"]
+[White "Stockfish 1.1 JA (10+0.1, Threads 1)"]
+[Black "AlphaUX gen 7.13 (10+0.1)"]
+[Result "0-1"]
+[TimeControl "10+0.1"]
+[Termination "checkmate, 87...Nc3#"]
+[AlphaUXBuild "AlphaUX (v2 gen 7.13), production build_uci/chess_engine_uci = chess_engine_uci_g713pgo (md5 a987f97b67e4, bench 254 / 20,379,868); shipped defaults, no knobs; launched as bash selfplay/play_ui.sh with chess_ui_v2.py edited for engine vs engine (NNEngineUCI(clock=(10, 0.1)) as Black), own book on - recorded at play time"]
+[AlphaUXTime "a real 10+0.1 clock under the time manager: book to 5...Bb7, then 0.03-0.58 s a move at depth 9-16 (mostly 11-13); lowest 0.4 s left (82...Rc1), 0.8 s at the end. Each engine's clock line shows the OTHER side at 0:00.0 from about move 12: the UI charges each side the wall time between the other's moves, drawing included. Cosmetic: AlphaUX budgets from its own time, and Stockfish's own clock (its own lines) stayed positive (lowest 0.4 s, 1.1 s at the end)"]
+[OpponentSettings "Stockfish 1.1 (the UI's STOCKFISH_FILE_PATH, the Windows build stockfish_11_x64_ja.exe through WSL), Stockfish(clock=(10, 0.1)), Threads 1 (UI_SF_THREADS default), Hash 64 MB, no book"]
+[Odds "none (standard start)"]
+[OurSide "Black"]
+[Outcome "win by checkmate (87...Nc3#). AlphaUX's eval rose steadily with no swing: about 0 through 9...c5, +0.58 at 13...a6, over +1 from 16...cxd4, +1.95 at 35...Nxe3+, +2.7 when the h-pawn reached h3 (40...h3), +4.3 at 51...Be5, about +9 after 64.Rb8+ Bxb8 65.Nxb8 h1=Q, mate in 8 seen at 81...Nxc3+"]
+[Confidence "side stated (AlphaUX's report lines are Black's moves); opponent stated (owner: SF1.1; the clock lines name Stockfish); time stated (owner: 10+0.1 for both; the clock lines confirm); build stated (the play_ui.sh log's md5 = g713pgo); result on the board"]
+[OwnerNote "nice win against SF1.1 at 10 + 0.1 for both"]
+[Pasted "2026-12-17 ~15:10 EST"]
+[Session "67bae43d"]
+[Source "ui_games/logs/2026-12-17_1442.log (the same session first saved a 1-move game, 1.Nf3 *, closed early; removed from the archive at the owner's word)"]
+
+{ AlphaUX played Black (v2 gen 7.13, production binary g713pgo, shipped defaults; a 10+0.1 clock) against Stockfish 1.1 on one thread on the same 10+0.1 clock, engine vs engine in the UI, from the standard start. Result: 0-1, checkmate. }
+1. Nf3 d5 2. e3 Nf6 3. d4 e6 4. Bd3 b6 5. O-O Bb7 6. Bd2 Be7 7. c4 dxc4 8. Bxc4
+O-O 9. Nc3 c5 10. Be2 h6 11. Rc1 Nbd7 12. Re1 Rb8 13. Qa4 a6 14. Qd1 b5 15. Rf1
+Rc8 16. Bd3 cxd4 17. exd4 Nb6 18. Be3 b4 19. Ne2 Bxf3 20. gxf3 a5 21. Rxc8 Qxc8
+22. Ng3 Nbd5 23. Ne4 Qd7 24. Re1 Rc8 25. Ba6 Rc7 26. Qd3 Qc6 27. Bb5 Qc2 28.
+Qxc2 Rxc2 29. Re2 Rc8 30. Nc5 g5 31. Nb7 Nh5 32. Re1 Nhf4 33. Nxa5 Rc2 34. Rb1
+Nh3+ 35. Kf1 Nxe3+ 36. fxe3 Rxh2 37. Ke1 Ng1 38. Bc6 h5 39. Kd1 h4 40. Nc4 h3
+41. d5 Rf2 42. d6 Bf6 43. f4 gxf4 44. exf4 h2 45. Ne3 Rxf4 46. Kc2 Ne2 47. Kd3
+Ng3 48. Nc2 Rh4 49. Bh1 Kf8 50. Ke3 Bxb2 51. Kf2 Be5 52. d7 Ke7 53. Kg2 Bd6 54.
+Rd1 Nf5 55. Kf2 Kxd7 56. Ne1 Rc4 57. Nd3 Rc2+ 58. Kf3 Ke8 59. Rb1 Rxa2 60. Nxb4
+Ra3+ 61. Kf2 Kf8 62. Nc6 Rg3 63. Bf3 Rg1 64. Rb8+ Bxb8 65. Nxb8 h1=Q 66. Bxh1
+Rxh1 67. Na6 Rc1 68. Ke2 Ke7 69. Kd2 Rc4 70. Kd3 Rd4+ 71. Kc3 e5 72. Nb4 Ke6
+73. Nd3 e4 74. Nc1 Ke5 75. Ne2 Rd3+ 76. Kb4 Nd4 77. Nc3 Rd2 78. Kc5 Rc2 79. Kc4
+Ne2 80. Kc5 e3 81. Kb5 Nxc3+ 82. Kc4 Rc1 83. Kb3 e2 84. Kb4 Nd5+ 85. Ka4 e1=Q
+86. Ka3 Qb4+ 87. Ka2 Nc3# 0-1
+
+[Event "#63 · 12-17 · gen 7.13 vs Stockfish 1.1 at 40/15 (CCRL's control), engine vs engine in the UI · win (checkmate)"]
+[Site "ChessUI (local)"]
+[Date "2026.12.17"]
+[Round "63"]
+[White "AlphaUX gen 7.13 (40/15)"]
+[Black "Stockfish 1.1 JA (40/15, Threads 1)"]
+[Result "1-0"]
+[TimeControl "40/900"]
+[Termination "checkmate, 72.Qb6#"]
+[AlphaUXBuild "AlphaUX (v2 gen 7.13), production build_uci/chess_engine_uci = chess_engine_uci_g713pgo (md5 a987f97b67e4, bench 254 / 20,379,868); shipped defaults, no knobs; launched as bash selfplay/play_ui.sh with chess_ui_v2.py edited for engine vs engine (NNEngineUCI(clock=(900, 0, 40)) as White), own book on - recorded at play time"]
+[AlphaUXTime "40 moves in 15 minutes, repeating, under the time manager's movestogo path. Book to 6.Bb3 and again for 9.Bg5 10.Bh4; out of book 2.8-73 s a move (longest 19.Bg3 73.2 s, 22.Qg6+ 66.4 s, 7.a4 59.8 s), depth 17-28; 39 s left at the first control (move 40), 6:48 left in the second at the end. Each engine's clock line shows the OTHER side's clock wrongly (the UI charges its drawing time to the side not moving); cosmetic: Stockfish's own clock had 18 s at the first control"]
+[OpponentSettings "Stockfish 1.1 (the UI's STOCKFISH_FILE_PATH, the Windows build stockfish_11_x64_ja.exe through WSL), Stockfish(clock=(900, 0, 40)), Threads 1 (UI_SF_THREADS default), no book; Hash 64 MB unless the owner added hash_mb=256 (not stated)"]
+[Odds "none (standard start)"]
+[OurSide "White"]
+[Outcome "win by checkmate (72.Qb6#). The first AlphaUX game at CCRL's 40/15. Ruy Lopez (5...b5 6.Bb3 Bd6 sideline). AlphaUX +0.3 to +0.6 out of book, then 14.d4! Bxd4 15.Nxd4 exd4 16.e5 g5 17.exf6 won a piece for two pawns (+1.5 to +2.2); +3.0 to +3.7 from 21.Qxd3 through move 31, +4.3 at 35.Rxb4, +5 to +6 through move 51, +7.7 at 55.cxd6, +10.5 at 58.d7, mate in 13 seen at 63.g4. The eval never fell more than 0.45 between moves"]
+[Analysis "The pawn the owner saw refused (12-17): 38.Rxc7, with c7 undefended. Not clean: 37...Rd5 attacked the knight on d2, so 38.Rxc7 Rxd2 loses a knight. SF18 60 s (depth 30): 38.Ne4 +4.96, Be3 +4.88, Nc4 +4.86 (played), Be1 +4.24; 38.Rxc7 +1.17 at depth 22. AlphaUX depth 19 after each: Nc4 +4.58, Rxc7 +1.27 (38...Rxd2). c7 fell anyway at 40.Rxc7. A scan of every pawn capture AlphaUX passed up from move 19 (SF18 depth 22) found no clean one: the others lose a bishop to a pawn or king recapture (h4, g5, d6, a6), except 53.Rxd6+, which SF18 rated above 53.Rb6 (+7.82 vs +5.67) and AlphaUX played a move later (+8.46 after 53...Bc8)"]
+[Confidence "side stated (AlphaUX's report lines are White's moves); opponent stated (owner: SF1.1; the clock lines name Stockfish); time stated (owner: 40/15; the clock lines count moves to the control); build stated (the play_ui.sh log's md5 = g713pgo); result on the board"]
+[OwnerNote "Ill have it open in the background since we've never played that official time control before ... its ply 37 and we're already up a minor piece ... to be fair it was for some pawns ... its at +3.72 right now and has been stedily increasing ... there's this one point iwant todouble check after its done, which is a clean pawn win that it refused to take ... thinking back it may not have been as clean"]
+[Pasted "2026-12-17 ~15:45 EST (the game ran 14:52-15:39)"]
+[Session "67bae43d"]
+[Source "ui_games/logs/2026-12-17_1452.log"]
+
+{ AlphaUX played White (v2 gen 7.13, production binary g713pgo, shipped defaults) against Stockfish 1.1 on one thread, both at 40 moves in 15 minutes repeating (CCRL's control), engine vs engine in the UI, from the standard start. Result: 1-0, checkmate. }
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O b5 6. Bb3 Bd6 7. a4 Bb7 8. d3
+O-O 9. Bg5 h6 10. Bh4 Na5 11. Ba2 b4 12. Nbd2 Re8 13. Re1 Bc5 14. d4 Bxd4 15.
+Nxd4 exd4 16. e5 g5 17. exf6 Rxe1+ 18. Qxe1 Qxf6 19. Bg3 d6 20. Qe2 d3 21. Qxd3
+Qxb2 22. Qg6+ Qg7 23. Bxf7+ Kf8 24. Re1 Nc6 25. Qxg7+ Kxg7 26. Bd5 Rf8 27. Nb3
+Nd8 28. Bc4 Nc6 29. f3 h5 30. h3 h4 31. Bf2 Bc8 32. Bd5 Bd7 33. Re4 Rf5 34.
+Bxc6 Bxc6 35. Rxb4 Be8 36. Nd2 Kg6 37. Rb7 Rd5 38. Nc4 Rd1+ 39. Kh2 Bxa4 40.
+Rxc7 Bb5 41. Bb6 Kf6 42. Ne3 Rd2 43. c3 Be2 44. Kg1 Rb2 45. Ra7 Rb1+ 46. Kf2
+Rb2 47. Bd8+ Kg6 48. Kg1 Rb1+ 49. Kh2 Rb2 50. c4 Bxf3 51. Rxa6 Rd2 52. c5 Bb7
+53. Rb6 Bc8 54. Rxd6+ Rxd6 55. cxd6 Kf7 56. Nc4 Ke6 57. Nb6 Bb7 58. d7 Bc6 59.
+Bxg5 Bxd7 60. Nxd7 Kd5 61. Nf8 Kc4 62. Bxh4 Kb4 63. g4 Ka4 64. Bf6 Kb4 65. g5
+Kc4 66. g6 Kb5 67. g7 Kb4 68. g8=Q Ka5 69. Qb3 Ka6 70. Nd7 Ka5 71. Bd4 Ka6 72.
+Qb6# 1-0
+
+[Event "#64 · 12-17 · gen 7.13 (10+0) vs Stockfish 1.1 (10+0, 1 thread), engine vs engine in the UI · draw (fivefold repetition)"]
+[Site "ChessUI (local)"]
+[Date "2026.12.17"]
+[Round "64"]
+[White "Stockfish 1.1 JA (10+0, Threads 1)"]
+[Black "AlphaUX gen 7.13 (10+0)"]
+[Result "1/2-1/2"]
+[TimeControl "10"]
+[Termination "fivefold repetition after 58...Ra7 (the UI ends a game there; it does not stop at threefold)"]
+[AlphaUXBuild "AlphaUX (v2 gen 7.13), production build_uci/chess_engine_uci = chess_engine_uci_g713pgo (md5 a987f97b67e4, bench 254 / 20,379,868); shipped defaults, no knobs; launched as bash selfplay/play_ui.sh with chess_ui_v2.py edited for engine vs engine (AlphaUX as Black, 10 s, no increment), own book on - recorded at play time"]
+[AlphaUXTime "10 s, no increment, under the time manager: book to 5...Bb7, then 0.03-0.51 s a move at depth 9-15; 2.6 s left at the end. Stockfish's own clock: 0.9 s left at the end (the other side's clock in each engine's line is cosmetic)"]
+[OpponentSettings "Stockfish 1.1 (the UI's STOCKFISH_FILE_PATH, the Windows build stockfish_11_x64_ja.exe through WSL), 10 s no increment, Threads 1, no book"]
+[Odds "none (standard start)"]
+[OurSide "Black"]
+[Outcome "draw by fivefold repetition (51.Kb5 Rb7+ 52.Kc4 Ra7 ...). Same opening as #62 (1.Nf3 d5 2.e3, a Colle-type queen's pawn). AlphaUX read Black as better from move 17 (+0.84 to +1.27 at moves 18-23, +1.15 at 36...e5, +1.10 at 48...Nb8), then saw nothing better than repeating (0.00 from 51...Rb7+)"]
+[Analysis "SF18 depth 22 on the positions after AlphaUX's moves (Black's view; AlphaUX's own eval in brackets): 18...Rad8 +0.31 [+0.84]; 20...Bc7 +1.02, W/D/L 57/43/0 [+1.27]; after the queen trade, 23...Rfe8 +0.19, 98.5% draw [+1.19]; 24...Nxf3+ +0.22 [+0.41]; 33...a4 +0.31 [+0.60]; 36...e5 +0.28 [+1.15]; 41...Ra7 -0.06 [+0.70]; 43...hxg6 -0.07 [+0.31]; 47...Nd7 0.00 [+0.47]; 48...Nb8 0.00, 99% draw [+1.10]; 49...Bxc4 0.00 [+0.87]; 50...Kf7 0.00 [+0.76]. So Black's real edge (SF18 +1.0 at move 20) was gone by move 23, around 21...Qxe3 22.fxe3, and AlphaUX stayed 0.5-1.1 pawns too optimistic through the queenless ending. Not yet checked: where the edge went, and which eval terms hold the excess (Black's a-pawn reached a2, blockaded by Ra1, from move 44: an over-valued blockaded passer is one hypothesis, untested)"]
+[Confidence "side stated (AlphaUX's report lines are Black's moves); opponent stated (the clock lines name Stockfish; SF1.1 as in the sitting's other games); time stated (owner: 10+0; the clock lines confirm no increment); build stated (the play_ui.sh log's md5 = g713pgo); result on the board (fivefold)"]
+[OwnerNote "here's a 10 +0 game which drew"]
+[Pasted "2026-12-17 ~16:00 EST (the window was closed with Ctrl+C, so the launcher did not collect it; collected by hand from the session log)"]
+[Session "67bae43d"]
+[Source "ui_games/logs/2026-12-17_1553.log"]
+
+{ AlphaUX played Black (v2 gen 7.13, production binary g713pgo, shipped defaults; 10 s, no increment) against Stockfish 1.1 on one thread on the same clock, engine vs engine in the UI, from the standard start. Result: 1/2-1/2, fivefold repetition. }
+1. Nf3 d5 2. e3 Nf6 3. d4 e6 4. Bd3 b6 5. O-O Bb7 6. Bd2 Be7 7. c4 dxc4 8. Bxc4
+O-O 9. Nc3 c5 10. Rc1 a6 11. dxc5 Bxc5 12. Qe2 b5 13. Bd3 Nbd7 14. e4 Bd6 15.
+Rfd1 Ng4 16. Bg5 f6 17. Bh4 Qb6 18. Qd2 Rad8 19. h3 Nge5 20. Be2 Bc7 21. Qe3
+Qxe3 22. fxe3 Bb6 23. Bf2 Rfe8 24. b4 Nxf3+ 25. gxf3 Ne5 26. f4 Ng6 27. a4
+Rxd1+ 28. Bxd1 bxa4 29. Nxa4 Ba7 30. Bf3 Rc8 31. Nc5 Bxc5 32. bxc5 a5 33. Kf1
+a4 34. Ke1 Bc6 35. Kd2 Rb8 36. Bg3 e5 37. h4 a3 38. Kc3 Rb5 39. Kc4 Nf8 40. Ra1
+Ra5 41. Be1 Ra7 42. f5 g6 43. fxg6 hxg6 44. Bb4 a2 45. Kb3 Bd7 46. Be2 Be6+ 47.
+Kc3 Nd7 48. Bb5 Nb8 49. Bc4 Bxc4 50. Kxc4 Kf7 51. Kb5 Rb7+ 52. Kc4 Ra7 53. Kb5
+Rb7+ 54. Kc4 Ra7 55. Kb5 Rb7+ 56. Kc4 Ra7 57. Kb5 Rb7+ 58. Kc4 Ra7 *
+
+[Event "#65 · 12-17 · gen 7.13 (3+0) vs Stockfish 1.1 (3+0, 1 thread), engine vs engine in the UI · win (checkmate)"]
+[Site "ChessUI (local)"]
+[Date "2026.12.17"]
+[Round "65"]
+[White "Stockfish 1.1 JA (3+0, Threads 1)"]
+[Black "AlphaUX gen 7.13 (3+0)"]
+[Result "0-1"]
+[TimeControl "180"]
+[Termination "checkmate, 81...Qcg5#"]
+[AlphaUXBuild "AlphaUX (v2 gen 7.13), production build_uci/chess_engine_uci = chess_engine_uci_g713pgo (md5 a987f97b67e4, bench 254 / 20,379,868); shipped defaults, no knobs; launched as bash selfplay/play_ui.sh with chess_ui_v2.py edited for engine vs engine (AlphaUX as Black, 180 s, no increment), own book on - recorded at play time"]
+[AlphaUXTime "3 minutes, no increment, under the time manager: book to 8...Kxd8 (the Berlin endgame), then 0.002-12.3 s a move at depth 15-21 (longest 51...Re8+ 12.3 s); 14.9 s left at the end. Stockfish's own clock: 14.5 s left (the other side's clock in each engine's line is cosmetic)"]
+[OpponentSettings "Stockfish 1.1 (the UI's STOCKFISH_FILE_PATH, the Windows build stockfish_11_x64_ja.exe through WSL), 180 s no increment, Threads 1, no book (the clock lines name Stockfish; SF1.1 as in the sitting's other games)"]
+[Odds "none (standard start)"]
+[OurSide "Black"]
+[Outcome "win by checkmate (81...Qcg5#). Berlin endgame from AlphaUX's book. AlphaUX -0.40 out of book (White's usual small Berlin edge), level by move 14, +0.66 to +1.2 from moves 15-21 (the queenside pawns rolling: ...b5-b4, ...c5, ...g5), +0.3 to +0.9 moves 22-37, +1.4 to +2.3 moves 38-50 (33...Bxa4, 39...Bxe6 40.Nxe6 Rxe6), then 50.bxc3? a3 and the a- and b-pawns decided it (+4.5 at 51...Re8+, a new queen at 67...b1=Q, mate in 8 seen at 75...Qe2+)"]
+[Confidence "side stated (owner: a win; AlphaUX's report lines are Black's moves and Black mates); opponent inferred (the clock lines name Stockfish; SF1.1 as in the sitting's other games); time stated (owner: 180+0; the clock lines confirm); build stated (the play_ui.sh log's md5 = g713pgo); result on the board"]
+[OwnerNote "a win at 180 + 0"]
+[Played "2026-12-17 15:58"]
+[Pasted "2026-12-17 ~16:05 EST (closed with Ctrl+C again; collected by hand from the session log)"]
+[Session "67bae43d"]
+[Source "ui_games/logs/2026-12-17_1558.log"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. O-O Nxe4 5. d4 Nd6 6. Bxc6 dxc6 7. dxe5 Nf5
+8. Qxd8+ Kxd8 9. Re1 a5 10. Bg5+ Ke8 11. a3 Be6 12. Nc3 h6 13. Bd2 Bc5 14. Re4
+b5 15. Rg4 Ke7 16. a4 b4 17. Ne4 Bb6 18. c3 c5 19. Ng3 g5 20. Nxf5+ Bxf5 21.
+Rg3 g4 22. Nh4 Be6 23. f4 gxf3 24. Nxf3 Rad8 25. Kf1 Kd7 26. Be3 Kc6 27. Ke2
+Kb7 28. Rg7 b3 29. Rc1 Rdg8 30. Rxg8 Rxg8 31. g3 h5 32. c4 Bd7 33. Ng5 Bxa4 34.
+Nxf7 Bd7 35. Rf1 a4 36. Kd3 Re8 37. Bg5 Ba5 38. Nd8+ Kc8 39. e6 Bxe6 40. Nxe6
+Rxe6 41. Ra1 Rd6+ 42. Ke2 Bc3 43. Bc1 Bb4 44. Be3 Ra6 45. Rb1 Kd7 46. Kf3 Kc6
+47. Kf4 Ra8 48. h3 Rb8 49. Ke4 Bc3 50. bxc3 a3 51. Bc1 Re8+ 52. Kd3 a2 53. Ra1
+Re1 54. Kd2 Rg1 55. g4 h4 56. g5 Rxg5 57. Ba3 Rg2+ 58. Ke3 Rg3+ 59. Kf4 Rxh3
+60. Kg4 Rxc3 61. Kxh4 Rxc4+ 62. Kg3 Kb5 63. Bb2 Rc2 64. Bg7 c4 65. Bd4 c5 66.
+Bf2 b2 67. Rxa2 b1=Q 68. Rxc2 Qxc2 69. Be3 c3 70. Bg5 Qg6 71. Kh4 Kb4 72. Bf4
+Ka5 73. Kh3 c2 74. Kh2 Qg4 75. Bc1 Qe2+ 76. Kh3 Qf1+ 77. Kg4 Qxc1 78. Kf5 Qh6
+79. Ke5 c1=Q 80. Kd5 Qg6 81. Ke5 Qcg5# 0-1
+
+[Event "#66 · 12-17 · gen 7.13 (1+0) vs Stockfish 1.1 (1+0, 1 thread), engine vs engine in the UI · loss (resigned)"]
+[Site "ChessUI (local)"]
+[Date "2026.12.17"]
+[Round "66"]
+[White "Stockfish 1.1 JA (1+0, Threads 1)"]
+[Black "AlphaUX gen 7.13 (1+0)"]
+[Result "1-0"]
+[TimeControl "60"]
+[Termination "AlphaUX resigned after 68.Kf5, seeing mate in 3"]
+[AlphaUXBuild "AlphaUX (v2 gen 7.13), production build_uci/chess_engine_uci = chess_engine_uci_g713pgo (md5 a987f97b67e4, bench 254 / 20,379,868); shipped defaults, no knobs; launched as bash selfplay/play_ui.sh with chess_ui_v2.py edited for engine vs engine (AlphaUX as Black, 60 s, no increment), own book on - recorded at play time"]
+[AlphaUXTime "1 minute, no increment, under the time manager: book to 4...Nxe4, then 0.04-3.8 s a move at depth 13-19; 8.3 s left at the end. Stockfish's own clock: 7.5 s left (the other side's clock in each engine's line is cosmetic)"]
+[OpponentSettings "Stockfish 1.1 (the UI's STOCKFISH_FILE_PATH, the Windows build stockfish_11_x64_ja.exe through WSL), 60 s no increment, Threads 1, no book (the clock lines name Stockfish; SF1.1 as in the sitting's other games)"]
+[Odds "none (standard start)"]
+[OurSide "Black"]
+[Outcome "loss: AlphaUX resigned after 68.Kf5 (#-3). Berlin with 5.Qe2 (out of AlphaUX's book after 4...Nxe4). AlphaUX level to move 12, then read Black as better (+0.4 to +0.9) through move 30 on its queenside play (...a4, ...b5-b4, the rook to b2 and a2), +0.3 to +0.5 after the exchange sacrifice 32...Rxe5 33.fxe5, 0.00 to +0.43 through move 38, and saw it was lost only at 41...Nh7 (-2.13). White's e-pawn advance (43.e6) and the queen won the c- and a-pawns"]
+[Analysis "SF18 depth 22 on the positions after AlphaUX's moves (Black's view; AlphaUX's own eval in brackets): 22...Bxe3 +0.69 [+0.92]; 28...Qb3 +0.71 [+0.56]; 30...Rd8 -0.05, 99% draw [+0.67]; 31...Rd5? -2.03, 99.7% loss [+0.30], but Stockfish 1.1 missed the refutation (32.Qg3 Rxe5 33.fxe5 -0.49 [+0.53]); 33...Bb7 -0.22 [+0.39]; 34...Bxe4 -0.56 [+0.35]; 35...Ra2 -0.73 [+0.27]; 36...Qxa2 -0.72 [0.00]; 37...Ng5? -1.42, 92% loss [+0.43]; 38...Qd2 -1.29 [0.00]; 39...g6?? -3.64, lost [-0.23]; 40...Qe3+ -4.58 [-0.43]; 41...Nh7 -4.69 [-2.13]. AlphaUX was 0.6-3.4 pawns too optimistic from move 30, against White's e5 pawn and queen aimed at its king (Qf5, Qf6, e6). Depth check (12-17; fresh process per search, 90 s cap; SF18 depth 24 multipv 3): before 31...Rd5 only 31...Bb7 holds (-0.02; Rd5 -1.42 to 32.Nxf7!, which Stockfish 1.1 also missed); AlphaUX plays f5 at d14 and Rd5 at d18 (+0.20, 30 s) and d19 (+0.25, 66 s, 57 M nodes; d22 not reached in 90 s, and uncapped it ran past 14 minutes): a deep tactic beyond its reach, in an expensive position (about 1.9-2.5 more nodes per ply, where the other two positions finish d22 in 23-34 s). Before 37...Ng5 SF18 has every move near -1.2 (a3, Qb3, Nf8): the game was already slipping since move 33; AlphaUX plays Ng5 at d14 / d18 / d22 with +0.56 / 0.00 / -0.14, about 1 pawn too optimistic at every depth. Before 39...g6 SF18's 39...Qd8 holds (-0.75; Qe3+ -2.74, g6 -2.91): AlphaUX plays Qe3+ at d14 but Qd8 at d18 and d22 (-0.25 / -0.14), so the game's g6 (d19 in 1.1 s, warm tables) was a search-path choice that a fresh deeper search corrects"]
+[Confidence "side stated (owner: a loss; AlphaUX's report lines are Black's moves and it resigned); opponent inferred (the clock lines name Stockfish; SF1.1 as in the sitting's other games); time stated (owner: 60+0; the clock lines confirm); build stated (the play_ui.sh log's md5 = g713pgo); result: AlphaUX's resignation"]
+[OwnerNote "loss at 60 + 0"]
+[Played "2026-12-17 16:06"]
+[Pasted "2026-12-17 ~16:12 EST (not collected: play_ui.sh was edited while this session ran, so bash hit a syntax error before the collector; collected by hand from the session log)"]
+[Session "67bae43d"]
+[Source "ui_games/logs/2026-12-17_1606.log"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. O-O Nxe4 5. Qe2 Ng5 6. Bxc6 dxc6 7. Qxe5+ Ne6
+8. Re1 h6 9. d3 Be7 10. Qh5 a5 11. Nc3 O-O 12. Be3 a4 13. a3 b6 14. Nd2 Bf6 15.
+Nde4 Bd4 16. Rac1 Ra5 17. Qf3 c5 18. Nd2 b5 19. Rcd1 b4 20. Ne2 Rb5 21. c3 Bb7
+22. Qg3 Bxe3 23. Qxe3 bxa3 24. bxa3 Rb2 25. Nc4 Ra2 26. Ng3 Qd5 27. f3 Ba6 28.
+Ne5 Qb3 29. Rd2 Rxa3 30. Ne4 Rd8 31. f4 Rd5 32. Qg3 Rxe5 33. fxe5 Bb7 34. Rc1
+Bxe4 35. dxe4 Ra2 36. Rxa2 Qxa2 37. Qf3 Ng5 38. Qf5 Qd2 39. Rb1 g6 40. Qf6 Qe3+
+41. Kh1 Nh7 42. Qf3 Qd2 43. e6 fxe6 44. Qg3 Nf8 45. Qxc7 Qd3 46. Rc1 g5 47.
+Qxc5 Ng6 48. Qd4 Nf4 49. Qxa4 Kh7 50. Qc2 Qe3 51. Rd1 h5 52. c4 h4 53. h3 Kg6
+54. c5 g4 55. e5+ Kg5 56. Qd2 Qxe5 57. Rf1 gxh3 58. Qxf4+ Qxf4 59. Rxf4 hxg2+
+60. Kxg2 Kxf4 61. c6 h3+ 62. Kxh3 Kg5 63. c7 e5 64. Kg3 Kf6 65. c8=Q Ke7 66.
+Qc6 Kf7 67. Kg4 Ke7 68. Kf5 *

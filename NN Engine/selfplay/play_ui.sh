@@ -3,8 +3,8 @@
 #     bash selfplay/play_ui.sh                              # the installed build as shipped
 #     bash selfplay/play_ui.sh ENABLE_QSTANDPAT_SEED=1      # with knobs (the UCI binary reads them from the environment at start-up)
 # The whole terminal session (the build line, each move's summary, the PGN the UI prints when a game ends) is written to
-# ui_games/logs/<date>_<time>.log, and when the UI closes its games are appended to ui_games/ui_games.pgn with the build and the
-# knobs in their headers (ui_games/collect_ui_games.py; safe to re-run on the same log).
+# ui_games/logs/<date>_<time>.log, and when the UI closes (its window, or Ctrl+C in the terminal) its games are appended to
+# ui_games/ui_games.pgn with the build and the knobs in their headers (ui_games/collect_ui_games.py; safe to re-run on the same log).
 ND="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ND" || exit 1
 PY="${PY:-python}"
@@ -25,5 +25,9 @@ SUM=$(md5sum "$BIN" | cut -c1-12)
 	echo "# knobs: $KNOBS"
 	echo "# started: $(date '+%Y-%m-%d %H:%M')"
 } | tee "$LOG"
+# Ctrl+C ends the UI but not this script, so the games finished before it are still collected. A handler (not an ignore) keeps
+# the default Ctrl+C behaviour in the UI itself.
+trap ':' INT
 "$PY" -u ChessUI/chess_ui_v2.py 2>&1 | tee -a "$LOG"
+trap - INT
 "$PY" ui_games/collect_ui_games.py "$LOG"

@@ -94,3 +94,4 @@ Notes on the numbers:
 | 2026-12-10 | **Gen 7.11 absolute read vs Stockfish 1.1** | +45.4 (+22.9 … +68.4), 600 games ⇒ **≈ 2805 CCRL 40/15**; paired +50.1 over gen 7.8 | `current/REFERENCE-BENCH-LADDER.md` 2026-12-10 |
 | 2026-12-10 | Second search block tune starts (five levers, ~4-5 days) | — | `active/SEARCH-TUNING-PLAN-2026-12-01.md` §5e |
 | 2026-12-12 | **Gen 7.12**: S4 "coie", reverse futility by improving with correction history (eval at every node) | +22.1 (+10.7 … +33.5) at 10+0.1; +13.9 at 40+0.4; SF18 + SF1.1 +1.60 pp; bench 253 / 21,484,635 / 3.687 | OPTIMIZATION_LOG 2026-12-12; `current/BASELINE_PERF.md` |
+| 2026-12-16 | **Gen 7.13**: S3 H1, history hygiene (gravity, capped linear bonus, aging per search) with the statScore re-fitted | +42.6 (+31.3 … +54.0) at 10+0.1; +35.6 at 40+0.4; SF18 + SF1.1 +2.84 pp; bench 254 / 20,379,868 / 3.677 | OPTIMIZATION_LOG 2026-12-16; `current/BASELINE_PERF.md` |

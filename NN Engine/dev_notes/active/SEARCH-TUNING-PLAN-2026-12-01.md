@@ -299,3 +299,9 @@ statistics), which June did not have.
    Yes ⇒ PACE returns as a pre-screen that picks each block's levers and ranges (block 2 spent 118.9 h of box and moved
    nothing). No ⇒ write the result here; the item stays parked with it.
 2. **Before the final tuning pass** (the largest tune), if (1) has not run by then.
+
+**Check log.**
+- **12-16, the gen 7.13 ship:** neither trigger has fired; (1) has not run (no quiet stretch: the box is booked through
+  #351 and #353). A data point for it: h1's cold screen (#348: tables cleared per position) registered +4 and the games
+  played +42.6, about ten times the screen; #353's mechanism profile reads the same counters cold and warm (in games), which
+  says whether a warm screen would have seen it.

@@ -19,7 +19,25 @@ Every new production build gets a row in the ledger below, before or at install:
    107.7, SF18 WDL 384.2; OPTIMIZATION_LOG 10-30). Gen 6.5 and the gen 6.6 candidate are search-only. **Owner 11-04: re-run
    it after the full retune steps** (the final retune at the end of the transition arc).
 
-## ⭐⭐⭐⭐⭐ CURRENT ENGINE: v2 gen 7.12 + PGO (2026-12-12 18:52, owner), `chess_engine_uci_g712pgo` (before it: gen 7.11 `g711pgo` 12-09; gen 7.10 `g710pgo` 11-30; gen 7.9 `g79pgo` 11-29;
+## ⭐⭐⭐⭐⭐ CURRENT ENGINE: v2 gen 7.13 + PGO (2026-12-16 22:57, owner), `chess_engine_uci_g713pgo` (before it: gen 7.12 `g712pgo` 12-12; gen 7.11 `g711pgo` 12-09; gen 7.10 `g710pgo` 11-30; gen 7.9 `g79pgo` 11-29;
+- 12-16: gen 7.13 = S3 H1 in the shipped preset: history hygiene (`HIST_H1 7`: gravity on every write and credit only when
+  the bound improved, the capped linear bonus, aging per search) with the statScore re-fitted (`STATSCORE_OFFSET 2952`,
+  `STATSCORE_DIVISOR 4779`). A search change: history now carries a signal for ordering and the reduction.
+  - Bench **254 / 20,379,868 / EBF 3.677** (−5.1% nodes, +1 WAC at d10). The three switches off
+    (`HIST_H1=0,STATSCORE_OFFSET=422,STATSCORE_DIVISOR=683`) = gen 7.12, 253 / 21,484,635 / 3.687. v1 250 / 35,310,778 (UCI
+    and Cython this time). game12 d10 **10/12, 1,345,605** (was 9/12, 1,592,767). Overrides: `HIST_H1=0` 254 / 21,606,397,
+    `STATSCORE_DIVISOR=683` 252 / 19,396,065, `STATSCORE_OFFSET=422` 258 / 20,385,516.
+  - Pinned bench ×11 on core 5, g713 / g712 alternating (#352, 22:50-22:57):
+    - Medians: g713 18,576 ms / 1,097,094 nps · g712 19,392 / 1,107,899.
+    - Within-round g713 / g712: time **0.955** (g713 faster in 11 of 11), nps **0.994**. Fewer nodes at about the same cost
+      each: the bench's fixed depths cost ~4.5% less time.
+  - Real play (#349 on `chess_engine_uci_h1`, UHO, h1 vs gen 7.12's settings): 10+0.1 nps **1,393,936 vs 1,360,245
+    (+2.5%)**, depth **13.3 vs 12.6**, nodes/move 311,685 vs 311,317, time/move 0.224 vs 0.229 s; 40+0.4 nps 1,482,203 vs
+    1,440,566 (+2.9%), depth **16.2 vs 15.2**. The bench reads nps −0.6% and real play +2.5%: the bench clears the tables at
+    every position, while games keep them warm (#353's profile compares the two).
+  - Static ladder: not run (search-only change; mirror test 0 / 800).
+  - Profile `/mnt/e/chess_data/pgo_g713`. Backup `g712pgo`; old .so in `/mnt/e/chess_data/so_backup_g713/`. Queue #352.
+    OPTIMIZATION_LOG 12-16.
 - 12-12: gen 7.12 = S4 "coie" in the shipped preset: the eval at every node and reverse futility by improving
   (`SV2_NODE_EVAL_ALL 1`, `RFP_IMPROVING_PCT 100`), correction history at reverse futility only (`CORR2 1`, `CORR2_QS 0`,
   `CORR2_WP 350`, `CORR2_WN 400`, `CORR2_LEARN 7`, `CORR2_CUT_PCT 40`). A search change: more reverse-futility cuts.

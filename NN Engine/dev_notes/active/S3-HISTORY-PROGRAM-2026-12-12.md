@@ -239,6 +239,9 @@ ctl = gen 7.12 on the h1 binary). h1 is ahead on every seed.**
 - **Ship rule: PASSED.** Self-play lower 95% > 0 (H +31.3, C +19.7); SF18 z +1.35 > −1; SF1.1 +2.90 pp, not negative; pooled
   z +1.73. The ship waits for the owner's yes; the install runs after #350 (which plays the production binary) under
   q351.pause.
+- **🚀 SHIPPED AS GEN 7.13 (12-16 22:57, the owner's yes ~22:10; #352):** bench 254 / 20,379,868 / EBF 3.677, every gate
+  equal, pinned time 0.955 vs gen 7.12 (11 of 11). OPTIMIZATION_LOG 12-16. #351 (H2) then started on gen 7.13; #353 reads
+  the mechanism profile and runs either H2's follow-up or h1's per-part check.
 
 ## 11. H2's screen and games, queue #351 (written 12-16 ~17:00 while #349's leg C played; waits for #350; log `E:\chess_data\q351.log`)
 

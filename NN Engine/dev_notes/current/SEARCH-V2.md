@@ -1,6 +1,6 @@
 # Search v2 — the search as built
 
-**Status: gen 7.12 (2026-12-12), bench 253 / 21,484,635 / EBF 3.687.** This page describes the search that plays today: where
+**Status: gen 7.13 (2026-12-16), bench 254 / 20,379,868 / EBF 3.677.** This page describes the search that plays today: where
 each part lives, its knob and shipped value, and what is built but switched off. It does not hold the plan (that is
 [`../active/SEARCH-V2-PLAN-2026-11-10.md`](../active/SEARCH-V2-PLAN-2026-11-10.md) and
 [`../active/SEARCH-TUNING-PLAN-2026-12-01.md`](../active/SEARCH-TUNING-PLAN-2026-12-01.md)) or the evidence (OPTIMIZATION_LOG).
@@ -70,7 +70,7 @@ Values are the shipped preset's; "header" means the `Config` default applies. St
 | SEE pruning, captures | a capture losing more than a minor at rd ≤ 3 (a checking capture is never pruned) | `SEE_PRUNE_CAPTURES`, `SEE_PRUNE_CAPTURE_MARGIN 1000` | ✅ |
 | futility of the child | at rd 2-4 (depth limit ≥ 5, no relevant pin), a reducible move whose child eval + margin cannot reach alpha; lazy eval may answer early | `ENABLE_FUTILITY`, `FUTILITY_MARGINS_EFF`, `LAZY_V2` bit 4 | ✅ |
 | … on the parent's eval | the same test before the move is made | `FUTILITY_PARENT`, `SV2_PRUNE_EARLY` | ⏸️ (S4) |
-| LMR | the reduced scout's depth: base, history, cap, depth-graded minimum. **Full table: [`ENGINE-ORIENTATION.md`](ENGINE-ORIENTATION.md) "The interior LMR as it stands"** | `LMR_SHAPE 1`, `STATSCORE_OFFSET 422`, `LMR_RED_CAP 2`, `LMR_FRAC 2` | ✅ (gens 7.9, 7.11) |
+| LMR | the reduced scout's depth: base, history, cap, depth-graded minimum. **Full table: [`ENGINE-ORIENTATION.md`](ENGINE-ORIENTATION.md) "The interior LMR as it stands"** | `LMR_SHAPE 1`, `STATSCORE_OFFSET 2952`, `STATSCORE_DIVISOR 4779`, `LMR_RED_CAP 2`, `LMR_FRAC 2` | ✅ (gens 7.9, 7.11, 7.13) |
 | … by improving | a move the reduction already reduces loses more plies at a node known not to be improving (the node-entry eval two plies back; pin defenders exempt; the cap still bounds it). The v1 form `ENABLE_IMPROVING` (surrogate eval) stays as it was | `LMR_NOTIMP_RED` | ⏸️ built 12-12; parked 12-12 (#345: +2.25% nodes, time 1.005, WAC ±0; trigger in the S4 audit) |
 | scout | a null window at the node's own bound on both sides | `FIX_MIN_SCOUT 1` | ✅ gen 7.5 |
 | PVS re-search | a reduced move that beats the bound is searched again at full depth, on both sides; the minimizer's extra full window at rd 1 is gone | `FIX_RESEARCH 1`, `FIX_MIN_RD1 1` | ✅ gen 7.5 |
@@ -92,13 +92,24 @@ the defaults (the `ENABLE_QCHECK_*` knobs are off).
 promote-to-front (the cutoff move goes to the front for the next visit); captures by their own exchange value (`SEE_PER_MOVE
 3`, gen 7.3); quiets by history, killers, counter-move and move frequency, with threat-aware scoring (`THREAT_ORDER_W 100`, gen
 6.3) and killers after the captures (`FIX_KILLER_SPLICE`); a keyed sort that reproduces the stable sort's order faster
-(`SORT_KEYED 1`); the fast generator path (`MOVEGEN_FAST 1`). History bonus scale `HISTORY_BONUS_SCALE 109` (gen 7.11). The
+(`SORT_KEYED 1`); the fast generator path (`MOVEGEN_FAST 1`). History bonus scale `HISTORY_BONUS_SCALE 109` (gen 7.11).
+**History hygiene (gen 7.13, `HIST_H1 7`, one bit per part):** every history write is a gravity update, and a node credits
+its quiet moves only when it raised its bound (bit 1); the cutoff bonus is a capped linear function of depth (bit 2,
+`HIST_BONUS_C1` / `HIST_BONUS_C0` / `HIST_BONUS_CAP`); the butterfly and capture tables age once per search (bit 4,
+`HIST_AGE` of 1024). Before it the tables sat near zero (the bonus was ~0.7% of the table's range); now they spread to
+about ±7,000, so the quiet ordering and the reduction both read a signal. The statScore that steers the reduction is
+re-centred and re-scaled to that spread (`STATSCORE_OFFSET 2952`, `STATSCORE_DIVISOR 4779`; both and `HIST_H1` are read
+again after the preset). The
 traditional staged picker with a TT move first (S3 option B) is designed, not built: `../active/S3-MOVE-SOURCE-DESIGN-2026-11-11.md`.
 
 **Lazy eval** (gen 7.1, `LAZY_V2 7`, `LAZY_V2_KEEP 1`, `LAZY_V2_GATE 3`) answers the eval early at three sites: the stand-pat
 cut, reverse futility and the futility of a child. Model: [`LAZY-EVAL.md`](LAZY-EVAL.md).
 
-## 5. Work in progress on the search (12-12)
+## 5. Work in progress on the search (12-12; S3 entry 12-16)
+
+- **S3, the history tables** ([`../active/S3-HISTORY-PROGRAM-2026-12-12.md`](../active/S3-HISTORY-PROGRAM-2026-12-12.md)):
+  **H1 shipped as gen 7.13** (12-16, #349 + #352; §4, §6). H2 (continuation history in the reference form, `CONT_FORM`,
+  off) is screened and played on gen 7.13 by #351; h1's per-part check and its mechanism profile follow in #353.
 
 - **S4, the node-entry eval and its consumers** ([`../active/S4-NODE-EVAL-AUDIT-2026-11-13.md`](../active/S4-NODE-EVAL-AUDIT-2026-11-13.md)):
   **coie shipped as gen 7.12** (12-12, #341 + #344; §2, §6): the eval at every node, reverse futility by improving, and
@@ -116,7 +127,8 @@ cut, reverse futility and the futility of a child. Model: [`LAZY-EVAL.md`](LAZY-
 - **The block 2 SPSA tune** (#326, five levers, [`../active/SEARCH-TUNING-PLAN-2026-12-01.md`](../active/SEARCH-TUNING-PLAN-2026-12-01.md) §5e).
 - **Parked items and their triggers:** [`../active/SEARCH-DEFECT-REGISTER-2026-11-18.md`](../active/SEARCH-DEFECT-REGISTER-2026-11-18.md)
   (search defects and forms), ROOT_SEARCH_MODEL §5 (root), SEARCH-V2-PLAN §0b (phase H items C1-C9).
-- **Not built yet:** S3's staged picker, the history stacks (continuation keys at 1/2/4/6 plies, from-to attacked), Stack F
+- **Not built yet:** S3's staged picker, the from-to-attacked history (the continuation keys at 1/2/4/6 plies are built as
+  `CONT_FORM`, off, under test in #351), Stack F
   (TT move first, IIR, singular) and Stack G (ProbCut) in their reference forms; SEARCH-V2-PLAN §3.
 
 ## 6. How the search got here: ships since v2 became the engine
@@ -144,6 +156,8 @@ since). Every gen is restored by setting its knobs back as the preset comment sa
 | 7.10 (11-30) | (eval) a lone minor against pawns scales to a draw | +4.9; lone-minor starts +9.6 | not harmful |
 | 7.11 (12-09) | the depth-graded reduction `LMR_FRAC 2` + the block 1B tune (`RFP_MARGIN 570`, `LMP_BASE 2`, `STATSCORE_OFFSET 422`, `HISTORY_BONUS_SCALE 109`) | +33.5; 40+0.4 +32.8 | +0.07 pp (z +0.04) |
 | 7.12 (12-12) | S4 "coie": the eval at every node, reverse futility by improving (`RFP_IMPROVING_PCT 100`, `SV2_NODE_EVAL_ALL 1`), correction history at reverse futility only (`CORR2 1`, `CORR2_QS 0`, `CORR2_LEARN 7`, `CORR2_CUT_PCT 40`) | +22.1; 40+0.4 +13.9 | +1.60 pp (z +1.03); SF1.1 +3.60 pp |
+| 7.13 (12-16) | S3 H1, history hygiene (`HIST_H1 7`: gravity on every write and credit only when the bound improved, the capped linear bonus, aging per search) with the statScore re-fitted (`STATSCORE_OFFSET 2952`, `STATSCORE_DIVISOR 4779`) | +42.6; 40+0.4 +35.6 | +2.84 pp (z +1.73); SF18 +2.80, SF1.1 +2.90 |
 
 Gen 6.6 (the mate-score bundle `FIX_TT_MATE`, `FIX_MDP`, `ENABLE_NULL_MATE_CLAMP`) was not kept: not harmful in self-play,
-SF18 −3.60 pp. Absolute strength: gen 7.8 ≈ 2755 CCRL 40/15, gen 7.11 ≈ 2805 (`REFERENCE-BENCH-LADDER.md`).
+SF18 −3.60 pp. Absolute strength: gen 7.8 ≈ 2755 CCRL 40/15, gen 7.11 ≈ 2805 (`REFERENCE-BENCH-LADDER.md`); gen 7.13 is
+estimated at ≈ 2835-2845 from the judges' gains since (not measured; the New Year read measures it).

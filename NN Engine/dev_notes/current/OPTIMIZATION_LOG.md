@@ -4,6 +4,53 @@ Baseline (pre-everything): eval **−56**, **3,144,112** positions, ~**16.7 s**,
 
 > **⚠️ DEPTH-LABEL CONVENTION CHANGED 2026-06-03.** `MAX_DEPTH` is now **literal** — `MAX_DEPTH=10` searches to depth 10. Older commands/notes in this file used the off-by-one convention where the cap was `+1` (the iterative loop used `depth_limit + 1 < MAX_ITERATIVE_DEPTH`), so **a historical `MAX_DEPTH=11` ≡ today's `MAX_DEPTH=10`** ("d10"), `=12`≡`=11`, etc. When re-running any banked command below, subtract one from its `MAX_DEPTH`. New commands use the literal value.
 
+## 🚀 2026-12-16 22:57 — GEN 7.13 SHIPPED (owner, after the judges: "yes go ahead and ship it, and push if clean"): S3 H1, history hygiene with the statScore re-fitted
+**What (search, a FORM ship; S3-HISTORY-PROGRAM §7-§10):** three shipped-preset defaults.
+- **`HIST_H1 7`**, one bit per part, judged as one bundle (owner 12-12): bit 1, every history write is a gravity update and
+  a node credits its quiet moves only when it raised its bound; bit 2, the cutoff bonus is a capped linear function of
+  depth; bit 4, the butterfly and capture tables age once per search (×729 / 1024).
+- **`STATSCORE_OFFSET 2952`, `STATSCORE_DIVISOR 4779`** (were 422 / 683): the reduction's statScore re-centred and re-scaled
+  to the new spread by #348's rule (DIV = (P97.5 − P2.5) / 2 / 1.5, OFF = P50 + 422 × DIV / 683). Part of the bundle by
+  rule ("revert together or never").
+- Why it likely works (a hypothesis, not measured yet): gen 7.12's tables sat near zero (the bonus was ~0.7% of the table's
+  range; 75% of quiets in the zero bucket), so ordering and the reduction read little from history. h1 spreads them to about
+  ±7,000. The mechanism profile (#353, cold and warm) is the check.
+
+Set before the start-up reads (HIST_H1 is read after the preset; STATSCORE_OFFSET and, new with this ship, STATSCORE_DIVISOR
+are read again after it), so `HIST_H1=0,STATSCORE_OFFSET=422,STATSCORE_DIVISOR=683` restores gen 7.12 exactly. Id "AlphaUX
+(v2 gen 7.13)". Bench **254 / 20,379,868 / EBF 3.677** (gen 7.12 253 / 21,484,635 / 3.687: −5.1% nodes, +1 WAC at d10).
+
+**Evidence (#349; h1 and ctl on the plain build `chess_engine_uci_h1`, h1 by knobs; ctl = gen 7.12):**
+- **H, 10+0.1 UHO: 2,000 g +717 −473 =810, 56.1%, +42.6 (95% +31.3 … +54.0)**, pentanomial [54, 170, 370, 290, 116];
+  registered centre +4, band −6 … +14 (far above: the cold-table screen #348 under-predicted). Depth 13.3 vs 12.6 at equal
+  nodes per move (311,685 vs 311,317), nps 1,393,936 vs 1,360,245 (+2.5%).
+- **C, 40+0.4: 1,000 g +321 −219 =460, 55.1%, +35.6 (95% +19.7 … +51.5)**, pentanomial [30, 91, 170, 165, 44]. Depth 16.2
+  vs 15.2 (+1.0 ply), nps +2.9%. The gain holds with 4× the time (C ≈ 84% of H; gen 7.12 held about two thirds).
+- **SF18 + SF1.1 at fixed nodes** (ours 250k; SF18 1,100; SF1.1 320k; 250 g per seed and arm): **pooled 68.5% vs 65.6%,
+  +2.84 pp ± 3.21, z +1.73** (5 seeds); SF18 72.2% vs 69.4% (+2.80 pp, z +1.35; seeds +1.8 / +4.2 / +2.4); SF1.1 62.9% vs
+  60.0% (+2.90 pp, z +1.10; seeds +1.4 / +4.4). SF1.1 seed 349412's h1 leg hung on game 175 (ours White; no crash recorded,
+  most likely SF1.1 as on 11-22, not proved) and is not counted. 0 warnings.
+- M (the same queue): move frequency off (`MOVE_FREQ_PCT=0`) +7.8 (95% −3.7 … +19.3), unresolved: it stays.
+- Bar: the ship rule (self-play 95% lower bound > 0, pooled outside z > −1, SF18 > −1σ, SF1.1 not negative), all met.
+- **Size, honestly:** the outside +2.84 pp is ≈ +22 Elo ± 25 (≈ 7.9 Elo per pp near 67%), about half the self-play gain
+  (gen 7.12 kept about half too). Gen 7.13 ≈ 2835-2845 CCRL 40/15 by estimate, not measured.
+
+**Install (#352, 22:36-22:57):**
+- PGO `chess_engine_uci_g713pgo` (profile `/mnt/e/chess_data/pgo_g713`), built from the current sources (`CONT_FORM` present,
+  off).
+- Gates: default 254 / 20,379,868 == `chess_engine_uci_h1` + the three == `SCRATCH_REUSE=2` == `EVAL_MAT_CACHE=2` == explicit
+  `EvalArm 1`; the three switches off == g712pgo 253 / 21,484,635; overrides live and each == the h1 binary with the matching
+  knobs: `HIST_H1=0` 254 / 21,606,397, `STATSCORE_DIVISOR=683` 252 / 19,396,065, `STATSCORE_OFFSET=422` 258 / 20,385,516;
+  v1 250 / 35,310,778; game12 d10 default **10/12, 1,345,605** == h1 + the three, switches off == g712pgo (9/12, 1,592,767);
+  `[toggles]` shows the three values.
+- `build_uci/chess_engine_uci` == `g713pgo`, **backup `g712pgo`**.
+- Cython rebuilt (pre-7.13 .so → `/mnt/e/chess_data/so_backup_g713/`): shipped 254 / 20,379,868 / 3.677 (== the UCI binary),
+  switches off 253 / 21,484,635 / 3.687, v1 250 / 35,310,778 / 3.784. Mirror test at the shipped preset 0 / 800.
+- **Pinned bench ×11 on core 5:** g713 / g712 time **0.955** (faster in 11 of 11), nps 0.994 (BASELINE_PERF).
+
+**Next:** #351 screens and plays H2 (continuation history in the reference form) on gen 7.13; #353 then reads gen 7.13's
+mechanism profile (cold and warm) and either H2's 40+0.4 and judges (if an arm gains) or h1's per-part check.
+
 ## 🚀 2026-12-12 18:52 — GEN 7.12 SHIPPED (owner, after the judges: "give me the ship info as well when we have it"): S4 "coie", reverse futility by improving with correction history
 **What (search, a FORM ship):** eight shipped-preset defaults, three switches.
 - **ie** (`SV2_NODE_EVAL_ALL 1`, `RFP_IMPROVING_PCT 100`): the static eval is computed at every node out of check, so

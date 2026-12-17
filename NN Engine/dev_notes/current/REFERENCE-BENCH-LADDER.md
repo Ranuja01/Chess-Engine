@@ -544,3 +544,13 @@ From the full CCRL 40/15 list (`computerchess.org.uk/ccrl/4040/rating_list_all.h
   (≈ −240 ± 70, so gen 7.12 ≈ 2820 against 2.0.1's 3060: a sanity check, not a rating; the TC is not CCRL's); 0 crashes, 0
   warnings, 0 forfeits. Usable raw. The seven crash dumps from 1.4 / 1.5.1 (876 MB) were moved off C: to
   `E:\chess_data\crash_dumps\q346_sf14_sf151\` in case #350's rebuild still crashes.
+- **12-16, queue #350 (the rebuild): FIXED.** Both rebuilt with `-fno-aggressive-loop-optimizations` (the flag in 27 / 26
+  compile lines; the "iteration 99" warning gone) and both now search: 1.4's `bench.txt` shows depth 8 at 30,043 nodes on the
+  start position. The queue's bench read shows "nodes 0" only because these versions write the bench to `bench.txt`, not
+  stdout (a parsing gap, not a crash). Crash checks (gen 7.12 vs each, 10+0.1, 8moves, 100 g, the raw engine, concurrency 3):
+  - **SF 1.4: +23 −50 =27, 36.5% for us** (≈ −96 ± 70; registered ~43% ± 10: inside); ⇒ gen 7.12 ≈ 2770 against 1.4's 2866.
+  - **SF 1.5.1: +21 −55 =24, 33.0% for us** (≈ −123 ± 70; registered ~37% ± 10: inside); ⇒ ≈ 2790 against 1.5.1's 2911.
+  - 0 crashes, 0 warnings, 0 illegal moves, 0 forfeits, 0 new WSL crash dumps: **both usable raw.**
+  - These three sanity checks (2.0.1 ≈ 2820, 1.4 ≈ 2770, 1.5.1 ≈ 2790) are 100 games each at 10+0.1, not CCRL's time
+    control, so ±70 each and probably short-TC-biased; they sit a little under the 60+0.6 SF1.1 chain's ≈ 2815-2820. The
+    New Year absolute read uses 1.4 / 1.5.1 / 2.0.1 at a longer TC with ~600 games each.

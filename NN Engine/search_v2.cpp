@@ -15,6 +15,42 @@
 #include <unistd.h>
 #endif
 
+#ifdef SV2_ORDER_PROBE
+// The ordering profile's counters as op_* lines (sv2_probe.h; read by diagnostics/_order_profile.py): a tag with the knobs that
+// tell the arms apart, each array flattened row-major, the late movers' counters in a verify build, and the statScore spread
+// when ENABLE_STATSCORE_PROFILE collected it (samples, those within one 1,024-wide bucket of zero, P2.5, P50, P97.5).
+std::string sv2_order_text()
+{
+	std::string t = "op_tag HIST_H1=" + std::to_string(Config::HIST_H1) + " STATSCORE_OFFSET=" + std::to_string((long)Config::STATSCORE_OFFSET) +
+	                " STATSCORE_DIVISOR=" + std::to_string((long)Config::STATSCORE_DIVISOR) + " CONT_FORM=" + std::to_string(Config::CONT_FORM) + "\n";
+	auto put = [&t](const char *name, const long long *v, int n) {
+		t += name;
+		for (int k = 0; k < n; ++k)
+			t += " " + std::to_string(v[k]);
+		t += "\n";
+	};
+	const Sv2OrderProbe &p = g_sv2_op;
+	put("op_nodes", &p.nodes[0][0], 9);
+	put("op_searched", &p.searched[0][0], 9);
+	put("op_quiets", &p.quiets[0][0], 9);
+	put("op_pruned", &p.pruned[0][0], 9);
+	put("op_best_idx", &p.best_idx[0][0][0], 2 * 3 * SV2_OP_BUCKETS);
+	put("op_best_class", &p.best_class[0][0][0], 2 * 3 * SV2_OP_CLASSES);
+	put("op_best_qrank", &p.best_qrank[0][0][0], 2 * 3 * SV2_OP_BUCKETS);
+#ifdef SV2_RFP_VERIFY
+	put("op_lmp_searched", &g_sv2_lb.searched[0][0], 3 * 6);
+	put("op_lmp_raised", &g_sv2_lb.raised[0][0], 3 * 6);
+	put("op_lmr_searched", &g_sv2_lr.searched[0][0][0], 3 * 6 * 3);
+	put("op_lmr_raised", &g_sv2_lr.raised[0][0][0], 3 * 6 * 3);
+#endif
+	if (g_ss.n > 0)
+		t += "op_statscore " + std::to_string(g_ss.n) + " " + std::to_string(g_ss.hist[SS_HALF - 1] + g_ss.hist[SS_HALF]) + " " +
+		     std::to_string(statscore_percentile(0.025)) + " " + std::to_string(statscore_percentile(0.5)) + " " +
+		     std::to_string(statscore_percentile(0.975)) + "\n";
+	return t;
+}
+#endif
+
 namespace sv2
 {
 #ifdef SV2_MOVE_PROBE
@@ -1230,6 +1266,13 @@ namespace sv2
 		// searched one ply deeper under the check extension's per-path cap.
 		const int reply_extra = (Config::SV2_SINGLE_REPLY_EXT && currently_in_check && moves_list.size() == 1 &&
 		                         g_check_extensions < Config::CHECK_EXTENSION && depth_limit + 2 < MAX_PLY) ? 1 : 0;
+#ifdef SV2_ORDER_PROBE
+		// The ordering profile (sv2_probe.h): this node's moves searched, quiet and history-ordered quiet among them, pruned, and
+		// the move that decided it (place, class, rank among the history-ordered quiets searched before it).
+		int op_searched = 0, op_quiets = 0, op_hq = 0, op_pruned = 0, op_best_i = -1, op_best_class = 0, op_best_qrank = -1;
+		const int op_band = sv2_op_band(depth_limit - cur_depth);
+		auto op_class = [&](const Move &m) { return (have_tt && m == tt_move) ? 0 : 1 + cutoff_move_class(m, current_state, cur_depth, previous_move); };
+#endif
 		for (size_t i = 0;; ++i)
 		{
 			if (i == phase1)   // phase 1's captures did not cut: the quiet moves now (lazy generation)
@@ -1299,6 +1342,9 @@ namespace sv2
 					if (Config::ENABLE_HISTORY_MALUS && !Config::SV2_MALUS_SEARCHED_ONLY)
 						searched_quiets.push_back(move);
 					all_moves_pruned = false;
+#ifdef SV2_ORDER_PROBE
+					++op_pruned;
+#endif
 					if (time_up.load(std::memory_order_relaxed))
 						return 0;
 					continue;
@@ -1343,6 +1389,9 @@ namespace sv2
 					best_early_eval = std::max(best_early_eval, fut_bound);
 					if (Config::SV2_FUT_BOUND)
 						best_fut_bound = std::max(best_fut_bound, fut_bound);
+#ifdef SV2_ORDER_PROBE
+					++op_pruned;
+#endif
 					continue;
 				}
 			}
@@ -1371,6 +1420,9 @@ namespace sv2
 				(capture_move ? searched_captures : searched_quiets).push_back(move);
 			if (using_fp)
 			{
+#ifdef SV2_ORDER_PROBE
+				++op_pruned;
+#endif
 				best_early_eval = std::max(best_early_eval, score);
 				if (Config::SV2_FUT_BOUND)
 					best_fut_bound = std::max(best_fut_bound, g_sv2_fut_bound);
@@ -1396,6 +1448,18 @@ namespace sv2
 			if (time_up.load(std::memory_order_relaxed))
 				return 0;
 			zobrist = cur_hash;
+#ifdef SV2_ORDER_PROBE
+			int op_cls = 0;
+			if (score == -MATE)   // score_move's pruned sentinel: never searched
+				++op_pruned;
+			else
+			{
+				op_cls = op_class(move);
+				++op_searched;
+				op_quiets += !capture_move;
+				op_hq += op_cls == SV2_OP_HQUIET;
+			}
+#endif
 #ifdef SV2_RFP_VERIFY
 			if (g_sv2_lmp_band[cur_depth & (SV2_RV_SLOTS - 1)] && (beta - alpha) == 1 && g_sv2_rv_depth == 0)
 			{
@@ -1418,6 +1482,11 @@ namespace sv2
 			{
 				best_score = score;
 				best_move = move;
+#ifdef SV2_ORDER_PROBE
+				op_best_i = (int)i;
+				op_best_class = op_cls;
+				op_best_qrank = op_hq - 1;   // meaningful for a history-ordered quiet only (counted above)
+#endif
 				// The PV is updated on a move above alpha in this node's frame (in-window or a cutoff, SF's rule). Today's minimizer
 				// instead writes below beta (every non-cutoff improving move, its fail-lows included); PV_FIX bit PV_FIX_SIDES (S2-18)
 				// gives both sides the maximizer's rule.
@@ -1432,6 +1501,10 @@ namespace sv2
 			alpha = std::max(alpha, best_score);
 			if (beta <= alpha)
 			{
+#ifdef SV2_ORDER_PROBE
+				if (!excluding)
+					sv2_op_node(0, op_band, op_searched, op_quiets, op_pruned, op_best_i, op_best_class, op_best_qrank);
+#endif
 #ifdef SV2_MOVE_PROBE
 				{
 					const int b = i == 0 ? 0 : i == 1 ? 1 : i == 2 ? 2 : i <= 4 ? 3 : i <= 9 ? 4 : 5;
@@ -1498,6 +1571,10 @@ namespace sv2
 				return best_early_eval;
 		}
 
+#ifdef SV2_ORDER_PROBE
+		if (!excluding)
+			sv2_op_node(best_score > alpha_orig ? 1 : 2, op_band, op_searched, op_quiets, op_pruned, op_best_i, op_best_class, op_best_qrank);
+#endif
 #ifdef SV2_MOVE_PROBE
 		(probe_hit ? g_sv2_probe.nocut_hit : g_sv2_probe.nocut_miss)++;
 		if (best_score > alpha_orig && best_move.from_square != best_move.to_square)

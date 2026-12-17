@@ -532,6 +532,13 @@ namespace
         g_last_side = -1;
         say("bench: solved " + std::to_string(solved) + "/" + std::to_string(n) + " nodes " + std::to_string(nodes) +
             " time " + std::to_string((int)(sec * 1000)) + " ms nps " + std::to_string(sec > 0 ? (long long)(nodes / sec) : 0));
+#ifdef SV2_ORDER_PROBE
+        {
+            std::istringstream lines(sv2_order_text());
+            for (std::string l; std::getline(lines, l);)
+                say("info string " + l);
+        }
+#endif
 #ifdef SV2_RFP_VERIFY
         {
             // per class [improving, not, unknown]: cuts, checked, wrong; then wrong / checked by remaining depth and by clearance
@@ -773,5 +780,15 @@ int main()
         else if (!cmd.empty()) say("info string unknown command: " + cmd);
     }
     wait_search();
+#ifdef SV2_ORDER_PROBE
+    // The ordering profile with warm tables: each engine process of a match writes its counters when it quits.
+    if (const char *dir = std::getenv("SV2_ORDER_DUMP"); dir && *dir)
+        if (std::FILE *fp = std::fopen((std::string(dir) + "/order_" + std::to_string(getpid()) + ".txt").c_str(), "w"))
+        {
+            const std::string t = sv2_order_text();
+            std::fwrite(t.data(), 1, t.size(), fp);
+            std::fclose(fp);
+        }
+#endif
     return 0;
 }

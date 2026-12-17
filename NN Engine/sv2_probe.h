@@ -209,6 +209,52 @@ inline constexpr int SV2_NEP_EXTRA[4] = {0, 500, 1000, 2000};   // millipawns ov
 inline int sv2_nep_rd(int rd) { return rd < 1 ? 0 : (rd > 8 ? 7 : rd - 1); }
 #endif
 
+#ifdef SV2_ORDER_PROBE
+// The ordering profile (-DSV2_ORDER_PROBE; a search ship's mechanism profile, read by diagnostics/_order_profile.py): how the
+// move order meets the search at v2 interior nodes that run the move loop (not inside a singular exclusion search). Counting
+// only, from values the search already has, so a probe build must bench the production fingerprint.
+// Node outcome: 0 cut (a move reached beta), 1 exact (raised alpha, no cut), 2 low (nothing raised alpha). Remaining depth
+// band: 0 = 1-2, 1 = 3-5, 2 = 6+. Place bucket (0, 1, 2, 3-4, 5-9, 10+): the deciding move's index in the list, and for a
+// history-ordered quiet (class 5) its rank among the history-ordered quiets the node searched before it (pruned moves are
+// not counted). Class: 0 the TT move, 1 capture, 2 promotion, 3 killer, 4 counter-move, 5 other quiet (history-ordered).
+// `bench` prints the counters; with SV2_ORDER_DUMP=<dir> the process also writes them to <dir>/order_<pid>.txt when it
+// quits, so a match gives the profile with warm tables.
+#include <string>
+
+inline constexpr int SV2_OP_BUCKETS = 6;
+inline constexpr int SV2_OP_CLASSES = 6;
+inline constexpr int SV2_OP_HQUIET = 5;   // the history-ordered quiet class
+inline int sv2_op_bucket(int i) { return i <= 2 ? i : (i <= 4 ? 3 : (i <= 9 ? 4 : 5)); }
+inline int sv2_op_band(int rd) { return rd <= 2 ? 0 : (rd <= 5 ? 1 : 2); }
+struct Sv2OrderProbe
+{
+	long long nodes[3][3] = {};                               // [outcome][band]
+	long long searched[3][3] = {}, quiets[3][3] = {};         // moves searched, and the quiet ones among them, summed
+	long long pruned[3][3] = {};                              // moves pruned before the make or returned unsearched, summed
+	long long best_idx[2][3][SV2_OP_BUCKETS] = {};            // the cutting move / an exact node's best move [cut, exact][band][place]
+	long long best_class[2][3][SV2_OP_CLASSES] = {};          // ... its class
+	long long best_qrank[2][3][SV2_OP_BUCKETS] = {};          // ... a history-ordered quiet's rank among those searched before it
+};
+inline Sv2OrderProbe g_sv2_op{};
+inline void sv2_op_node(int outcome, int band, int searched, int quiets, int pruned, int best_i, int best_class, int best_qrank)
+{
+	Sv2OrderProbe &p = g_sv2_op;
+	++p.nodes[outcome][band];
+	p.searched[outcome][band] += searched;
+	p.quiets[outcome][band] += quiets;
+	p.pruned[outcome][band] += pruned;
+	if (outcome < 2 && best_i >= 0)
+	{
+		++p.best_idx[outcome][band][sv2_op_bucket(best_i)];
+		++p.best_class[outcome][band][best_class];
+		if (best_class == SV2_OP_HQUIET && best_qrank >= 0)
+			++p.best_qrank[outcome][band][sv2_op_bucket(best_qrank)];
+	}
+}
+// The counters as op_* lines (search_engine.cpp: it also reads the knobs for the op_tag line and the statScore profile).
+std::string sv2_order_text();
+#endif
+
 #ifdef SV2_MOVE_PROBE
 #include <cstdint>
 

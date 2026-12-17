@@ -272,3 +272,43 @@ ply-2 read sees only own-move blocks, which nothing writes when `CF_W2 0`, so it
 
 **Rules:** cf → games unless WAC sum < −10, solved < 246 or time / h1 > 1.08; cf1 → games unless WAC sum < −10, solved < 246
 or time / h1 > 1.05. Leg F (cf, seeds 351001+) then leg K (cf1, 351101+). Their reading (C, the judges) is a later queue.
+
+### 11a. Results (#351 ran 12-16 22:58 to 12-17 10:23; on gen 7.13, so h1 = production)
+
+**Screen (all gates equal; ASan 0 reports on h1, cf1 and cf).** cf's statScore re-fit to 3374 / 5461; cf1's profile equalled h1's,
+so it kept 2952 / 4779.
+
+| read | registered cf | cf | registered cf1 | cf1 |
+|---|---|---|---|---|
+| bench nodes vs h1 (live, before the re-fit) | −8 … +6% | −0.96% (after the re-fit +0.07%, 253 / 20,394,312) | −4 … +4% | −2.64% (258 / 19,842,794) |
+| first-move cutoffs vs h1 (90.67%) | +0.2 … +1.5 | 90.74% (+0.07, under the band) | −0.5 … +0.5 | 90.90% (+0.23) |
+| pinned time / h1, ×7 rotating | 0.93 … 1.05 | 1.006 | 0.96 … 1.01 | 0.953 (faster in 6 of 7) |
+| WAC − h1 at 25k / 100k / 249k | −6 … +6 | −2 +2 −6 (sum −6) | −5 … +5 | −1 +5 +4 (sum +8) |
+| STS − h1 (resolves only to ±150) | — | −16 −43 +8 (sum −51) | — | −43 −27 −42 (sum −112) |
+| late movers, not improving (raised alpha) | 0 … 15% lower | LMP band 0.37 vs 0.37; reduced 0.10 vs 0.10 (0%) | — | 0.35 vs 0.37; 0.09 vs 0.10 |
+
+Both arms passed their rules into games.
+
+**Games, 10+0.1, 2,000 g each vs h1 (gen 7.13):**
+
+| leg | arm | result | Elo (95%) | pentanomial | depth | nps | registered |
+|---|---|---|---|---|---|---|---|
+| F | cf | +604 −562 =834, 51.0% | **+7.3 (−4.2 … +18.8)** | [69, 253, 331, 261, 86] | 13.5 vs 13.5 | 1,545,094 vs 1,553,282 (−0.5%) | +6 (−6 … +18) |
+| K | cf1 | +571 −564 =865, 50.2% | **+1.2 (−9.8 … +12.2)** | [79, 215, 389, 254, 63] | 13.6 vs 13.6 | 1,565,502 vs 1,565,006 (0.0%) | +2 (−8 … +12) |
+
+**Reading.** Both centres landed on their registered centres and neither resolves. H2 reshapes a continuation signal that
+already works. h1, by contrast, made history learn at all. Its effect, if real, is below what 2,000 games resolve (about ±11
+at 95%). One observation does not fit: cf1's 4.7% pinned-bench speed (−2.6% nodes plus the 3 MB table) did not appear in play.
+Nodes per move (350,744 vs 350,731) and nps were equal, so the bench speed lead did not carry into games. It is unmeasured
+whether the 134 MB tables' cache cost differs between a bench and a match with two engines on the box.
+
+**Status: PARKED, not rejected** (`JUDGING-SEARCH-IDEAS.md`: never drop an idea early). `CONT_FORM` stays in the code, default
+off. **Re-test triggers:**
+- (a) The block-3 tune, or any retune of the quiet-ordering weights: cf's reach (plies 2 / 4 / 6) is the form most likely
+  to gain once `CF_W*` are tuned rather than set at Stockfish's half.
+- (b) A move to more threads or longer time controls. A 3 MB table instead of two 134 MB ones should matter more when
+  caches are shared.
+- (c) Whenever S3 builds the staged picker: re-read cf against the new ordering.
+
+A later read should pool more games (4,000+) or use the 40+0.4 venue, where history has more nodes to learn from. #353 does
+not take step 2 (neither lower bound > 0), so it goes to h1's per-part check.

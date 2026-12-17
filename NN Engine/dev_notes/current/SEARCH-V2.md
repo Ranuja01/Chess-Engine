@@ -109,7 +109,9 @@ cut, reverse futility and the futility of a child. Model: [`LAZY-EVAL.md`](LAZY-
 
 - **S3, the history tables** ([`../active/S3-HISTORY-PROGRAM-2026-12-12.md`](../active/S3-HISTORY-PROGRAM-2026-12-12.md)):
   **H1 shipped as gen 7.13** (12-16, #349 + #352; §4, §6). H2 (continuation history in the reference form, `CONT_FORM`,
-  off) is screened and played on gen 7.13 by #351; h1's per-part check and its mechanism profile follow in #353.
+  off) is **parked** by #351 (12-17; §11a): cf +7.3 (95% −4.2 … +18.8), cf1 (the 1-ply key alone) +1.2 (−9.8 … +12.2),
+  2,000 g each at 10+0.1 vs gen 7.13, both on their registered centres, neither resolved. h1's per-part check and its
+  mechanism profile follow in #353.
 
 - **S4, the node-entry eval and its consumers** ([`../active/S4-NODE-EVAL-AUDIT-2026-11-13.md`](../active/S4-NODE-EVAL-AUDIT-2026-11-13.md)):
   **coie shipped as gen 7.12** (12-12, #341 + #344; §2, §6): the eval at every node, reverse futility by improving, and
@@ -128,7 +130,7 @@ cut, reverse futility and the futility of a child. Model: [`LAZY-EVAL.md`](LAZY-
 - **Parked items and their triggers:** [`../active/SEARCH-DEFECT-REGISTER-2026-11-18.md`](../active/SEARCH-DEFECT-REGISTER-2026-11-18.md)
   (search defects and forms), ROOT_SEARCH_MODEL §5 (root), SEARCH-V2-PLAN §0b (phase H items C1-C9).
 - **Not built yet:** S3's staged picker, the from-to-attacked history (the continuation keys at 1/2/4/6 plies are built as
-  `CONT_FORM`, off, under test in #351), Stack F
+  `CONT_FORM`, off, parked by #351), Stack F
   (TT move first, IIR, singular) and Stack G (ProbCut) in their reference forms; SEARCH-V2-PLAN §3.
 
 ## 6. How the search got here: ships since v2 became the engine

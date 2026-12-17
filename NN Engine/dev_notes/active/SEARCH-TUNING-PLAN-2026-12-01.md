@@ -261,6 +261,9 @@ runs move it the same way.
   S3-HISTORY-PROGRAM §11) waits for #350.**
   **12-16 21:57: the judges +2.84 pp pooled (z +1.73; SF18 +2.80, z +1.35; SF1.1 +2.90 over 2 seeds, one leg hung), ≈ +22 Elo
   outside. h1 PASSES the ship rule; the ship waits for the owner's yes (S3-HISTORY-PROGRAM §10).**
+  **12-17 10:23: h1 shipped as gen 7.13 (12-16 22:57). #351, H2 on gen 7.13: cf +7.3 (95% −4.2 … +18.8), cf1 +1.2 (−9.8 …
+  +12.2), both on their registered centres, neither resolved ⇒ PARKED. Trigger (a) is block 3: tune `CF_W2/4/6` as levers
+  (S3-HISTORY-PROGRAM §11a). #353 runs the mechanism profile, then h1's per-part check.**
 - **Block 3 after the history games**: a landed H1 changes the history scale the statScore and pruning levers read, so block 3
   tunes on top of it (settle forms before constants).
 

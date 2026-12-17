@@ -3036,6 +3036,17 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
                     Config::CORR2_WN = 400;
                     Config::CORR2_LEARN = 7;
                     Config::CORR2_CUT_PCT = 40;
+                    // ── GEN 7.13: history hygiene (S3 H1). Every history write is a gravity update and a node credits its
+                    // quiet moves only when it raised its bound (bit 1); the cutoff bonus is a capped linear function of depth
+                    // (bit 2); the butterfly and capture tables age once per search (bit 4). The tables now spread to about
+                    // +-7,000 instead of sitting near zero, so the statScore centre and slope are re-fitted from its profile
+                    // (offset 422 -> 2952, divisor 683 -> 4779). vs gen 7.12: self-play +42.6 (95% +31.3 … +54.0) over 2,000
+                    // games; 40+0.4 +35.6 (95% +19.7 … +51.5); SF18 + SF1.1 at fixed nodes +2.84 pp pooled (z +1.73)
+                    // (OPTIMIZATION_LOG, #349). Set before the start-up reads (all three are read again after the preset), so
+                    // HIST_H1=0,STATSCORE_OFFSET=422,STATSCORE_DIVISOR=683 restores gen 7.12 exactly (253 / 21,484,635).
+                    Config::HIST_H1 = 7;
+                    Config::STATSCORE_OFFSET = 2952;
+                    Config::STATSCORE_DIVISOR = 4779;
                 }
                 // ── V2_PRESET=candidate (2026-10-18, owner's "LAZY SHIP"): the DEVELOPMENT BASE = the official ship + items that
                 // are NOT HARMFUL and positive where they fire but not yet proven alone (narrow-item pool). New items are tested on
@@ -3054,8 +3065,11 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
         Config::ENABLE_QSTANDPAT_SEED = env_flag("ENABLE_QSTANDPAT_SEED", Config::ENABLE_QSTANDPAT_SEED);
         Config::ENABLE_RFP = env_flag("ENABLE_RFP", Config::ENABLE_RFP);
         Config::RFP_MARGIN = env_int("RFP_MARGIN", Config::RFP_MARGIN);
-        // both first read before the preset; read again so the environment can still override the shipped value
+        // all three first read before the preset; read again so the environment can still override the shipped value
         Config::STATSCORE_OFFSET = env_int("STATSCORE_OFFSET", Config::STATSCORE_OFFSET);
+        Config::STATSCORE_DIVISOR = env_int("STATSCORE_DIVISOR", Config::STATSCORE_DIVISOR);
+        if (Config::STATSCORE_DIVISOR < 1)
+            Config::STATSCORE_DIVISOR = 1;
         Config::LMP_BASE = env_int("LMP_BASE", Config::LMP_BASE);
         Config::NULL_NPM_GUARD = env_int("NULL_NPM_GUARD", Config::NULL_NPM_GUARD);
         Config::NULL_NPM_MIN = env_int("NULL_NPM_MIN", Config::NULL_NPM_MIN);

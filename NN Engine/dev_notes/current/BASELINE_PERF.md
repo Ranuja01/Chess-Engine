@@ -19,6 +19,67 @@ Every new production build gets a row in the ledger below, before or at install:
    107.7, SF18 WDL 384.2; OPTIMIZATION_LOG 10-30). Gen 6.5 and the gen 6.6 candidate are search-only. **Owner 11-04: re-run
    it after the full retune steps** (the final retune at the end of the transition arc).
 
+## 📊 PROGRESS CARD, v1 → gen 7.13 (2026-12-17 11:23-11:46, queue #354, log `E:\chess_data\q354.log`)
+The owner asked for gen 7.13's numbers beside v1's, on the tests v1 was last measured with. Every milestone production
+binary since gen 6 (gen 4 and 5 have no binary left; their rows are the records above) ran on the same box, in the same
+session, on one pinned core (`taskset -c 5`), with #353 paused. v1 = `EvalArm 0` on `g713pgo`. Every fingerprint equals its
+register entry. Re-run: `bash selfplay/_queue_354.sh` (it pauses and releases #353's pause file; edit that for another queue).
+
+**A. The 300-position WAC bench at depth 10** (v1's and gen 4's fingerprint test). Time and nps are medians of 3 rotating
+rounds; a cell moves by about ±5% between rounds. For gen 7.12 vs gen 7.13, the ×11 alternating read in #352 (time 0.955)
+is the precise one.
+
+| build | solved | nodes | EBF as printed (register) | time to d10, 300 pos | nps (bench) |
+|---|---|---|---|---|---|
+| v1 (final) | 250 | 35,310,775 | 3.784 | 64.9 s | 544k |
+| gen 4, v2's start (10-20, record; no binary) | 258 | 47,689,413 | 3.926 | — | — |
+| gen 6 (10-24) | 257 | 46,196,950 | 3.922 | 45.0 s | 1,026k |
+| gen 6.5 (11-03) | 252 | 36,960,934 | 3.813 | 35.5 s | 1,040k |
+| gen 7 (11-07) | 246 | 36,509,830 | 3.783 | 29.4 s | 1,244k |
+| gen 7.5 (11-16) | 252 | 35,235,460 | 3.701 | 29.7 s | 1,185k |
+| gen 7.9 (11-29) | 254 | 29,326,311 | 3.735 | 25.7 s | 1,142k |
+| gen 7.11 (12-09) | 252 | 23,695,629 | 3.708 | 20.5 s | 1,155k |
+| gen 7.12 (12-12) | 253 | 21,484,635 | 3.687 | 18.7 s | 1,151k |
+| **gen 7.13 (12-16)** | **254** | **20,379,868** | **3.677** | **19.3 s** | **1,056k** |
+
+**B. Time to depth on the first 60 positions** (one round; times move by about ±5-10%). The per-ply growth is
+√(nodes at d12 ÷ nodes at d10), on the same positions for every build. It is the comparable branching factor; the
+printed EBF is computed another way (memory `ebf-metric-is-not-comparable`). The values are low because WAC is tactical.
+
+| build | d8 time / nodes | d10 time / nodes | d12 time / nodes | growth per ply d8→10 / d10→12 |
+|---|---|---|---|---|
+| v1 | 5.16 s / 1.54 M | 10.30 s / 5.79 M | 22.63 s / 16.58 M | 1.94 / 1.69 |
+| gen 6 | 2.82 s / 2.30 M | 7.30 s / 7.81 M | 18.01 s / 21.33 M | 1.84 / 1.65 |
+| gen 6.5 | 2.26 s / 1.72 M | 5.67 s / 5.63 M | 16.46 s / 18.56 M | 1.81 / 1.82 |
+| gen 7 | 2.19 s / 1.78 M | 4.92 s / 5.47 M | 13.16 s / 17.79 M | 1.75 / 1.80 |
+| gen 7.5 | 2.05 s / 1.68 M | 4.71 s / 5.44 M | 12.04 s / 16.77 M | 1.80 / 1.76 |
+| gen 7.9 | 1.93 s / 1.35 M | 4.36 s / 4.49 M | 11.44 s / 13.82 M | 1.82 / 1.76 |
+| gen 7.11 | 1.85 s / 1.28 M | 3.65 s / 3.63 M | 8.26 s / 10.50 M | 1.69 / 1.70 |
+| gen 7.12 | 1.79 s / 1.19 M | 3.67 s / 3.39 M | 7.64 s / 8.92 M | 1.69 / 1.62 |
+| **gen 7.13** | **1.51 s / 1.13 M** | **3.15 s / 3.07 M** | **6.18 s / 7.72 M** | **1.65 / 1.59** |
+
+Gen 7.13 reaches depth 12 **3.7× faster than v1 and 2.9× faster than gen 6**. The lead grows with depth (over gen 6: 1.9× at
+d8, 2.3× at d10, 2.9× at d12) because the tree now grows more slowly per ply (1.59 vs gen 6's 1.65 and gen 7's 1.80).
+**Speed per node is not where it came from.** Bench nps has been flat or falling since gen 7 (1.24 M → 1.06 M): each node
+does more work (the eval at every node, correction history, the history updates). The gain is in nodes per depth: −56%
+at d10 since gen 6 and −42% since v1. v1 runs at half v2's nps on the same binary.
+
+**C. STS at depth 10** (Cython, `V2_PRESET=shipped`, deterministic). STS300 resolves arm-vs-arm only to about ±150.
+
+| | v1 | gen 4 (v2's start) | gen 7.13 |
+|---|---|---|---|
+| STS300 d10 | 1796 | 2115 | **2098** (level with gen 4 on 57% fewer nodes) |
+| STS full, 15 themes d10 | 8746 | 9727 | **10068** (+341 over gen 4, +1322 over v1) |
+
+Gen 7.13's themes: Recapturing 78%, Knight outposts 75% (+ an "0/10" row, a theme-name variant the parser splits off),
+Undermine 73%, 7th rank 71%, Simplification 71%, Bishop vs knight 70%, Pawn play in the centre 70%, Center control 68%,
+Square vacancy 66%, Open files and diagonals 65%, AKPC 61%, Offer of simplification 61%, King activity 60%, Advancement of
+a/b/c pawns 60%, AT 58%.
+
+**Real play** (#351, 10+0.1, UHO, gen 7.13 in its own self-play): depth 13.5-13.6, 1.55-1.57 M nps, 0.224 s a move.
+Strength: about 2835-2845 CCRL (estimated, REFERENCE-BENCH-LADDER). Gen 4 beat v1 by +178 / +199 at equal time; the
+self-play gains since then are in TIMELINE.
+
 ## ⭐⭐⭐⭐⭐ CURRENT ENGINE: v2 gen 7.13 + PGO (2026-12-16 22:57, owner), `chess_engine_uci_g713pgo` (before it: gen 7.12 `g712pgo` 12-12; gen 7.11 `g711pgo` 12-09; gen 7.10 `g710pgo` 11-30; gen 7.9 `g79pgo` 11-29;
 - 12-16: gen 7.13 = S3 H1 in the shipped preset: history hygiene (`HIST_H1 7`: gravity on every write and credit only when
   the bound improved, the capped linear bonus, aging per search) with the statScore re-fitted (`STATSCORE_OFFSET 2952`,

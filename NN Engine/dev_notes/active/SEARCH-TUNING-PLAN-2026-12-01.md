@@ -259,6 +259,8 @@ runs move it the same way.
   unresolved, move frequency stays. C and the judges running (S3-HISTORY-PROGRAM §10).**
   **12-16 17:15: C (40+0.4, 1,000 g) +35.6 (95% +19.7 … +51.5), depth +1.0 ply; the judges follow. #351 (H2 on h1's base,
   S3-HISTORY-PROGRAM §11) waits for #350.**
+  **12-16 21:57: the judges +2.84 pp pooled (z +1.73; SF18 +2.80, z +1.35; SF1.1 +2.90 over 2 seeds, one leg hung), ≈ +22 Elo
+  outside. h1 PASSES the ship rule; the ship waits for the owner's yes (S3-HISTORY-PROGRAM §10).**
 - **Block 3 after the history games**: a landed H1 changes the history scale the statScore and pruning levers read, so block 3
   tunes on top of it (settle forms before constants).
 

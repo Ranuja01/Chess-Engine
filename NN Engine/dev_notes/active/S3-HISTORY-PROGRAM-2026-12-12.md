@@ -213,8 +213,32 @@ above its band (z ≈ 1.3 toward removal), on gen 7.12's base, not h1's.
 [30, 91, 170, 165, 44]; clean. Depth 16.2 vs 15.2 (+1.0 ply), nps 1.482 M vs 1.441 M (+2.9%), nodes per move about equal.
 The gain holds with 4× the time (C ≈ 84% of H; gen 7.12 held about two thirds) and the depth lead grows.
 
-**Next (in the queue):** C, h1 vs ctl at 40+0.4, 1,000 g (from 12-16 06:05); then the judges (3 SF18 + 3 SF1.1 seeds, ctl
-and h1, 250 g each); then the ship rule and the owner's yes. H2's screen and block 3 then run on h1's base.
+**The judges (12-16 17:15-21:57; ours at 250,000 nodes per move, SF18 at 1,100, SF1.1 at 320,000, 250 g per seed and arm;
+ctl = gen 7.12 on the h1 binary). h1 is ahead on every seed.**
+
+| judge | seed | ctl | h1 | h1 − ctl |
+|---|---|---|---|---|
+| SF18 | 349311 | 67.0% | 68.8% | +1.8 pp |
+| SF18 | 349312 | 67.0% | 71.2% | +4.2 |
+| SF18 | 349313 | 74.2% | 76.6% | +2.4 |
+| SF1.1 | 349411 | 61.2% | 62.6% | +1.4 |
+| SF1.1 | 349412 | 57.8% | (58.6%, 249 / 250 games) | not counted |
+| SF1.1 | 349413 | 58.8% | 63.2% | +4.4 |
+| **pooled** (5 seeds, 1,250 / 1,250 g) | | 65.6% | 68.5% | **+2.84 pp ± 3.21, z +1.73** |
+| SF18 (3 seeds) | | 69.4% | 72.2% | +2.80 ± 4.06, z +1.35 |
+| SF1.1 (2 seeds) | | 60.0% | 62.9% | +2.90 ± 5.15, z +1.10 |
+
+- About +22 Elo at these score levels (~7.9 Elo per pp near 67%); gen 7.12's judges read +1.6 pp (≈ +11). The outside gain
+  is about 0.55 of h1's self-play gain (gen 7.12: about 0.5).
+- **One game hung:** s11 seed 349412 h1, game 175 (ours White) never finished. The other 249 finished by ~20:16; the leg
+  watchdog interrupted at 20:31 (cost ~20 min). No SF1.1 crash log and no new WSL crash dump. The same shape as the 11-22
+  SF1.1 hang (ours White; SF1.1 searched past its 320k-node limit; SEARCH-DEFECT-REGISTER #289), so most likely SF1.1, but
+  this queue's watchdog took no process snapshot, so which engine stalled is not proved. Our binary has played every
+  fixed-node judge leg since #280 without a hang, h1's included. The queue counts complete legs only, so the SF1.1 read is
+  2 seeds (as in #289). A replay of that one leg stays available if a later read needs it.
+- **Ship rule: PASSED.** Self-play lower 95% > 0 (H +31.3, C +19.7); SF18 z +1.35 > −1; SF1.1 +2.90 pp, not negative; pooled
+  z +1.73. The ship waits for the owner's yes; the install runs after #350 (which plays the production binary) under
+  q351.pause.
 
 ## 11. H2's screen and games, queue #351 (written 12-16 ~17:00 while #349's leg C played; waits for #350; log `E:\chess_data\q351.log`)
 

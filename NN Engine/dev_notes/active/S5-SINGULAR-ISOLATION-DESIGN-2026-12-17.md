@@ -104,6 +104,22 @@ When the move loop reaches the TT move and the gate passes, the node calls `nega
 - **The check extension.** Both extend forcing lines. A 2 x 2 with `CHECK_EXTENSION` comes after singular is shown live.
 - **Later forms** (multi-cut, the negative extension, double extensions) come after the plain form has a fair read.
 
+## 4a. Queue #356 (written 12-18 ~15:40, chained after #355; `selfplay/_queue_356.sh`)
+
+Steps B-D of the plan below, after the owner's two test positions (A). Builds `chess_engine_uci_s5` (plain) and `_s5c`
+(`-DSV2_SING_CHECK`) from the sources on disk at its start. Arms: **nt** = `ENABLE_NODE_TT=1`; **s7** = nt + singular +
+`SINGULAR_ISO=7` + `SINGULAR_MARGIN=12`; **s3** = the same at ISO 3 (SF19's form, learning kept); **s7m2** = s7 at
+today's margin 2 (record only). Margin 12: SF11's 2 per ply is in its units (PawnValueMg 128), about 16 mp per ply; 12
+sits in D4's 8 … 16 band, a form test at one sensible value.
+
+**Registered (12-18 ~15:40, before any run):**
+- Counters: with node TT on, eligible rises 1.5 … 4x; C1 changes the list in 0.05 … 1% of tests; margin 12 fires on
+  15 … 45% of gate passes (55% at margin 2).
+- Screen: nt nodes −3 … +3% and time 0.97 … 1.03 vs gen 7.13; s7 nodes +3 … +20% vs nt; s7 WAC − base −4 … +6 per budget.
+- Games (10+0.1, 2,000 g vs gen 7.13): nt centre 0, band −10 … +10; s7 centre +6, band −10 … +22.
+- Rules: nt plays unless solved < 246 or WAC sum < −10; the singular arm (s7, else s3) also needs time / base ≤ 1.15.
+  A gain goes to 40+0.4 and the judges, then to the owner.
+
 ## 5. Plan, after #355's build
 
 1. Code bits 1, 2 and 4 and the debug check; all default off. Verify the default bench is unchanged

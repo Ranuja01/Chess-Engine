@@ -492,6 +492,10 @@ namespace
         g_sv2_probe = Sv2MoveProbe{};
         std::memset(g_sv2_probe_slots, 0, sizeof(g_sv2_probe_slots));
 #endif
+#ifdef SV2_SING_CHECK
+        g_sv2_sc = Sv2SingCheck{};
+#endif
+        g_sing_eligible = g_sing_gatepass = g_sing_fire = 0;
         const auto t0 = std::chrono::steady_clock::now();
         std::string line;
         while (std::getline(f, line))
@@ -648,6 +652,14 @@ namespace
 #endif
 #ifdef MOVEGEN_FAST_VERIFY
         say("info string movegen_fast verify: checked " + std::to_string(g_mgf_checked) + " mismatches " + std::to_string(g_mgf_mismatch));
+#endif
+        if (Config::ENABLE_SINGULAR)
+            say("info string singular: eligible " + std::to_string(g_sing_eligible) + " gatepass " + std::to_string(g_sing_gatepass) + " fire " +
+                std::to_string(g_sing_fire));
+#ifdef SV2_SING_CHECK
+        say("info string singular list check: tests " + std::to_string(g_sv2_sc.tests) + " changed " + std::to_string(g_sv2_sc.changed) +
+            " searched part changed " + std::to_string(g_sv2_sc.prefix) + " move at index changed " + std::to_string(g_sv2_sc.at_index) +
+            " reallocated " + std::to_string(g_sv2_sc.realloc));
 #endif
 #ifdef SV2_NODE_EVAL_PROBE
         {

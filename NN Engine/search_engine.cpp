@@ -3120,6 +3120,7 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
         Config::SINGULAR_MARGIN = env_int("SINGULAR_MARGIN", Config::SINGULAR_MARGIN);
         Config::SINGULAR_MIN_DEPTH = env_int("SINGULAR_MIN_DEPTH", Config::SINGULAR_MIN_DEPTH);
         Config::SINGULAR_MAX_EXT = env_int("SINGULAR_MAX_EXT", Config::SINGULAR_MAX_EXT);
+        Config::SINGULAR_ISO = env_int("SINGULAR_ISO", Config::SINGULAR_ISO);
         Config::ENABLE_CUTNODE_PROBE = env_flag("ENABLE_CUTNODE_PROBE", Config::ENABLE_CUTNODE_PROBE);
         Config::EVAL_NOISE_SIGMA = env_int("EVAL_NOISE_SIGMA", Config::EVAL_NOISE_SIGMA);
         Config::ENABLE_ORACLE_EVAL = env_flag("ENABLE_ORACLE_EVAL", Config::ENABLE_ORACLE_EVAL);
@@ -3914,6 +3915,7 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
                   << " SINGULAR_MARGIN=" << Config::SINGULAR_MARGIN
                   << " SINGULAR_MIN_DEPTH=" << Config::SINGULAR_MIN_DEPTH
                   << " SINGULAR_MAX_EXT=" << Config::SINGULAR_MAX_EXT
+                  << " SINGULAR_ISO=" << Config::SINGULAR_ISO
                   << " ENABLE_NULLMOVE_EVAL_R=" << Config::ENABLE_NULLMOVE_EVAL_R
                   << " NULLMOVE_R_DIV=" << Config::NULLMOVE_R_DIV
                   << " NULLMOVE_R_CAP=" << Config::NULLMOVE_R_CAP

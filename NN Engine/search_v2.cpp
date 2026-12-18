@@ -58,6 +58,35 @@ namespace sv2
 	static inline int probe_rd(int rd) { return std::min(std::max(rd, 1), 4) - 1; }
 #endif
 
+	// SINGULAR_ISO LIST: per ply, the buffer swapped in while that ply's exclusion search runs. It keeps its capacity across
+	// tests, so the swap allocates nothing once warm.
+	static std::vector<Move> g_sing_spare[MAX_PLY];
+
+#ifdef SV2_SING_CHECK
+	// After an exclusion search with SINGULAR_ISO LIST off, how the caller's list changed (sv2_probe.h Sv2SingCheck): `before`
+	// is a copy taken before the call, `data_before` its buffer address, `i` the caller's index.
+	static void sv2_sing_check(const std::vector<Move> &before, const Move *data_before, const std::vector<Move> &after, size_t i)
+	{
+		++g_sv2_sc.tests;
+		g_sv2_sc.realloc += after.data() != data_before;
+		if (after == before)
+			return;
+		++g_sv2_sc.changed;
+		g_sv2_sc.at_index += i >= after.size() || i >= before.size() || !(after[i] == before[i]);
+		// The searched part [0, i] as a set: a move in it now that was not in it before is one the loop skips, and its
+		// counterpart is searched twice.
+		bool prefix = after.size() <= i || before.size() <= i;
+		for (size_t a = 0; a <= i && !prefix; ++a)
+		{
+			bool found = false;
+			for (size_t b = 0; b <= i && !found; ++b)
+				found = after[a] == before[b];
+			prefix = !found;
+		}
+		g_sv2_sc.prefix += prefix;
+	}
+#endif
+
 	// Reduction and null-move counters (ENABLE_LMR_COUNTERS; counting only, no node changes). Histograms are indexed 0-7, the
 	// last bucket holding 7 and above. Side index 1 = the root side to move, 0 = the opponent. Node type 1 = a window wider
 	// than null (PV), 0 = a null window.
@@ -1024,11 +1053,18 @@ namespace sv2
 				return q;
 		}
 
+		// This node is the exclusion search of a singular test (the same position and ply, the TT move excluded). SINGULAR_ISO
+		// GATES / LEARN say which of the calling node's shared parts it leaves alone.
+		const bool excluding = Config::ENABLE_SINGULAR && (g_excluded_move[cur_depth].from_square != g_excluded_move[cur_depth].to_square);
+		const bool iso_gates = excluding && (Config::SINGULAR_ISO & Config::SING_ISO_GATES);
+		const bool iso_learn = excluding && (Config::SINGULAR_ISO & Config::SING_ISO_LEARN);
+
 		// Null move. The depth gate has one knob per side (NULLMOVE_CURDEPTH_MAXI / _MINI). FIX_NULL_LOSS_BETA (S2-14): not
 		// against a losing-mate beta, where a reduced null search would only "prove" the side is not mated within its horizon.
+		// Not in an isolated exclusion search: a null cut would say "not singular" for a reason unrelated to the other moves.
 		const int null_min_depth = RootSide ? Config::NULLMOVE_CURDEPTH_MAXI : Config::NULLMOVE_CURDEPTH_MINI;
 		bool mate_threat = false;   // SV2_NULL_THREAT: passing loses to a mate, so no move here is pruned or reduced
-		if (Config::ENABLE_NULLMOVE && cur_depth >= null_min_depth && depth_limit >= 5 && !last_move_was_capture && !last_move_was_null_move &&
+		if (Config::ENABLE_NULLMOVE && !iso_gates && cur_depth >= null_min_depth && depth_limit >= 5 && !last_move_was_capture && !last_move_was_null_move &&
 		    !currently_in_check && !isUnsafeForNullMovePruning(current_state) && (!Config::ENABLE_NULL_EVAL_GATE || s * rfp_eval >= beta) &&
 		    !(Config::FIX_NULL_LOSS_BETA && beta <= -9000000))
 		{
@@ -1116,8 +1152,9 @@ namespace sv2
 			mate_threat = Config::SV2_NULL_THREAT && null_move_score <= -9000000;
 		}
 
-		// IIR: one ply less on a first visit (no cached move list) with depth to spare.
-		if (Config::ENABLE_IIR && !currently_in_check && (depth_limit - cur_depth) >= Config::IIR_MIN_DEPTH &&
+		// IIR: one ply less on a first visit (no cached move list) with depth to spare; not in an isolated exclusion search,
+		// whose depth the singular test sets.
+		if (Config::ENABLE_IIR && !iso_gates && !currently_in_check && (depth_limit - cur_depth) >= Config::IIR_MIN_DEPTH &&
 		    !moveGenCacheHasMoves(zobrist, current_state.castling_rights, current_state.ep_square))
 			depth_limit -= 1;
 
@@ -1201,6 +1238,8 @@ namespace sv2
 			for (size_t i = 0; i < moves_list.size() && probcut_tried < Config::PROBCUT_CANDIDATES; ++i)
 			{
 				Move &move = moves_list[i];
+				if (iso_gates && move == g_excluded_move[cur_depth])   // the excluded move must not cut the search that excludes it
+					continue;
 				const bool en_passant_move = is_en_passant(move.from_square, move.to_square, current_state.ep_square, current_state.occupied, current_state.pawns);
 				const bool capture_move = is_capture(move.from_square, move.to_square, current_state.occupied_colour[!current_state.turn], en_passant_move);
 				if (!(capture_move || move.promotion != 1))
@@ -1227,9 +1266,7 @@ namespace sv2
 			}
 		}
 
-		// Singular probe (read-only): the node's TT move with its score (this node's frame), depth and bound. excluding = this
-		// is the exclusion re-search of this node.
-		const bool excluding = Config::ENABLE_SINGULAR && (g_excluded_move[cur_depth].from_square != g_excluded_move[cur_depth].to_square);
+		// Singular probe (read-only): the node's TT move with its score (this node's frame), depth and bound.
 		Move tt_move;
 		int tt_score = 0, tt_depth = -1;
 		TTFlag tt_flag = TTFlag::EXACT;
@@ -1321,10 +1358,37 @@ namespace sv2
 				++g_sing_gatepass;
 				const int rem = depth_limit - cur_depth;
 				const int sb = tt_score - Config::SINGULAR_MARGIN * rem;
+				// SINGULAR_ISO LIST: the exclusion search runs at this ply and refills this ply's move buffer, which this loop
+				// iterates and `move` refers into. Swapping the buffer with a spare gives the inner search its own list and leaves
+				// this one, and the reference, untouched. The improving-eval slot and the lazy-eval record it rewrites are put
+				// back as well.
+				const bool iso_list = (Config::SINGULAR_ISO & Config::SING_ISO_LIST) && cur_depth < MAX_PLY;
+				int eval_keep = NO_STATIC_EVAL;
+				LazyPly lazy_keep{};
+				if (iso_list)
+				{
+					moves_list.swap(g_sing_spare[cur_depth]);
+					eval_keep = g_evalStack[cur_depth];
+					lazy_keep = g_lazy_ply[g & 2047];
+				}
+#ifdef SV2_SING_CHECK
+				const std::vector<Move> sc_before = iso_list ? std::vector<Move>{} : moves_list;
+				const Move *const sc_data = moves_list.data();
+#endif
 				g_excluded_move[cur_depth] = move;
 				const int v = negamax<RootSide>(cur_depth, cur_depth + rem / 2, sb - 1, sb, t0, state_history, position_count, zobrist, previous_move, num_iterations,
 				                               last_move_was_capture, false, is_in_null_search);
 				g_excluded_move[cur_depth] = Move();
+				if (iso_list)
+				{
+					moves_list.swap(g_sing_spare[cur_depth]);
+					g_evalStack[cur_depth] = eval_keep;
+					g_lazy_ply[g & 2047] = lazy_keep;
+				}
+#ifdef SV2_SING_CHECK
+				if (!iso_list)
+					sv2_sing_check(sc_before, sc_data, moves_list, i);
+#endif
 				if (v < sb)
 				{
 					++g_sing_fire;
@@ -1559,20 +1623,25 @@ namespace sv2
 					if (node_entry != nullptr)
 						node_entry->move = move;
 				}
-				if (i != 0)
+				// An isolated exclusion search (SINGULAR_ISO GATES) leaves the position's cached order as the real node set it.
+				if (i != 0 && !iso_gates)
 				{
 					updateMoveCacheForBetaCutoff(zobrist, current_state.castling_rights, current_state.ep_square, move, moves_list, state_history);
 					if (phase1 != SIZE_MAX)   // a cut on phase 1's captures: the cached list is still capture-only
 						markMoveGenCacheQuietsPending(zobrist, current_state.castling_rights, current_state.ep_square);
 				}
-				if (!capture_move)
+				// SINGULAR_ISO LEARN: a search without the node's best move teaches no ordering.
+				if (!iso_learn)
 				{
-					quiet_cutoff_history(current_state, move, previous_move, cur_depth, depth_limit, searched_quiets);
-					if (Config::CAPHIST_QUIET_MALUS && Config::ENABLE_CAPTURE_HIST && Config::ENABLE_HISTORY_MALUS)
-						capture_malus_on_quiet_cut(current_state, cur_depth, depth_limit, searched_captures);
+					if (!capture_move)
+					{
+						quiet_cutoff_history(current_state, move, previous_move, cur_depth, depth_limit, searched_quiets);
+						if (Config::CAPHIST_QUIET_MALUS && Config::ENABLE_CAPTURE_HIST && Config::ENABLE_HISTORY_MALUS)
+							capture_malus_on_quiet_cut(current_state, cur_depth, depth_limit, searched_captures);
+					}
+					else if (Config::ENABLE_CAPTURE_HIST)
+						capture_cutoff_history(current_state, move, cur_depth, depth_limit, searched_captures);
 				}
-				else if (Config::ENABLE_CAPTURE_HIST)
-					capture_cutoff_history(current_state, move, cur_depth, depth_limit, searched_captures);
 				if (Config::CORR2 && (Config::CORR2_LEARN & Config::CORR2_LEARN_CUT) && !capture_move && !currently_in_check && !excluding &&
 				    std::abs(best_score) < 9000000)
 					learn_correction(best_score);
@@ -1608,7 +1677,7 @@ namespace sv2
 #endif
 		const bool best_en_passant = is_en_passant(best_move.from_square, best_move.to_square, current_state.ep_square, current_state.occupied, current_state.pawns);
 		const bool best_capture = is_capture(best_move.from_square, best_move.to_square, current_state.occupied_colour[!current_state.turn], best_en_passant);
-		if (!best_capture)
+		if (!best_capture && !iso_learn)
 		{
 			// SV2_HIST_ALLNODE_GATE bit 1: only a node whose best move beat alpha earns the bonus. Bit 2: the bonus goes through
 			// the gravity bound (hist_update) like every cutoff write, instead of a raw add that can pass MAX_HISTORY.
@@ -1622,7 +1691,8 @@ namespace sv2
 			}
 		}
 		// A fail-low's highest-scoring move proved nothing, so under CORR2_LEARN_LOW a capture there does not block the lesson.
-		if ((Config::ENABLE_CORR_HIST || Config::ENABLE_CORRHIST_LOG || Config::CORR2) && std::abs(best_score) < 9000000 && !currently_in_check &&
+		// An isolated exclusion search (SINGULAR_ISO LEARN) teaches nothing: its value lacks the node's best move.
+		if ((Config::ENABLE_CORR_HIST || Config::ENABLE_CORRHIST_LOG || Config::CORR2) && !iso_learn && std::abs(best_score) < 9000000 && !currently_in_check &&
 		    (!best_capture || ((Config::CORR2_LEARN & Config::CORR2_LEARN_LOW) && best_score <= alpha_orig)))
 		{
 			const bool with_pruned = (Config::CORR2_LEARN & Config::CORR2_LEARN_BOUND) && Config::SV2_FUT_BOUND;

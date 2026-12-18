@@ -1,8 +1,43 @@
 # S5 singular extension: isolating the exclusion search (design, 2026-12-17)
 
-**Status: design only.** The code waits until queue #355 has built its binaries: #355 compiles from the sources on disk when
-it starts, so a change made before then would sit inside the binaries it measures (and dormant code can still move speed
-through layout). Written during the owner's gaming hold of 12-17.
+**Status: built 12-18, after #355's binaries (10:20-10:22).** Compiled and gated 10:47-10:51 during #355's node-limited
+ladder (the owner's OK for a short run): syntax clean, plain and `-DSV2_SING_CHECK`. Written during the owner's gaming
+hold of 12-17.
+
+**Gate and first counts (bench, 300 positions, fixed depth; `chess_engine_uci_siso`, `_sisoc` = the check build):**
+
+| setting | bench | singular eligible / gate passes / fires |
+|---|---|---|
+| default | **254 / 20,379,868** (== production; the check build too) | — |
+| `ENABLE_SINGULAR=1` (ISO 0) | 255 / 23,537,954 | 284,213 / 26,205 / 14,430 |
+| + `SINGULAR_ISO=1` | 255 / 23,526,252 (−0.05%) | 284,403 / 26,194 / 14,409 |
+| + `SINGULAR_ISO=7` | 253 / 22,552,940 (−4.2%) | 288,836 / 27,884 / 14,217 |
+
+- **C1 on the cold bench (ISO 0, check build): 26,205 tests; the list changed in 52 (0.2%); the searched part changed, so a
+  move skipped or repeated, in 3; the move at the caller's index changed in 3; reallocated 0.** C1 is real but rare on a
+  cold bench. Games, with warm killers and history, may differ: the check build can count there too.
+- GATES and LEARN, not LIST, carry the node change (−4.2% against −0.05%).
+- Fires are 55% of gate passes at ISO 0: `SINGULAR_MARGIN 2` per ply is tight (D4), so most tests extend.
+- Node TT is still off in all of these; step 2 below adds it.
+
+**As built (12-18), beyond §3:**
+- **LIST swaps instead of copying.** `moves_list.swap(g_sing_spare[ply])` before the call and again after it. The inner
+  search refills the spare's storage; the caller's storage, and the loop's `Move &move` reference into it, are untouched.
+  A swap never moves elements, so the reference stays valid. The spare keeps its capacity, so nothing allocates once warm.
+- **A second defect found while coding: the dangling reference.** Today (LIST off) the refill is `out = entry.moves`. If the
+  rebuilt list outgrows the buffer's capacity (killers spliced in, for one), the vector reallocates, and the loop's `move`,
+  which the singular block reads after the call, points at freed memory. The `-DSV2_SING_CHECK` counter `reallocated`
+  measures how often.
+- **LIST also restores two per-ply slots the exclusion search rewrites:** `g_evalStack[ply]` (the improving eval) and the
+  lazy-eval record `g_lazy_ply` (as the null move already does). With `IMPROVING_EVAL_WINDOW 6`, a node at remaining depth
+  7+ stores no improving eval, but its exclusion search (half the depth) does, so the caller's grandchildren at remaining
+  depth 7-8 compare against an eval that should not be there.
+- **GATES:** `excluding` is now computed before the null move. Gated: the null move, IIR, ProbCut's excluded move, and the
+  cutoff's move-cache promotion.
+- **LEARN:** gated: the cutoff's quiet history (killer, counter, butterfly, continuation, threat), its capture history and
+  capture malus, the exit's history write and the exit's correction lesson.
+- **Counters at bench:** `info string singular: eligible / gatepass / fire` whenever `ENABLE_SINGULAR` is on; under
+  `-DSV2_SING_CHECK`, `singular list check: tests / changed / searched part changed / move at index changed / reallocated`.
 
 ## 1. Why singular needs this first
 

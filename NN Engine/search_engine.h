@@ -2999,6 +2999,21 @@ namespace Config
     inline int  SINGULAR_MARGIN    = 2;    // singularBeta = ttValue - Sign * SINGULAR_MARGIN * depth (SF11 v1)
     inline int  SINGULAR_MIN_DEPTH = 6;    // fire only when (depth_limit - cur_depth) >= this
     inline int  SINGULAR_MAX_EXT   = 8;    // cap on active singular extensions per root-to-leaf path
+    // SINGULAR_ISO: isolates search v2's exclusion search (the same position and ply, the TT move excluded) from the node
+    // that calls it; dev_notes/active/S5-SINGULAR-ISOLATION-DESIGN-2026-12-17.md. Read only under ENABLE_SINGULAR, so any
+    // value is byte-identical while singular is off. One bit per part:
+    // 1 LIST: the caller's per-ply state survives the call. The exclusion search refills this ply's move buffer, which the
+    //   caller is iterating (MOVEGEN-AUDIT C1: a move skipped or searched twice; the caller's reference to the TT move can
+    //   be left dangling), and rewrites its improving-eval slot and lazy-eval record. SF gives each call its own list.
+    // 2 GATES: inside the exclusion search, no null move (its cut says nothing about the other moves), no IIR, ProbCut skips
+    //   the excluded move, and a cutoff does not promote its move in the position's cached list. SF gates the null move and
+    //   ProbCut the same way.
+    // 4 LEARN: inside the exclusion search, no killer / counter / history / capture-history writes and no correction lesson,
+    //   since it searched without the node's best move. SF keeps these writes, so 3 is SF's form and 7 the stricter one.
+    inline int  SINGULAR_ISO       = 0;
+    inline constexpr int SING_ISO_LIST = 1;
+    inline constexpr int SING_ISO_GATES = 2;
+    inline constexpr int SING_ISO_LEARN = 4;
 
     // Internal Iterative Reduction (IIR): at a node with no cached ordering evidence (movegen-cache miss =
     // first visit -> no generated/promoted move) and depth to spare, search one ply shallower; the shallow

@@ -166,6 +166,17 @@ inline long long g_sv2_see_checked = 0, g_sv2_see_mismatch = 0;
 inline long long g_mgf_checked = 0, g_mgf_mismatch = 0;
 #endif
 
+#ifdef SV2_SING_CHECK
+// The exclusion search's effect on the move list its caller iterates (-DSV2_SING_CHECK; counted with SINGULAR_ISO bit 1
+// off, MOVEGEN-AUDIT C1): tests; lists changed at all; the searched part [0, i] changed as a set (a move is then skipped or
+// searched twice); the move at the caller's index changed; the buffer reallocated (the caller's reference left dangling).
+struct Sv2SingCheck
+{
+	long long tests = 0, changed = 0, prefix = 0, at_index = 0, realloc = 0;
+};
+inline Sv2SingCheck g_sv2_sc{};
+#endif
+
 #ifdef SV2_SHADOW_LOG
 // The v2 reduction shadow (-DSV2_SHADOW_LOG; tier B of dev_notes/active/SEARCH-TUNING-PLAN-2026-12-01.md §4): a reduced scout
 // that failed low and was accepted without a re-search is, 1 in SV2_SHADOW_N times, searched again at a smaller reduction, and

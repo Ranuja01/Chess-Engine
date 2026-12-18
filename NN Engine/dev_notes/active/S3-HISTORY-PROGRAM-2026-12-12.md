@@ -371,6 +371,37 @@ tables: cold, the reduced count barely moved.
 futility, history pruning, SEE); EBF by depth. **The mechanism-profile rule** (memory `search-ships-get-a-mechanism-profile`):
 run cold AND warm at every search ship; cold alone would have missed most of h1.
 
+### 12a. h1's per-part check, queue #353 step 2 (2026-12-17 10:49 to 12-18 10:19; gaming holds 14:34-18:19 and 21:32-00:12)
+
+Each arm is gen 7.13 with one `HIST_H1` bit off and the statScore scaling re-fitted by #348's rule, 2,000 g at 10+0.1 UHO
+against gen 7.13. nb2's profile was zero-width (P2.5 = P50 = P97.5 = 0), so it kept gen 7.12's 683 / 422 (the 12-17 fix).
+nb4 and nb1 took the re-fit 4437 / 2741, about 7% below the shipped 4779 / 2952: a small confound in both.
+
+| arm | bit off | games | score | Elo (95%) | pentanomial | registered | depth vs ctl, equal nodes |
+|---|---|---|---|---|---|---|---|
+| nb2 | 2, the depth-linear capped bonus | 2,001 (+469 −761 =771) | 42.7% | **−51.1** (−62.6 … −39.7) | [138, 272, 374, 176, 40] | −20, band −40 … 0 | 12.3 vs 13.1 (nps −3.1%) |
+| nb4 | 4, per-search aging | 2,000 (+555 −588 =857) | 49.2% | −5.7 (−17.1 … +5.7) | [94, 224, 373, 239, 70] | −6, band −20 … +8 | 13.2 vs 13.3 |
+| nb1 | 1, gravity + credit only on a raised bound | 2,000 (+576 −589 =835) | 49.7% | −2.3 (−13.7 … +9.1) | [77, 255, 353, 234, 81] | −6, band −20 … +8 | 13.4 vs 13.4 |
+
+Box time 23.6 h (16.6 h timed self-play). 0 warnings, disconnects or time losses in any leg.
+
+**What it shows.**
+- **Bit 2 carries h1.** Without it the tables stay flat, as in gen 7.12, and the depth gain disappears: −0.8 ply at equal
+  nodes, against h1's +0.7 over gen 7.12 (§10). Chained across runs (indicative only), nb2 sits about 8 below gen 7.12,
+  so bits 1 and 4 without bit 2 may cost a little; no leg measured that directly. The registration under-predicted it, as
+  #348's cold screen did for h1 itself: both priced the ordering, and §12 shows the larger effect is the reduction.
+- **Bits 4 and 1 are unresolved, and neither is positive.** nb4 landed on its registered centre; nb1 is 4 above its centre.
+  Removing either one gains nothing measurable. They keep the reference forms (gravity, per-search aging), so they stay.
+
+**Decision:** h1 stays as shipped, all three bits. Nothing here is a ship.
+
+**What it changes downstream.**
+- **The bonus constants are the lever** (`HIST_BONUS_C1` / `HIST_BONUS_C0` / `HIST_BONUS_CAP`, set once, never tuned): they
+  go to the block-3 / end-tuning list, with the statScore re-fit alongside, since that scaling follows the table spread.
+- **Consumers of history now read a signal.** #355's history pruning and LMP exemption (§13) get their first fair test.
+- **Re-read bits 1 and 4** if a later change moves the table spread: another aging scheme, H2 re-tested (§11a), or a
+  re-tune of the bonus.
+
 ## 13. H3 / H4 on gen 7.13, queue #355 (designed 12-17 ~12:45 on the owner's "yes go ahead with item 1"; waits for #353)
 
 **Why now.** §12 found that gen 7.13 turned history into a graded signal (warm statScore near-zero share 28% against 90%), and

@@ -10,6 +10,14 @@
  * @author: Ranuja Pinnaduwage
  */
 
+// VS Code's IntelliSense (which defines __INTELLISENSE__; compilers do not) parses an open file on its own, where nothing
+// from search_engine.cpp is declared. Opened directly, this file hands the parser search_engine.cpp instead, which includes
+// this file back at its end with the guard set, so the body below is parsed in its real context. Compilers skip to #else.
+#if defined(__INTELLISENSE__) && !defined(SV2_INTELLISENSE_HOST)
+#define SV2_INTELLISENSE_HOST
+#include "search_engine.cpp"
+#else
+
 #include "sv2_probe.h"
 #ifdef SV2_SHADOW_LOG
 #include <unistd.h>
@@ -2484,3 +2492,5 @@ namespace sv2
 		return best;
 	}
 }
+
+#endif   // __INTELLISENSE__ host (top of file)

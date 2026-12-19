@@ -185,3 +185,34 @@ How s7's result in #356 steers this:
 - a gain: 40+0.4 as registered, and bits 1 + 2 are tested on top of it;
 - unresolved, or a small loss: **parked with this section as its partner**, not rejected;
 - clearly harmful: step 1's counts first, since a 50% fire rate that no margin moves would be the lead.
+
+## 7. The same trade in the check-extension record (2026-12-19, from our own notes)
+
+The owner asked whether our check-extension work already covers "add the important nodes, and use the same information to
+remove useless ones". It does, and it says the adding half alone does not pay:
+
+| test | nodes (bench) | tactics at equal nodes (WAC, 25k / 100k / 249k) | games at 10+0.1 |
+|---|---|---|---|
+| no check extension (#286) | +1.3% per move in games | — | +2.8 (−9.1 … +14.6) |
+| safe checks, form 1 (#289; ladder on gen 7.10) | +10.1% | +1 / +7 / +2 | −5.6 (−17.3 … +6.1), half a ply lost |
+| king-must-move checks, form 3 (#288) | −1.9% | — | +3.1 (−8.2 … +14.4) |
+| combo4: SF11's check rule + single reply + null-move threat (#318, gen 7.11) | +29.4% | +13 / +5 / +4 | −2.1 (−13.6 … +9.4); 40+0.4 −16.3 (−33.8 … +1.1), 0.9 ply lost |
+
+- **Adding nodes bought accuracy per node and lost it again in depth**, every time it was large enough to see. Combo4 is parked
+  for exactly this reason, with the trigger "when a node saver makes room".
+- **The paying half was designed and never built.** A quiet check that loses its piece is exempt from LMR, late-move pruning,
+  history pruning and futility (`lmr_eligible` in `sv2::score_move` still requires `!move_is_check`), so it is searched at full
+  depth. Checks whose piece is attacked and lost were 53-69% of the checks the extension could take and 3.8% of all WAC nodes
+  (#277, captures included; the quiet share and the nodes below them were not counted). SF11, SF18, SF19 and Reckless all
+  prune such checks by their exchange value at shallow depth. Design: `archive/search/SWEEP3-S2-1-CHECK-EXTENSION-2026-11-20.md`
+  §5.6, knob `CHECK_LOSING_LMR`, with the helper `quietCheckIsSafe` already in the code.
+
+**So singular and checks have one shape:** one test, two uses. The test that says "this move matters" also says which moves do
+not, and we use only the first answer in both places.
+
+**Added to the plan of §6c:**
+5. Build `CHECK_LOSING_LMR` (default 0). Count first: losing quiet checks and the nodes below them. Then screen it alone; it
+   touches checks, not the TT move, so it can share a build with §6c's bits, but it gets its own arm.
+6. If it saves nodes at level accuracy, it is combo4's partner: the 2×2 {saver off, on} × {combo4 off, on}. Combo4's registered
+   trigger asks for a saver of about 15% of nodes per ply, so multi-cut, the negative extension and this one may be needed
+   together.

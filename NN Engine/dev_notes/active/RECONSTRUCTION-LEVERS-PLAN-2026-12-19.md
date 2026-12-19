@@ -125,3 +125,25 @@ before anything builds on it).
 1. Is **root before tables** the right order for you? It is my recommendation, for the reasons in §0.
 2. S3 could end with the move cache, one of the engine's own ideas, replaced by a stored move plus a staged picker. The plan
    builds the picker **beside** it and lets time and games compare them. Removing it would be your call, later.
+
+## 7. A second reading of the search map, checked against the code and the record (2026-12-19)
+
+The owner gave the map (`current/SEARCH-MAP.html`) to another model for review. Its ideas, with what we already know:
+
+| idea | checked here | status |
+|---|---|---|
+| **skips keyed on the depth a late move will really get** (after its reduction), not the node's | not in our code, never tried. Child futility runs today where the child has 1-3 plies left; after today's reductions a late quiet reaches that from 6-8 plies left, so the existing margins would reach that far and no further. SF11 keys futility, history and quiet exchange pruning this way; SF19 keys futility and exchange this way, but its history pruning on the node's depth | **new; proposed as the next search item after the singular package** |
+| **reverse futility reaches further, or cuts closer, where nothing of ours is attacked by a cheaper piece** (the saving half of `RFP_THREAT_GATE`) | only the spending half was played (−5.8 / −30.0). Reaching to 8 for every node read +19.5 ± 35.8 in July, unresolved | **new half; proposed as a pair** |
+| reduce the other moves after a singular one | in the S5 singular design §6 as its own arm. The engines disagree: Reckless reduces them more, SF11 and SF15 less | planned |
+| one or two replies = a forcing check | one reply is built (`SV2_SINGLE_REPLY_EXT`): null alone. King-must-move checks (form 3): +3.1 (−8.2 … +14.4). The reducing half (many replies) is untried. The count is known only inside the child, so the child has to decide | half tested |
+| re-search one ply deeper or shallower by the margin | built (`SV2_RESEARCH_ADJ`), #311: −5.4 (−16.8 … +6.1), parked; the shallower half is parked as a node saver. **It was missing from the map** | tested |
+| the expected node type | offline on the old search it barely told wrong reductions apart (AUC 0.57, against 0.82 for the move number); some signal for skipping (0.62). Not carried in `sv2::negamax` | weak here; re-read before internal reductions and ProbCut |
+| credit the opponent's last quiet move on a fail-low | S5 Stack B, never built. History learns nothing at a fail-low; the correction tables do, so "teaches nothing" is not quite right | open, small |
+| the child's cutoff count in reductions | never built; SF16's comment gives it ~5 Elo | open, small |
+| the stored score as a better eval | T3 here, S4 option 7. Still true: our quiescence never probes the main table | planned |
+| the correction's size as doubt | S4 audit M6: named, never built. SF19 uses it in reverse futility and reductions | open |
+| capture history beyond ordering | already a condition in `CAPTURE-REDUCTION-DESIGN-2026-12-19.md` | planned |
+
+**For the first row, before any games:** count the moves it would skip at 5-8 plies left, and re-search a sample at the depth they
+get today to see how many beat alpha. The old sweep of futility margins was noise in both directions, so this is a question of
+reach, not of margins.

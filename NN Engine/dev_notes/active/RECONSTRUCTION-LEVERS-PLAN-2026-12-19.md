@@ -1,0 +1,125 @@
+# The reconstruction levers: root, tables, speed (plan, 2026-12-19, for the owner's review)
+
+The owner's point (12-18): singular is not the biggest gain left. Replacing the pre-search, rebuilding the caches and speed are.
+This page puts the three side by side: what is already measured, what is stale, what depends on what, and an order.
+Written from our own notes and a code read during a gaming hold. **Nothing here was run, and no engine code was changed.**
+Estimates are marked as such.
+
+Sources: [`../current/ROOT_SEARCH_MODEL.md`](../current/ROOT_SEARCH_MODEL.md), `S3-ROOT-WITHOUT-PRESEARCH-2026-11-13.md`,
+`S3-MOVE-SOURCE-DESIGN-2026-11-11.md`, `MOVEGEN-AUDIT-2026-11-11.md`, `S4-NODE-EVAL-AUDIT-2026-11-13.md` (option 7),
+`SEARCH-V2-PLAN-2026-11-10.md` §6, `S5-SINGULAR-ISOLATION-DESIGN-2026-12-17.md` §6.
+
+## 0. Summary
+
+1. **Root first.** The pre-search took 23-25% of all nodes on ordinary positions. The best root without it (H2) read −6.3
+   (95% −19.5 … +7.0) untuned, on gen 7.3, and ten generations (7.4 to 7.13) have shipped since. It is
+   the largest measured cost with a working replacement, and its re-test triggers have fired.
+2. **The clean way in is ply 1.** Plies 0 and 1 still run the old min / max code, so nothing built for search v2 (improving,
+   correction history at node entry, singular) reaches ply 1. Moving ply 1 into `sv2::negamax`, result-identical first, is the
+   step everything else at the root needs.
+3. **The table rebuild is an enabler more than a gain by itself.** A stored best move adds almost no ordering beside our move
+   cache (it exists on 0.1-0.5% of cache misses). Its value is what it feeds: singular and its later forms, IIR, a better node
+   eval, the staged picker, and fewer memory probes per node.
+4. **Speed is steady, small and additive.** At about 100 Elo per doubling (our working figure, not measured here), 1% speed
+   is about 1.4 Elo and 10% about 14. The last full profile is gen 7.5's (11-16), so the first step is a new one.
+
+## 1. Root: replacing the pre-search
+
+**Known**
+- Pre-search share of nodes (gen 7.3, depth 10): WAC 40%, STS 25%, quiet 24%, games 23%.
+- The pre-search and root razoring are one mechanism: the razor skips moves using stored scores, and the pre-search brings the
+  wrongly skipped ones back. Removing one alone is an incomplete replacement.
+- Other engines do this job at ply 1: a late root move's reply node is an ordinary cut node whose first act is a cheap null
+  move. Adding that to our pre-search-free root moved it from −16.7 to −6.3 (the two intervals overlap).
+- H2 spent 1.7% more clock per move, because the time manager's node share was fitted with the pre-search present.
+
+**Ceiling, not a forecast:** 24% fewer nodes would be about 0.4 of a doubling. H2's real saving was 5-7% on quiet and game
+positions, because the main loop then does work the pre-search had been doing.
+
+**Stale:** every row of the root register predates gen 7.9's reduction cap, 7.11's tune, 7.12's eval at every node and 7.13's
+history. Two rows re-read on gen 7.11 changed character (the subset stopped saving nodes; one ply shallower became 4.5%
+faster).
+
+**Steps**
+| # | step | changes results? | gate |
+|---|---|---|---|
+| R0 | re-read the root counters on gen 7.13: pre-search share, where winners come from, razored-then-played | no | none, a reading |
+| R1 | ply 1 through `sv2::negamax`, behind a switch, every ply-1 rule kept | no | same bench, same games at fixed depth |
+| R2 | let the interior's node-level cuts act at ply 1, one at a time (null move, then reverse futility) | yes | equal-work screen |
+| R3 | H2's successor: pre-search and razor off, the root table on, R2's ply 1, the time manager's share re-fitted to equal time per move | yes | games, 10+0.1 then 40+0.4 |
+| R4 | a short tune of both finalists before they are compared (`JUDGING-SEARCH-IDEAS.md`) | yes | games |
+
+The pre-search and the razor stay in the code behind their switches whatever wins (standing rule).
+
+## 2. Tables: the TT, the node's own move, the caches
+
+**Today**
+| table | entry | entries | holds |
+|---|---|---|---|
+| TT | 32 bytes, 8 of them dead (`alpha`, `beta` are written, never read) | 2^22 = 128 MB | score, depth, bound; the move only with node TT or singular on |
+| move cache | 48 bytes + a heap list (a second cache miss) | 2^20 | the ordered list; its head acts as our hash move |
+| eval cache | 16 bytes | 2^20 | the static eval, keyed without castling or en passant |
+| q-cache | — | 2^20 | qsearch scores |
+
+- TT scores are stored by the parent after the child returns, so a node's own best move is out of reach at the store.
+  `ENABLE_NODE_TT` adds a store at the node's exit. It is in games now (#356, leg N: 48.9% at 1,360 of 2,000, unresolved).
+- The prefetch hints for these tables bought 11% of time to depth (11-10), so memory traffic is a real cost. How much a
+  smaller layout saves is not measured.
+
+**Steps**
+| # | step | changes results? | gate |
+|---|---|---|---|
+| T1 | pack the TT entry: drop the dead fields, 16-bit move, narrow depth and score if every stored value fits → 16 bytes, four per cache line, same entry count | no | same bench; time, pinned |
+| T2 | the node-exit store with its best move (`ENABLE_NODE_TT`) | yes | ships on correctness if not harmful (hygiene rule), since T3, IIR and singular need it |
+| T3 | the raw static eval in the entry, then the TT score as a better node eval when its bound allows (S4 option 7) | first part no, second yes | screen, then games |
+| T4 | buckets and replacement by age, at real game lengths | yes | 40+0.4: short games barely fill the table |
+
+T1 needs its arithmetic checked first: mate scores and our millipawn range must survive the narrower score field. If they do
+not, 24 bytes does not divide a cache line, and the entry stays at 32 with the eval placed in the dead fields instead.
+
+## 3. Speed
+
+**Last full profile (gen 7.5, instructions):** move list and ordering ~14%, king safety and attack maps ~13%, other eval ~12%,
+search bodies ~10%, make / unmake ~8%. Gen 7.12 computes the eval at every node, so the eval's share has probably grown.
+
+**What the record teaches**
+- Eval batches 1-3 took 4-5% of time. Early pruning before the make took 3.2% of instructions and **0%** of time. Instructions
+  rank candidates; only time decides.
+- Reworking the generator's inner loops has measured nothing three times. What is left there is work that need not happen:
+  quiets built and scored at nodes that cut on a capture (estimated 3-6%), and a 134 MB history table read once per quiet
+  (estimated 1-3%).
+
+**Steps**
+| # | step | changes results? | gate |
+|---|---|---|---|
+| S1 | a new profile on gen 7.13, plus the cache-hit and cutoff counters | no | none, a reading |
+| S2 | result-identical batches from S1's ranking, as before | no | same bench, pinned time |
+| S3 | the staged picker: stored move, captures, then quiets only if needed. Its design exists; its entry format is T1-T3's | yes | cycles, ordering, time, then games |
+
+## 4. What depends on what
+
+- R1 → R2 → R3. Nothing else is needed first.
+- T2 → singular's forms, IIR, T3. T1 and T3 fix the entry format that S3 reads.
+- S1 is independent and cheap. It also tells us whether T1 or S3 is the larger speed item.
+- Any change to the interior's pruning moves the root's numbers again, so **R3's games should not overlap a tune of the
+  interior**.
+
+## 5. Proposed order
+
+1. **Readings** (about an hour of fixed work, in the first gap after #357): R0 and S1 together. They replace the two stale
+   foundations of this plan.
+2. **R1**, the result-identical port of ply 1. Code only, so it can be written while games run.
+3. **Singular's follow-up** (S5 design §6), because its code is fresh and node TT is already in games.
+4. **R2, R3, R4**: the root replacement, with the box to itself.
+5. **T1, then T3**, with the S3 entry format agreed on paper first.
+6. **S3's staged picker**, then block 3 of the tuning plan on the new base. S2's speed batches fill the gaps.
+
+**What would change this order:** R0 showing the pre-search share already well under 20% (the root drops behind the tables);
+S1 showing the table probes above ~15% of time (T1 moves up); or node TT reading clearly harmful in #356 (T2 needs a cause
+before anything builds on it).
+
+## 6. For the owner
+
+1. Is **root before tables** the right order for you? It is my recommendation, for the reasons in §0.
+2. S3 could end with the move cache, one of the engine's own ideas, replaced by a stored move plus a staged picker. The plan
+   builds the picker **beside** it and lets time and games compare them. Removing it would be your call, later.

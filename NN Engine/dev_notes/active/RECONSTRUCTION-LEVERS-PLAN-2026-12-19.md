@@ -109,9 +109,16 @@ search bodies ~10%, make / unmake ~8%. Gen 7.12 computes the eval at every node,
 1. **Readings** (about an hour of fixed work, in the first gap after #357): R0 and S1 together. They replace the two stale
    foundations of this plan.
 2. **R1**, the result-identical port of ply 1. Code only, so it can be written while games run.
-3. **Singular's follow-up** (S5 design §6), because its code is fresh and node TT is already in games.
-   **Then losing captures** (owner's yes 12-19): the careful one-ply reduction, with the growing skip limit as its pair.
-   Count first, games only if the counts allow: [`CAPTURE-REDUCTION-DESIGN-2026-12-19.md`](CAPTURE-REDUCTION-DESIGN-2026-12-19.md).
+3. **The interior's pruning and extension items, one after another** (owner's yes to each, 12-19):
+   - **a. The singular package** (S5 design §6 and §9), because its code is fresh. Node TT alone read −9.0 (95% −20.7 … +2.6) over
+     2,001 games in #356, unresolved. So the package is benched with and without `ENABLE_NODE_TT`, and plays without it unless
+     that starves the test.
+   - **b. Skips keyed on the depth a late move will really get** (§7, first row). Count and re-search a sample first.
+   - **c. Losing captures:** the careful one-ply reduction, with the growing skip limit as its pair. Count first, games only if
+     the counts allow: [`CAPTURE-REDUCTION-DESIGN-2026-12-19.md`](CAPTURE-REDUCTION-DESIGN-2026-12-19.md).
+   - **d. The threatened-pieces pair** (§7, second row): more care while a piece of ours is attacked by a cheaper one, a longer
+     reach or a closer cut where none is. Both halves in one package first.
+   - b, c and d all move how much is skipped near the leaves, so each is judged on top of what was kept before it.
 4. **R2, R3, R4**: the root replacement, with the box to itself.
 5. **T1, then T3**, with the S3 entry format agreed on paper first.
 6. **S3's staged picker**, then block 3 of the tuning plan on the new base. S2's speed batches fill the gaps.
@@ -132,8 +139,8 @@ The owner gave the map (`current/SEARCH-MAP.html`) to another model for review. 
 
 | idea | checked here | status |
 |---|---|---|
-| **skips keyed on the depth a late move will really get** (after its reduction), not the node's | not in our code, never tried. Child futility runs today where the child has 1-3 plies left; after today's reductions a late quiet reaches that from 6-8 plies left, so the existing margins would reach that far and no further. SF11 keys futility, history and quiet exchange pruning this way; SF19 keys futility and exchange this way, but its history pruning on the node's depth | **new; proposed as the next search item after the singular package** |
-| **reverse futility reaches further, or cuts closer, where nothing of ours is attacked by a cheaper piece** (the saving half of `RFP_THREAT_GATE`) | only the spending half was played (−5.8 / −30.0). Reaching to 8 for every node read +19.5 ± 35.8 in July, unresolved | **new half; proposed as a pair** |
+| **skips keyed on the depth a late move will really get** (after its reduction), not the node's | not in our code, never tried. Child futility runs today where the child has 1-3 plies left; after today's reductions a late quiet reaches that from 6-8 plies left, so the existing margins would reach that far and no further. SF11 keys futility, history and quiet exchange pruning this way; SF19 keys futility and exchange this way, but its history pruning on the node's depth | **new; in the plan (owner 12-19), §5 step 3b** |
+| **reverse futility reaches further, or cuts closer, where nothing of ours is attacked by a cheaper piece** (the saving half of `RFP_THREAT_GATE`) | only the spending half was played (−5.8 / −30.0). Reaching to 8 for every node read +19.5 ± 35.8 in July, unresolved | **new half; in the plan as a pair (owner 12-19), §5 step 3d** |
 | reduce the other moves after a singular one | in the S5 singular design §6 as its own arm. The engines disagree: Reckless reduces them more, SF11 and SF15 less | planned |
 | one or two replies = a forcing check | one reply is built (`SV2_SINGLE_REPLY_EXT`): null alone. King-must-move checks (form 3): +3.1 (−8.2 … +14.4). The reducing half (many replies) is untried. The count is known only inside the child, so the child has to decide | half tested |
 | re-search one ply deeper or shallower by the margin | built (`SV2_RESEARCH_ADJ`), #311: −5.4 (−16.8 … +6.1), parked; the shallower half is parked as a node saver. **It was missing from the map** | tested |

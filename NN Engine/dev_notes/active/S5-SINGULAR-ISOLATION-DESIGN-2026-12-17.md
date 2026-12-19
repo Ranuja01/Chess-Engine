@@ -248,3 +248,46 @@ The code is on the local branch `node-savers`, in a separate working copy (`E:\c
 
 Check script: `E:\chess_data\node_savers\gate.sh` (two builds, fourteen fixed-depth benches, nothing timed). It runs when the
 owner is done gaming, before the hold is lifted.
+
+## 9. The check script's results (2026-12-19 16:36, box held; fixed depth 10, nothing timed)
+
+**Gate passed.** Off = 254 / 20,379,868 (production), and s7 with the new knobs at 0 = 255 / 23,277,707 (#356's number), in both
+the plain and the counting build.
+
+| arm (all with the node TT, margin 12) | solved | nodes | against s7 | against production |
+|---|---|---|---|---|
+| s7 | 255 | 23,277,707 | | +14.2% |
+| s7 + multi-cut | 252 | 21,261,690 | −8.7% | +4.3% |
+| s7 + negative extension | 254 | 21,119,215 | −9.3% | +3.6% |
+| s7 + both | 247 | 21,242,889 | −8.7% | +4.2% |
+| ISO 15 | 253 | 22,994,877 | −1.2% | +12.8% |
+| ISO 15 + multi-cut | 255 | 21,059,816 | −9.5% | +3.3% |
+| **ISO 15 + both** | 251 | 20,690,433 | **−11.1%** | **+1.5%** |
+| `CHECK_LOSING_LMR` 1 (no node TT, no singular) | 244 | 18,272,324 | | −10.3% |
+| `CHECK_LOSING_LMR` 2 (same) | 246 | 17,796,933 | | −12.7% |
+
+**Against the registered predictions:**
+
+| prediction | measured | |
+|---|---|---|
+| of the tests that do not extend: multi-cut 50 … 80% | 68% (10,801 of 15,784) | hit |
+| negative 5 … 25% | 12% (1,842) | hit |
+| 10 … 40% of the multi-cuts on the eval alone | 5% (571) | **miss**: the hole is small |
+| nodes against s7: multi-cut −3 … −10% | −8.7% | hit |
+| negative −1 … −5% | −9.3% | **miss**: twice the saving, from a sixth as many tests |
+| both −4 … −12% | −8.7% (ISO 7), −11.1% (ISO 15) | hit |
+| ISO 15 against ISO 7: +0 … +4% | −1.2% | **miss** (sign) |
+| `CHECK_LOSING_LMR` 1 −1 … −4%, 2 −2 … −6% | −10.3%, −12.7% | **miss**: far larger |
+| its solved −4 … +1 | −10, −8 | **miss**: it costs tactics |
+
+**What it says, and what it does not:**
+- The savers pay back most of the extension's nodes: +14.2% becomes +1.5% for the full package. Nodes at a fixed depth are not
+  strength; time, the equal-work ladder and games come next.
+- The two savers overlap: at ISO 7 both together save no more than either alone. One bench cannot say why.
+- Solved counts between 247 and 255 across near-identical arms are mostly noise. 244 for the losing checks is at the edge of it,
+  but the direction is the one the check record gives (§7): fewer checks searched, fewer tactics found.
+- Two thirds of the quiet checks lose their piece (453,289 of 680,795), and 19% of the tree sits under them. That is why the
+  prediction was too small. The knob stays the partner of the parked combo4, never a candidate alone.
+- The exclusion searches themselves are 4.6% of s7's nodes (1,074,516); the rest of the +14% is the extended subtrees.
+
+**The package for games: ISO 15 + `SINGULAR_REST` 3**, the complete form, chosen by design and not by its solved count.

@@ -159,7 +159,7 @@ Read first-hand for this section: SF11, SF15.1, SF18, SF19 and Reckless. The nin
 | TT score ≥ beta, no multi-cut (negative extension) | nothing | nothing | −2 | −3 | −3 |
 | later moves, after the TT move was singular | nothing | reduced 2 plies **less** (~3 Elo) | 1 **less**, quiet TT move (~1 Elo) | node depth +1 | reduced **more**, up to ~2 plies, by how far the TT move stands clear |
 
-- **Consensus:** the cost is paid in the failing half of the tests. Multi-cut is in all nine engines of the October survey and
+- **Consensus:** the cost is paid in the failing half of the tests. Multi-cut is in every column of the October table (its summary counts eight of nine) and
   is as old as SF11; the negative extension is in eight of nine.
 - **No consensus on the later moves.** Stockfish searches them deeper, Reckless shallower. The owner's idea is Reckless's
   direction, so it is a legitimate form to test and not a settled one.

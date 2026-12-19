@@ -216,3 +216,35 @@ not, and we use only the first answer in both places.
 6. If it saves nodes at level accuracy, it is combo4's partner: the 2×2 {saver off, on} × {combo4 off, on}. Combo4's registered
    trigger asks for a saver of about 15% of nodes per ply, so multi-cut, the negative extension and this one may be needed
    together.
+
+## 8. The three node savers: written, not compiled (2026-12-19, during the gaming hold; owner: "yes go ahead with those three")
+
+The code is on the local branch `node-savers`, in a separate working copy (`E:\chess_data\wt_node_savers`), so a restart of
+#356 cannot pick it up. Everything is off by default.
+
+| knob | what it does |
+|---|---|
+| `SINGULAR_REST` 1 | multi-cut: the other moves reach beta too → return that score, not stored by the parent; from ply 3 down |
+| `SINGULAR_REST` 2 | negative extension: TT score ≥ beta → the TT move `SINGULAR_NEG_EXT` (2) plies shallower |
+| `SINGULAR_ISO` 8 | no reverse futility inside the exclusion search |
+| `CHECK_LOSING_LMR` 1 / 2 | a quiet check that loses its piece is reduced / also pruned where a losing capture is |
+
+**Found while writing:**
+- **The parent stores what a child returns, at full depth.** A multi-cut value rests on half the depth, so it uses the flag
+  reverse futility already has for "do not store me". The pre-search calls ply 2 directly and ignores that flag, hence ply 3.
+- **The exclusion search can return on the static eval alone** (reverse futility; the remaining depth is halved, so it is often
+  inside the rule's depth limit). It says "not singular" without trying a move: the argument that gated the null move in ISO
+  bit 2. #356's s7 runs with this hole. Stockfish 18 and 19 skip that cut when the TT move is quiet. `SINGULAR_ISO` 15 closes
+  it; the counting build says how often it happens.
+- A stopped search returns 0, which could read as "reaches beta"; multi-cut checks the stop first.
+- Pruned moves cannot cause a false multi-cut: their bounds stay below the test's own bar.
+
+**Registered before the first compile** (bench, depth 10; s7 = #356's arm, 255 / 23,277,707):
+- off = 254 / 20,379,868, and s7 with the new knobs at 0 = #356's number exactly;
+- of the tests that do not extend: multi-cut 50 … 80%, negative 5 … 25%; 10 … 40% of the multi-cuts on the eval alone;
+- nodes against s7: multi-cut −3 … −10%, negative −1 … −5%, both −4 … −12%;
+- ISO 15 against ISO 7: nodes +0 … +4%;
+- nodes against production: `CHECK_LOSING_LMR` 1 −1 … −4%, 2 −2 … −6%; solved −4 … +1.
+
+Check script: `E:\chess_data\node_savers\gate.sh` (two builds, fourteen fixed-depth benches, nothing timed). It runs when the
+owner is done gaming, before the hold is lifted.

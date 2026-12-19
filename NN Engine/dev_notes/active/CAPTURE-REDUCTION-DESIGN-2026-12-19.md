@@ -1,7 +1,7 @@
 # Losing captures: reduce the deep ones, search more of the shallow ones (2026-12-19)
 
 Status: research and design, no code. The careful reduction (part B) is approved by the owner, to run after the singular
-package. Part A came out of the research and is proposed. Found while drawing the search map (`current/SEARCH-MAP.html`):
+package. Part A came out of the research; the owner agreed on 12-19 to check it out as B's partner. Found while drawing the search map (`current/SEARCH-MAP.html`):
 from 4 plies left a losing capture gets the same depth as the best move, because `lmr_eligible` in `sv2::score_move` excludes
 every capture.
 
@@ -73,7 +73,7 @@ Every knob defaults to 0 and leaves production byte-identical.
 
 A reduced capture that beats alpha is searched again at full depth, by the rule quiets already use.
 
-**A. The growing skip limit (proposed).** `SEE_PRUNE_CAPTURE_SLOPE`: the margin becomes slope × plies left in place of the flat
+**A. The growing skip limit (owner 12-19: check it out, as B's partner).** `SEE_PRUNE_CAPTURE_SLOPE`: the margin becomes slope × plies left in place of the flat
 1000, and the depth limit rises with it. At a slope near 850 (Stockfish 19's ratio to its own pawn) an exchange sacrifice is
 searched again at 3 plies left, and a rook for a pawn is skipped up to 4.
 

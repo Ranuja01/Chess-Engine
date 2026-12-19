@@ -4,7 +4,7 @@
 each part lives, its knob and shipped value, and what is built but switched off. It does not hold the plan (that is
 [`../active/SEARCH-V2-PLAN-2026-11-10.md`](../active/SEARCH-V2-PLAN-2026-11-10.md) and
 [`../active/SEARCH-TUNING-PLAN-2026-12-01.md`](../active/SEARCH-TUNING-PLAN-2026-12-01.md)) or the evidence (OPTIMIZATION_LOG).
-**At a search ship, update §2-§4 and the gen table in §6.** Cite knobs and functions, not line numbers.
+**At a search ship, update §2-§4, the gen table in §6 and the picture, `SEARCH-MAP.html` in this folder (local only: the repo ignores HTML).** Cite knobs and functions, not line numbers.
 
 Sources for this page (2026-12-10): `search_v2.cpp`, `search_v2.h`, the `V2_PRESET=shipped` block in `search_engine.cpp` (one
 comment per gen, each saying how to restore the previous gen), the `Config` defaults in `search_engine.h`, BASELINE_PERF and
@@ -60,9 +60,9 @@ Values are the shipped preset's; "header" means the `Config` default applies. St
 | step | what it does | knob (shipped) | status |
 |---|---|---|---|
 | check extension | a checking move searches one ply deeper, capped per path; a checker that loses its exchange is not extended | `CHECK_EXTENSION 3`, `SEE_EXTEND_MARGIN 300`, `CHECK_EXT_FORM 0` | ✅ (forms 1-4 built, untested) |
-| passed-pawn push | an advanced push of a true passer shares the check extension's counter, and is never reduced or pruned | `pe_passer_push` | ✅ |
+| passed-pawn push | an advanced push of a true passer (and a killer) is searched one ply deeper, sharing the check extension's counter; a separate switch would keep such pushes from being reduced or pruned | `PE_PASSER_EXT 0`, `ENABLE_PASSER_PRUNE_EXEMPT` | ⏸️ (corrected 12-19: this row said on; neither the header nor the preset turns them on) |
 | single reply | in check with one legal reply, search it deeper | `SV2_SINGLE_REPLY_EXT` | ⏸️ (null alone, 12-04) |
-| no-pruning cases | only pawns left, the best line already mated, or under the null mate threat: no shallow pruning | `PE_PRUNE_GATE`, `FIX_MATE_GATE 1` | ✅ |
+| no-pruning cases | no shallow pruning while the best line is already mated (on), with only pawns left (off), or under the null mate threat (off) | `FIX_MATE_GATE 1`; `PE_PRUNE_GATE`, `SV2_NULL_THREAT` | ✅ the mate case only |
 | late-move pruning | a late quiet beyond `LMP_BASE + LMP_SCALE × rd²` at rd ≤ 5 is skipped | `LMP_BASE 2`, `LMP_SCALE 1`, `LMP_MAX_DEPTH 5` | ✅ (base 2 since gen 7.11) |
 | … by improving | the threshold loses a percentage at a node known not to be improving | `LMP_NOTIMP_CUT` | ⏸️ built 12-10 (#333-#335) |
 | history pruning | a late quiet with very negative history: the butterfly entry, or with `HIST_PRUNE_FORM 1` the summed history (butterfly + 1- and 2-ply continuation, the statScore's terms), below −coef × rd; `HIST_PRUNE_FORM` also keys the LMP history exemption | `ENABLE_HIST_PRUNE`, `HIST_PRUNE_COEF 512`, `HIST_PRUNE_MAX_DEPTH 4`, `HIST_PRUNE_FORM 0` | ⏸️ (inert until the malus; first real read in #355, S3-HISTORY-PROGRAM §13) |

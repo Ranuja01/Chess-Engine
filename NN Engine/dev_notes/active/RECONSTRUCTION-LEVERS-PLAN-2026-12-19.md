@@ -110,6 +110,8 @@ search bodies ~10%, make / unmake ~8%. Gen 7.12 computes the eval at every node,
    foundations of this plan.
 2. **R1**, the result-identical port of ply 1. Code only, so it can be written while games run.
 3. **Singular's follow-up** (S5 design §6), because its code is fresh and node TT is already in games.
+   **Then losing captures** (owner's yes 12-19): the careful one-ply reduction, with the growing skip limit proposed as its pair.
+   Count first, games only if the counts allow: [`CAPTURE-REDUCTION-DESIGN-2026-12-19.md`](CAPTURE-REDUCTION-DESIGN-2026-12-19.md).
 4. **R2, R3, R4**: the root replacement, with the box to itself.
 5. **T1, then T3**, with the S3 entry format agreed on paper first.
 6. **S3's staged picker**, then block 3 of the tuning plan on the new base. S2's speed batches fill the gaps.

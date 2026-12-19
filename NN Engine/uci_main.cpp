@@ -495,6 +495,9 @@ namespace
 #ifdef SV2_SING_CHECK
         g_sv2_sc = Sv2SingCheck{};
 #endif
+#ifdef SV2_SAVER_COUNT
+        g_sv2_saver = Sv2SaverCount{};
+#endif
         g_sing_eligible = g_sing_gatepass = g_sing_fire = 0;
         const auto t0 = std::chrono::steady_clock::now();
         std::string line;
@@ -660,6 +663,16 @@ namespace
         say("info string singular list check: tests " + std::to_string(g_sv2_sc.tests) + " changed " + std::to_string(g_sv2_sc.changed) +
             " searched part changed " + std::to_string(g_sv2_sc.prefix) + " move at index changed " + std::to_string(g_sv2_sc.at_index) +
             " reallocated " + std::to_string(g_sv2_sc.realloc));
+#endif
+#ifdef SV2_SAVER_COUNT
+        {
+            const Sv2SaverCount &c = g_sv2_saver;
+            say("info string savers, singular: untested for depth left " + std::to_string(c.drop_rem) + " entry depth " + std::to_string(c.drop_depth) +
+                " bound " + std::to_string(c.drop_bound) + " | not extended: multicut " + std::to_string(c.multicut) + " (" + std::to_string(c.multicut_static) + " on the eval alone) negative " +
+                std::to_string(c.negative) + " neither " + std::to_string(c.neither) + " | nodes in exclusion searches " + std::to_string(c.sing_nodes));
+            say("info string savers, checks: quiet checks " + std::to_string(c.checks) + " losing " + std::to_string(c.losing) + " nodes under losing " +
+                std::to_string(c.losing_nodes));
+        }
 #endif
 #ifdef SV2_NODE_EVAL_PROBE
         {

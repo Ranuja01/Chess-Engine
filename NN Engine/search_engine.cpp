@@ -745,6 +745,29 @@ static inline bool check_extension_applies(const Move &move, const BoardState &b
     }
 }
 
+/*
+ * What a quiet move that gives check loses on its own square (CHECK_LOSING_LMR): the exchange there from the checked side,
+ * `after` being the position with the move made. 0 when nothing attacks the moved piece (see() would read such a piece at its
+ * full value) and when another piece gives check too (a discovered or double check, castling's rook): taking the moved piece
+ * then does not answer the check.
+ */
+static inline int quiet_check_loss(const Move &move, const BoardState &after)
+{
+    const bool them = after.turn;
+    const uint8_t to = move.to_square;
+    const uint64_t qr = after.queens | after.rooks, qb = after.queens | after.bishops;
+    const uint64_t attackers = attackersMask(them, to, after.occupied, qr, qb, after.kings, after.knights, after.pawns,
+                                             after.occupied_colour[them]);
+    if (attackers == 0)
+        return 0;
+    const uint8_t king = 63 - __builtin_clzll(after.kings & after.occupied_colour[them]);
+    const uint64_t checkers = attackersMask(!them, king, after.occupied, qr, qb, after.kings, after.knights, after.pawns,
+                                            after.occupied_colour[!them]);
+    if ((checkers & ~BB_SQUARES[to]) != 0)
+        return 0;
+    return std::max(0, see(to, them, after));
+}
+
 // Per-path count of active singular extensions. Singular does not go through CheckExtensionGuard, so
 // without its own counter a forced line of singular TT-moves could extend without bound (each singular
 // move re-arms the next); this caps the depth of a pure singular chain independently of check extensions.
@@ -3121,6 +3144,12 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
         Config::SINGULAR_MIN_DEPTH = env_int("SINGULAR_MIN_DEPTH", Config::SINGULAR_MIN_DEPTH);
         Config::SINGULAR_MAX_EXT = env_int("SINGULAR_MAX_EXT", Config::SINGULAR_MAX_EXT);
         Config::SINGULAR_ISO = env_int("SINGULAR_ISO", Config::SINGULAR_ISO);
+        Config::SINGULAR_REST = env_int("SINGULAR_REST", Config::SINGULAR_REST);
+        if (Config::SINGULAR_REST < 0 || Config::SINGULAR_REST > Config::SING_REST_MAX){
+            std::cerr << "☠️ SINGULAR_REST must be 0-" << Config::SING_REST_MAX << " -- restoring 0.\n";
+            Config::SINGULAR_REST = 0;
+        }
+        Config::SINGULAR_NEG_EXT = std::max(1, env_int("SINGULAR_NEG_EXT", Config::SINGULAR_NEG_EXT));
         Config::ENABLE_CUTNODE_PROBE = env_flag("ENABLE_CUTNODE_PROBE", Config::ENABLE_CUTNODE_PROBE);
         Config::EVAL_NOISE_SIGMA = env_int("EVAL_NOISE_SIGMA", Config::EVAL_NOISE_SIGMA);
         Config::ENABLE_ORACLE_EVAL = env_flag("ENABLE_ORACLE_EVAL", Config::ENABLE_ORACLE_EVAL);
@@ -3638,6 +3667,11 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
         Config::CHECK_EXTENSION = env_int("CHECK_EXTENSION", Config::CHECK_EXTENSION);
         // SEE filter on the check extension; default disabled (extend all checks).
         Config::SEE_EXTEND_MARGIN = env_int("SEE_EXTEND_MARGIN", Config::SEE_EXTEND_MARGIN);
+        Config::CHECK_LOSING_LMR = env_int("CHECK_LOSING_LMR", Config::CHECK_LOSING_LMR);
+        if (Config::CHECK_LOSING_LMR < 0 || Config::CHECK_LOSING_LMR > Config::CHECK_LOSING_LMR_MAX){
+            std::cerr << "☠️ CHECK_LOSING_LMR must be 0-" << Config::CHECK_LOSING_LMR_MAX << " -- restoring 0.\n";
+            Config::CHECK_LOSING_LMR = 0;
+        }
         Config::CHECK_EXT_FORM = env_int("CHECK_EXT_FORM", Config::CHECK_EXT_FORM);
         if (Config::CHECK_EXT_FORM < 0 || Config::CHECK_EXT_FORM > Config::CHECK_EXT_FORM_MAX){
             std::cerr << "☠️ CHECK_EXT_FORM must be 0-" << Config::CHECK_EXT_FORM_MAX << " -- restoring 0.\n";
@@ -3916,6 +3950,8 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
                   << " SINGULAR_MIN_DEPTH=" << Config::SINGULAR_MIN_DEPTH
                   << " SINGULAR_MAX_EXT=" << Config::SINGULAR_MAX_EXT
                   << " SINGULAR_ISO=" << Config::SINGULAR_ISO
+                  << " SINGULAR_REST=" << Config::SINGULAR_REST
+                  << " SINGULAR_NEG_EXT=" << Config::SINGULAR_NEG_EXT
                   << " ENABLE_NULLMOVE_EVAL_R=" << Config::ENABLE_NULLMOVE_EVAL_R
                   << " NULLMOVE_R_DIV=" << Config::NULLMOVE_R_DIV
                   << " NULLMOVE_R_CAP=" << Config::NULLMOVE_R_CAP
@@ -4323,6 +4359,7 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
                   << " CHECK_EXTENSION=" << Config::CHECK_EXTENSION
                   << " SEE_EXTEND_MARGIN=" << Config::SEE_EXTEND_MARGIN
                   << " CHECK_EXT_FORM=" << Config::CHECK_EXT_FORM
+                  << " CHECK_LOSING_LMR=" << Config::CHECK_LOSING_LMR
                   << " LIGHT_GAP_PROBE=" << Config::LIGHT_GAP_PROBE
                   << " SEE_COUNT=" << Config::SEE_COUNT
                   << " ENABLE_SEE_CACHE=" << Config::ENABLE_SEE_CACHE

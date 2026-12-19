@@ -3010,8 +3010,27 @@ namespace Config
     //   ProbCut the same way.
     // 4 LEARN: inside the exclusion search, no killer / counter / history / capture-history writes and no correction lesson,
     //   since it searched without the node's best move. SF keeps these writes, so 3 is SF's form and 7 the stricter one.
+    // 8 STATIC: no reverse futility inside the exclusion search. That cut reads the static eval alone, so "the others are as
+    //   good" would rest on no other move being tried, and SINGULAR_REST's multi-cut would end a node on an eval. SF 18 / 19
+    //   skip it when the TT move is quiet.
     inline int  SINGULAR_ISO       = 0;
+    // SINGULAR_REST (search v2, read only under ENABLE_SINGULAR): what a singular test that does NOT extend is used for. Its
+    // half-depth search has just shown that another move is about as good as the TT move. Bits, acting on separate outcomes:
+    // 1 MULTICUT: another move reaches beta as well, so several moves refute this node: return that score without searching
+    //   on. The parent does not store it, since it rests on half the depth. From SINGULAR_MULTICUT_MIN_PLY down only.
+    // 2 NEGATIVE: else, when the TT score is at or above beta, the TT move is searched SINGULAR_NEG_EXT plies shallower: it is
+    //   expected to cut, and it is not the only good move.
+    // Stockfish 11 has the first, 15.1 and later both. 0 = off. Not measured yet
+    // (dev_notes/active/S5-SINGULAR-ISOLATION-DESIGN-2026-12-17.md, section 6).
+    inline int  SINGULAR_REST      = 0;
+    inline constexpr int SING_REST_MULTICUT = 1;
+    inline constexpr int SING_REST_NEGATIVE = 2;
+    inline constexpr int SING_REST_MAX = SING_REST_MULTICUT | SING_REST_NEGATIVE;
+    inline int  SINGULAR_NEG_EXT   = 2;    // plies taken off under NEGATIVE (the references use 1 to 3)
+    // The pre-search calls ply-2 nodes directly and stores what they return at full depth, so multi-cut starts below them.
+    inline constexpr int SINGULAR_MULTICUT_MIN_PLY = 3;
     inline constexpr int SING_ISO_LIST = 1;
+    inline constexpr int SING_ISO_STATIC = 8;
     inline constexpr int SING_ISO_GATES = 2;
     inline constexpr int SING_ISO_LEARN = 4;
 
@@ -3670,6 +3689,14 @@ namespace Config
     // 2 -4 … -0.5%, 3 +1 … +8%, 4 +12 … +30%. Result: untested.
     inline int CHECK_EXT_FORM = 0;
     inline constexpr int CHECK_EXT_FORM_MAX = 4;
+    // CHECK_LOSING_LMR (search v2 only): a quiet move whose own check loses the checking piece (quiet_check_loss above
+    // SEE_EXTEND_MARGIN; discovered and double checks never count) stops being exempt from the reductions. 1 = it is reduced
+    // like another late quiet move, and takes none of their shallow pruning. 2 = also pruned where a losing capture is: at
+    // remaining depth up to SEE_PRUNE_MAX_DEPTH when it loses more than SEE_PRUNE_CAPTURE_MARGIN. Killers and the first move
+    // keep their protection. 0 = off: every check is searched at full depth. Stockfish and Reckless prune such checks by
+    // their exchange value. Not measured yet (dev_notes/archive/search/SWEEP3-S2-1-CHECK-EXTENSION-2026-11-20.md, 5.6).
+    inline int CHECK_LOSING_LMR = 0;
+    inline constexpr int CHECK_LOSING_LMR_MAX = 2;
     // SV2_SINGLE_REPLY_EXT (search v2 only): a node in check with exactly one legal reply searches that reply one ply
     // deeper, sharing the check extension's per-path cap (CHECK_EXTENSION). Stockfish 1.1 extends every single reply by a
     // full ply at both node types; we extend none (dev_notes/active/TACTICAL-EFFICIENCY-VS-SF1.1-2026-12-03.md, item 2).

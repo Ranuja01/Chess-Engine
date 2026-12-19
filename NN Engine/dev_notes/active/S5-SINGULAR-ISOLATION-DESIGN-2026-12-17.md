@@ -130,3 +130,58 @@ sits in D4's 8 … 16 band, a form test at one sensible value.
 4. Register predictions, then play games: `ENABLE_NODE_TT` alone as the control arm, and node TT + singular +
    `SINGULAR_ISO 7` + the converted margin, each 2,000 games at 10+0.1 against gen 7.13. If either gains, follow with
    40+0.4: extensions often gain more at longer time controls.
+
+## 6. Paying for the extension (research, 2026-12-19, during a gaming hold; no code yet)
+
+The owner's question: are singular's extra nodes a calibration problem, because nothing is reduced elsewhere to match?
+Read first-hand for this section: SF11, SF15.1, SF18, SF19 and Reckless. The nine-engine table is in
+`archive/search/research-2026-10-22/SEARCH-AUDIT-REDUCTIONS-EXTENSIONS.md` §2d and §3.5.
+
+### 6a. What #356's counters say (bench, node TT on, ISO 7)
+
+| margin per ply | tests | fires | rate |
+|---|---|---|---|
+| 2 | 31,073 | 15,871 | 51.1% |
+| 12 | 31,282 | 15,498 | 49.5% |
+
+- Registered 15 … 45% at margin 12: **missed, high.** A margin six times wider moves the rate 1.6 points, so few tests land
+  between the two bars. The outcomes look two-sided (the other moves are clearly worse, or clearly as good), so the margin is a
+  weak lever in this range. D4's "five to eight times tighter" holds against SF11; SF18 / SF19 use about 0.9 internal units per
+  ply, which is nearer to our 2 than to 12.
+- The other half of the tests, about 15,800, cost a half-depth search each and change nothing afterwards.
+
+### 6b. What the references do with the result
+
+| result of the test | ours | SF11 | SF15.1 | SF18 / SF19 | Reckless |
+|---|---|---|---|---|---|
+| the others fall short | +1 | +1 | +1 … +2 | +1 … +3 | +1 … +3 |
+| the others reach beta too (multi-cut) | nothing | return | return | return | return (a blend with beta) |
+| TT score ≥ beta, no multi-cut (negative extension) | nothing | nothing | −2 | −3 | −3 |
+| later moves, after the TT move was singular | nothing | reduced 2 plies **less** (~3 Elo) | 1 **less**, quiet TT move (~1 Elo) | node depth +1 | reduced **more**, up to ~2 plies, by how far the TT move stands clear |
+
+- **Consensus:** the cost is paid in the failing half of the tests. Multi-cut is in all nine engines of the October survey and
+  is as old as SF11; the negative extension is in eight of nine.
+- **No consensus on the later moves.** Stockfish searches them deeper, Reckless shallower. The owner's idea is Reckless's
+  direction, so it is a legitimate form to test and not a settled one.
+- Inference, not measured: the later-move term has little room. When the extended TT move cuts, the node has no later moves, so
+  it acts only at PV nodes and where the TT move failed to cut. The failing half has no such limit.
+
+### 6c. Plan (after #356; step 1 builds nothing that plays)
+
+1. **Count the failing half**, beside `g_sing_fire`: tests with `v >= beta`; of the rest, tests with `tt_score >= beta`; the
+   remainder. Also nodes spent inside exclusion searches, and which gate drops the eligible nodes (remaining depth, TT depth,
+   bound). This says how much each form below can save before any is judged.
+2. **One knob, one bit per form**, default 0, read only with singular on:
+   - 1 MULTICUT: `v >= beta`, not a mate score → return `v`, with no TT store and no learning.
+   - 2 NEGATIVE: else if `tt_score >= beta` → the TT move one or two plies shallower. The references range from −1 (Ethereal,
+     Weiss) to −3 (SF19); start at −2.
+   - 4 LATER: after a singular TT move that did not cut, later moves are reduced more (Reckless's direction).
+   Bits 1 and 2 act on disjoint results of the same test, so they can be read as one arm; bit 4 is a separate arm.
+3. **Screen at equal time**, then games against gen 7.13 and against plain singular (s7), so the forms get their own read.
+4. **Re-fit the reductions last**, for the form that survives: one offset on the late-move reductions, as h1 needed. This is
+   the broad version of the owner's point; a fit made before the form is settled would have to be redone.
+
+How s7's result in #356 steers this:
+- a gain: 40+0.4 as registered, and bits 1 + 2 are tested on top of it;
+- unresolved, or a small loss: **parked with this section as its partner**, not rejected;
+- clearly harmful: step 1's counts first, since a 50% fire rate that no margin moves would be the lead.

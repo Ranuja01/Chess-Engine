@@ -109,7 +109,7 @@ search bodies ~10%, make / unmake ~8%. Gen 7.12 computes the eval at every node,
 1. **Readings** (about an hour of fixed work, in the first gap after #357): R0 and S1 together. They replace the two stale
    foundations of this plan.
 2. **R1**, the result-identical port of ply 1. **Written, built and identical on every fixed-depth check, 12-19 (§9).**
-   Left before it is merged: the fifty-move case, a time check, and #358's "profile copy built".
+   Left before it is merged: a time check on a quiet box.
 3. **The interior's pruning and extension items, one after another** (owner's yes to each, 12-19):
    - **a. The singular package** (S5 design §6 and §9), because its code is fresh. Node TT alone read −9.0 (95% −20.7 … +2.6) over
      2,001 games in #356, unresolved. So the package is benched with and without `ENABLE_NODE_TT`, and plays without it unless
@@ -234,6 +234,7 @@ Two findings on the way:
   during a search, which the 11-20 audit named as this write's only bound, and it made the reduction read history far more. Nothing
   was measured tonight. Next: count how far entries pass `MAX_HISTORY` in warm games, bench arms 1, 2 and 3, then games. It needs no
   code and goes into the first queue after #358.
+  Registered 12-20 09:15, before the benches: each arm moves the bench, nodes within ±4% of 20,379,868, solved 248 … 259.
 
 **Check:** `E:\chess_data\ply1_port\gate.sh` (one build, about fifteen fixed-depth runs, nothing timed). The port must equal the old branch on
 the bench, the bench with the gen 7.12 switches and with the capture-history pair, game12, eg60, and six warm games. The bench alone would miss draws by repetition and the fifty-move limit, since it clears the
@@ -250,10 +251,10 @@ tables and has no game history.
 | eg60, depth 10 | 0 / 3,311,256 |
 | six warm games, depth 9 | all 181 moves: same move, nodes and score |
 
-- **Not covered yet: the fifty-move limit at ply 1.** One warm game completed a third repetition, as planned. The one meant to
-  cross the limit started at a clock of 94 and its first move was a pawn move, which reset it; the sixth game was a mate in one.
-  `warm.py` now starts both at a clock of 99, where every quiet root move reaches the limit at ply 1. Rerun the gate in the next
-  hold or gap, before the merge.
+- **The fifty-move limit at ply 1: covered 12-20 09:10.** The first run missed it (a start at a clock of 94 whose first move was a pawn
+  move, and a sixth game that was a mate in one). `warm.py` now starts both at a clock of 99, one per side to move, where every quiet
+  root move reaches the limit at ply 1. Rerun (`warm50.sh`): **all 216 moves the same**, three positions with a draw to claim. The
+  clock is really read: the same position searches 19,839 nodes at 99 and 30,714 at 94.
 - **Time was not measured.** Only the play is known to be the same.
 - **For R2, information only:** with `PLY1_NODE_PRUNE=3` the old branch gives 256 / 19,531,987 and the port 257 / 19,462,917. They
   differ by design: the port's cuts read the corrected eval and the improving flag, as the interior does.

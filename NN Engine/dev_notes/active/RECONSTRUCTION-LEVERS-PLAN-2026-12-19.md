@@ -108,14 +108,17 @@ search bodies ~10%, make / unmake ~8%. Gen 7.12 computes the eval at every node,
 
 1. **Readings** (about an hour of fixed work, in the first gap after #357): R0 and S1 together. They replace the two stale
    foundations of this plan.
-2. **R1**, the result-identical port of ply 1. **Written 12-19 evening, not compiled yet (§9).**
+2. **R1**, the result-identical port of ply 1. **Written, built and identical on every fixed-depth check, 12-19 (§9).**
+   Left before it is merged: the fifty-move case, a time check, and #358's "profile copy built".
 3. **The interior's pruning and extension items, one after another** (owner's yes to each, 12-19):
    - **a. The singular package** (S5 design §6 and §9), because its code is fresh. Node TT alone read −9.0 (95% −20.7 … +2.6) over
      2,001 games in #356, unresolved. So the package is benched with and without `ENABLE_NODE_TT`, and plays without it unless
      that starves the test.
    - **b. Skips keyed on the depth a late move will really get** (§7, first row). **The eval half is dropped, 12-19 evening (§8):**
      the child's reverse futility already returns at once on 99.7% of what it would skip. The **history and move-count** half
-     stays, and waits for history pruning's own games (#357) to say whether that signal is worth reaching further with.
+     stays. **#357 (12-20): history pruning with the capture-history pair read +5.5 (95% −2.5 … +13.5) over 4,001 games, unresolved.**
+     That is no clear yes for reaching further with the signal, so this half moves **behind c and d**, and starts with a count
+     on a fresh reduction log (does summed history tell the 12-18% of moves that cost something apart?) before any code.
    - **c. Losing captures:** the careful one-ply reduction, with the growing skip limit as its pair. Count first, games only if
      the counts allow: [`CAPTURE-REDUCTION-DESIGN-2026-12-19.md`](CAPTURE-REDUCTION-DESIGN-2026-12-19.md).
    - **d. The threatened-pieces pair** (§7, second row): more care while a piece of ours is attacked by a cheaper one, a longer
@@ -194,7 +197,7 @@ the child returns at once on **all 7,634** of them. Leave it alone.
 **What it means for the search map.** "From 6 plies left nothing is skipped, 31.6 moves searched" is true as a count of moves and
 misleading as a cost: most of those moves end after one node. The moves that cost something are the 12-18% whose eval is near or
 above alpha (median 0.1 to 0.3 pawns below it). An eval test cannot separate those. **History, the move number and threats can**,
-so that is where a skip at depth has to come from: `HIST_PRUNE` by reduced depth, after #357.
+so that is where a skip at depth has to come from: `HIST_PRUNE` by reduced depth (its place in the order: §5 step 3b).
 
 **For step 3c (losing captures):** count the nodes below them, not the captures, for the same reason.
 
@@ -202,7 +205,7 @@ so that is where a skip at depth has to come from: `HIST_PRUNE` by reduced depth
 lower in games. It holds only moves whose reduced search failed low, so moves that beat alpha on the scout are missing from
 "wrong". The overlap argument depends on neither. Rows with a mate-sized eval or bar (1,215) were left out.
 
-## 9. R1 written: ply 1 as a form of `sv2::negamax` (2026-12-19 evening; not compiled, nothing run)
+## 9. R1 written: ply 1 as a form of `sv2::negamax` (2026-12-19 evening; built and checked 23:25)
 
 **Where:** branch `ply1-port` (local), working copy `E:\chess_data\wt_ply1`. Switch `PLY1_V2`, default 0. The live sources are untouched.
 
@@ -233,6 +236,24 @@ Two findings on the way:
   code and goes into the first queue after #358.
 
 **Check:** `E:\chess_data\ply1_port\gate.sh` (one build, about fifteen fixed-depth runs, nothing timed). The port must equal the old branch on
-the bench, the bench with the gen 7.12 switches and with the capture-history pair, game12, eg60, and six warm games, two of
-which run into a third repetition and the fifty-move limit. The bench alone would miss those, since it clears the tables and has
-no game history. It runs when the owner is done gaming, before the hold is lifted.
+the bench, the bench with the gen 7.12 switches and with the capture-history pair, game12, eg60, and six warm games. The bench alone would miss draws by repetition and the fifty-move limit, since it clears the
+tables and has no game history.
+
+**Result, 12-19 23:25: the port equals the old branch everywhere it was compared.**
+
+| check | old = port |
+|---|---|
+| bench (production) | 254 / 20,379,868 |
+| bench, gen 7.12 switches | 253 / 21,484,635 |
+| bench, capture-history pair | 257 / 20,127,768 |
+| game12, depth 10 | 10 / 1,345,605 |
+| eg60, depth 10 | 0 / 3,311,256 |
+| six warm games, depth 9 | all 181 moves: same move, nodes and score |
+
+- **Not covered yet: the fifty-move limit at ply 1.** One warm game completed a third repetition, as planned. The one meant to
+  cross the limit started at a clock of 94 and its first move was a pawn move, which reset it; the sixth game was a mate in one.
+  `warm.py` now starts both at a clock of 99, where every quiet root move reaches the limit at ply 1. Rerun the gate in the next
+  hold or gap, before the merge.
+- **Time was not measured.** Only the play is known to be the same.
+- **For R2, information only:** with `PLY1_NODE_PRUNE=3` the old branch gives 256 / 19,531,987 and the port 257 / 19,462,917. They
+  differ by design: the port's cuts read the corrected eval and the improving flag, as the interior does.

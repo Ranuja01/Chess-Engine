@@ -4,6 +4,25 @@ Baseline (pre-everything): eval **−56**, **3,144,112** positions, ~**16.7 s**,
 
 > **⚠️ DEPTH-LABEL CONVENTION CHANGED 2026-06-03.** `MAX_DEPTH` is now **literal** — `MAX_DEPTH=10` searches to depth 10. Older commands/notes in this file used the off-by-one convention where the cap was `+1` (the iterative loop used `depth_limit + 1 < MAX_ITERATIVE_DEPTH`), so **a historical `MAX_DEPTH=11` ≡ today's `MAX_DEPTH=10`** ("d10"), `=12`≡`=11`, etc. When re-running any banked command below, subtract one from its `MAX_DEPTH`. New commands use the literal value.
 
+## ⚡ 2026-12-20 09:08 — GEN 7.13 REBUILT WITH ITS TRAINING PROFILE (owner, 12-19: "yes install it once 357 finishes"): same play, time 0.925
+**What was wrong:** a profile-guided build takes two passes, and the second finds the first's profile by the output name. Every ship
+since #141 (11-03) gave its passes two different names, so the second found nothing and built without a profile, silently.
+`build_uci.sh` now fails when no profile is found; both passes need the same `OUT`, and the result is then copied to the gen's name.
+
+**Evidence** (pinned bench x8, four builds in turn, 12-19): the matched build takes **0.925** of production's time (faster in 7 of 8)
+and 0.919 of today's two-name way (8 of 8). The two-name way equals production (1.001) and so does a plain build (1.004), which
+is the proof that the profile was never read. Same play in 32 of 32 runs.
+
+**Installed** as `chess_engine_uci` (== `chess_engine_uci_g713m`), backup `g713pgo`. Bench unchanged, 254 / 20,379,868; every gate and the
+smoke match's nps (+12.5% over 40 games) are in BASELINE_PERF. **Elo: not tested.** By rule of thumb 7.5% less time is worth about 10.
+
+**What it means for older results:**
+- **Matches between two arms stand**: both sides were built the same way.
+- **Batch 7's 11-03 read (below) probably compared a new build without a profile to an old one with it**, so its +6.4% bench and +8.8%
+  real-play nps would understate the batch. Its two explanations (the gain being smaller because PGO had already helped the old
+  paths; the knobs-off arm being slow because the profile was trained with them on) are doubtful for the same reason. Not re-measured.
+- **Ratings against outside opponents at fixed time** since 11-03 were played without the profile. Node-limited judges are unaffected.
+
 ## 🚀 2026-12-16 22:57 — GEN 7.13 SHIPPED (owner, after the judges: "yes go ahead and ship it, and push if clean"): S3 H1, history hygiene with the statScore re-fitted
 **What (search, a FORM ship; S3-HISTORY-PROGRAM §7-§10):** three shipped-preset defaults.
 - **`HIST_H1 7`**, one bit per part, judged as one bundle (owner 12-12): bit 1, every history write is a gravity update and

@@ -80,7 +80,18 @@ a/b/c pawns 60%, AT 58%.
 Strength: about 2835-2845 CCRL (estimated, REFERENCE-BENCH-LADDER). Gen 4 beat v1 by +178 / +199 at equal time; the
 self-play gains since then are in TIMELINE.
 
-## ⭐⭐⭐⭐⭐ CURRENT ENGINE: v2 gen 7.13 + PGO (2026-12-16 22:57, owner), `chess_engine_uci_g713pgo` (before it: gen 7.12 `g712pgo` 12-12; gen 7.11 `g711pgo` 12-09; gen 7.10 `g710pgo` 11-30; gen 7.9 `g79pgo` 11-29;
+## ⭐⭐⭐⭐⭐ CURRENT ENGINE: v2 gen 7.13 + PGO (2026-12-16 22:57, owner), since 2026-12-20 09:08 the build `chess_engine_uci_g713m` (before it: the same gen's `g713pgo` 12-16; gen 7.12 `g712pgo` 12-12; gen 7.11 `g711pgo` 12-09; gen 7.10 `g710pgo` 11-30; gen 7.9 `g79pgo` 11-29;
+- 12-20: **`chess_engine_uci_g713m`, the same gen 7.13 from a build that reads its training profile** (owner 12-19: "yes install it
+  once 357 finishes"). Result-identical, so the gen and the bench stay: **254 / 20,379,868 / EBF 3.677**. Why the old build had no
+  profile: OPTIMIZATION_LOG 12-20.
+  - Pinned bench x8, four builds in turn (12-19, `E:\chess_data\pgo_check\run.log`): g713m / g713pgo time **0.925** (faster in 7
+    of 8); same play in 32 of 32 runs.
+  - Real play, the 40-game smoke match at 10+0.1 UHO: nps **1,801,800 vs 1,601,067 (+12.5%)**, depth **14.0 vs 13.7**, nodes/move
+    405,561 vs 358,792, time/move 0.225 vs 0.224 s. Registered +4 … +11%: above it. 40 games are a small sample; take the next
+    long match's nps as the number.
+  - Gates: gen 7.12's switches 253 / 21,484,635; `SCRATCH_REUSE=2`, `EVAL_MAT_CACHE=2` and `EvalArm 1` change nothing; game12 and eg60
+    at depth 10 equal `g713pgo`; 0 warnings, stalls or time forfeits. No strength was measured.
+  - Backup `g713pgo`. Log `E:\chess_data\install_g713m.log`.
 - 12-16: gen 7.13 = S3 H1 in the shipped preset: history hygiene (`HIST_H1 7`: gravity on every write and credit only when
   the bound improved, the capped linear bonus, aging per search) with the statScore re-fitted (`STATSCORE_OFFSET 2952`,
   `STATSCORE_DIVISOR 4779`). A search change: history now carries a signal for ordering and the reduction.

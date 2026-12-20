@@ -449,3 +449,24 @@ flat table deserve their first real read:
 - **Legs:** P (pruning, seeds 355001+), C (cap, 355101+), L (lmp1, 355201+), each 2,000 g at 10+0.1 UHO vs gen 7.13.
   Each resolves about ±11, so a part worth under ~10 reads unresolved.
 - **A gain** (95% lower bound > 0) goes to 40+0.4 and the judges in a later queue, then to the owner.
+
+## 14. hp + cap together, queue #357 (2026-12-19 / 20): +5.5, unresolved, PARKED
+
+#355 read the parts at 2,000 games each: hp +6.4 (95% −5.1 … +18.0), cap +8.9 (−2.4 … +20.1), lmp1 −1.4. hp and cap use separate
+tables, so #357 played them as one bundle on gen 7.13:
+`ENABLE_HIST_PRUNE=1,HIST_PRUNE_FORM=1,HIST_PRUNE_COEF=3000,CAPHIST_QUIET_MALUS=1,CAPTURE_HIST_VICTIM=1`.
+
+- **Screen:** bench 259 / 19,876,299 (−2.47% nodes), pinned time 0.989 (faster in 5 of 7), equal-work ladder WAC sum +1, STS sum +114
+  (inside STS300's ±150).
+- **Games, 10+0.1 UHO, seeds 357001-357021, read once at the end:** 4,001 g +1185 −1123 =1693, 50.8%, **+5.5 (95% −2.5 … +13.5)**,
+  pentanomial [149, 463, 732, 488, 168]. Registered centre +9, band −4 … +22: inside, below the centre. Depth 13.5 on both sides, nodes
+  a move 341,383 vs 343,272, nps −0.6%. 0 warnings, stalls or time forfeits.
+- **Verdict: unresolved, leaning up** (about 1.35 standard errors). The rule asked for a lower bound above 0, so there is no 40+0.4
+  leg and no judges. The parts' own reads are not extra evidence to pool with it: hp and cap were chosen because they read well.
+- **Not extended on purpose.** Adding games because the first read leaned up would bias the answer. Resolving +5.5 takes about 8,500
+  games (some 23 hours); the singular package has more to say for that time.
+
+**Parked, with triggers:**
+1. Block 3 of the tune: `HIST_PRUNE_COEF` goes in as a lever (it has a continuous scale and was played at one borrowed value).
+2. A ship that changes the late movers or the history scale (the singular package, C4's `SV2_HIST_ALLNODE_GATE`): re-bench the bundle
+   on the new base, then play it as one arm on fresh seeds.

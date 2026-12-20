@@ -30,7 +30,7 @@ build — it is the frozen reference, not a v2 baseline. v2's own shipped finger
                             (old KS knobs + KSB_V2=0 KAUF_V2_MAG=0 via env reproduce 251 / 49,211,859; compiled == file tables)
 254 / 20,379,868 / 3.677   ★★★★★ GEN 7.13 = CURRENT SHIP (2026-12-16 22:57, owner's yes after the judges): gen 7.12 + S3 H1
                             in the shipped preset (HIST_H1 7, STATSCORE_OFFSET 2952, STATSCORE_DIVISOR 4779; the last now also
-                            read after the preset); PGO g713pgo, id "AlphaUX (v2 gen 7.13)";
+                            read after the preset); PGO g713pgo, since 12-20 g713m (same play, reads its profile), id "AlphaUX (v2 gen 7.13)";
                             HIST_H1=0,STATSCORE_OFFSET=422,STATSCORE_DIVISOR=683 → gen 7.12 253 / 21,484,635; HIST_H1=0 alone
                             254 / 21,606,397; STATSCORE_DIVISOR=683 alone 252 / 19,396,065; STATSCORE_OFFSET=422 alone 258 /
                             20,385,516; game12 d10 10/12 1,345,605; v1 250 / 35,310,778 (UCI and Cython); Cython == UCI. Pinned

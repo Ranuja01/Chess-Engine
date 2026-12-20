@@ -106,10 +106,10 @@ search bodies ~10%, make / unmake ~8%. Gen 7.12 computes the eval at every node,
 
 ## 5. Proposed order
 
-1. **Readings** (about an hour of fixed work, in the first gap after #357): R0 and S1 together. They replace the two stale
-   foundations of this plan.
+1. **Readings: done 12-20 09:12 (#358, §10).** The pre-search still takes 25-28% of nodes on ordinary positions and 43% on WAC, so the
+   root keeps its place.
 2. **R1**, the result-identical port of ply 1. **Written, built and identical on every fixed-depth check, 12-19 (§9).**
-   Left before it is merged: a time check on a quiet box.
+   Left before it is merged: a time check on a quiet box (#359, its first stage).
 3. **The interior's pruning and extension items, one after another** (owner's yes to each, 12-19):
    - **a. The singular package** (S5 design §6 and §9), because its code is fresh. Node TT alone read −9.0 (95% −20.7 … +2.6) over
      2,001 games in #356, unresolved. So the package is benched with and without `ENABLE_NODE_TT`, and plays without it unless
@@ -232,9 +232,11 @@ Two findings on the way:
   earns it, 2 = through the saturating update). Both were neutral on gen 7.5 (+6.9, 95% −4.7 … +18.7, and +4.9, −6.7 … +16.4; 2,000 games
   each, #262) and parked until "any change to the history scale". Gen 7.13 was that change: it also stopped halving the butterfly table
   during a search, which the 11-20 audit named as this write's only bound, and it made the reduction read history far more. Nothing
-  was measured tonight. Next: count how far entries pass `MAX_HISTORY` in warm games, bench arms 1, 2 and 3, then games. It needs no
-  code and goes into the first queue after #358.
-  Registered 12-20 09:15, before the benches: each arm moves the bench, nodes within ±4% of 20,379,868, solved 248 … 259.
+  was measured that night.
+  **Benches, 12-20 09:11, on production** (registered at the moment they were launched: nodes within ±4%, solved 248 … 259): arm 1
+  251 / 19,816,606 (−2.8%), arm 2 254 / 20,333,137 (−0.2%), arm 3 251 / 19,802,888 (−2.8%).
+  **Games: arm 3 in #359 (leg A, 4,000 g, then the judges if not harmful).** Arm 3 is both rules together, the form gen 7.13 already uses at
+  the root side. The planned count of entries past `MAX_HISTORY` is dropped: it needs a new counter and would not change the decision.
 
 **Check:** `E:\chess_data\ply1_port\gate.sh` (one build, about fifteen fixed-depth runs, nothing timed). The port must equal the old branch on
 the bench, the bench with the gen 7.12 switches and with the capture-history pair, game12, eg60, and six warm games. The bench alone would miss draws by repetition and the fifty-move limit, since it clears the
@@ -258,3 +260,25 @@ tables and has no game history.
 - **Time was not measured.** Only the play is known to be the same.
 - **For R2, information only:** with `PLY1_NODE_PRUNE=3` the old branch gives 256 / 19,531,987 and the port 257 / 19,462,917. They
   differ by design: the port's cuts read the corrected eval and the improving flag, as the interior does.
+
+## 10. The readings on gen 7.13 (R0 and S1, #358, 2026-12-20 09:12)
+
+**R0, depth 10** (Cython module, its WAC bench = production's 254 / 20,379,868):
+
+| set | pre-search share | registered | gen 7.3 | played move razored at some iteration | best move found by the pre-search |
+|---|---|---|---|---|---|
+| WAC | 43.1% | 30 … 42% | 40% | 211 of 300 | 160 of 1,831 iterations |
+| STS300 | 28.0% | 15 … 26% | 25% | 208 of 300 | 222 of 2,100 |
+| quiet | 25.3% | 15 … 26% | 24% | 57 of 100 | 52 of 700 |
+| game | 26.3% | 15 … 26% | 23% | 50 of 98 | 45 of 676 |
+
+- **The share did not shrink; it grew a little on all four sets.** Three of four sit just above the registered band. The reason to
+  put the root first stands. (As before, this is a ceiling: the main loop would do part of that work.)
+- In 10-16% of the iterations after a razor the winner was a razored move, so the pre-search is still doing the repair it exists for.
+
+**S1, instructions on game12 at depth 10** (cachegrind, 6.96 G in all). Largest: move list and ordering (`generateLegalMovesReordered`)
+15.2%, `negamax` 15.9% (both forms), `placement_and_piece_eval_v2` 9.9%, `score_move` 11.4%, `ks_units` 6.9%, `build_side_attacks`
+3.6%, `qsearch` 2.5%. `clearSearchTables` (7.7%) and the table constructors are this short run's start-up, not play.
+- The list-and-ordering function is the largest single one, which is S3's target (the staged picker).
+- The table probes are inlined into the search bodies, so this profile cannot say whether they pass the 15% mark that would move T1
+  up. That needs a per-line read of the same file (`E:\chess_data\q358\cg_annotate.txt`).

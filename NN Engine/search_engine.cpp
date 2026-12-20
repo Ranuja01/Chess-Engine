@@ -2362,6 +2362,7 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
         Config::ENABLE_ROOT_TABLE = env_flag("ENABLE_ROOT_TABLE", Config::ENABLE_ROOT_TABLE);
         Config::ROOT_TABLE_REPLY_SCORES = env_flag("ROOT_TABLE_REPLY_SCORES", Config::ROOT_TABLE_REPLY_SCORES);
         Config::PLY1_NODE_PRUNE = env_int("PLY1_NODE_PRUNE", Config::PLY1_NODE_PRUNE);
+        Config::PLY1_V2 = env_int("PLY1_V2", Config::PLY1_V2);
         Config::ROOT_RAZOR_MAX_AGE = env_int("ROOT_RAZOR_MAX_AGE", Config::ROOT_RAZOR_MAX_AGE);
         if (Config::ROOT_RAZOR_MAX_AGE < 0)
             Config::ROOT_RAZOR_MAX_AGE = 0;
@@ -4224,7 +4225,7 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
                   << " QPREC_FIX=" << Config::QPREC_FIX
                   << " ENABLE_TT_DEPTH_FIX=" << Config::ENABLE_TT_DEPTH_FIX
                   << " NULLMOVE_CURDEPTH_MINI=" << Config::NULLMOVE_CURDEPTH_MINI
-                  << " PLY1_NODE_PRUNE=" << Config::PLY1_NODE_PRUNE
+                  << " PLY1_NODE_PRUNE=" << Config::PLY1_NODE_PRUNE << " PLY1_V2=" << Config::PLY1_V2
                   << " ROOT_TABLE_REPLY_SCORES=" << Config::ROOT_TABLE_REPLY_SCORES
                   << " NULLMOVE_CURDEPTH_MAXI=" << Config::NULLMOVE_CURDEPTH_MAXI
                   << " ENABLE_QCHECK_DEPTH0=" << Config::ENABLE_QCHECK_DEPTH0
@@ -7060,6 +7061,11 @@ int minimizer(int cur_depth, int depth_limit, int alpha, int beta, const TimePoi
               RootScore &out_entry, std::vector<BoardState> &state_history, std::unordered_map<uint64_t, int> &position_count, uint64_t zobrist, Move previousMove,
               int &num_iterations, bool last_move_was_capture, bool last_move_was_null_move, bool is_in_null_search)
 {
+    // PLY1_V2: the reply node of a root move in search v2's form (its frame is the side to move's, hence the signs)
+    if (Config::PLY1_V2 && Config::SEARCH_ARM && cur_depth == 1)
+        return -sv2::reply_node(depth_limit, -beta, -alpha, t0, second_level_preliminary_scores, second_level_moves_list, out_entry, state_history, position_count,
+                                zobrist, previousMove, num_iterations, last_move_was_capture, last_move_was_null_move, is_in_null_search);
+
     const int beta_in = beta;   // HIST_H1 bit 1: the end-of-node history credit needs the bound the node was searched with
     // Classify this node for the accuracy map before the window is narrowed by the move loop.
     if (Config::ENABLE_CUTNODE_PROBE)

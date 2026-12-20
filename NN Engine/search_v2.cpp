@@ -715,18 +715,34 @@ namespace sv2
 		return true;
 	}
 
+	// What the ply-1 form of negamax exchanges with the root (set by reply_node; one ply-1 node is open at a time). A file-scope
+	// record rather than parameters, so the interior's calls carry nothing for it.
+	struct Ply1Exchange
+	{
+		std::vector<int> *scores;    // the carried reply scores, root frame
+		std::vector<Move> *moves;    // the carried reply list; sorted in place and searched in that order
+		RootScore *out;              // what goes back to the root: the list searched and its new scores
+		std::vector<int> searched;   // this search's scores, root frame, one per move searched
+	};
+	static Ply1Exchange g_ply1{};
+
 	/*
 	 * An interior node below the root's children (today's maximizer, and the minimizer's non-root branch). In order: the time
 	 * check, mate-distance bounds (FIX_MDP), the horizon (q-search or static eval), the node-entry eval (improving, RFP / null
 	 * gate, lazy), reverse futility, null move, IIR, ProbCut, the singular probe, then the move loop (singular extension,
 	 * score_move, OTV, the cutoff with its history updates and node TT store), and the no-legal-move and history / correction
 	 * updates at the end. Scores and windows in the side-to-move frame.
+	 *
+	 * Ply1 is the reply node of a root move (reply_node). It differs where the old ply-1 branch did: a draw test at entry, the
+	 * root's carried reply list and the scores handed back, no node-level cut, extension or pre-make prune (PLY1_NODE_PRUNE
+	 * turns on reverse futility and the null move), and less learning at its exits. Each difference is marked by Ply1 below.
 	 */
-	template <bool RootSide>
+	template <bool RootSide, bool Ply1>
 	int negamax(int cur_depth, int depth_limit, int alpha, int beta, const TimePoint &t0, std::vector<BoardState> &state_history,
 	           std::unordered_map<uint64_t, int> &position_count, uint64_t zobrist, Move previous_move, int &num_iterations,
 	           bool last_move_was_capture, bool last_move_was_null_move, bool is_in_null_search)
 	{
+		static_assert(!Ply1 || !RootSide, "the reply to a root move is never the root side's node");
 		constexpr int s = RootSide ? 1 : -1;
 		constexpr int side_bit = RootSide ? 1 : 0;   // the corrections' maximizer flag
 		// Today's two node functions update the capture chain at different points of node entry; the order is kept (it
@@ -823,9 +839,26 @@ namespace sv2
 		bool using_fp = false;
 		int best_early_eval = no_move_score;
 		int best_fut_bound = no_move_score;   // SV2_FUT_BOUND: the largest bound a futility prune justified (eval + margin)
+		if constexpr (Ply1)
+		{
+			// No parent score_move tested this position for a draw. The root reads the reply list of every root move, so each
+			// return from here on leaves one in out.
+			if (is_repetition(position_count, zobrist, Config::REPETITION_THRESHOLD, current_state) || fifty_move_draw(current_state))
+			{
+				++g_draw_empty_ply1_min;
+				if (!g_ply1.moves->empty())
+					g_ply1.out->second_moves = *g_ply1.moves;
+				else
+					g_ply1.out->second_moves = buildMoveListFromReordered(state_history, zobrist, cur_depth, previous_move);
+				is_draw = true;
+				return 0;
+			}
+			ascending_sort(*g_ply1.scores, *g_ply1.moves);   // root frame: the lowest is this side's best
+			g_ply1.out->second_moves = *g_ply1.moves;
+		}
 		const bool currently_in_check = is_check(current_state.turn, current_state.occupied, current_state.queens | current_state.rooks, current_state.queens | current_state.bishops,
 		                                         current_state.kings, current_state.knights, current_state.pawns, current_state.occupied_colour[!current_state.turn]);
-		if (Config::ENABLE_IMPROVING && cur_depth < MAX_PLY)
+		if (!Ply1 && Config::ENABLE_IMPROVING && cur_depth < MAX_PLY)
 			g_evalStack[cur_depth] = (!currently_in_check && (depth_limit - cur_depth) <= Config::IMPROVING_EVAL_WINDOW)
 			                             ? static_eval_for_improving(state_history, zobrist)
 			                             : NO_STATIC_EVAL;
@@ -835,7 +868,7 @@ namespace sv2
 		int rfp_eval = NO_STATIC_EVAL;
 		int rfp_raw_eval = NO_STATIC_EVAL;
 		bool rfp_lazy = false;   // the node-entry eval is a lazy estimate (it then always cuts by reverse futility)
-		const bool rfp_want_eval = !currently_in_check &&
+		const bool rfp_want_eval = !currently_in_check && (!Ply1 || Config::PLY1_NODE_PRUNE) &&
 		                           ((Config::ENABLE_RFP && (beta - alpha) == 1 && (depth_limit - cur_depth) >= Config::RFP_MIN_DEPTH &&
 		                             (depth_limit - cur_depth) <= Config::RFP_MAX_DEPTH) ||
 		                            Config::ENABLE_NULL_EVAL_GATE || Config::SV2_NODE_EVAL_ALL);
@@ -848,7 +881,7 @@ namespace sv2
 		{
 			// Lazy eval (LAZY_V2 bit 2), only where the reverse-futility prune is checked. The corrections are read first, so
 			// a lazy exit is decided on the corrected value.
-			const bool lazy_rfp = (Config::LAZY_V2 & 2) && Config::ENABLE_RFP && (beta - alpha) == 1 && beta > -9000000 && beta < 9000000 &&
+			const bool lazy_rfp = (Config::LAZY_V2 & 2) && Config::ENABLE_RFP && (!Ply1 || (Config::PLY1_NODE_PRUNE & 2)) && (beta - alpha) == 1 && beta > -9000000 && beta < 9000000 &&
 			                      (depth_limit - cur_depth) >= Config::RFP_MIN_DEPTH && (depth_limit - cur_depth) <= Config::RFP_MAX_DEPTH &&
 			                      !rfp_threat;
 			const int corr_ch = Config::ENABLE_CORR_HIST ? corrhist_correction(current_state, side_bit) : 0;
@@ -964,8 +997,10 @@ namespace sv2
 		// Reverse futility (static null move): far enough above beta, a quiet move is assumed to hold.
 		if (Config::ENABLE_RFP && rfp_eval != NO_STATIC_EVAL && (beta - alpha) == 1 && beta > -9000000 && beta < 9000000 &&
 		    (depth_limit - cur_depth) >= Config::RFP_MIN_DEPTH && (depth_limit - cur_depth) <= Config::RFP_MAX_DEPTH &&
-		    s * rfp_eval - rfp_margin >= beta && !rfp_threat && !rv_skip_here)
+		    s * rfp_eval - rfp_margin >= beta && !rfp_threat && !rv_skip_here && (!Ply1 || (Config::PLY1_NODE_PRUNE & 2)))
 		{
+			if constexpr (Ply1)
+				++g_ply1_rfp_cuts;
 #ifdef SV2_RFP_VERIFY
 			if (g_sv2_rv_depth > 0)
 				++g_sv2_rv.nested;
@@ -1050,7 +1085,7 @@ namespace sv2
 
 		// Razoring: far enough below alpha at a null-window node, the quiescence search decides (RAZOR_MARGIN, search_engine.h). Only
 		// on an exact eval: a lazy estimate is a bound, and a node holding one has already cut.
-		if (Config::RAZOR_MARGIN > 0 && rfp_eval != NO_STATIC_EVAL && !rfp_lazy && (beta - alpha) == 1 && alpha > -9000000 && alpha < 9000000 &&
+		if (!Ply1 && Config::RAZOR_MARGIN > 0 && rfp_eval != NO_STATIC_EVAL && !rfp_lazy && (beta - alpha) == 1 && alpha > -9000000 && alpha < 9000000 &&
 		    (depth_limit - cur_depth) >= Config::RAZOR_MIN_RD && (depth_limit - cur_depth) <= Config::RAZOR_MAX_RD &&
 		    s * rfp_eval < alpha - Config::RAZOR_MARGIN - Config::RAZOR_SLOPE * (depth_limit - cur_depth) * (depth_limit - cur_depth))
 		{
@@ -1071,11 +1106,15 @@ namespace sv2
 		// against a losing-mate beta, where a reduced null search would only "prove" the side is not mated within its horizon.
 		// Not in an isolated exclusion search: a null cut would say "not singular" for a reason unrelated to the other moves.
 		const int null_min_depth = RootSide ? Config::NULLMOVE_CURDEPTH_MAXI : Config::NULLMOVE_CURDEPTH_MINI;
+		// At ply 1 the null move needs PLY1_NODE_PRUNE bit 1 and a null window, in place of the ply gate.
+		const bool null_here = Ply1 ? ((Config::PLY1_NODE_PRUNE & 1) && (beta - alpha) == 1 && beta > -9000000 && beta < 9000000) : cur_depth >= null_min_depth;
 		bool mate_threat = false;   // SV2_NULL_THREAT: passing loses to a mate, so no move here is pruned or reduced
-		if (Config::ENABLE_NULLMOVE && !iso_gates && cur_depth >= null_min_depth && depth_limit >= 5 && !last_move_was_capture && !last_move_was_null_move &&
+		if (Config::ENABLE_NULLMOVE && !iso_gates && null_here && depth_limit >= 5 && !last_move_was_capture && !last_move_was_null_move &&
 		    !currently_in_check && !isUnsafeForNullMovePruning(current_state) && (!Config::ENABLE_NULL_EVAL_GATE || s * rfp_eval >= beta) &&
 		    !(Config::FIX_NULL_LOSS_BETA && beta <= -9000000))
 		{
+			if constexpr (Ply1)
+				++g_ply1_null_tries;
 			// The null search reuses this history slot: keep this node's lazy-eval record and put it back (LAZY_V2_KEEP).
 			const LazyPly lazy_keep = g_lazy_ply[g & 2047];
 			// HYG_FIX bit HYG_REP_NULL (S2-11): repetition scans inside the null search start at this point of the path.
@@ -1150,6 +1189,8 @@ namespace sv2
 #ifdef SV2_NODE_EVAL_PROBE
 				++g_sv2_nep.null_cut[nep_cls];
 #endif
+				if constexpr (Ply1)
+					++g_ply1_null_cuts;
 				if (Config::ENABLE_LMR_COUNTERS)
 					++g_null_cuts[beta - alpha > 1];
 				if (Config::ENABLE_NULL_MATE_CLAMP && null_move_score >= 9000000)
@@ -1162,7 +1203,7 @@ namespace sv2
 
 		// IIR: one ply less on a first visit (no cached move list) with depth to spare; not in an isolated exclusion search,
 		// whose depth the singular test sets.
-		if (Config::ENABLE_IIR && !iso_gates && !currently_in_check && (depth_limit - cur_depth) >= Config::IIR_MIN_DEPTH &&
+		if (!Ply1 && Config::ENABLE_IIR && !iso_gates && !currently_in_check && (depth_limit - cur_depth) >= Config::IIR_MIN_DEPTH &&
 		    !moveGenCacheHasMoves(zobrist, current_state.castling_rights, current_state.ep_square))
 			depth_limit -= 1;
 
@@ -1171,10 +1212,11 @@ namespace sv2
 #endif
 		// Lazy generation: phase1 = the length of a list whose quiet moves are not generated yet (SIZE_MAX = complete).
 		size_t phase1 = SIZE_MAX;
-		const bool lazy = Config::SV2_LAZY_GEN && !currently_in_check && cur_depth < MOVE_POOL_PLIES && !Config::ENABLE_PROBCUT && !Config::ENABLE_SINGULAR &&
+		const bool lazy = !Ply1 && Config::SV2_LAZY_GEN && !currently_in_check && cur_depth < MOVE_POOL_PLIES && !Config::ENABLE_PROBCUT && !Config::ENABLE_SINGULAR &&
 		                  !Config::ENABLE_TT_MOVE;
-		std::vector<Move> &moves_list = lazy ? lazy_phase1(state_history, zobrist, cur_depth, previous_move, phase1)
-		                                     : buildMoveListFromReordered(state_history, zobrist, cur_depth, previous_move);
+		std::vector<Move> &moves_list = Ply1   ? *g_ply1.moves
+		                                : lazy ? lazy_phase1(state_history, zobrist, cur_depth, previous_move, phase1)
+		                                       : buildMoveListFromReordered(state_history, zobrist, cur_depth, previous_move);
 #ifdef SV2_MOVE_PROBE
 		// The probe's remembered move for this position (written at this node's cutoff or best-move exit on an earlier visit).
 		const uint64_t probe_key = make_move_cache_key(zobrist, current_state.castling_rights, current_state.ep_square);
@@ -1232,13 +1274,13 @@ namespace sv2
 		std::vector<Move> &searched_quiets = malus_quiets.v, &searched_captures = malus_captures.v;
 
 		// OTV's reference: the node's own static eval, when RFP / the null gate did not compute it.
-		if (Config::ENABLE_OTV && rfp_eval == NO_STATIC_EVAL && !g_in_verify && !currently_in_check && (!Config::OTV_PV_ONLY || (beta - alpha) > 1) &&
+		if (!Ply1 && Config::ENABLE_OTV && rfp_eval == NO_STATIC_EVAL && !g_in_verify && !currently_in_check && (!Config::OTV_PV_ONLY || (beta - alpha) > 1) &&
 		    (depth_limit - cur_depth) >= Config::OTV_MIN_REMAINING)
 			rfp_eval = eval_by_mode(Config::RFP_EVAL_MODE, state_history, zobrist, num_iterations);
 
 		// ProbCut: at a non-PV node, a good capture or promotion that holds a null window PROBCUT_MARGIN above beta at reduced
 		// depth cuts the node.
-		if (Config::ENABLE_PROBCUT && !g_in_verify && !currently_in_check && (beta - alpha) == 1 && (depth_limit - cur_depth) >= Config::PROBCUT_MIN_DEPTH &&
+		if (!Ply1 && Config::ENABLE_PROBCUT && !g_in_verify && !currently_in_check && (beta - alpha) == 1 && (depth_limit - cur_depth) >= Config::PROBCUT_MIN_DEPTH &&
 		    alpha > -9000000 && alpha < 9000000 && beta > -9000000 && beta < 9000000)
 		{
 			const int probcut_beta = beta + Config::PROBCUT_MARGIN;
@@ -1279,7 +1321,7 @@ namespace sv2
 		int tt_score = 0, tt_depth = -1;
 		TTFlag tt_flag = TTFlag::EXACT;
 		bool have_tt = false;
-		if (Config::ENABLE_SINGULAR && !excluding)
+		if (!Ply1 && Config::ENABLE_SINGULAR && !excluding)
 		{
 			TTEntry *node_tt = accessSearchEvalCache(zobrist, current_state.castling_rights, current_state.ep_square);
 			if (node_tt != nullptr)
@@ -1324,14 +1366,14 @@ namespace sv2
 				corrhist_log(current_state, side_bit, se, root_value, depth_limit - cur_depth, ra, rb);
 		};
 
-		if (Config::ENABLE_KILLER_CHILD_CLEAR && cur_depth + 1 < MAX_PLY)
+		if (!Ply1 && Config::ENABLE_KILLER_CHILD_CLEAR && cur_depth + 1 < MAX_PLY)
 		{
 			killerMoves[cur_depth + 1][0] = Move{};
 			killerMoves[cur_depth + 1][1] = Move{};
 		}
 		// Single-reply extension: in check with one legal reply (the list in check is complete and legal), that reply is
 		// searched one ply deeper under the check extension's per-path cap.
-		const int reply_extra = (Config::SV2_SINGLE_REPLY_EXT && currently_in_check && moves_list.size() == 1 &&
+		const int reply_extra = (!Ply1 && Config::SV2_SINGLE_REPLY_EXT && currently_in_check && moves_list.size() == 1 &&
 		                         g_check_extensions < Config::CHECK_EXTENSION && depth_limit + 2 < MAX_PLY) ? 1 : 0;
 #ifdef SV2_ORDER_PROBE
 		// The ordering profile (sv2_probe.h): this node's moves searched, quiet and history-ordered quiet among them, pruned, and
@@ -1351,6 +1393,8 @@ namespace sv2
 				break;
 			Move &move = moves_list[i];
 			if (excluding && move == g_excluded_move[cur_depth])
+				continue;
+			if (Ply1 && dbg_bad_move("reply_node", (int)i, move, current_state))   // CHESS_DEBUG_INVARIANTS: a carried list that lost its root move
 				continue;
 			using_fp = false;
 			const bool en_passant_move = is_en_passant(move.from_square, move.to_square, current_state.ep_square, current_state.occupied, current_state.pawns);
@@ -1405,7 +1449,7 @@ namespace sv2
 			}
 
 			// Late-move pruning before the move is made: what the loop below does after a pruned return, without the move.
-			if (Config::SV2_PRUNE_EARLY && singular_extra == 0 && !mate_threat)
+			if (!Ply1 && Config::SV2_PRUNE_EARLY && singular_extra == 0 && !mate_threat)
 			{
 				uint64_t child_zobrist = zobrist;
 				updateZobristHashForMove(child_zobrist, move.from_square, move.to_square, capture_move, current_state.pawns, current_state.knights, current_state.bishops,
@@ -1447,7 +1491,7 @@ namespace sv2
 
 			// Futility on this node's own eval before the move is made: what the loop below does after a futility return, with the
 			// prune's bound as the move's value. Not on a lazy node-entry eval (a bound, not a value).
-			if (Config::FUTILITY_PARENT > 0 && singular_extra == 0 && !mate_threat && rfp_eval != NO_STATIC_EVAL && !rfp_lazy)
+			if (!Ply1 && Config::FUTILITY_PARENT > 0 && singular_extra == 0 && !mate_threat && rfp_eval != NO_STATIC_EVAL && !rfp_lazy)
 			{
 				uint64_t child_zobrist = zobrist;
 				updateZobristHashForMove(child_zobrist, move.from_square, move.to_square, capture_move, current_state.pawns, current_state.knights, current_state.bishops,
@@ -1510,7 +1554,7 @@ namespace sv2
 				                             previous_move, position_count, zobrist, t0, state_history, current_state, using_fp, num_iterations, is_in_null_search);
 			}
 			// SV2_MALUS_SEARCHED_ONLY: a move pruned (the -MATE sentinel) or futility-cut was never searched.
-			if (Config::ENABLE_HISTORY_MALUS && !(Config::SV2_MALUS_SEARCHED_ONLY && (using_fp || score == -MATE)))
+			if (Config::ENABLE_HISTORY_MALUS && (Ply1 || !(Config::SV2_MALUS_SEARCHED_ONLY && (using_fp || score == -MATE))))
 				(capture_move ? searched_captures : searched_quiets).push_back(move);
 			if (using_fp)
 			{
@@ -1528,7 +1572,7 @@ namespace sv2
 
 			// OTV: a child about to become the best that overshoots the node's own static eval by OTV_MARGIN is searched again
 			// with reductions off for its first OTV_PLIES plies.
-			if (Config::ENABLE_OTV && !g_in_verify && g_verify_count < Config::OTV_PATH_CAP && rfp_eval != NO_STATIC_EVAL && score > best_score &&
+			if (!Ply1 && Config::ENABLE_OTV && !g_in_verify && g_verify_count < Config::OTV_PATH_CAP && rfp_eval != NO_STATIC_EVAL && score > best_score &&
 			    (!Config::OTV_PV_ONLY || (beta - alpha) > 1) && (depth_limit - cur_depth) >= Config::OTV_MIN_REMAINING && (score - s * rfp_eval) > Config::OTV_MARGIN)
 			{
 				VerifyGuard vg(cur_depth, Config::OTV_PLIES);
@@ -1542,6 +1586,8 @@ namespace sv2
 			if (time_up.load(std::memory_order_relaxed))
 				return 0;
 			zobrist = cur_hash;
+			if constexpr (Ply1)
+				g_ply1.searched.push_back(-score);   // root frame, the order of the next search of this reply list
 #ifdef SV2_ORDER_PROBE
 			int op_cls = 0;
 			if (score == -MATE)   // score_move's pruned sentinel: never searched
@@ -1624,15 +1670,17 @@ namespace sv2
 				if (i == 0)
 					++g_fh_first;
 				g_cutoff_histogram[i < 3 ? (int)i : (i < 8 ? 3 : 4)]++;
+				if constexpr (Ply1)
+					g_ply1.out->second_scores = g_ply1.searched;
 				// The cutoff move onto the node's own TT entry (singular's and TT-move ordering's move), not while excluding.
-				if ((Config::ENABLE_SINGULAR || Config::ENABLE_TT_MOVE) && !excluding)
+				if (!Ply1 && (Config::ENABLE_SINGULAR || Config::ENABLE_TT_MOVE) && !excluding)
 				{
 					TTEntry *node_entry = accessSearchEvalCache(zobrist, current_state.castling_rights, current_state.ep_square);
 					if (node_entry != nullptr)
 						node_entry->move = move;
 				}
 				// An isolated exclusion search (SINGULAR_ISO GATES) leaves the position's cached order as the real node set it.
-				if (i != 0 && !iso_gates)
+				if (!Ply1 && i != 0 && !iso_gates)
 				{
 					updateMoveCacheForBetaCutoff(zobrist, current_state.castling_rights, current_state.ep_square, move, moves_list, state_history);
 					if (phase1 != SIZE_MAX)   // a cut on phase 1's captures: the cached list is still capture-only
@@ -1644,20 +1692,24 @@ namespace sv2
 					if (!capture_move)
 					{
 						quiet_cutoff_history(current_state, move, previous_move, cur_depth, depth_limit, searched_quiets);
-						if (Config::CAPHIST_QUIET_MALUS && Config::ENABLE_CAPTURE_HIST && Config::ENABLE_HISTORY_MALUS)
+						if (!Ply1 && Config::CAPHIST_QUIET_MALUS && Config::ENABLE_CAPTURE_HIST && Config::ENABLE_HISTORY_MALUS)
 							capture_malus_on_quiet_cut(current_state, cur_depth, depth_limit, searched_captures);
 					}
 					else if (Config::ENABLE_CAPTURE_HIST)
 						capture_cutoff_history(current_state, move, cur_depth, depth_limit, searched_captures);
 				}
-				if (Config::CORR2 && (Config::CORR2_LEARN & Config::CORR2_LEARN_CUT) && !capture_move && !currently_in_check && !excluding &&
+				if (!Ply1 && Config::CORR2 && (Config::CORR2_LEARN & Config::CORR2_LEARN_CUT) && !capture_move && !currently_in_check && !excluding &&
 				    std::abs(best_score) < 9000000)
 					learn_correction(best_score);
-				store_node_tt(zobrist, current_state, state_history, s * best_score, cur_depth, depth_limit, root_lo<RootSide>(alpha_orig, beta_orig),
-				              root_hi<RootSide>(alpha_orig, beta_orig), best_move);
+				if constexpr (!Ply1)
+					store_node_tt(zobrist, current_state, state_history, s * best_score, cur_depth, depth_limit, root_lo<RootSide>(alpha_orig, beta_orig),
+					              root_hi<RootSide>(alpha_orig, beta_orig), best_move);
 				return best_score;
 			}
 		}
+
+		if constexpr (Ply1)
+			g_ply1.out->second_scores = g_ply1.searched;
 
 		// No move improved on the start value: checkmate, stalemate, or every move futility-pruned.
 		if (best_score == no_move_score)
@@ -1670,7 +1722,7 @@ namespace sv2
 			                      current_state.occupied_colour[current_state.turn], current_state.pawns, current_state.knights, current_state.bishops, current_state.rooks,
 			                      current_state.queens, current_state.kings, current_state.ep_square, current_state.turn))
 				return 0;
-			else if (all_moves_pruned)
+			else if (Ply1 || all_moves_pruned)
 				return best_early_eval;
 		}
 
@@ -1685,7 +1737,17 @@ namespace sv2
 #endif
 		const bool best_en_passant = is_en_passant(best_move.from_square, best_move.to_square, current_state.ep_square, current_state.occupied, current_state.pawns);
 		const bool best_capture = is_capture(best_move.from_square, best_move.to_square, current_state.occupied_colour[!current_state.turn], best_en_passant);
-		if (!best_capture && !iso_learn)
+		if (Ply1 && !best_capture)
+		{
+			// The root side's end-of-node credit (HIST_H1 bit 1): a best move that improved the bound, through the saturating
+			// update, or today's raw add.
+			int &exit_hist = historyHeuristics[current_state.turn][best_move.from_square][best_move.to_square];
+			if (!(Config::HIST_H1 & 1))
+				exit_hist += (depth_limit - cur_depth);
+			else if (best_score > alpha_orig)
+				hist_update(exit_hist, hist_bonus(depth_limit - cur_depth));
+		}
+		if (!Ply1 && !best_capture && !iso_learn)
 		{
 			// SV2_HIST_ALLNODE_GATE bit 1: only a node whose best move beat alpha earns the bonus. Bit 2: the bonus goes through
 			// the gravity bound (hist_update) like every cutoff write, instead of a raw add that can pass MAX_HISTORY.
@@ -1701,7 +1763,7 @@ namespace sv2
 		// A fail-low's highest-scoring move proved nothing, so under CORR2_LEARN_LOW a capture there does not block the lesson.
 		// An isolated exclusion search (SINGULAR_ISO LEARN) teaches nothing: its value lacks the node's best move.
 		if ((Config::ENABLE_CORR_HIST || Config::ENABLE_CORRHIST_LOG || Config::CORR2) && !iso_learn && std::abs(best_score) < 9000000 && !currently_in_check &&
-		    (!best_capture || ((Config::CORR2_LEARN & Config::CORR2_LEARN_LOW) && best_score <= alpha_orig)))
+		    (!best_capture || (!Ply1 && (Config::CORR2_LEARN & Config::CORR2_LEARN_LOW) && best_score <= alpha_orig)))
 		{
 			const bool with_pruned = (Config::CORR2_LEARN & Config::CORR2_LEARN_BOUND) && Config::SV2_FUT_BOUND;
 			learn_correction(with_pruned ? std::max(best_score, best_fut_bound) : best_score);
@@ -1724,6 +1786,18 @@ namespace sv2
 		store_node_tt(zobrist, current_state, state_history, s * best_score, cur_depth, depth_limit, root_lo<RootSide>(alpha_orig, beta_orig),
 		              root_hi<RootSide>(alpha_orig, beta_orig), best_move);
 		return best_score;
+	}
+
+	int reply_node(int depth_limit, int alpha, int beta, const TimePoint &t0, std::vector<int> &reply_scores, std::vector<Move> &reply_moves, RootScore &out,
+	               std::vector<BoardState> &state_history, std::unordered_map<uint64_t, int> &position_count, uint64_t zobrist, Move root_move,
+	               int &num_iterations, bool last_move_was_capture, bool last_move_was_null_move, bool is_in_null_search)
+	{
+		g_ply1.scores = &reply_scores;
+		g_ply1.moves = &reply_moves;
+		g_ply1.out = &out;
+		g_ply1.searched.clear();
+		return negamax<false, true>(1, depth_limit, alpha, beta, t0, state_history, position_count, zobrist, root_move, num_iterations, last_move_was_capture,
+		                            last_move_was_null_move, is_in_null_search);
 	}
 
 	/*

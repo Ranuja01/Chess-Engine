@@ -291,3 +291,14 @@ the plain and the counting build.
 - The exclusion searches themselves are 4.6% of s7's nodes (1,074,516); the rest of the +14% is the extended subtrees.
 
 **The package for games: ISO 15 + `SINGULAR_REST` 3**, the complete form, chosen by design and not by its solved count.
+
+## 10. #356 in games: the node TT alone (2026-12-19 18:25)
+
+**Leg N, `ENABLE_NODE_TT` alone against gen 7.13 at 10+0.1: −9.0 Elo (95% −20.7 … +2.6), 2,001 games**, +576 −628 =797. Unresolved,
+inside its registered band (0, −10 … +10), leaning down. Depth (13.2) and speed (1.360 against 1.364 M nodes a second) are
+the same on both sides, so if the loss is real it is not a cost in speed. No cause is known.
+
+**Leg S (singular alone, 2,000 games) was skipped on purpose** (owner's OK, 12-19): the package of §9 replaces it.
+
+**Consequence for #358:** the package must not carry the node TT unseen. It is benched with and without `ENABLE_NODE_TT`, and plays
+without it unless that leaves under 70% of the singular tests. Registered: 85-95% of them survive.

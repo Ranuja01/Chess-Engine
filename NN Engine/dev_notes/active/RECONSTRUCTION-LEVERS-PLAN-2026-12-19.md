@@ -62,7 +62,7 @@ The pre-search and the razor stay in the code behind their switches whatever win
 | q-cache | — | 2^20 | qsearch scores |
 
 - TT scores are stored by the parent after the child returns, so a node's own best move is out of reach at the store.
-  `ENABLE_NODE_TT` adds a store at the node's exit. It is in games now (#356, leg N: 48.9% at 1,360 of 2,000, unresolved).
+  `ENABLE_NODE_TT` adds a store at the node's exit. Alone it read −9.0 (95% −20.7 … +2.6) over 2,001 games (#356), unresolved.
 - The prefetch hints for these tables bought 11% of time to depth (11-10), so memory traffic is a real cost. How much a
   smaller layout saves is not measured.
 
@@ -113,7 +113,9 @@ search bodies ~10%, make / unmake ~8%. Gen 7.12 computes the eval at every node,
    - **a. The singular package** (S5 design §6 and §9), because its code is fresh. Node TT alone read −9.0 (95% −20.7 … +2.6) over
      2,001 games in #356, unresolved. So the package is benched with and without `ENABLE_NODE_TT`, and plays without it unless
      that starves the test.
-   - **b. Skips keyed on the depth a late move will really get** (§7, first row). Count and re-search a sample first.
+   - **b. Skips keyed on the depth a late move will really get** (§7, first row). **The eval half is dropped, 12-19 evening (§8):**
+     the child's reverse futility already returns at once on 99.7% of what it would skip. The **history and move-count** half
+     stays, and waits for history pruning's own games (#357) to say whether that signal is worth reaching further with.
    - **c. Losing captures:** the careful one-ply reduction, with the growing skip limit as its pair. Count first, games only if
      the counts allow: [`CAPTURE-REDUCTION-DESIGN-2026-12-19.md`](CAPTURE-REDUCTION-DESIGN-2026-12-19.md).
    - **d. The threatened-pieces pair** (§7, second row): more care while a piece of ours is attacked by a cheaper one, a longer
@@ -139,7 +141,7 @@ The owner gave the map (`current/SEARCH-MAP.html`) to another model for review. 
 
 | idea | checked here | status |
 |---|---|---|
-| **skips keyed on the depth a late move will really get** (after its reduction), not the node's | not in our code, never tried. Child futility runs today where the child has 1-3 plies left; after today's reductions a late quiet reaches that from 6-8 plies left, so the existing margins would reach that far and no further. SF11 keys futility, history and quiet exchange pruning this way; SF19 keys futility and exchange this way, but its history pruning on the node's depth | **new; in the plan (owner 12-19), §5 step 3b** |
+| **skips keyed on the depth a late move will really get** (after its reduction), not the node's | not in our code, never tried. Child futility runs today where the child has 1-3 plies left; after today's reductions a late quiet reaches that from 6-8 plies left, so the existing margins would reach that far and no further. SF11 keys futility, history and quiet exchange pruning this way; SF19 keys futility and exchange this way, but its history pruning on the node's depth | **new; counted the same evening (§8): the futility half is redundant, the history and move-count half stays, §5 step 3b** |
 | **reverse futility reaches further, or cuts closer, where nothing of ours is attacked by a cheaper piece** (the saving half of `RFP_THREAT_GATE`) | only the spending half was played (−5.8 / −30.0). Reaching to 8 for every node read +19.5 ± 35.8 in July, unresolved | **new half; in the plan as a pair (owner 12-19), §5 step 3d** |
 | reduce the other moves after a singular one | in the S5 singular design §6 as its own arm. The engines disagree: Reckless reduces them more, SF11 and SF15 less | planned |
 | one or two replies = a forcing check | one reply is built (`SV2_SINGLE_REPLY_EXT`): null alone. King-must-move checks (form 3): +3.1 (−8.2 … +14.4). The reducing half (many replies) is untried. The count is known only inside the child, so the child has to decide | half tested |
@@ -154,3 +156,48 @@ The owner gave the map (`current/SEARCH-MAP.html`) to another model for review. 
 **For the first row, before any games:** count the moves it would skip at 5-8 plies left, and re-search a sample at the depth they
 get today to see how many beat alpha. The old sweep of futility margins was noise in both directions, so this is a question of
 reach, not of margins.
+
+## 8. Step 3b counted on a log we already had (2026-12-19 evening, during a gaming hold; nothing was run)
+
+**Question:** how many late quiets would a child-futility test skip at 5-8 plies left if it read the depth the move gets after its
+reduction, and how many of those are wrong?
+
+**Data:** the 12-02 reduction log (`E:\chess_data\shadow_check\sv2shadow_62516.txt`, 43,962 reduced moves that failed low, one in 64
+of the bench's; gen 7.10 with `LMR_FRAC 2`). Each row holds the eval after the move, alpha, the plies left and removed, and
+whether a search with 1 … all of the removed plies restored beat alpha. Script beside it: `red_depth_pins.py`. The engine's pin
+exemption was rebuilt from the bitboards; the check on it is that rows today's rule should have skipped must not exist
+without a pin: **1 of 7,624**.
+
+**Forms:** A = today's margins re-read as a line in the reduced child's plies c (650 at c = 0, +300 a ply). B = today's table read
+at c.
+
+| | skipped (no pin, 5-7 plies left) | wrong among them | wrong among the kept | **the child returns at once anyway** |
+|---|---|---|---|---|
+| A | 84% | 2 of 16,194 | 14 of 3,045 | **99.7%** |
+| B | 87% | 5 of 16,787 | 11 of 2,452 | **96.7%** |
+
+**The rule would be accurate and nearly worthless.** The child's reverse futility cuts as soon as its eval clears beta by 570 a ply
+(1-6 plies left, null window), and that is the same comparison seen from the other side. At c = 1 and 2, line A sits above
+570 × c, so every move it skips is one the child would have cut on entry: the overlap is arithmetic, not a property of these
+positions. At c = 3-5 a sliver is left (51 of 16,194).
+
+- What a skip would save is one child entry (the move made, a table probe, a few tests), not a subtree. The child's eval is
+  computed either way, because the test reads it. Reading the parent's eval instead avoids the move and the eval, but that is F1
+  (`FUTILITY_PARENT`), which was slower in time in every form (#320, #323).
+- Size of the whole pool: about 82% of these reduced moves return on entry, some 2.3 M of the bench's 24.9 M nodes (9%), all of
+  them the cheapest kind.
+
+**The pin exemption** (futility is off when any piece on the board, of either side, is pinned to a king, queen or rook): it holds
+47% of the logged positions and accounts for 66% of the logged moves at 3-4 plies left. It looked like a second lead. It is not:
+the child returns at once on **all 7,634** of them. Leave it alone.
+
+**What it means for the search map.** "From 6 plies left nothing is skipped, 31.6 moves searched" is true as a count of moves and
+misleading as a cost: most of those moves end after one node. The moves that cost something are the 12-18% whose eval is near or
+above alpha (median 0.1 to 0.3 pawns below it). An eval test cannot separate those. **History, the move number and threats can**,
+so that is where a skip at depth has to come from: `HIST_PRUNE` by reduced depth, after #357.
+
+**For step 3c (losing captures):** count the nodes below them, not the captures, for the same reason.
+
+**Limits:** the log is from tactical bench positions with cold tables, where evals sit far from alpha, so the shares (84%, 82%) will be
+lower in games. It holds only moves whose reduced search failed low, so moves that beat alpha on the scout are missing from
+"wrong". The overlap argument depends on neither. Rows with a mate-sized eval or bar (1,215) were left out.

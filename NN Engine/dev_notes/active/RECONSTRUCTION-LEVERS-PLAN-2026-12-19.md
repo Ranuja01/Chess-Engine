@@ -108,7 +108,7 @@ search bodies ~10%, make / unmake ~8%. Gen 7.12 computes the eval at every node,
 
 1. **Readings** (about an hour of fixed work, in the first gap after #357): R0 and S1 together. They replace the two stale
    foundations of this plan.
-2. **R1**, the result-identical port of ply 1. Code only, so it can be written while games run.
+2. **R1**, the result-identical port of ply 1. **Written 12-19 evening, not compiled yet (§9).**
 3. **The interior's pruning and extension items, one after another** (owner's yes to each, 12-19):
    - **a. The singular package** (S5 design §6 and §9), because its code is fresh. Node TT alone read −9.0 (95% −20.7 … +2.6) over
      2,001 games in #356, unresolved. So the package is benched with and without `ENABLE_NODE_TT`, and plays without it unless
@@ -201,3 +201,38 @@ so that is where a skip at depth has to come from: `HIST_PRUNE` by reduced depth
 **Limits:** the log is from tactical bench positions with cold tables, where evals sit far from alpha, so the shares (84%, 82%) will be
 lower in games. It holds only moves whose reduced search failed low, so moves that beat alpha on the scout are missing from
 "wrong". The overlap argument depends on neither. Rows with a mate-sized eval or bar (1,215) were left out.
+
+## 9. R1 written: ply 1 as a form of `sv2::negamax` (2026-12-19 evening; not compiled, nothing run)
+
+**Where:** branch `ply1-port` (local), working copy `E:\chess_data\wt_ply1`. Switch `PLY1_V2`, default 0. The live sources are untouched.
+
+**How:** `negamax<RootSide, Ply1>`, where `Ply1` is a compile-time flag, so the interior's own code gets no extra test or
+argument from it (its machine code can still move, so time is checked too). `sv2::reply_node` is the entry: it hands over the
+root's carried reply list and takes back the list searched and its scores. `minimizer` calls it at ply 1 and is otherwise as it was.
+
+**What the old ply-1 branch did differently from the interior, all kept:**
+
+| part | ply 1 | the interior |
+|---|---|---|
+| draw by repetition or fifty moves | tested at the node | tested by the parent's `score_move` |
+| moves | the root's list, ordered by the last search's scores | the move cache or the generator |
+| reverse futility, null move | only with `PLY1_NODE_PRUNE` | yes |
+| singular, single reply, ProbCut, internal reduction, razoring | no | by switch |
+| futility of a child | no (the same test in `score_move`) | yes |
+| after a cutoff | no correction lesson, no move-cache promotion, no node TT store, no malus for captures | each by its switch |
+| at the end of the node | history credit only to a move that improved the bound, saturating (`HIST_H1` bit 1); a capture that fails low teaches no correction | raw history add to the best move either way; the capture case teaches |
+
+Two findings on the way:
+- **R2's first two cuts already exist.** `PLY1_NODE_PRUNE` was built for H2, and the port maps its bits onto the interior's own code.
+- **C4's re-test trigger has fired.** The interior adds its end-of-node history raw, also for the best move of a node that failed
+  low; gen 7.13 fixed only the root side's copies. The built switch is `SV2_HIST_ALLNODE_GATE` (1 = only a move that beat alpha
+  earns it, 2 = through the saturating update). Both were neutral on gen 7.5 (+6.9, 95% −4.7 … +18.7, and +4.9, −6.7 … +16.4; 2,000 games
+  each, #262) and parked until "any change to the history scale". Gen 7.13 was that change: it also stopped halving the butterfly table
+  during a search, which the 11-20 audit named as this write's only bound, and it made the reduction read history far more. Nothing
+  was measured tonight. Next: count how far entries pass `MAX_HISTORY` in warm games, bench arms 1, 2 and 3, then games. It needs no
+  code and goes into the first queue after #358.
+
+**Check:** `E:\chess_data\ply1_port\gate.sh` (one build, about fifteen fixed-depth runs, nothing timed). The port must equal the old branch on
+the bench, the bench with the gen 7.12 switches and with the capture-history pair, game12, eg60, and six warm games, two of
+which run into a third repetition and the fifty-move limit. The bench alone would miss those, since it clears the tables and has
+no game history. It runs when the owner is done gaming, before the hold is lifted.

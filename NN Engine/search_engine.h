@@ -3020,8 +3020,8 @@ namespace Config
     //   on. The parent does not store it, since it rests on half the depth. From SINGULAR_MULTICUT_MIN_PLY down only.
     // 2 NEGATIVE: else, when the TT score is at or above beta, the TT move is searched SINGULAR_NEG_EXT plies shallower: it is
     //   expected to cut, and it is not the only good move.
-    // Stockfish 11 has the first, 15.1 and later both. 0 = off. Not measured yet
-    // (dev_notes/active/S5-SINGULAR-ISOLATION-DESIGN-2026-12-17.md, section 6).
+    // Stockfish 11 has the first, 15.1 and later both. 0 = off here; gen 7.14's preset sets 3. Measured only together with the
+    // extension and SINGULAR_ISO 15 (+23.5 Elo over 4,000 games; dev_notes/active/S5-SINGULAR-ISOLATION-DESIGN-2026-12-17.md, §11-§12).
     inline int  SINGULAR_REST      = 0;
     inline constexpr int SING_REST_MULTICUT = 1;
     inline constexpr int SING_REST_NEGATIVE = 2;

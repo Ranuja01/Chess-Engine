@@ -109,13 +109,14 @@ search bodies ~10%, make / unmake ~8%. Gen 7.12 computes the eval at every node,
 1. **Readings: done 12-20 09:12 (#358, §10).** The pre-search still takes 25-28% of nodes on ordinary positions and 43% on WAC, so the
    root keeps its place.
 2. **R1**, the result-identical port of ply 1. **Written, built and identical on every fixed-depth check, 12-19 (§9).**
-   **Time check passed 12-20 23:07 (#359, §11): switched on it takes 0.999 of the plain build's time.** It may be merged with its
-   switch off. The merge waits for a quiet box, together with `node-savers` if the singular package ships.
+   **Time check passed 12-20 23:07 (#359, §11): switched on it takes 0.999 of the plain build's time.** **Merged 12-21 with its
+   switch off (`PLY1_V2 0`), in gen 7.14's merge (§12).** Next for the root: R2 builds on it.
 3. **The interior's pruning and extension items, one after another** (owner's yes to each, 12-19):
    - **a. The singular package** (S5 design §6 and §9), because its code is fresh. Node TT alone read −9.0 (95% −20.7 … +2.6) over
      2,001 games in #356, unresolved. So the package is benched with and without `ENABLE_NODE_TT`, and plays without it unless
      that starves the test. **#358 (12-20): without the node TT, +23.5 (95% +15.6 … +31.4) over 4,000 games at 10+0.1** (S5 design
-     §11). Its 40+0.4 leg and the judges run in #359; a ship needs those and the owner's yes.
+     §11). **SHIPPED as gen 7.14, 12-21 (§12):** 40+0.4 +20.5 (95% +5.2 … +35.9); judges pooled +2.30 pp (z +1.58), SF18 +2.60,
+     SF1.1 +2.00.
    - **b. Skips keyed on the depth a late move will really get** (§7, first row). **The eval half is dropped, 12-19 evening (§8):**
      the child's reverse futility already returns at once on 99.7% of what it would skip. The **history and move-count** half
      stays. **#357 (12-20): history pruning with the capture-history pair read +5.5 (95% −2.5 … +13.5) over 4,001 games, unresolved.**
@@ -305,3 +306,15 @@ measurable time. The merge waits for a quiet box (§5 step 2).
 **C4 arm 3 (`SV2_HIST_ALLNODE_GATE=3`):** 2.8% fewer nodes and 3.6% less time on the bench. Ladder against gen 7.13 at 25k / 100k / 249k:
 WAC +1 −2 −2 (sum −3; registered −6 … +6), STS −23 +89 +12 (sum +78). Its games (leg A, 4,000) follow the singular package's 40+0.4 leg
 and judges.
+
+## 12. Gen 7.14 and the new order of #360 (2026-12-21)
+
+The singular package passed its 40+0.4 leg and judges (S5 design §12) and shipped as gen 7.14 on the owner's conditional yes. **#359's leg
+A was stopped at 14:28, before its first chunk**: a3 should be judged on the engine it would join. The merge (`gen714` = NN-ENgine +
+`node-savers` + `ply1-port`, all clean) brings R1 in with its switch off.
+
+**#360 (launched 14:29):** gen 7.14's build with its training profile → gates (gen 7.14 / 7.13 / 7.12 fingerprints, the speed switches,
+the ply-1 port on and off) → pinned speed bench (gen 7.14 against gen 7.13, the plain build, and a3 on gen 7.14) → 40-game smoke → install →
+the mechanism profile, cold and warm → ladders (gen 7.14 must equal #358's package cell for cell; a3 against it) → **leg A, a3 vs gen
+7.14, 4,000 games at 10+0.1** (registered centre +3, band −8 … +14) → its judges if z > −1. Step 3's next items (c, then d, then b's
+history half) follow on gen 7.14.

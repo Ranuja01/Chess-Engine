@@ -1,6 +1,6 @@
 # Search v2 — the search as built
 
-**Status: gen 7.13 (2026-12-16), bench 254 / 20,379,868 / EBF 3.677.** This page describes the search that plays today: where
+**Status: gen 7.14 (2026-12-21), bench 250 / 20,978,963.** This page describes the search that plays today: where
 each part lives, its knob and shipped value, and what is built but switched off. It does not hold the plan (that is
 [`../active/SEARCH-V2-PLAN-2026-11-10.md`](../active/SEARCH-V2-PLAN-2026-11-10.md) and
 [`../active/SEARCH-TUNING-PLAN-2026-12-01.md`](../active/SEARCH-TUNING-PLAN-2026-12-01.md)) or the evidence (OPTIMIZATION_LOG).
@@ -16,7 +16,7 @@ the fingerprint register.
 |---|---|---|---|
 | — | `get_engine_move()`: iterative deepening, aspiration, the time manager | `search_engine.cpp` | — |
 | 0 | `alpha_beta()`: the root, with the pre-search `pre_minimizer()` ordering it and root razoring | `search_engine.cpp` | the old min/max code, root-side frame |
-| 1 | `minimizer()`: the root's children | `search_engine.cpp` | the old min/max code, root-side frame |
+| 1 | `minimizer()`: the root's children (`PLY1_V2 1` runs ply 1 through `sv2::negamax` instead; built and merged with gen 7.14, off, same nodes on every fixed-depth check, same time: RECONSTRUCTION-LEVERS-PLAN step R1) | `search_engine.cpp` | the old min/max code, root-side frame |
 | 2 and below | `sv2::negamax<RootSide>()` and, per move, `sv2::score_move<RootSide>()` | `search_v2.cpp` | negamax, side-to-move frame |
 | horizon | `sv2::qsearch()` | `search_v2.cpp` | negamax, side-to-move frame |
 
@@ -50,7 +50,7 @@ Values are the shipped preset's; "header" means the `Config` default applies. St
 | … mate threat | a null search that finds a mate against the side to move exempts every move from pruning | `SV2_NULL_THREAT` | ⏸️ (#4 of TACTICAL-EFFICIENCY-VS-SF1.1) |
 | IIR | one ply less on a first visit with depth to spare | `ENABLE_IIR` | ⏸️ |
 | ProbCut | a good capture that holds above beta + margin at reduced depth cuts | `ENABLE_PROBCUT`, `PROBCUT_MARGIN 2200` | ⏸️ |
-| singular | extend a TT move no other move comes close to | `ENABLE_SINGULAR` | ⏸️; the exclusion search's isolation is built (`SINGULAR_ISO`, bits LIST 1 / GATES 2 / LEARN 4, default 0, read only with singular on), not yet measured in games: [`../active/S5-SINGULAR-ISOLATION-DESIGN-2026-12-17.md`](../active/S5-SINGULAR-ISOLATION-DESIGN-2026-12-17.md) |
+| singular | the TT move is searched one ply deeper when no other move reaches the stored score − margin × depth in a half-depth search that leaves it out. That exclusion search is isolated: it leaves the caller's move list alone and runs no null move, IIR, ProbCut, history write or reverse futility. A test that does not extend is used: a second move at or above beta returns the node (multi-cut, from ply 3), and a stored score at or above beta searches the TT move two plies shallower (negative extension) | `ENABLE_SINGULAR 1`, `SINGULAR_MARGIN 12`, `SINGULAR_NEG_EXT 2` (header), `SINGULAR_ISO 15` (LIST 1 / GATES 2 / LEARN 4 / STATIC 8), `SINGULAR_REST 3` (multi-cut 1 / negative extension 2); the last three are read only with singular on | ✅ gen 7.14: [`../active/S5-SINGULAR-ISOLATION-DESIGN-2026-12-17.md`](../active/S5-SINGULAR-ISOLATION-DESIGN-2026-12-17.md) §11 |
 | move list | the cached list with promote-to-front, or a fresh ordered list (§4); lazy generation would defer the quiets | `SV2_LAZY_GEN` | cache ✅; lazy generation ⏸️ (+3.6, neutral) |
 | move loop | each move through `score_move` (§3); the PV is written on a move above alpha | `PV_FIX 3` | ✅ gen 7.8 |
 | node exit | history and correction updates; a node that pruned moves and failed low returns a bound that includes what the pruned moves could be worth | `SV2_FUT_BOUND 1`, `HYG_FIX 31` | ✅ gen 7.8 |
@@ -159,7 +159,9 @@ since). Every gen is restored by setting its knobs back as the preset comment sa
 | 7.11 (12-09) | the depth-graded reduction `LMR_FRAC 2` + the block 1B tune (`RFP_MARGIN 570`, `LMP_BASE 2`, `STATSCORE_OFFSET 422`, `HISTORY_BONUS_SCALE 109`) | +33.5; 40+0.4 +32.8 | +0.07 pp (z +0.04) |
 | 7.12 (12-12) | S4 "coie": the eval at every node, reverse futility by improving (`RFP_IMPROVING_PCT 100`, `SV2_NODE_EVAL_ALL 1`), correction history at reverse futility only (`CORR2 1`, `CORR2_QS 0`, `CORR2_LEARN 7`, `CORR2_CUT_PCT 40`) | +22.1; 40+0.4 +13.9 | +1.60 pp (z +1.03); SF1.1 +3.60 pp |
 | 7.13 (12-16) | S3 H1, history hygiene (`HIST_H1 7`: gravity on every write and credit only when the bound improved, the capped linear bonus, aging per search) with the statScore re-fitted (`STATSCORE_OFFSET 2952`, `STATSCORE_DIVISOR 4779`) | +42.6; 40+0.4 +35.6 | +2.84 pp (z +1.73); SF18 +2.80, SF1.1 +2.90 |
+| 7.14 (12-21) | S5, the singular package: the singular extension with its exclusion search isolated, multi-cut and the negative extension (`ENABLE_SINGULAR 1`, `SINGULAR_ISO 15`, `SINGULAR_MARGIN 12`, `SINGULAR_REST 3`) | +23.5; 40+0.4 +20.5 | +2.30 pp (z +1.58); SF18 +2.60, SF1.1 +2.00 |
 
 Gen 6.6 (the mate-score bundle `FIX_TT_MATE`, `FIX_MDP`, `ENABLE_NULL_MATE_CLAMP`) was not kept: not harmful in self-play,
 SF18 −3.60 pp. Absolute strength: gen 7.8 ≈ 2755 CCRL 40/15, gen 7.11 ≈ 2805 (`REFERENCE-BENCH-LADDER.md`); gen 7.13 is
-estimated at ≈ 2835-2845 from the judges' gains since (not measured; the New Year read measures it).
+estimated at ≈ 2835-2845 from the judges' gains since, and gen 7.14 about +18 above it (≈ 8 Elo per judge pp; not measured; the
+New Year read measures it).

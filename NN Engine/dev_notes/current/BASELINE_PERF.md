@@ -80,7 +80,35 @@ a/b/c pawns 60%, AT 58%.
 Strength: about 2835-2845 CCRL (estimated, REFERENCE-BENCH-LADDER). Gen 4 beat v1 by +178 / +199 at equal time; the
 self-play gains since then are in TIMELINE.
 
-## ⭐⭐⭐⭐⭐ CURRENT ENGINE: v2 gen 7.13 + PGO (2026-12-16 22:57, owner), since 2026-12-20 09:08 the build `chess_engine_uci_g713m` (before it: the same gen's `g713pgo` 12-16; gen 7.12 `g712pgo` 12-12; gen 7.11 `g711pgo` 12-09; gen 7.10 `g710pgo` 11-30; gen 7.9 `g79pgo` 11-29;
+## ⭐⭐⭐⭐⭐ CURRENT ENGINE: v2 gen 7.14 + PGO (2026-12-21 14:53, owner), the build `chess_engine_uci_g714` (before it: gen 7.13 `g713m` 12-20 and `g713pgo` 12-16; gen 7.12 `g712pgo` 12-12; gen 7.11 `g711pgo` 12-09; gen 7.10 `g710pgo` 11-30; gen 7.9 `g79pgo` 11-29;
+- 12-21: gen 7.14 = S5, the singular package in the shipped preset (`ENABLE_SINGULAR 1`, `SINGULAR_ISO 15`, `SINGULAR_MARGIN 12`,
+  `SINGULAR_REST 3`), merged with the `node-savers` and `ply1-port` branches (`PLY1_V2 0`). A search change: the TT move is searched
+  deeper where it stands alone, and a node returns early where it does not. Built with its training profile under one name (8 games,
+  7 of 7 profile files; `/mnt/e/chess_data/pgo_g714`).
+  - Bench **250 / 20,978,963** (+2.9% nodes, −4 WAC at d10; singular eligible 268,112 · test passes 28,084 · extensions 13,516).
+    `ENABLE_SINGULAR=0` = gen 7.13, 254 / 20,379,868; + gen 7.12's switches 253 / 21,484,635. `SCRATCH_REUSE=2`, `EVAL_MAT_CACHE=2`,
+    `EvalArm 1` and the plain build change nothing. `PLY1_V2=1`: singular off 254 / 20,379,868, on 250 / 20,978,963 (= default).
+    game12 d10 **6/12, 1,429,490** (was 10/12, 1,345,605; a fixed depth means more work where the extension fires, so it is not like
+    for like: the equal-node ladder is the check) == the match build + the four knobs; singular off == gen 7.13. eg60 d10 0/60,
+    3,335,798 (was 3,311,256). The probe build and the Cython module (250 / 20,978,963) agree. Id "AlphaUX (v2 gen 7.14)".
+  - Pinned bench ×8 on core 5, four builds in rotation (#360, 14:37-14:47; round 1 marked disturbed at load 2.11, all rounds agree):
+
+    | | median time | median nps | within-round time ratio | registered |
+    |---|---|---|---|---|
+    | gen 7.14 (`g714`) | 16,310 ms | 1,286,250 | | |
+    | gen 7.13 (`g713m`) | 15,938 ms | 1,278,630 | new / old **1.020** (slower in 8 of 8) | 1.02 … 1.07 |
+    | gen 7.14 without the profile (`g714s`) | 17,859 ms | 1,174,710 | new / plain **0.916** (faster in 8 of 8) | 0.89 … 0.96 |
+    | a3 on gen 7.14 | 16,613 ms | 1,283,650 | a3 / new **1.020** (faster in 1 of 8) | 0.95 … 1.00 ✗ |
+
+    Nps new / old **1.006** (registered 0.95 … 1.00, just above): at the bench, the singular code costs nothing per node once the
+    profile has seen it, and the 2% more time is the 2.9% more nodes. The profile is worth 8.4% here.
+  - Real play, the 40-game smoke match at 10+0.1 UHO (#360): nps **1,622,766 vs 1,732,214 (−6.3%)**, registered 0.91 … 0.98; depth
+    **14.4 vs 14.2** (registered +0.0 … +0.4); nodes/move 357,591 vs 396,803; time/move 0.220 vs 0.229 s. 0 warnings, stalls or
+    forfeits. In the long matches (both on the plain build): 10+0.1 nps −6% and depth +0.2 (#358), 40+0.4 nps −7% and depth +0.3 (#359).
+    So games show about 6% fewer nodes a second that the bench does not; why is not measured (the bench clears the tables at every
+    position and games keep them warm, which is one candidate).
+  - Static ladder: not run (search-only change).
+  - Backup `g713m`. Queue #360, log `E:\chess_data\q360.log`. OPTIMIZATION_LOG 12-21.
 - 12-20: **`chess_engine_uci_g713m`, the same gen 7.13 from a build that reads its training profile** (owner 12-19: "yes install it
   once 357 finishes"). Result-identical, so the gen and the bench stay: **254 / 20,379,868 / EBF 3.677**. Why the old build had no
   profile: OPTIMIZATION_LOG 12-20.

@@ -3096,7 +3096,8 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
                     // stored move is searched one ply deeper when no other move reaches the stored score minus 12 a ply in a
                     // half-depth search without it. That search leaves the caller's list, gates and tables alone (ISO 15). A test
                     // that does not extend is used: when another move also reaches beta the node returns (multi-cut), and when
-                    // the stored score is at or above beta the stored move is searched a ply shallower (negative extension).
+                    // the stored score is at or above beta the stored move is searched SINGULAR_NEG_EXT (2) plies shallower
+                    // (negative extension).
                     // vs gen 7.13: self-play +23.5 (95% +15.6 … +31.4) over 4,000 games; 40+0.4 +20.5 (95% +5.2 … +35.9);
                     // SF18 +2.6 pp (z +1.35), SF1.1 +2.0 pp (z +0.94) over 750 games each (OPTIMIZATION_LOG, #358 / #359).
                     // Set before the start-up reads, so ENABLE_SINGULAR=0 restores gen 7.13 exactly (254 / 20,379,868).

@@ -4,6 +4,84 @@ Baseline (pre-everything): eval **−56**, **3,144,112** positions, ~**16.7 s**,
 
 > **⚠️ DEPTH-LABEL CONVENTION CHANGED 2026-06-03.** `MAX_DEPTH` is now **literal** — `MAX_DEPTH=10` searches to depth 10. Older commands/notes in this file used the off-by-one convention where the cap was `+1` (the iterative loop used `depth_limit + 1 < MAX_ITERATIVE_DEPTH`), so **a historical `MAX_DEPTH=11` ≡ today's `MAX_DEPTH=10`** ("d10"), `=12`≡`=11`, etc. When re-running any banked command below, subtract one from its `MAX_DEPTH`. New commands use the literal value.
 
+## 🚀 2026-12-21 14:29 — GEN 7.14 SHIPPED (owner, 12-21 before the judges finished: "if it stays ahead like this that we can ship"): S5, the singular package
+**What (search, S5-SINGULAR-ISOLATION-DESIGN §11; RECONSTRUCTION-LEVERS-PLAN step 3a):** four shipped-preset defaults,
+`ENABLE_SINGULAR 1, SINGULAR_ISO 15, SINGULAR_MARGIN 12, SINGULAR_REST 3`.
+- **The extension:** the stored (TT) move is searched one ply deeper when no other move reaches the stored score minus 12 a
+  ply in a half-depth search that leaves it out (the exclusion search).
+- **ISO 15, the exclusion search isolated:** it leaves the caller's move list and per-ply slots alone (LIST 1), runs no null
+  move, IIR or ProbCut and no move-cache promotion (GATES 2), writes no history or correction (LEARN 4), and does no reverse
+  futility, so "another move is as good" never rests on a static eval alone (STATIC 8). The extension had never had a fair
+  test: before 08-24 it never fired, and the 08-24 "mirage" verdict ran with the shared move-list defect live and a margin
+  five to eight times too tight (S5 design §1).
+- **REST 3, the two node savers:** a test that does not extend is still used. When another move also reaches beta the node
+  returns at once (multi-cut, from ply 3 down); when the stored score is at or above beta the stored move is searched two
+  plies shallower (negative extension, `SINGULAR_NEG_EXT 2`). Pairing the extension with savers came from the owner's 12-19 question ("do you think those extra
+  nodes are possibly if its not calibrated to reduce elsewhere at a correct rate with these extensions?").
+- The merge also brings two branches in with their switches at gen 7.13's behaviour: `node-savers` (the S5 code) and
+  `ply1-port` (ply 1 as a form of `sv2::negamax`, `PLY1_V2`, off; #359's time check found it costs nothing, 0.999).
+
+Set before the start-up reads, so `ENABLE_SINGULAR=0` restores gen 7.13 exactly. Id "AlphaUX (v2 gen 7.14)". Bench
+**250 / 20,978,963** (gen 7.13 254 / 20,379,868: +2.9% nodes, −4 WAC at d10; the extension spends depth where the score is
+singular, so a fixed-depth bench is not like for like). Singular counters at the bench: eligible 268,112 · test passes 28,084 ·
+extensions 13,516.
+
+**Evidence (pk0 = gen 7.13 + the four knobs; both arms on one plain build of the node-savers branch; ctl = gen 7.13):**
+- **P, 10+0.1 UHO (#358): 4,000 g +1252 −982 =1766, +23.5 (95% +15.6 … +31.4)**, pentanomial [108, 426, 743, 534, 189];
+  registered centre +6, band −8 … +20 (above it). Depth 13.6 vs 13.4; nps −6% (1,356,117 vs 1,441,835).
+- **C, 40+0.4 (#359): 1,000 g +295 −236 =469, 52.9%, +20.5 (95% +5.2 … +35.9), z 2.62**, pentanomial [24, 115, 178, 144, 39];
+  registered centre +6, band −10 … +22. Depth 16.8 vs 16.5, nps −7%. The gain holds with 4× the time (C ≈ 87% of P).
+- **SF18 + SF1.1 at fixed nodes** (ours 250k; SF18 1,100; SF1.1 320k; 250 g per seed and arm; 0 warnings, no leg dropped):
+  **pooled 69.6% vs 67.3%, +2.30 pp ± 2.85, z +1.58** (6 seeds); SF18 75.8% vs 73.2% (+2.60 pp, z +1.35; seeds −2.8 / +5.8 /
+  +4.8); SF1.1 63.5% vs 61.5% (+2.00 pp, z +0.94; seeds +0.4 / +5.4 / +0.2).
+- Equal-work ladder (#358, pk0 − gen 7.13 at 25k / 100k / 249k nodes): WAC +1 +1 −8 (sum −6), STS −11 +77 +16 (sum +82);
+  both inside the ladder's resolution.
+- Bar: the ship rule (self-play 95% lower bound > 0, pooled outside z > −1, SF18 > −1σ, SF1.1 not negative), all met.
+- **Size, honestly:** the outside +2.30 pp is ≈ +18 Elo ± 23 (≈ 8 Elo per pp near 69%), about 80% of the self-play gain (gens
+  7.12 and 7.13 kept about half). Not measured as a rating.
+
+**Install (#360, 14:29-14:53):**
+- PGO `chess_engine_uci_g714` (profile `/mnt/e/chess_data/pgo_g714`, 7 of 7 files, both passes under one name), plain `g714s`,
+  probe `op14`, Cython module rebuilt.
+- Gates, all passed: default 250 / 20,978,963 with the match build's singular counters; `ENABLE_SINGULAR=0` = gen 7.13
+  (254 / 20,379,868), + gen 7.12's switches = gen 7.12 (253 / 21,484,635); `SCRATCH_REUSE=2`, `EVAL_MAT_CACHE=2`, `EvalArm 1` and
+  the plain build = default; `PLY1_V2=1` changes nothing with singular off or on; game12 and eg60 at depth 10 = the match build + the
+  four knobs, and with singular off = gen 7.13; the probe build agrees; Cython WAC 250 / 20,978,963; id "AlphaUX (v2 gen 7.14)".
+- **Pinned bench ×8 on core 5:** gen 7.14 / gen 7.13 time **1.020** (slower in 8 of 8; registered 1.02 … 1.07), nps **1.006**
+  (registered 0.95 … 1.00): the 2.9% more nodes cost 2.0% more time. With / without the training profile 0.916 (8 of 8).
+- **Smoke, 40 games at 10+0.1:** clean (0 warnings, stalls, forfeits). Nps **−6.3%** (1,622,766 vs 1,732,214; registered −9 … −2%),
+  depth **+0.2** (14.4 vs 14.2), time a move 0.220 vs 0.229 s.
+- `build_uci/chess_engine_uci` == `g714`, **backup `g713m`**. Details: BASELINE_PERF "CURRENT ENGINE".
+- **a3 on gen 7.14** (`SV2_HIST_ALLNODE_GATE=3`): 253 / 21,325,444, **+1.7% nodes and time 1.020** of gen 7.14, where on gen 7.13 it
+  saved 2.8% nodes and took 0.964. Registered 0.95 … 1.00: **missed**. The two interact: at the bench, the node saving a3 brought
+  does not survive the singular package. Its games still run (the bar is ≤ 1.03), and they decide.
+- **Mechanism profile** (probe build `op14`, gen 7.14 against `ENABLE_SINGULAR=0`; cold = the 300-position bench; warm = 100
+  games at 250k nodes a move, 182.9M vs 189.4M nodes; `E:\chess_data\q360\`):
+
+  | | cold 7.14 | cold 7.13 | warm 7.14 | warm 7.13 |
+  |---|---|---|---|---|
+  | cut nodes: the first move cuts | 90.2% | 90.7% | **87.9%** | **89.3%** |
+  | … with 6+ plies left | 95.1% | 95.3% | 94.7% | 96.0% |
+  | moves searched at a fail-low node, 3-5 plies left | 10.09 | 10.41 | 8.33 | 8.66 |
+  | reduced moves per node that ran the move loop | 1.17 | 1.22 | **1.07** | **1.20** |
+  | reduced moves that raised alpha (improving) | 0.8% | 0.6% | **1.3%** | **0.7%** |
+  | statScore P2.5 / P50 / P97.5 (warm, weighted) | | | −10240 / −1702 / 12980 | −10240 / −1704 / 12976 |
+
+  - Registered: first-move cutoff within ±1.5 points, cold and warm (−0.5 and −1.4: inside); the warm − cold gap moves under 1
+    point (0.9: inside).
+  - **What changed:** the first move cuts a little less often, most at the deepest nodes (the extension and the negative
+    extension change what the stored move is searched to); fail-low nodes with 3-5 plies left search fewer moves; the
+    reduction runs about 11% less often per node in games, and the moves it does reduce raise alpha about twice as often.
+    History's spread is unchanged. **Why the reduction runs less is not measured**; one candidate is that multi-cut ends
+    nodes before their late moves.
+  - **Not comparable between the arms:** the move classes. The probe looks the stored move up only with singular on, so gen
+    7.13 shows "tt" 0.0% and its other classes (and the quiet-rank shares) include the stored move. Place shares compare.
+- **Ladders:** gen 7.14 equals #358's package in every cell (as registered). a3 − gen 7.14 at 25k / 100k / 249k: WAC +0 +0 +6
+  (sum +6; registered −6 … +6), STS −23 −25 −47 (sum −95; resolves only to ±150). a3 → games (15:11).
+
+**Next:** #360 plays history credit at the interior's end of node (`SV2_HIST_ALLNODE_GATE=3`, a3) on top of gen 7.14 over
+4,000 games at 10+0.1 (it was to run on gen 7.13 as #359's leg A, stopped before its first chunk), then its judges if z > −1.
+
 ## ⚡ 2026-12-20 09:08 — GEN 7.13 REBUILT WITH ITS TRAINING PROFILE (owner, 12-19: "yes install it once 357 finishes"): same play, time 0.925
 **What was wrong:** a profile-guided build takes two passes, and the second finds the first's profile by the output name. Every ship
 since #141 (11-03) gave its passes two different names, so the second found nothing and built without a profile, silently.

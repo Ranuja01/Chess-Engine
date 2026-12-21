@@ -1,6 +1,7 @@
 # S5 singular extension: isolating the exclusion search (design, 2026-12-17)
 
-**Status: built 12-18, after #355's binaries (10:20-10:22).** Compiled and gated 10:47-10:51 during #355's node-limited
+**Status: SHIPPED as gen 7.14 on 12-21 (§12): the package `ENABLE_SINGULAR 1, SINGULAR_ISO 15, SINGULAR_MARGIN 12, SINGULAR_REST 3`.**
+Built 12-18, after #355's binaries (10:20-10:22). Compiled and gated 10:47-10:51 during #355's node-limited
 ladder (the owner's OK for a short run): syntax clean, plain and `-DSV2_SING_CHECK`. Written during the owner's gaming
 hold of 12-17.
 
@@ -343,3 +344,33 @@ then make a training-profile build **with the package on** (the profile follows 
 257 / 21,878,356 (+7.4%), WAC +4 +1 −5 (sum **0**), STS sum −55. The reduction alone: 244 / 18,272,324, WAC sum −6. **Reducing the losing
 checks gives back the tactical gain**, so they are the same checks: the pair does not go to games. The losing checks stay unreduced, and
 combo4 stays parked on its trigger (defect register).
+
+## 12. Shipped as gen 7.14 (2026-12-21)
+
+**Leg C (#359, 40+0.4, 1,000 games): +20.5 (95% +5.2 … +35.9), z 2.62**, +295 −236 =469, pentanomial [24, 115, 178, 144, 39]; registered
+centre +6, band −10 … +22. Depth 16.8 vs 16.5, nps −7% (1,433,884 vs 1,544,602). The gain holds with 4× the time (C ≈ 87% of P).
+
+**Judges (#359, 10:22-14:27; ours 250k nodes, SF18 1,100, SF1.1 320k; 250 games per seed and arm, ctl = gen 7.13 on the same build):**
+
+| judge | seed | pk0 | ctl | pk0 − ctl |
+|---|---|---|---|---|
+| SF18 | 359311 | 74.6% | 77.4% | −2.8 |
+| SF18 | 359312 | 76.8% | 71.0% | +5.8 |
+| SF18 | 359313 | 76.0% | 71.2% | +4.8 |
+| SF1.1 | 359411 | 62.0% | 61.6% | +0.4 |
+| SF1.1 | 359412 | 64.0% | 58.6% | +5.4 |
+| SF1.1 | 359413 | 64.4% | 64.2% | +0.2 |
+
+Pooled **+2.30 pp ± 2.85, z +1.58**; SF18 +2.60 pp (z +1.35), SF1.1 +2.00 pp (z +0.94). 0 warnings, no leg dropped. The ship rule
+(self-play lower bound > 0, SF18 > −1σ, SF1.1 not negative) is met; the owner had said at 12:20 "if it stays ahead like this that we can
+ship". About 80% of the self-play gain reached the outside judges (gens 7.12 and 7.13 kept about half).
+
+**Merge (12-21 12:30-14:29):** branch `gen714` = NN-ENgine + `node-savers` + `ply1-port` (both clean), the gen 7.14 preset block, the id,
+and `ENABLE_SINGULAR` in the order probe's tag (so the warm profile splits the arms). Checked on a plain build before the judges finished:
+default 250 / 20,978,963 with the singular counters equal to pk0's; `ENABLE_SINGULAR=0` 254 / 20,379,868 (gen 7.13); `PLY1_V2=1` with
+singular off the same, and with it on equal to the default. #359's leg A (a3 on gen 7.13) was stopped before its first chunk, and
+#360 builds, gates, installs and profiles gen 7.14, then plays a3 on top of it. The install's numbers: OPTIMIZATION_LOG and BASELINE_PERF.
+
+**What is still open:** which part carries the gain (the extension, multi-cut, the negative extension, the isolation bits) was never
+split, and the margin (12) was set once by the form rule, not tuned. Both belong to the end-of-program tune (`SINGULAR_MARGIN`,
+`SINGULAR_MIN_DEPTH` are levers there); a leave-one-out on REST is the cheap first split if one is wanted earlier.

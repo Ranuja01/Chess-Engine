@@ -177,6 +177,43 @@ struct Sv2SingCheck
 inline Sv2SingCheck g_sv2_sc{};
 #endif
 
+#ifdef SV2_SAVER_COUNT
+// How much the node savers could act on (-DSV2_SAVER_COUNT, counting only: the tree is unchanged). Singular: what stops a
+// node with a TT move from being tested (remaining depth, then the entry's depth, then its bound); the tests that did not
+// extend, split by what SINGULAR_REST would do with them; the nodes inside exclusion searches. Checks: quiet checks after the
+// first move, those that lose their piece (quiet_check_loss above SEE_EXTEND_MARGIN), and the nodes spent under those.
+struct Sv2SaverCount
+{
+	long long drop_rem = 0, drop_depth = 0, drop_bound = 0;
+	long long multicut = 0, negative = 0, neither = 0, sing_nodes = 0;
+	long long multicut_static = 0;   // of multicut: the exclusion search returned through reverse futility, no move searched
+	int rfp_ply = -1;                // the ply of the last reverse-futility return
+	long long checks = 0, losing = 0, losing_nodes = 0;
+	int sing_open = 0, losing_open = 0;   // open spans, so nested ones are not counted twice
+};
+inline Sv2SaverCount g_sv2_saver{};
+
+// Adds the nodes searched during its lifetime to `sum`, for the outermost span only.
+struct Sv2NodeSpan
+{
+	long long &sum;
+	int &open;
+	const int &nodes;
+	const int start;
+	const bool on;
+	Sv2NodeSpan(bool active, long long &total, int &open_count, const int &node_count)
+	    : sum(total), open(open_count), nodes(node_count), start(node_count), on(active)
+	{
+		open += on;
+	}
+	~Sv2NodeSpan()
+	{
+		if (on && --open == 0)
+			sum += nodes - start;
+	}
+};
+#endif
+
 #ifdef SV2_SHADOW_LOG
 // The v2 reduction shadow (-DSV2_SHADOW_LOG; tier B of dev_notes/active/SEARCH-TUNING-PLAN-2026-12-01.md §4): a reduced scout
 // that failed low and was accepted without a re-search is, 1 in SV2_SHADOW_N times, searched again at a smaller reduction, and

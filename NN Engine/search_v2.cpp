@@ -110,7 +110,7 @@ namespace sv2
 	static long g_verify_unreduced[2];    // near-miss re-searches of a move whose first search was NOT reduced (already full depth)
 	static long g_fh_accepted[2];         // reduced scouts that beat the node's bound for the side to move, kept without a re-search
 	static int g_verify_nest = 0;         // open near-miss re-searches on the current path
-	static bool g_static_cut = false;     // the last child returned through reverse futility (SV2_STATIC_CUT_STORE)
+	static bool g_static_cut = false;     // the last child returned through reverse futility (SV2_STATIC_CUT_STORE) or multi-cut
 	static int g_sv2_node_best = 0;       // the node's best score so far, handed to score_move (SV2_RESEARCH_ADJ reads it)
 	static int g_sv2_node_eval[MAX_PLY + 2];   // RFP_IMPROVING_PCT: each node's exact node-entry eval by ply (root frame), or NO_STATIC_EVAL
 	// Each node's improving state by ply, for the consumers in score_move: 0 unknown (also plies 0-1, which are not v2 nodes and
@@ -673,7 +673,7 @@ namespace sv2
 		if (is_king && std::abs((int)(move.to_square & 7) - (int)(move.from_square & 7)) == 2)
 			return false;   // castling: the rook moves too
 		if (moveGivesCheckFast(cs, move))
-			return false;   // a checking move is never reduced or pruned (and may be extended)
+			return false;   // a checking move goes the normal way (it may be extended; CHECK_LOSING_LMR may reduce it)
 		// The child, as update_state and make_move build it
 		uint64_t child_castling = cs.castling_rights & ~BB_SQUARES[move.to_square] & ~from_bb;
 		if (is_king && !(cs.promoted & from_bb))
@@ -961,8 +961,11 @@ namespace sv2
 		}
 #endif
 
-		// Reverse futility (static null move): far enough above beta, a quiet move is assumed to hold.
-		if (Config::ENABLE_RFP && rfp_eval != NO_STATIC_EVAL && (beta - alpha) == 1 && beta > -9000000 && beta < 9000000 &&
+		// Reverse futility (static null move): far enough above beta, a quiet move is assumed to hold. Not in an exclusion search
+		// under SINGULAR_ISO STATIC, whose question is whether another move holds.
+		const bool iso_static = Config::ENABLE_SINGULAR && (Config::SINGULAR_ISO & Config::SING_ISO_STATIC) &&
+		                        g_excluded_move[cur_depth].from_square != g_excluded_move[cur_depth].to_square;
+		if (Config::ENABLE_RFP && !iso_static && rfp_eval != NO_STATIC_EVAL && (beta - alpha) == 1 && beta > -9000000 && beta < 9000000 &&
 		    (depth_limit - cur_depth) >= Config::RFP_MIN_DEPTH && (depth_limit - cur_depth) <= Config::RFP_MAX_DEPTH &&
 		    s * rfp_eval - rfp_margin >= beta && !rfp_threat && !rv_skip_here)
 		{
@@ -995,6 +998,9 @@ namespace sv2
 #endif
 			if (Config::SV2_STATIC_CUT_STORE)
 				g_static_cut = true;
+#ifdef SV2_SAVER_COUNT
+			g_sv2_saver.rfp_ply = cur_depth;
+#endif
 			// S2-9 (count only): with LAZY_V2 bit 2 every RFP return had its eval requested lazily, so g_lazy_fired is this node's
 			if (Config::ENABLE_LMR_COUNTERS)
 			{
@@ -1292,6 +1298,18 @@ namespace sv2
 			}
 			if (have_tt && tt_move.from_square != tt_move.to_square)
 				++g_sing_eligible;
+#ifdef SV2_SAVER_COUNT
+			if (have_tt && tt_move.from_square != tt_move.to_square)
+			{
+				const int rem = depth_limit - cur_depth;
+				if (rem < Config::SINGULAR_MIN_DEPTH)
+					++g_sv2_saver.drop_rem;
+				else if (tt_depth < rem - 3)
+					++g_sv2_saver.drop_depth;
+				else if (tt_flag != (RootSide ? TTFlag::LOWERBOUND : TTFlag::UPPERBOUND))
+					++g_sv2_saver.drop_bound;
+			}
+#endif
 		}
 		// A fail-high in this node's frame: a root-frame lower bound for the maximizer, an upper bound for the minimizer.
 		constexpr TTFlag tt_fail_high = RootSide ? TTFlag::LOWERBOUND : TTFlag::UPPERBOUND;
@@ -1357,7 +1375,8 @@ namespace sv2
 			const bool capture_move = is_capture(move.from_square, move.to_square, current_state.occupied_colour[!current_state.turn], en_passant_move);
 
 			// Singular extension: the TT move (a fail-high) is extended one ply when a half-depth exclusion search of the
-			// other moves cannot reach its score less SINGULAR_MARGIN per ply.
+			// other moves cannot reach its score less SINGULAR_MARGIN per ply. When they can, SINGULAR_REST may end the node
+			// (multi-cut) or search the TT move shallower (a negative value here).
 			int singular_extra = 0;
 			if (Config::ENABLE_SINGULAR && !excluding && have_tt && !currently_in_check && move == tt_move && tt_move.from_square != tt_move.to_square &&
 			    (depth_limit - cur_depth) >= Config::SINGULAR_MIN_DEPTH && tt_depth >= (depth_limit - cur_depth) - 3 && tt_score > -9000000 && tt_score < 9000000 &&
@@ -1384,8 +1403,15 @@ namespace sv2
 				const Move *const sc_data = moves_list.data();
 #endif
 				g_excluded_move[cur_depth] = move;
-				const int v = negamax<RootSide>(cur_depth, cur_depth + rem / 2, sb - 1, sb, t0, state_history, position_count, zobrist, previous_move, num_iterations,
-				                               last_move_was_capture, false, is_in_null_search);
+				int v;
+				{
+#ifdef SV2_SAVER_COUNT
+					Sv2NodeSpan span(true, g_sv2_saver.sing_nodes, g_sv2_saver.sing_open, num_iterations);
+					g_sv2_saver.rfp_ply = -1;
+#endif
+					v = negamax<RootSide>(cur_depth, cur_depth + rem / 2, sb - 1, sb, t0, state_history, position_count, zobrist, previous_move, num_iterations,
+					                      last_move_was_capture, false, is_in_null_search);
+				}
 				g_excluded_move[cur_depth] = Move();
 				if (iso_list)
 				{
@@ -1401,6 +1427,28 @@ namespace sv2
 				{
 					++g_sing_fire;
 					singular_extra = 1;
+				}
+				else
+				{
+					// Neither use applies to a mate bound: half the depth proves nothing about a mate.
+					const bool plain_beta = beta > -9000000 && beta < 9000000;
+					const bool others_cut = plain_beta && v >= beta && v < 9000000 && cur_depth >= Config::SINGULAR_MULTICUT_MIN_PLY;
+					const bool tt_over_beta = plain_beta && tt_score >= beta;
+#ifdef SV2_SAVER_COUNT
+					++(others_cut ? g_sv2_saver.multicut : tt_over_beta ? g_sv2_saver.negative : g_sv2_saver.neither);
+					g_sv2_saver.multicut_static += others_cut && g_sv2_saver.rfp_ply == cur_depth;
+#endif
+					if ((Config::SINGULAR_REST & Config::SING_REST_MULTICUT) && others_cut)
+					{
+						// A search cut short by the stop returns 0, which is no verdict; it must not become this node's result.
+						if (time_up.load(std::memory_order_relaxed))
+							return 0;
+						// Read by the parent as "not searched to its depth": it does not store the value (static_cut_writes).
+						g_static_cut = true;
+						return v;
+					}
+					if ((Config::SINGULAR_REST & Config::SING_REST_NEGATIVE) && tt_over_beta)
+						singular_extra = -std::min(Config::SINGULAR_NEG_EXT, rem - 1);
 				}
 			}
 
@@ -1822,7 +1870,23 @@ namespace sv2
 		                                    updated_state.kings, updated_state.knights, updated_state.pawns, updated_state.occupied_colour[!updated_state.turn]);
 		// UNDERPROMO_QUIET bit UNDERPROMO_REDUCE (S3-20): a quiet under-promotion may be reduced as a quiet move.
 		const bool quiet_kind = move.promotion == 1 || ((Config::UNDERPROMO_QUIET & Config::UNDERPROMO_REDUCE) && move.promotion < QUEEN);
-		const bool lmr_eligible = Config::ENABLE_LMR && (i != 0 && !capture_move && !move_is_check && !currently_in_check && quiet_kind);
+		// CHECK_LOSING_LMR: a quiet check that loses the checking piece is reduced like another late quiet move.
+		int check_loss = 0;
+#ifdef SV2_SAVER_COUNT
+		const bool size_check = true;
+#else
+		const bool size_check = Config::CHECK_LOSING_LMR > 0;
+#endif
+		if (size_check && move_is_check && !extend && !capture_move && !currently_in_check && quiet_kind)
+			check_loss = quiet_check_loss(move, updated_state);
+		const bool losing_check = Config::CHECK_LOSING_LMR > 0 && check_loss > Config::SEE_EXTEND_MARGIN;
+#ifdef SV2_SAVER_COUNT
+		const bool count_losing = check_loss > Config::SEE_EXTEND_MARGIN;
+		g_sv2_saver.checks += move_is_check && !capture_move && !currently_in_check && quiet_kind;
+		g_sv2_saver.losing += count_losing;
+		Sv2NodeSpan losing_span(count_losing, g_sv2_saver.losing_nodes, g_sv2_saver.losing_open, num_iterations);
+#endif
+		const bool lmr_eligible = Config::ENABLE_LMR && (i != 0 && !capture_move && (!move_is_check || losing_check) && !currently_in_check && quiet_kind);
 		const bool guard_pv = Config::PROTECT_PV && (beta - alpha > 1) && i <= Config::PROTECT_MAX_IDX;
 		const bool guard_killer = Config::PROTECT_KILLERS && i <= Config::PROTECT_MAX_IDX &&
 		                          (killerMoves[cur_depth][0] == move || killerMoves[cur_depth][1] == move || counterMoves[previous_move.from_square][previous_move.to_square] == move);
@@ -1869,10 +1933,15 @@ namespace sv2
 		const bool pe_gate = Config::PE_PRUNE_GATE && pe_pawns_only(current_state);
 		if (pe_gate)
 			++g_pe_prune_gated;
-		const bool prune_gate = pe_gate || best_mated || mate_threat;
 		const int rd = depth_limit - cur_depth;
 
-		// Late-move pruning (forcing moves are never do_lmr, so never pruned).
+		// CHECK_LOSING_LMR 2: a losing check is pruned where a losing capture is (below), and by nothing else.
+		if (Config::CHECK_LOSING_LMR >= 2 && losing_check && do_lmr && !pe_gate && !best_mated && !mate_threat && rd >= 1 &&
+		    rd <= Config::SEE_PRUNE_MAX_DEPTH && check_loss > Config::SEE_PRUNE_CAPTURE_MARGIN)
+			return -MATE;
+		const bool prune_gate = pe_gate || best_mated || mate_threat || losing_check;
+
+		// Late-move pruning (forcing moves are never do_lmr, so never pruned; a losing check only as above).
 		if (Config::ENABLE_LMP && do_lmr && !prune_gate && !(Config::ENABLE_LMR_CAPCHAIN && g_captureChain[cur_depth] >= Config::CAPCHAIN_RUN_THRESH))
 		{
 			const bool lmp_reached = rd >= 1 && rd <= Config::LMP_MAX_DEPTH && (int)i >= lmp_threshold(rd, cur_depth);
@@ -1932,7 +2001,7 @@ namespace sv2
 		if (do_lmr)
 		{
 			const bool is_in_relavent_pin = relevant_pin(state_history);
-			if ((RootSide || cur_depth > 1) && rd <= 4 && rd > 1 && depth_limit >= 5 && !is_in_relavent_pin)
+			if ((RootSide || cur_depth > 1) && rd <= 4 && rd > 1 && depth_limit >= 5 && !is_in_relavent_pin && !losing_check)
 			{
 				// Futility of the child, on its static eval. Lazy eval (LAZY_V2 bit 4) may answer the eval early.
 				const int fut_margin = FUTILITY_MARGINS_EFF[depth_limit - cur_depth - 1];

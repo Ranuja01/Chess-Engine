@@ -30,7 +30,8 @@
 std::string sv2_order_text()
 {
 	std::string t = "op_tag HIST_H1=" + std::to_string(Config::HIST_H1) + " STATSCORE_OFFSET=" + std::to_string((long)Config::STATSCORE_OFFSET) +
-	                " STATSCORE_DIVISOR=" + std::to_string((long)Config::STATSCORE_DIVISOR) + " CONT_FORM=" + std::to_string(Config::CONT_FORM) + "\n";
+	                " STATSCORE_DIVISOR=" + std::to_string((long)Config::STATSCORE_DIVISOR) + " CONT_FORM=" + std::to_string(Config::CONT_FORM) +
+	                " ENABLE_SINGULAR=" + std::to_string((int)Config::ENABLE_SINGULAR) + "\n";
 	auto put = [&t](const char *name, const long long *v, int n) {
 		t += name;
 		for (int k = 0; k < n; ++k)

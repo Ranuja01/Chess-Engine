@@ -29,10 +29,17 @@ namespace sv2
 	            bool root_side);
 
 	// An interior node below the root's children (today's maximizer, and the minimizer's non-root branch), in its own frame.
-	template <bool RootSide>
+	// Ply1 = the reply node of a root move (reply_node below): a compile-time flag, so the interior pays nothing for it.
+	template <bool RootSide, bool Ply1 = false>
 	int negamax(int cur_depth, int depth_limit, int alpha, int beta, const TimePoint &t0, std::vector<BoardState> &state_history,
 	            std::unordered_map<uint64_t, int> &position_count, uint64_t zobrist, Move previous_move, int &num_iterations,
 	            bool last_move_was_capture, bool last_move_was_null_move, bool is_in_null_search);
+
+	// The reply node of a root move (ply 1, PLY1_V2), in its own frame. It searches reply_moves, the root's carried list, in the
+	// order of reply_scores (the last search's, root frame), and hands the root the list and this search's scores in out.
+	int reply_node(int depth_limit, int alpha, int beta, const TimePoint &t0, std::vector<int> &reply_scores, std::vector<Move> &reply_moves, RootScore &out,
+	               std::vector<BoardState> &state_history, std::unordered_map<uint64_t, int> &position_count, uint64_t zobrist, Move root_move,
+	               int &num_iterations, bool last_move_was_capture, bool last_move_was_null_move, bool is_in_null_search);
 
 	// The node's null search found a mate against it (SV2_NULL_THREAT): set by each caller just before score_move, read once at
 	// its entry. Declared here because the ply-1 minimizer in search_engine.cpp also calls score_move.

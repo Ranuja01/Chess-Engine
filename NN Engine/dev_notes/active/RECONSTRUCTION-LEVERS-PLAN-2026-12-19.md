@@ -109,11 +109,13 @@ search bodies ~10%, make / unmake ~8%. Gen 7.12 computes the eval at every node,
 1. **Readings: done 12-20 09:12 (#358, §10).** The pre-search still takes 25-28% of nodes on ordinary positions and 43% on WAC, so the
    root keeps its place.
 2. **R1**, the result-identical port of ply 1. **Written, built and identical on every fixed-depth check, 12-19 (§9).**
-   Left before it is merged: a time check on a quiet box (#359, its first stage).
+   **Time check passed 12-20 23:07 (#359, §11): switched on it takes 0.999 of the plain build's time.** It may be merged with its
+   switch off. The merge waits for a quiet box, together with `node-savers` if the singular package ships.
 3. **The interior's pruning and extension items, one after another** (owner's yes to each, 12-19):
    - **a. The singular package** (S5 design §6 and §9), because its code is fresh. Node TT alone read −9.0 (95% −20.7 … +2.6) over
      2,001 games in #356, unresolved. So the package is benched with and without `ENABLE_NODE_TT`, and plays without it unless
-     that starves the test.
+     that starves the test. **#358 (12-20): without the node TT, +23.5 (95% +15.6 … +31.4) over 4,000 games at 10+0.1** (S5 design
+     §11). Its 40+0.4 leg and the judges run in #359; a ship needs those and the owner's yes.
    - **b. Skips keyed on the depth a late move will really get** (§7, first row). **The eval half is dropped, 12-19 evening (§8):**
      the child's reverse futility already returns at once on 99.7% of what it would skip. The **history and move-count** half
      stays. **#357 (12-20): history pruning with the capture-history pair read +5.5 (95% −2.5 … +13.5) over 4,001 games, unresolved.**
@@ -282,3 +284,24 @@ tables and has no game history.
 - The list-and-ordering function is the largest single one, which is S3's target (the staged picker).
 - The table probes are inlined into the search bodies, so this profile cannot say whether they pass the 15% mark that would move T1
   up. That needs a per-line read of the same file (`E:\chess_data\q358\cg_annotate.txt`).
+
+## 11. #359's fixed stages (2026-12-20 22:56-23:10)
+
+**Gates:** every binary and arm at its known bench (s5, p1 off and on, ns 254 / 20,379,868; a3 251 / 19,802,888; pk0 250 / 20,978,963;
+c4k1 257 / 21,878,356).
+
+**R1's time check, pinned bench ×8 on core 5, four builds in rotation** (round 1 marked disturbed: #358 had just ended, load 2.19):
+
+| ratio of times | measured | faster in | registered |
+|---|---|---|---|
+| port on / port off | 1.006 | 1 of 8 | 0.98 … 1.02 |
+| **port on / plain gen 7.13** | **0.999** | 4 of 8 | 0.97 … 1.03 |
+| port off / plain | 0.990 | 5 of 8 | |
+| a3 / plain | 0.964 | 8 of 8 | 0.96 … 1.00 |
+
+**R1: on / plain 0.999 ≤ 1.01, so the port may be merged with its switch off.** Running ply 1 through `sv2::negamax` costs no
+measurable time. The merge waits for a quiet box (§5 step 2).
+
+**C4 arm 3 (`SV2_HIST_ALLNODE_GATE=3`):** 2.8% fewer nodes and 3.6% less time on the bench. Ladder against gen 7.13 at 25k / 100k / 249k:
+WAC +1 −2 −2 (sum −3; registered −6 … +6), STS −23 +89 +12 (sum +78). Its games (leg A, 4,000) follow the singular package's 40+0.4 leg
+and judges.

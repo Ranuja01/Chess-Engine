@@ -302,3 +302,44 @@ the same on both sides, so if the loss is real it is not a cost in speed. No cau
 
 **Consequence for #358:** the package must not carry the node TT unseen. It is benched with and without `ENABLE_NODE_TT`, and plays
 without it unless that leaves under 70% of the singular tests. Registered: 85-95% of them survive.
+
+## 11. #358 and #359: the package in games (2026-12-20)
+
+**The package plays without the node TT.** Without it, 28,084 of the 30,350 singular tests that pass the gate remain (93%; registered
+85-95%). So the package is **pk0 = `ENABLE_SINGULAR=1,SINGULAR_ISO=15,SINGULAR_MARGIN=12,SINGULAR_REST=3`**, bench 250 / 20,978,963
+(+2.94% nodes against production's 254 / 20,379,868).
+
+**Screen (#358, 09:12-09:27):**
+- Pinned bench ×7 on core 5: package / base **1.041** (slower in 7 of 7; bar 1.10). Rounds 1-3 were marked disturbed (my light reads);
+  all seven agree.
+- Equal-work ladder against gen 7.13's fingerprint at 25k / 100k / 249k: **WAC +1 +1 −8 (sum −6; bar −10)**, STS −11 +77 +16 (sum +82;
+  STS300 resolves arm against arm only to ±150). Passed.
+
+**Games, leg P (#358, 09:27-22:55; a gaming hold 19:00-21:26): pk0 against gen 7.13 at 10+0.1 UHO, both on the same plain build
+(`ns`, the node-savers branch without the training profile): +23.5 Elo (95% +15.6 … +31.4), 4,000 games**, +1252 −982 =1766, 53.4%,
+pentanomial [108, 426, 743, 534, 189]. **Registered centre +6, band −8 … +20: above the band.** No forfeits, disconnects or new crash
+dumps.
+
+| per engine (searched moves) | mean s | depth | nodes / move | nodes / s |
+|---|---|---|---|---|
+| gen 7.13 | 0.224 | 13.4 | 323,000 | 1,441,835 |
+| pk0 | 0.221 | 13.6 | 299,341 | 1,356,117 |
+
+- The package is about 6% slower per node and still reaches 0.2 ply deeper in the same time.
+- Read while running at 1,200 games (+16) and 2,600 (+21); not stopped early, all 4,000 played as registered.
+- **Which part carries the gain was not measured.** The only part played alone is the node TT (−9.0, §10), and it is not in the package.
+- The registered centre was about 17 Elo too low. The savers (§9) had never played before this leg.
+
+**Next (#359, running): leg C**, pk0 against gen 7.13 at 40+0.4, 1,000 games (seeds 359201+; registered before #358's result: centre +6,
+band −10 … +22), started 23:10, then the judges (3 SF18 + 3 SF1.1 seeds, node-limited). It is a form choice: it ships only on a 95%
+lower bound above 0, the judges, and the owner's yes.
+
+**Before an install, if it ships:** the package's code is on branch `node-savers`, not the main branch. Merge it (with `ply1-port`) on
+a quiet box, rebuild, check that the default bench becomes 250 / 20,978,963 and the old fingerprint returns with the package off,
+then make a training-profile build **with the package on** (the profile follows the code that runs), and a smoke match.
+
+**The check-extension pair in the same queue (#358):** combo4 (`CHECK_EXT_FORM=4,SV2_SINGLE_REPLY_EXT=1,SV2_NULL_THREAT=1`) on gen 7.13:
+265 / 23,762,501 (+16.6% nodes), ladder WAC +7 +6 +2 (sum **+15**), STS sum +7. With losing checks reduced (`CHECK_LOSING_LMR=1`):
+257 / 21,878,356 (+7.4%), WAC +4 +1 −5 (sum **0**), STS sum −55. The reduction alone: 244 / 18,272,324, WAC sum −6. **Reducing the losing
+checks gives back the tactical gain**, so they are the same checks: the pair does not go to games. The losing checks stay unreduced, and
+combo4 stays parked on its trigger (defect register).

@@ -188,3 +188,14 @@ Every build plays gen 7.14 with the switches off (250 / 20,978,963; `ENABLE_SING
 
 ⚠️ The second set of variants was chosen after seeing the first count, and solved counts move by several from noise alone. These tables
 say what is safe enough to play, not what is stronger. `pkg` in exactly this form gets its first fixed-depth read in #361's gates.
+
+## 7. The games (queue #361, 2026-12-22)
+
+**Before the games** (PGO build, all within the registered ranges): `pkg` 253 / 18,832,674 and `red` 257 / 18,792,845 on the default
+bench (gen 7.14: 250 / 20,978,963). Time for the same bench against the switches-off build: `pkg` 0.895, `red` 0.894. So nearly all of
+the saving is the reduction's, and the two legs may read much alike.
+
+**Leg A, `pkg` against gen 7.14, 10+0.1, 4,000 games: +1185 -1016 =1799, 52.1%, Elo +14.7 (95% +7.1 ... +22.3), z 3.79.**
+Registered: centre +5, band -6 ... +15, so it lands at the top of the band. Same speed (1.535M against 1.538M nodes a second), a little
+deeper (14.1 against 13.9 plies on average). It passes the self-play part of the ship rule. The outside judges (three seeds each of
+SF18 and SF1.1) decide the rest: a3 read +11.2 in self-play and then failed there.

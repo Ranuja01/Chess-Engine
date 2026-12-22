@@ -1,7 +1,7 @@
 # Skipping late quiets deeper, on history: the count (2026-12-22)
 
-Status: **the counter is written (branch `hist-depth`, `-DSV2_HIST_COUNT`), not built yet; it runs after #361's leg A.** Step 3b's history
-half in `RECONSTRUCTION-LEVERS-PLAN-2026-12-19.md` (§5, §8).
+Status: **counted 12-22: a narrow miss on the first rule, so the one repeat with warm tables runs next (§3).** Branch `hist-depth`,
+`-DSV2_HIST_COUNT`. Step 3b's history half in `RECONSTRUCTION-LEVERS-PLAN-2026-12-19.md` (§5, §8).
 
 ## 1. The question
 
@@ -39,3 +39,27 @@ build must bench 250 / 20,978,963. The same run benches the existing form reachi
 
 **Limit:** benches start with empty tables, so history is weaker here than in a game. A failure on the first rule by a small margin
 earns one repeat with warm tables (the order profile's 100 games at 250k nodes) before the item stops.
+
+## 3. The count (12-22), and the repeat
+
+The build passed both gates (250 / 20,978,963; `ENABLE_SINGULAR=0` 254 / 20,379,868). Log: `E:\chess_data\hist_check\run.log`.
+
+| 5+ plies left, key = -3000 x the reduced depth | expected (range) | WAC300 | STS300 | game100 |
+|---|---|---|---|---|
+| share of the reduced quiets | 8% (2 ... 20) | 12.8% | 20.6% | 19.8% |
+| beat alpha, skipped / kept moves | | 0.039 / 0.054% | 0.060 / 0.112% | 0.079 / 0.140% |
+| ... as a ratio | 0.4 (0.2 ... 0.9) | 0.72 | **0.54** | **0.56** |
+| nodes below them, share of the tree | 3% (1 ... 8) | 2.6% | 3.8% | 3.4% |
+| nodes, reach 8 against reach 4 | -0.5% (-2 ... +0.5) | -0.1% | +0.2% | +0.9% |
+
+- **Rule 1 (at most half as often) is missed narrowly**, 0.54 and 0.56 against 0.50; with 354 and 94 such moves beating alpha, neither can
+  be told from 0.50. **Rule 2 holds** on two of the three sets. That is the case the repeat was kept for.
+- History does rank them (STS300, 5+ left: 0.06-0.07% below -4000, 0.10% just under 0, 0.12% above it, 0.72% above +4000), but every one
+  of these rates is small. The strong signal is at the top, not the bottom.
+- The key on the node's own depth reaches nothing: 0.0% of the moves at 5+ plies left. So raising the existing form's reach does nothing
+  either, and its trees differ only by noise. At -1500 with reach 8 the tree shrinks 3% on STS300 and game100 with no solves lost.
+
+**The repeat, registered before it runs.** 100 games of gen 7.14 against itself at 250,000 nodes a move on the same counting build, the
+tables carried from move to move; `E:\chess_data\hist_check\warm.sh`, between #361's judges and its next leg. Expected: ratio 0.45
+(0.30 ... 0.65), nodes below 5% (2 ... 9), more moves under the bar than from empty tables. **Rule: the ratio at most 0.50 and the nodes at
+least 3%. Both hold: the reduced-depth key is written as a switch and goes to games. Either fails: the item stops, with no third look.**

@@ -212,6 +212,112 @@ struct Sv2NodeSpan
 			sum += nodes - start;
 	}
 };
+
+// Captures that lose their exchange (capture_loss > 0), after the first move and with the node not in check: what a growing
+// skip limit (SEE_PRUNE_CAPTURE_SLOPE) and a one-ply reduction (CAPT_LOSING_LMR) could act on
+// (dev_notes/active/CAPTURE-REDUCTION-DESIGN-2026-12-19.md §4). By remaining depth (1 … 7, 8+) and by the loss: up to a pawn,
+// a rook for a minor, a minor for a pawn, a rook for a pawn, more. "raised" = the final score beat alpha.
+inline constexpr int SV2_LC_RD = 8;
+inline constexpr int SV2_LC_BANDS = 5;
+inline constexpr int SV2_LC_BAND_TOP[SV2_LC_BANDS - 1] = {1000, 2000, 3000, 4500};   // millipawns
+inline constexpr int SV2_LC_SLOPES = 2;
+inline constexpr int SV2_LC_SLOPE[SV2_LC_SLOPES] = {700, 850};   // the slopes sized
+inline constexpr int SV2_LC_DEEP = 4;                            // remaining depth from which CAPT_LOSING_LMR acts
+inline constexpr int SV2_LC_SLOTS = 256;
+inline int sv2_lc_rd(int rd) { return rd < 1 ? 0 : (rd > SV2_LC_RD ? SV2_LC_RD - 1 : rd - 1); }
+inline int sv2_lc_band(int loss)
+{
+	int b = 0;
+	while (b < SV2_LC_BANDS - 1 && loss > SV2_LC_BAND_TOP[b])
+		++b;
+	return b;
+}
+struct Sv2LosingCaptures
+{
+	// null window, no check given: searched today, those that raised alpha, the nodes under them (outermost only)
+	long long n[SV2_LC_RD][SV2_LC_BANDS] = {}, raised[SV2_LC_RD][SV2_LC_BANDS] = {}, nodes[SV2_LC_RD][SV2_LC_BANDS] = {};
+	long long skipped[SV2_LC_RD][SV2_LC_BANDS] = {};                   // skipped by the running rule, every window
+	long long skipped_checks[SV2_LC_RD] = {}, checks[SV2_LC_RD] = {};   // ... that gave check; searched ones that give check
+	long long pv = 0;                                                  // searched at a full window (not in n)
+	long long hist_n[3] = {}, hist_raised[3] = {};                     // n from SV2_LC_DEEP plies left, by capture history < 0, 0, > 0
+	// per slope: searched today but beyond the slope's limit (every window), and skipped today but within it
+	long long slope_n[SV2_LC_SLOPES][SV2_LC_RD] = {}, slope_raised[SV2_LC_SLOPES][SV2_LC_RD] = {}, slope_nodes[SV2_LC_SLOPES][SV2_LC_RD] = {};
+	long long slope_back[SV2_LC_SLOPES][SV2_LC_RD] = {};
+	long long reduced = 0, researched = 0;   // CAPT_LOSING_LMR's reductions, and those searched again
+	int open = 0, slope_open[SV2_LC_SLOPES] = {};
+	void skip(int rd, int loss, bool check)
+	{
+		const int r = sv2_lc_rd(rd);
+		++skipped[r][sv2_lc_band(loss)];
+		skipped_checks[r] += check;
+		for (int k = 0; k < SV2_LC_SLOPES; ++k)
+			slope_back[k][r] += loss <= SV2_LC_SLOPE[k] * rd;
+	}
+};
+inline Sv2LosingCaptures g_sv2_lc{};
+// The open capture of each ply, left by score_move for the move loop, which knows whether the score beat alpha.
+struct Sv2LcMark
+{
+	int rd = -1, band = 0, hist = -1;   // rd -1 = not counted
+	bool plain = false, slope[SV2_LC_SLOPES] = {};
+};
+inline Sv2LcMark g_sv2_lc_mark[SV2_LC_SLOTS] = {};
+struct Sv2LcSpan
+{
+	Sv2LcMark m;
+	const int &nodes;
+	const int start;
+	Sv2LcSpan(int ply, int rd, int loss, int hist, bool check, bool pv, bool prunable, const int &node_count) : nodes(node_count), start(node_count)
+	{
+		if (loss > 0)
+		{
+			Sv2LosingCaptures &c = g_sv2_lc;
+			m.rd = sv2_lc_rd(rd);
+			m.band = sv2_lc_band(loss);
+			m.plain = !check && !pv;
+			c.pv += pv;
+			c.checks[m.rd] += check;
+			if (m.plain)
+			{
+				++c.n[m.rd][m.band];
+				++c.open;
+				if (rd >= SV2_LC_DEEP)
+					++c.hist_n[m.hist = hist < 0 ? 0 : (hist == 0 ? 1 : 2)];
+			}
+			for (int k = 0; k < SV2_LC_SLOPES; ++k)
+				if ((m.slope[k] = prunable && loss > SV2_LC_SLOPE[k] * rd))
+				{
+					++c.slope_n[k][m.rd];
+					++c.slope_open[k];
+				}
+		}
+		g_sv2_lc_mark[ply & (SV2_LC_SLOTS - 1)] = m;
+	}
+	~Sv2LcSpan()
+	{
+		Sv2LosingCaptures &c = g_sv2_lc;
+		if (m.plain && --c.open == 0)
+			c.nodes[m.rd][m.band] += nodes - start;
+		for (int k = 0; k < SV2_LC_SLOPES; ++k)
+			if (m.slope[k] && --c.slope_open[k] == 0)
+				c.slope_nodes[k][m.rd] += nodes - start;
+	}
+};
+// After every score_move of the move loop: the result of the capture it marked, if any.
+inline void sv2_lc_result(int ply, bool beat_alpha)
+{
+	Sv2LcMark &m = g_sv2_lc_mark[ply & (SV2_LC_SLOTS - 1)];
+	if (m.rd >= 0 && beat_alpha)
+	{
+		Sv2LosingCaptures &c = g_sv2_lc;
+		c.raised[m.rd][m.band] += m.plain;
+		if (m.hist >= 0)
+			++c.hist_raised[m.hist];
+		for (int k = 0; k < SV2_LC_SLOPES; ++k)
+			c.slope_raised[k][m.rd] += m.slope[k];
+	}
+	m = Sv2LcMark{};
+}
 #endif
 
 #ifdef SV2_SHADOW_LOG

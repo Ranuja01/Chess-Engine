@@ -1605,10 +1605,27 @@ namespace Config
 
     // SEE pruning of LOSING captures in the main search: at low remaining depth, skip a capture whose static
     // exchange loses more than SEE_PRUNE_CAPTURE_MARGIN (pre-move see() from the mover's side). Captures bypass
-    // do_lmr, so this is a separate branch; a checking capture is never pruned. Shares SEE_PRUNE_MAX_DEPTH;
-    // independent of ENABLE_SEE_PRUNE (the quiet lever). Default off = byte-identical.
+    // do_lmr, so this is a separate branch; a checking capture is exempt only while it is extended, and one that loses the
+    // exchange is not (SEE_EXTEND_MARGIN), so a losing checking capture is skipped like the others. Shares
+    // SEE_PRUNE_MAX_DEPTH; independent of ENABLE_SEE_PRUNE (the quiet lever).
     inline bool SEE_PRUNE_CAPTURES = true;
-    inline int SEE_PRUNE_CAPTURE_MARGIN = 1000;  // prune a capture whose see() < -this (centipawns; piece=1000)
+    inline int SEE_PRUNE_CAPTURE_MARGIN = 1000;  // prune a capture whose see() < -this (millipawns; a pawn = 1000)
+    // SEE_PRUNE_CAPTURE_SLOPE (search v2 only): > 0 replaces the flat margin and the depth limit. A capture is skipped when its
+    // own exchange (capture_loss) loses more than SLOPE x the remaining depth, so small sacrifices are searched again near the
+    // leaves and large losses are skipped deeper. 700 skips a rook for a knight at 1-2 plies left, a knight for a pawn at 1-3
+    // and a rook for a pawn at 1-5, which is where Stockfish 11's limit puts them on its own piece values. 0 = off
+    // (byte-identical). Not measured yet: dev_notes/active/CAPTURE-REDUCTION-DESIGN-2026-12-19.md, part A.
+    inline int SEE_PRUNE_CAPTURE_SLOPE = 0;
+    // CAPT_LOSING_LMR (search v2 only): plies a losing capture (capture_loss > 0) is searched shallower at first, at a
+    // null-window node with CAPT_LMR_MIN_RD or more plies left, when it is not the first move, gives no check, answers no check
+    // and its capture history is at most CAPT_LMR_HIST_BAR (one that has been working elsewhere keeps its depth). A reduced
+    // capture that beats alpha is searched again at full depth. 0 = off: every capture gets the best move's depth
+    // (byte-identical). Not measured yet: the same design, part B.
+    inline int CAPT_LOSING_LMR = 0;
+    inline constexpr int CAPT_LOSING_LMR_MAX = 2;
+    inline int CAPT_LMR_MIN_RD = 4;
+    inline constexpr int CAPT_LMR_MIN_RD_FLOOR = CAPT_LOSING_LMR_MAX + 1;   // the reduced search keeps at least one ply
+    inline int CAPT_LMR_HIST_BAR = 0;
 
     // Lazy cached-quiet re-sort: a move-gen cache hit replays an order frozen when the node was first
     // searched, so the late quiets LMP prunes may be stale. On a hit, re-rank the quiet tail against the

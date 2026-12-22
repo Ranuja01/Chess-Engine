@@ -329,4 +329,5 @@ SF1.1 the worse of the two. Gen 7.14 stays, and #361 measures against it unchang
 
 **Step 3d counted and stopped (12-22):** reverse futility is wrong no more often where a cheaper piece attacks one of ours (0.98 times as
 often on STS300, 0.69 on game positions; the bar was 1.5), so the pair does not play. A narrower margin at the other nodes saves 4-5% of the
-nodes with no solves lost: a constant, for block 3. Numbers: `THREATENED-PIECES-DESIGN-2026-12-22.md` §4. **Next: 3b's history half, its count first.**
+nodes with no solves lost: a constant, for block 3. Numbers: `THREATENED-PIECES-DESIGN-2026-12-22.md` §4. **Next: 3b's history half, its count first**
+(`HISTORY-SKIP-COUNT-2026-12-22.md`: written, predictions registered, runs after #361's leg A).

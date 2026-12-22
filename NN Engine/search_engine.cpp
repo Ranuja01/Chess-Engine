@@ -780,6 +780,19 @@ static inline int capture_loss(const Move &move, const BoardState &before)
     return std::max(0, -see_move(move.from_square, move.to_square, before.turn, before));
 }
 
+/* Whether SEE_PRUNE_CAPTURE_SLOPE skips a capture with `rd` plies left (its guards: SEE_PRUNE_CAPTURE_GUARD). */
+static inline bool capture_beyond_slope(const Move &move, const BoardState &before, int rd, bool gives_check, bool full_window)
+{
+    const int guard = Config::SEE_PRUNE_CAPTURE_GUARD;
+    if (rd > Config::SEE_PRUNE_MAX_DEPTH &&
+        (((guard & Config::CAPT_GUARD_CHECK) && gives_check) || ((guard & Config::CAPT_GUARD_PV) && full_window)))
+        return false;
+    int allowed = Config::SEE_PRUNE_CAPTURE_SLOPE * rd;
+    if (guard & Config::CAPT_GUARD_FLOOR)
+        allowed = std::max(allowed, Config::SEE_PRUNE_CAPTURE_MARGIN);
+    return capture_loss(move, before) > allowed;
+}
+
 // Per-path count of active singular extensions. Singular does not go through CheckExtensionGuard, so
 // without its own counter a forced line of singular TT-moves could extend without bound (each singular
 // move re-arms the next); this caps the depth of a pure singular chain independently of check extensions.
@@ -2438,6 +2451,7 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
         Config::SEE_PRUNE_CAPTURES = env_flag("SEE_PRUNE_CAPTURES", Config::SEE_PRUNE_CAPTURES);
         Config::SEE_PRUNE_CAPTURE_MARGIN = env_int("SEE_PRUNE_CAPTURE_MARGIN", Config::SEE_PRUNE_CAPTURE_MARGIN);
         Config::SEE_PRUNE_CAPTURE_SLOPE = env_int("SEE_PRUNE_CAPTURE_SLOPE", Config::SEE_PRUNE_CAPTURE_SLOPE);
+        Config::SEE_PRUNE_CAPTURE_GUARD = env_int("SEE_PRUNE_CAPTURE_GUARD", Config::SEE_PRUNE_CAPTURE_GUARD);
         Config::CAPT_LOSING_LMR = env_int("CAPT_LOSING_LMR", Config::CAPT_LOSING_LMR);
         if (Config::CAPT_LOSING_LMR < 0 || Config::CAPT_LOSING_LMR > Config::CAPT_LOSING_LMR_MAX){
             std::cerr << "☠️ CAPT_LOSING_LMR must be 0-" << Config::CAPT_LOSING_LMR_MAX << " -- restoring 0.\n";
@@ -4031,6 +4045,7 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
                   << " SEE_PRUNE_MARGIN=" << Config::SEE_PRUNE_MARGIN
                   << " SEE_PRUNE_MAX_DEPTH=" << Config::SEE_PRUNE_MAX_DEPTH
                   << " SEE_PRUNE_CAPTURE_SLOPE=" << Config::SEE_PRUNE_CAPTURE_SLOPE
+                  << " SEE_PRUNE_CAPTURE_GUARD=" << Config::SEE_PRUNE_CAPTURE_GUARD
                   << " CAPT_LOSING_LMR=" << Config::CAPT_LOSING_LMR
                   << " CAPT_LMR_MIN_RD=" << Config::CAPT_LMR_MIN_RD
                   << " CAPT_LMR_HIST_BAR=" << Config::CAPT_LMR_HIST_BAR

@@ -2065,7 +2065,7 @@ namespace sv2
 		// grows with the remaining depth, and no depth limit applies.
 		if (Config::SEE_PRUNE_CAPTURES && capture_move && !currently_in_check && !extend && !prune_gate && rd >= 1 &&
 		    (Config::SEE_PRUNE_CAPTURE_SLOPE > 0
-		         ? capture_loss(move, current_state) > Config::SEE_PRUNE_CAPTURE_SLOPE * rd
+		         ? capture_beyond_slope(move, current_state, rd, move_is_check, (beta - alpha) > 1)
 		         : rd <= Config::SEE_PRUNE_MAX_DEPTH &&
 		               ((Config::SEE_PER_MOVE & 4) ? see_move(move.from_square, move.to_square, current_state.turn, current_state)
 		                                           : see(move.to_square, current_state.turn, current_state)) < -Config::SEE_PRUNE_CAPTURE_MARGIN))

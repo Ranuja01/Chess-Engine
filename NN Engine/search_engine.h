@@ -1616,6 +1616,11 @@ namespace Config
     // and a rook for a pawn at 1-5, which is where Stockfish 11's limit puts them on its own piece values. 0 = off
     // (byte-identical). Not measured yet: dev_notes/active/CAPTURE-REDUCTION-DESIGN-2026-12-19.md, part A.
     inline int SEE_PRUNE_CAPTURE_SLOPE = 0;
+    // SEE_PRUNE_CAPTURE_GUARD: what the slope leaves alone, as bits. 1 = a capture that gives check, and 2 = any capture at a
+    // full-window node, both only past SEE_PRUNE_MAX_DEPTH (where nothing is skipped without the slope). 4 = the limit never
+    // falls below SEE_PRUNE_CAPTURE_MARGIN, so the slope skips nothing extra at 1 ply left. Acts only with the slope on.
+    inline int SEE_PRUNE_CAPTURE_GUARD = 0;
+    inline constexpr int CAPT_GUARD_CHECK = 1, CAPT_GUARD_PV = 2, CAPT_GUARD_FLOOR = 4;
     // CAPT_LOSING_LMR (search v2 only): plies a losing capture (capture_loss > 0) is searched shallower at first, at a
     // null-window node with CAPT_LMR_MIN_RD or more plies left, when it is not the first move, gives no check, answers no check
     // and its capture history is at most CAPT_LMR_HIST_BAR (one that has been working elsewhere keeps its depth). A reduced

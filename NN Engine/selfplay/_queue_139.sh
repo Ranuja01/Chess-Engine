@@ -1,5 +1,5 @@
 #!/bin/bash
-# 2026-11-02 evening -> 11-03 morning, queue #139: replaces #138's part B (owner 11-02: start now, the 9 pm - midnight rule waived
+# 2026-11-02 evening -> 11-03 morning, queue #139: replaces #138's part B (owner 11-02: start now, the evening hold waived
 # for tonight). Correctness items of dev_notes/active/SEARCH-CORRECTNESS-ITEMS-2026-11-02.md, all on build_uci/chess_engine_uci_fix
 # (part A of #138 verified it: no knob = gen 6.4's bench 36,991,901), knobs through option.Knobs, 10+0.1.
 # Each match runs as 200-game chunks with their own seeds, pooled by fastchess_report.py over the chunk PGNs, so it can be

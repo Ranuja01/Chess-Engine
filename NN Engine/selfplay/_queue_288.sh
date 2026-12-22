@@ -4,7 +4,7 @@
 # safe: nothing attacks it, or today's SEE test holds), against today's contested-check rule (gen 7.7). The s7 test build
 # (_build_s7.sh, chess_engine_uci_s7pgo; knob design dev_notes/active/SWEEP3-S2-1-CHECK-EXTENSION-2026-11-20.md §5).
 # Chained after #287 (the mate bundle's information legs) and the 11-21 side script, which pre-plays this queue's outside-
-# judge legs during the owner's gaming window (files $O/{g18,s11}_q288_s<seed>_{ctl,cx3}; complete ones are reused here).
+# judge legs during a hold (files $O/{g18,s11}_q288_s<seed>_{ctl,cx3}; complete ones are reused here).
 # Why: #286 read CHECK_EXTENSION=0 NEUTRAL (+2.8, −9.1 … +14.6): today's accidental rule earns nothing measurable over no
 # extension. Form 3 completes the accidental rule's useful core ("the king has no choice"), adding safe knight checks and
 # double checks and dropping distant trade offers; the sweep-3 agent's lean was form 3 first. A FORM item: the +2σ rule.
@@ -23,7 +23,7 @@
 #    FAIL = upper < 0.
 #  - bench WAC d10 nodes +1 … +8% (the s7 build recorded the value); games: depth −0.01 … −0.06 ply, time per move unchanged.
 #  - outside judges at equal nodes: pooled cx3 − ctl z > −1.
-# LIGHT HOLDS (owner 11-21 18:50, gaming at 21:00: "not timing or CPU intensive"): while gaming.pause exists or in the
+# LIGHT HOLDS (owner 11-21: "not timing or CPU intensive"): while gaming.pause exists or in the
 # evening block, the outside-judge legs play ONE game at a time (-concurrency 1, about one core, ~90 min a leg), and in the
 # block no leg starts within 100 min of its end, so self-play starts on time at 00:15. Other holds keep -concurrency 3.
 # Stop: touch /mnt/e/chess_data/q288.stop (between steps). Never edit this file or the binaries while it runs.

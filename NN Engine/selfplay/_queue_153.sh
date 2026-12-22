@@ -1,5 +1,5 @@
 #!/bin/bash
-# 2026-11-04 night, queue #153 (owner 11-04: #152 ends ~02:20 and they are back ~10:00, so fill the idle box). After #152:
+# 2026-11-04 night, queue #153 (owner 11-04: #152 ends ~02:20, so fill the idle box). After #152:
 #  1 the STS check flagged in #151: gen 6.5's full STS d10 9,620 / STS300 @ 249k 1,890 sit below gen 6.4's 10-30 record
 #    (#117: 10,063 / 1,944; STS300 d10 2,003). Gen 6.4's knobs on today's Cython module, same three benches (deterministic).
 #    Registered: if they reproduce #117 exactly, the setup is unchanged and the move came from gen 6.5's seven search fixes;

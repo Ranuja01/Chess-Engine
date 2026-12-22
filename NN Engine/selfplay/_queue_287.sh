@@ -10,8 +10,8 @@
 #  2 (a) endgame starts, eg_critical.epd (464 endgame starts), 10+0.1, 1,000 g in 150-pair chunks, seeds 287501+;
 #    (b) the longer run, UHO 60+0.6, 200 g in 50-pair chunks, seeds 287601+, read for behaviour (time per move mean / p95 /
 #    max, depth).
-#    No timed work Sat 20:50 to Sun 00:15 unless q287.go; gaming.pause or q287.pause holds timed work (the owner may game from
-#    ~14:00 today); nothing is played during a hold (the box is left to the owner and to any build step).
+#    No timed work Sat 20:50 to Sun 00:15 unless q287.go; gaming.pause or q287.pause holds timed work;
+#    nothing is played during a hold (the box is left to the owner and to any build step).
 # REGISTERED (as in #285, written before #285's self-play; restated here before these games):
 #  - endgame starts: −5 … +15 (faster mate conversion; the venue resolves ±13-14 per 1,000 g, INSTRUMENT-MAP).
 #  - 60+0.6: max time per move lower for mate (max −0 … −30%), mean and p95 within ±3%, depth within ±0.1 ply.

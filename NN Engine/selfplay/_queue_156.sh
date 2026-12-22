@@ -1,5 +1,5 @@
 #!/bin/bash
-# 2026-11-05 ~09:15, queue #156 — the idle 45 minutes before the owner is back (~10:00). #155 left ENABLE_TT_FLAG_FIX with
+# 2026-11-05 ~09:15, queue #156 — an idle 45 minutes. #155 left ENABLE_TT_FLAG_FIX with
 # self-play and SF18 both passed (SF18 flag fix on gen 6.6 +0.50 pp, z +0.20; on gen 6.5 +0.30 pp, z +0.12). The one leg of
 # the gain-ship rule still missing is Mediocre (not negative). One leg:
 #  Mediocre 0.5 at 10+0.1, 300 games, seed 1432 (the same opening order as #143's med10_prod, gen 6.5 + speed batches 7-8:

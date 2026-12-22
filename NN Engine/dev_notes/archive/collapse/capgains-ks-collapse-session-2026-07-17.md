@@ -3,7 +3,7 @@
 Follows KS v1 ship. Investigated the "material over-read" collapse class; it dissolved into capgains-phantom +
 KS-under-count + positional, with SF11-static exposed as an invalid yardstick. Built 4 levers (all gated
 default-off, byte-id **248 / 42272840** at default). **Nothing new committed** beyond KS v1 (`73c7cad` +
-`0140f7b`). Games (the only remaining gate for most of it) deferred — user gaming, 4 cores unavailable.
+`0140f7b`). Games (the only remaining gate for most of it) deferred — box held, 4 cores unavailable.
 
 ## The 4 levers (state)
 | lever | knob (default) | deterministic result | verdict |

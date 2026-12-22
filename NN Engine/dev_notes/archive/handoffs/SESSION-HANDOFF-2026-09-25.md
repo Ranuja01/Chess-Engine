@@ -160,5 +160,5 @@ they didn't do something good?".
 ## 9. STANDING RULES (unchanged)
 - conc ≤4, and cap ~2 engine-loading runs.
 - Never rebuild while a job runs. Never `nohup`. Never shell-read.
-- The owner games ~9pm–midnight and will say so. **Fixed-depth work is safe then; timed work is not.**
+- While the box is in other use (the owner says when), **fixed-depth work is safe; timed work is not.**
 - Record-check before building. Symmetry test on any eval change. No commit footer. No push until concrete.

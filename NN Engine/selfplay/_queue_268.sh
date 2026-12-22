@@ -1,5 +1,5 @@
 #!/bin/bash
-# 2026-11-17 ~23:00, queue #268: SORT_KEYED TIME re-read on a quiet box (owner not gaming, asked to leave the PC idle), 15 rounds.
+# 2026-11-17 ~23:00, queue #268: SORT_KEYED TIME re-read on a quiet box (the PC left idle), 15 rounds.
 # #267 (same binaries) was DISTURBED: rounds drifted 26 → 29 s, arms ±6% within a round; skon / g76 0.999 (5 of 9), unreadable.
 # Reuses #267's PGO build chess_engine_uci_skpgo (no rebuild); its gates are re-checked first.
 # Pinned bench ×15 on core 5, three arms rotating: g76 (production), skon (skpgo + SORT_KEYED=1), skoff (skpgo default).

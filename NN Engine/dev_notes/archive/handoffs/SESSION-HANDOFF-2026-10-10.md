@@ -178,7 +178,7 @@ don't reproduce across sessions: 146/300) · byte-identical-to-control = silent 
 closure; require the checked lines) · register predictions first; never call a direction on partial data · ≥ 200 games for any third-opponent read.
 ★★★ Ops: ≤ 4 engines; never rebuild or edit a script a running queue uses (Stockfish-only labelling is safe to build beside); engine
 knobs as ENV before `bash '<runner>'`; detached queues + one tracked wait sized ≈ 1.5× expected runtime with done/fail/stall exits;
-bulk output on E:; git add explicit paths; commit by feature, no footer; owner games 9pm-midnight ⇒ node-limited/fixed-depth only.
+bulk output on E:; git add explicit paths; commit by feature, no footer; box in other use ⇒ node-limited/fixed-depth only.
 
 ## ★ LOAD-BEARING OWNER CONTRIBUTIONS (this phase)
 "Could it be search not supporting it?" → the node-budget / stand-pat / self-exploitation hypotheses and threats moved to the transition ·

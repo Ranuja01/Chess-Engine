@@ -25,7 +25,7 @@
 #  - PVCNT (default): stale / copies 1 … 20%; iters_stale / iters 10 … 50%; min_faillow_writes > 0 (the S2-18 shape fires).
 #    ★ PV_FIX=1: stale == 0 AND iters_stale == 0 exactly, in bench and replay — the fix's self-check. A non-zero count means a
 #    path the reset misses: s8pgo stays usable for TT_REPL_FIX, PV_FIX is not ready.
-#  - speed: default bench time s8pgo vs g77pgo and s7pgo within ±2% (one sample each, a gaming box: recorded, not a gate).
+#  - speed: default bench time s8pgo vs g77pgo and s7pgo within ±2% (one sample each, a loaded box: recorded, not a gate).
 # Stop: touch /mnt/e/chess_data/build_s8.stop (before the build starts).
 ND="/mnt/c/Users/Kumodth/OneDrive/Desktop/Programming/Chess Engine/Chess-Engine/NN Engine"
 FC=/mnt/e/chess_data/engines/fastchess/fastchess-linux-x86-64/fastchess

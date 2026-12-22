@@ -1,7 +1,7 @@
 #!/bin/bash
 # 2026-10-11, queue #53 — our d10 DEPTH PASS of the NEW ship (gen 2, 256 / 47,473,313) on slice A (140k SF18-labelled rows):
 # the depth-target base for every fit after the 10-11 ship (each fit must start from the CURRENT ship's d10 search).
-# Fixed-depth (safe in the owner's evening), 4 shards, CHUNK loop (bounded memory), resumable: re-running skips done rows.
+# Fixed-depth (safe in a held window), 4 shards, CHUNK loop (bounded memory), resumable: re-running skips done rows.
 ND="/mnt/c/Users/Kumodth/OneDrive/Desktop/Programming/Chess Engine/Chess-Engine/NN Engine"
 R="$ND/selfplay/overnight_runner.sh"
 D=/mnt/e/chess_data/retune

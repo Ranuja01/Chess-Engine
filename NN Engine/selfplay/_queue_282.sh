@@ -11,7 +11,7 @@
 #    carry it and the read is S2-26 on top of S2-9. The owner's ship yes is still pending; the log says so.
 #  - otherwise ⇒ BASE = gen 7.7 (no knobs).
 # Fourth run of the STREAMLINED JUDGING trial, in #281's form: self-play first; gaming.pause or q282.pause holds timed work; any
-# hold (gaming, or the 20:50 to 00:15 block) mid-self-play plays the outside judges' node-limited legs, which count only after a
+# hold (a pause, or the 20:50 to 00:15 block) mid-self-play plays the outside judges' node-limited legs, which count only after a
 # self-play pass (information only otherwise).
 #  1 Wait for #281; production must be g77pgo; nothing else running. NO REBUILD: #281's PGO build chess_engine_uci_s6pgo (the
 #    sources are unchanged since 254d01f). GATES: default 254 / 35,922,538 == g77pgo; RFP_RETURN_BLEND=67 == 256 / 36,044,508 (the

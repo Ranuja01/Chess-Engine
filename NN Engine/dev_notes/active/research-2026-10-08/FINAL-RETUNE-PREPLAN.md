@@ -292,7 +292,7 @@ gate the eval parts alone (eval-only verdicts), then open the search arc with th
 | **total** | | | data ~4 nights · fits hours · gates 8 parts × 7.5 h ≈ 8 nights · stack + confirm + re-anchor ≈ 3 nights · SPSA 2 nights ⇒ **~17 overnight slots** |
 
 Constraints: ≤ 4 engine processes (WSL), bounded memory (CHUNK loops; `run_one` leaks ~1.2 MB/FEN), detached launches via
-`_launch_detached.sh`, owner plays 9pm-midnight (fixed-depth / node-limited only), outputs to `E:/`, never edit a runner
+`_launch_detached.sh`, box in other use: node-limited / fixed-depth work only, outputs to `E:/`, never edit a runner
 while a job runs (handoff `:214-221`).
 
 ---

@@ -1,5 +1,5 @@
 #!/bin/bash
-# 2026-12-12 (written during the owner's gaming hold; NOT launched: it runs after #341, and after #344 if the owner ships coie),
+# 2026-12-12 (written during a hold; NOT launched: it runs after #341, and after #344 if the owner ships coie),
 # queue #345: S4 OPTION 2's LMR BIT ON THE NODE-ENTRY EVAL. New knob LMR_NOTIMP_RED (default 0, byte-identical): at a node known
 # not to be improving, a move the reduction already reduces loses that many more plies (pin defenders exempt, LMR_RED_CAP still
 # bounds it). The v1 form (ENABLE_IMPROVING, surrogate eval) read −7 ± 20 and stays registered as it is.

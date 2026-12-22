@@ -2,7 +2,7 @@
 
 **Status: SHIPPED as gen 7.14 on 12-21 (§12): the package `ENABLE_SINGULAR 1, SINGULAR_ISO 15, SINGULAR_MARGIN 12, SINGULAR_REST 3`.**
 Built 12-18, after #355's binaries (10:20-10:22). Compiled and gated 10:47-10:51 during #355's node-limited
-ladder (the owner's OK for a short run): syntax clean, plain and `-DSV2_SING_CHECK`. Written during the owner's gaming
+ladder (the owner's OK for a short run): syntax clean, plain and `-DSV2_SING_CHECK`. Written during a hold
 hold of 12-17.
 
 **Gate and first counts (bench, 300 positions, fixed depth; `chess_engine_uci_siso`, `_sisoc` = the check build):**
@@ -132,7 +132,7 @@ sits in D4's 8 … 16 band, a form test at one sensible value.
    `SINGULAR_ISO 7` + the converted margin, each 2,000 games at 10+0.1 against gen 7.13. If either gains, follow with
    40+0.4: extensions often gain more at longer time controls.
 
-## 6. Paying for the extension (research, 2026-12-19, during a gaming hold; no code yet)
+## 6. Paying for the extension (research, 2026-12-19, during a hold; no code yet)
 
 The owner's question: are singular's extra nodes a calibration problem, because nothing is reduced elsewhere to match?
 Read first-hand for this section: SF11, SF15.1, SF18, SF19 and Reckless. The nine-engine table is in
@@ -218,7 +218,7 @@ not, and we use only the first answer in both places.
    trigger asks for a saver of about 15% of nodes per ply, so multi-cut, the negative extension and this one may be needed
    together.
 
-## 8. The three node savers: written, not compiled (2026-12-19, during the gaming hold; owner: "yes go ahead with those three")
+## 8. The three node savers: written, not compiled (2026-12-19, during a hold; owner: "yes go ahead with those three")
 
 The code is on the local branch `node-savers`, in a separate working copy (`E:\chess_data\wt_node_savers`), so a restart of
 #356 cannot pick it up. Everything is off by default.
@@ -248,7 +248,7 @@ The code is on the local branch `node-savers`, in a separate working copy (`E:\c
 - nodes against production: `CHECK_LOSING_LMR` 1 −1 … −4%, 2 −2 … −6%; solved −4 … +1.
 
 Check script: `E:\chess_data\node_savers\gate.sh` (two builds, fourteen fixed-depth benches, nothing timed). It runs when the
-owner is done gaming, before the hold is lifted.
+box is free, before the hold is lifted.
 
 ## 9. The check script's results (2026-12-19 16:36, box held; fixed depth 10, nothing timed)
 
@@ -316,7 +316,7 @@ without it unless that leaves under 70% of the singular tests. Registered: 85-95
 - Equal-work ladder against gen 7.13's fingerprint at 25k / 100k / 249k: **WAC +1 +1 −8 (sum −6; bar −10)**, STS −11 +77 +16 (sum +82;
   STS300 resolves arm against arm only to ±150). Passed.
 
-**Games, leg P (#358, 09:27-22:55; a gaming hold 19:00-21:26): pk0 against gen 7.13 at 10+0.1 UHO, both on the same plain build
+**Games, leg P (#358, 09:27-22:55; one hold): pk0 against gen 7.13 at 10+0.1 UHO, both on the same plain build
 (`ns`, the node-savers branch without the training profile): +23.5 Elo (95% +15.6 … +31.4), 4,000 games**, +1252 −982 =1766, 53.4%,
 pentanomial [108, 426, 743, 534, 189]. **Registered centre +6, band −8 … +20: above the band.** No forfeits, disconnects or new crash
 dumps.

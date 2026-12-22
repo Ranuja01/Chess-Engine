@@ -1,5 +1,5 @@
 #!/bin/bash
-# 2026-12-18 (written ~15:40 during the owner's gaming hold, #355 paused in leg P; owner: "ok" to the plan), queue #356: THE
+# 2026-12-18 (written ~15:40 during a hold, #355 paused in leg P; owner: "ok" to the plan), queue #356: THE
 # OWNER'S TWO TEST POSITIONS, then S5 SINGULAR's first fair read. Waits for #355 to end and a quiet box.
 #  A  Case study (memory owner-volatile-meran-test-position, owner-alien-gambit-test), on production gen 7.13:
 #     the Meran (Black to move, r1bqkb1r/p2n1ppp/2p1pn2/1p6/3P4/1BN1PN2/PP3PPP/R1BQ1RK1 b kq -) and the Alien Gambit after

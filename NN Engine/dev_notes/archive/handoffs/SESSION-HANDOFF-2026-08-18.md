@@ -265,4 +265,4 @@ instrument-resolution table, and a REFUTATION RECORD. Read it before any KS work
    `collapse_term_attribution.py` (has a quiet-position CONTROL set) rather than building a new probe.
 4. **The second discontinuity**: the `isEndGame` 71%→0 cliff at `phase_score` 64→65 (`KS_EXTEND_EG`), same
    defect class as the floor step we just fixed.
-5. `wac_speed` A/B on an idle box — the 2026-08-18 reading was taken under gaming load and is unusable.
+5. `wac_speed` A/B on an idle box — the 2026-08-18 reading was taken under other load and is unusable.

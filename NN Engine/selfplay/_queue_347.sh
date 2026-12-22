@@ -1,5 +1,5 @@
 #!/bin/bash
-# 2026-12-12 (written during the owner's gaming hold; NOT launched: it waits for #326, the block 2 tune, to end DONE, and for
+# 2026-12-12 (written during a hold; NOT launched: it waits for #326, the block 2 tune, to end DONE, and for
 # #346 if that is running), queue #347: AFTER THE BLOCK 2 TUNE, on gen 7.12 (`chess_engine_uci_g712pgo`, == production).
 #  1 gates: production == g712pgo; default 253 / 21,484,635; `CORR2=0` == #344's 251 / 22,371,149; KNOBS = the levers both
 #    block 2 runs agree on (selfplay/spsa_agree.py b2_r1 b2_r2, the rule registered 12-03); preflight 0 "have option" warnings.

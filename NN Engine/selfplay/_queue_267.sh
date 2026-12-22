@@ -4,7 +4,7 @@
 #  1 PGO build chess_engine_uci_skpgo from the current sources (gen 7.6; SORT_KEYED default 0), the profile trained with
 #    SORT_KEYED=1 (/mnt/e/chess_data/pgo_sk). Production untouched. Gates: default 246 / 35,138,434 == SORT_KEYED=1 == the
 #    SCRATCH_REUSE=2 check; v1 250 / 35,310,775-778; game12 d10 default == SORT_KEYED=1.
-#  2 WAITS for /mnt/e/chess_data/q267.go (touched when the owner's gaming ends; the build above is fixed work), latest 10:00.
+#  2 WAITS for /mnt/e/chess_data/q267.go (touched when the hold ends; the build above is fixed work), latest 10:00.
 #  3 pinned bench ×9 on core 5, three arms rotating: g76 (production), skon (skpgo + SORT_KEYED=1), skoff (skpgo default).
 # REGISTERED before the bench: skon / g76 within-round time median < 0.990 AND skon faster in ≥ 7 of 9 rounds = a speed-ship
 # candidate (owner's call); prediction −0.5 … −2%. skoff / g76 reads the build's own layout and profile.
@@ -46,7 +46,7 @@ gk=$(printf "setoption name Knobs value SORT_KEYED=1\nbench $G 10\nquit\n" | "$N
 echo "[q267] skpgo default [$a] (246 / 35138434) · SORT_KEYED=1 [$k] · check [$v] · v1 [$v1] · game12 [$ga] / [$gk]"
 [ "$a" = "solved 246/300 nodes 35138434" ] && [ "$k" = "$a" ] && [ "$v" = "$a" ] && echo "$v1" | grep -qE 'solved 250/300 nodes 3531077[5-8]' \
 	&& [ -n "$ga" ] && [ "$gk" = "$ga" ] || { echo "[q267] ☠️ a gate differs — no bench — QUEUE 267 DONE"; exit 1; }
-echo "[q267] ✅ every gate equal; waiting for q267.go (the owner's gaming over) before the pinned bench"
+echo "[q267] ✅ every gate equal; waiting for q267.go (the hold ends) before the pinned bench"
 LATEST=$(date -d 'tomorrow 10:00' +%s); [ "$(date +%H)" -lt 10 ] && LATEST=$(date -d 'today 10:00' +%s)
 until [ -e "$GO" ]; do stopped "the bench"; [ "$(date +%s)" -ge "$LATEST" ] && { echo "[q267] $(date) no go by 10:00 — bench skipped — QUEUE 267 DONE"; exit 0; }; sleep 30; done
 busy && echo "[q267] ☠️ another job is running — the pinned bench below is disturbed"

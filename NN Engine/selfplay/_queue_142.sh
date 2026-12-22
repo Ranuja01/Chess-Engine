@@ -4,7 +4,7 @@
 #  1 PGO build chess_engine_uci_g65b8pgo; fingerprints (default, the two knobs off, gen 6.4, V2_SHIP_GEN=5, v1, id); install
 #    as production only if the default bench is 252 / 36,960,934. The batch-7 production binary stays as chess_engine_uci_g65fpgo.
 #  2 Cython module rebuilt with the same defaults; WAC fingerprints.
-#  -- everything below is timed, so it waits for 00:05 (the owner uses the box in the evening), or until the owner says the box
+#  -- everything below is timed, so it waits for 00:05, or until the owner says the box
 #     is free: touch /mnt/e/chess_data/q142.go starts it at once --
 #  3 NPS reads: UCI bench pinned to one core, old vs new production, alternating x6; Cython depth_nps_bench (60 midgame FENs,
 #    PRESET=LIGHTNING, ~1 s each) with the two knobs off vs on, pinned, alternating x3.

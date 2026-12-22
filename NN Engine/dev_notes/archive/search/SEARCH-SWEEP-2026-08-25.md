@@ -338,7 +338,7 @@ threat-hist, conthist-2ply, improving, LMP variants, futility eval-mode/margins,
   Nothing committed, nothing shipped, every new flag defaults off.
 - ☠️ **Never edit `overnight_runner.sh` while a job launched from it is running** — bash reads scripts lazily
   by byte offset, so the running instance dies with a bogus syntax error at an unrelated line.
-- ☠️ **Machine suspend voids fixed-TIME segments** (owner is remote): clocks distort for in-flight games.
+- ☠️ **Machine suspend voids fixed-TIME segments**: clocks distort for in-flight games.
   Discard any straddling segment, relaunch on a fresh seed under a NEW TAG, and TaskStop the stalled job first.
 - ⏸️ Still queued and never run: `_pgn_walk` of `diagnostics/_odds_knight_loss.pgn` and `_odds_rook_loss.pgn`.
 

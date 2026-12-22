@@ -1,5 +1,5 @@
 #!/bin/bash
-# 2026-11-12 ~13:30, queue #216 (tonight, after the owner's gaming; starts on the go file /mnt/e/chess_data/q216.go, written
+# 2026-11-12 ~13:30, queue #216 (starts on the go file /mnt/e/chess_data/q216.go, written
 # when the owner says the box is free). Waits for #211; writes #213's go file and waits for it too (both need a quiet box).
 #  1 PGO build of today's sources, profiled with MOVEGEN_FAST both 0 and 1 (one engine each in the training games), so both
 #    paths are optimised: build_uci/mgf_pgo. Gates: default 247 / 39,861,964 and the same with MOVEGEN_FAST=1.

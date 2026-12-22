@@ -1,5 +1,5 @@
 #!/bin/bash
-# 2026-11-07, queue #177 (owner 11-07: overnight runs once the owner is asleep): the first lazy eval build (LAZY_V2=7, commit 86fe007)
+# 2026-11-07, queue #177 (owner 11-07: overnight runs unattended): the first lazy eval build (LAZY_V2=7, commit 86fe007)
 # against itself with lazy off, on build_uci/chess_engine_uci_lazy (no PGO; both arms the same binary). Starts at 00:45 on 11-08, or
 # earlier if /mnt/e/chess_data/q177.go exists; no timed chunk starts after 10:30 on 11-08 (weekend afternoons stay free of timed games).
 #  1 fingerprints: default 246 / 36,509,830 (gen 7), LAZY_V2=7 245 / 37,305,726.

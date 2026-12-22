@@ -1,7 +1,7 @@
 #!/bin/bash
 # 2026-11-15 ~13:00, queue #249: phase H-S, the first eval speed batch (from the 11-15 read-only audit of the gen 7.4 profile),
 # plus the rest of #247's correctness screens. Nothing timed: it starts when queue #248 ends (its games finish or are paused
-# for the owner's gaming) and is safe while the owner games (one process at a time, fixed work).
+# for a hold) and is safe during a hold (one process at a time, fixed work).
 #  1 Test build chess_engine_uci_e1test (plain, no PGO: both arms of every comparison run on this one binary) of the sources
 #    with three result-identical items, each behind a switch defaulting to off:
 #      EVAL_MAT_CACHE 1  the piece-count part of the eval (non-pawn material, phase, census, Kaufman) cached per exact count key

@@ -1,6 +1,6 @@
-# Overnight autonomous plan — 2026-07-22 (~10h, 4 cores free after user's gaming)
+# Overnight autonomous plan — 2026-07-22 (~10h, 4 cores free after a hold)
 
-**Trigger:** user will SIGNAL to start (after ~1h gaming). Until then, do NOT launch 4-core game runs.
+**Trigger:** user will SIGNAL to start. Until then, do NOT launch 4-core game runs.
 **Mode:** ADAPTIVE — launch a run → wait for the completion notification → READ results → DECIDE the next run.
 Do NOT blindly sweep. Kill/skip any arm the data disproves; don't burn cores on it.
 

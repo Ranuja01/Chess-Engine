@@ -1,5 +1,5 @@
 #!/bin/bash
-# 2026-11-21 ~14:05: non-timed work for the owner's gaming window (owner 14:00: "what can run now until about 4"), after the
+# 2026-11-21 ~14:05: non-timed work for a hold, after the
 # s7 build (_build_s7.sh) finishes. Everything here is fixed-depth or node-limited, and it holds #287's timed legs with
 # q287.pause while it runs (removed at the end), so no timed game ever overlaps it. A new step starts only while
 # gaming.pause exists; once the owner is done, the running step finishes and the script ends.
@@ -40,7 +40,7 @@ echo "[side] $(date '+%Y-%m-%d %H:%M:%S') queued; waiting for BUILD S7 to end"
 until grep -qE 'BUILD S7 (DONE|FAILED|NOT RUN)' "$BLOG" 2>/dev/null; do [ -e "$STOP" ] && exit 0; sleep 30; done
 S7OK=0; grep -q 'every gate passed — s7pgo usable' "$BLOG" && S7OK=1
 echo "[side] $(date '+%H:%M') build s7 ended (usable: $S7OK)"
-may_start || finish "the gaming window is over (or a stop file) before step 1"
+may_start || finish "the hold window is over (or a stop file) before step 1"
 touch "$HOLD"; sleep 20
 timed_running && finish "a timed game is running — nothing run"
 
@@ -64,7 +64,7 @@ cnt() {  # label, bench command, extra knobs
 		/\[qdelta_permove\]/ { on = 0; for (i = 1; i <= NF; i++) { if ($i == "[qdelta_permove]") on = 1; split($i, kv, "="); if (on && kv[1] == "fires") df += kv[2]; if (kv[1] == "qnodes") qn += kv[2] } }
 		END { printf "delta prunes %d, of them checking %d (%.2f%%) · q_underpromo %d of qnodes %d (%.4f%%)", df, qc, df ? 100 * qc / df : 0, up, qn, qn ? 100 * up / qn : 0 }' "$f")"
 }
-may_start || finish "the gaming window is over before step 2"
+may_start || finish "the hold window is over before step 2"
 cnt W0 "bench" ""; cnt W1 "bench" "HYG_FIX=1"; cnt W16 "bench" "HYG_FIX=16"
 cnt G0 "bench $G 10" ""; cnt G1 "bench $G 10" "HYG_FIX=1"; cnt G16 "bench $G 10" "HYG_FIX=16"
 
@@ -77,7 +77,7 @@ for L in $LEGS; do
 	            s11) seed=$((288210 + s)); opp=(-engine "cmd=$SF1" name=sf1.1 option.Threads=1 option.Ponder=false option.OwnBook=false option.Hash=16 nodes=$N11) ;; esac
 	f=$O/${j}_q288_s${seed}_$a.log
 	grep -qE '^Games: 250,' "$f" 2>/dev/null && continue
-	may_start || finish "the gaming window is over"
+	may_start || finish "the hold window is over"
 	k=""; [ "$a" = cx3 ] && k="option.Knobs=CHECK_EXT_FORM=3"
 	t=$(date +%s)
 	nice -n 5 "$FC" -engine "cmd=$S7" name=ours option.OwnBook=false $k nodes=250000 "${opp[@]}" \

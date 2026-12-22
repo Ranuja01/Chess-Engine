@@ -1,7 +1,7 @@
 #!/bin/bash
 # 2026-10-19, queue #82 — FULL-SIZE WDL check of the boosted-tree ceiling test (POT brief §5n). SF18 d14 WDL on the 22,313
 # trajectory TRAIN starts (3 shards), then _pot_gbm_ceiling.py MODE=wdlfull (train → unseen val, old cp label vs WDL).
-# Waits until START_AT (default 23:30, after the owner's evening) unless already later. ≤ 3 processes, Threads 1 each.
+# Waits until START_AT (default 23:30, after a held window) unless already later. ≤ 3 processes, Threads 1 each.
 # ~1 s / row ⇒ ~2.1 h on 3 shards.
 ND="/mnt/c/Users/Kumodth/OneDrive/Desktop/Programming/Chess Engine/Chess-Engine/NN Engine"
 R="$ND/selfplay/overnight_runner.sh"

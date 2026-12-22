@@ -1,7 +1,6 @@
 #!/bin/bash
 # 2026-11-14 ~12:45, queue #238: S5 D7, search v2's near-miss (VERIFY) re-search never replaces a score with a shallower one
-# (SV2_VERIFY_DEEPER=1; default 0 byte-identical). Owner's windows today: heavy until ~13:55, gaming ~14:00-17:00 (fixed depth
-# only), heavy again until ~21:00, gaming from 21:00.
+# (SV2_VERIFY_DEEPER=1; default 0 byte-identical). Fixed depth only while the box is held.
 #  1 Plain UCI test build chess_engine_uci_r7test. Gates: default 249 / 37,279,382, SV2_VERIFY_DEEPER=0 and SEARCH_ARM=0 the same;
 #    SV2_VERIFY_DEEPER=1 printed (must differ: the knob is live).
 #  2 Cython module rebuilt (production SW5 module backed up to /mnt/e/chess_data/so_backup_sw5/, restored at the end), gated.
@@ -11,7 +10,7 @@
 #  4 PGO build chess_engine_uci_d7pgo (profile /mnt/e/chess_data/pgo_d7), gated like 1.
 #  5 Games, D7 (d7pgo + SV2_VERIFY_DEEPER=1) vs production (g73spgo), 10+0.1, UHO, concurrency 3:
 #    part A from the end of 4 until 13:50 (seed 238; SIGINT at 13:50, finished games kept); part B waits for
-#    /mnt/e/chess_data/q238.go (written when the owner's gaming is over) and plays the rest of 2,000 (seed 2381), SIGINT at 20:55
+#    /mnt/e/chess_data/q238.go (written when the hold ends) and plays the rest of 2,000 (seed 2381), SIGINT at 20:55
 #    (the owner games from 21:00); any remainder goes in a later queue. Read pooled.
 #    REGISTERED: >= +2 sigma = candidate (SF18 / Mediocre legs next); +-2 sigma = NEUTRAL (knob stays 0, kept for Stack D's
 #    VERIFY retune); <= -2 sigma = the shallow re-search is a productive bug (VERIFY_MARGIN / VERIFY_RESEARCH_REDUCTION were
@@ -102,7 +101,7 @@ done_games=$(grep -c '^\[Result' $W/d7a.pgn 2>/dev/null); done_games=${done_game
 left=$(( (2000 - done_games + 1) / 2 ))
 echo "[q238] $(date '+%H:%M') part A: $done_games games; waiting for q238.go for the remaining $left pairs"
 until [ -e "$GO" ]; do stopped "part B"; sleep 30; done
-echo "[q238] $(date '+%H:%M') go: games part B (SIGINT at 20:55 for the owner's evening gaming; finished games kept)"
+echo "[q238] $(date '+%H:%M') go: games part B (SIGINT at 20:55; finished games kept)"
 ( until [ "$(date +%H%M)" -ge 2055 ] && [ "$(date +%H%M)" -lt 2300 ]; do sleep 20; done; pkill -INT -f "fastchess-linux-x86-64/fastchess" && echo "[q238] $(date '+%H:%M') 20:55 guard: part B interrupted" ) &
 GUARD=$!
 play 2381 $left d7b

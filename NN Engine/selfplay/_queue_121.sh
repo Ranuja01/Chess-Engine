@@ -1,5 +1,5 @@
 #!/bin/bash
-# 2026-10-30, queue #121 (overnight, after the owner's evening games): follow-through on the endgame caps, which read
+# 2026-10-30, queue #121 (overnight, after a held window): follow-through on the endgame caps, which read
 # +13.9 ± 18.9 in #119 (1,000 g, seed 1191; registered −5 … +15). Caps at SF15.1's values: OCBX −42 + 3/piece, ROOKE −28,
 # QNOQ −27 + 3/minor, LONEMINOR −64. Binary chess_engine_uci_g64pgo (gen 6.4). Starts after 00:05 and after #120.
 #  1 caps_uho2    caps vs gen 6.4, 10+0.1, 1,000 g UHO, fresh seed 1211 (replication; pooled with #119 for the +2σ read)

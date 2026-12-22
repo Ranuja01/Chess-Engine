@@ -9,7 +9,7 @@
 # changes and S2-6 is at the root, so the base matters little; it is the base most likely to be production. The owner's ship
 # yes on them is still pending; the log says so. Nothing passed ⇒ BASE = gen 7.7.
 # Fifth run of the STREAMLINED JUDGING trial, in #281's form: self-play first; gaming.pause or q283.pause holds timed work; any
-# hold (gaming, or the 20:50 to 00:15 block) mid-self-play plays the outside judges' node-limited legs, which count only after a
+# hold (a pause, or the 20:50 to 00:15 block) mid-self-play plays the outside judges' node-limited legs, which count only after a
 # self-play pass (information only otherwise).
 #  1 Wait for #282; production must be g77pgo; nothing else running. NO REBUILD: #281's PGO build chess_engine_uci_s6pgo.
 #    GATES: default 254 / 35,922,538 == g77pgo; ROOT_M0_CUT=1 == 252 / 36,311,917 (#281's liveness line); v1 250 /

@@ -1,8 +1,8 @@
 #!/bin/bash
 # 2026-11-22 ~17:45, queue #292: S2-2 arm 3 — endgame searches stop taking the static eval at a horizon whose result stands
 # on its own (QPREC_FIX=3: a horizon node in check, or inside a null-move subtree, always takes qsearch; the cheap static
-# scouts elsewhere stay), against today's gate (gen 7.7). s7pgo. Chained after #291 (S2-5 mode 1); the owner is away until
-# Monday ~11:00 (11-22 ~17:40: "can you keep things going until then?").
+# scouts elsewhere stay), against today's gate (gen 7.7). s7pgo. Chained after #291 (S2-5 mode 1);
+# unattended.
 # Why (dev_notes/active/SWEEP3-S2-5-S2-2-2026-11-20.md §2): under an endgame root (use_q_precautions, phase <= 6) a horizon
 # whose line target is below 6 returns the static eval, even in check and even where a null-move cut stands on it. Arm 3
 # makes every result that decides something real and keeps the static scouts that only order (its own node saver).

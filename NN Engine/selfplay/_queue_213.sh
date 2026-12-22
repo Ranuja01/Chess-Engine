@@ -21,7 +21,7 @@ until grep -qE "QUEUE 211 (DONE|ABORTED)" /mnt/e/chess_data/q211.log 2>/dev/null
 	sleep 30
 done
 if [ $(date +%s) -ge $CUT ]; then
-	echo "[q213] $(date '+%H:%M') past 15:20 — waiting for the go file (the owner's gaming)"
+	echo "[q213] $(date '+%H:%M') past 15:20 — waiting for the go file (a hold)"
 	until [ -e "$GO" ]; do [ -e "$STOP" ] && { echo "[q213] stopped while waiting"; exit 0; }; sleep 30; done
 fi
 echo "[q213] $(date '+%H:%M:%S') start"

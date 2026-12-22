@@ -141,5 +141,5 @@ gain ≥ ~80%, colour + file symmetry 0, compiled == files byte-identity, v1 unc
 pooled reads only · re-anchor the judge after ships.
 ★★★ Ops: ≤ 4 engines (≈ 8 processes); never rebuild or edit a script a running queue uses; engine knobs as ENV; detached queues +
 bounded watchers (read the LOG if a watcher dies); bulk output on E:; git add explicit paths, check `--stat`; commit by feature,
-no footer; owner games 9pm-midnight + weekend afternoons ⇒ node-limited / fixed-depth only then; timed (Mediocre) runs in
+no footer; box in other use ⇒ node-limited / fixed-depth only; timed (Mediocre) runs in
 daytime windows.

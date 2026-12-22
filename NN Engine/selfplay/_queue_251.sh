@@ -1,5 +1,5 @@
 #!/bin/bash
-# 2026-11-15 ~15:35, queue #251: the owner's quiet window ("i stopped playing and probably wont get back on till around 9").
+# 2026-11-15 ~15:35, queue #251: a quiet window.
 # Starts when #250 ends. Timed work, nothing else on the box.
 #  1 PGO speed candidate chess_engine_uci_e12pgo: today's sources (eval speed batches 1 + 2), profile /mnt/e/chess_data/pgo_e12
 #    trained with the batch on (Knobs EVAL_MAT_CACHE=1,EVAL_FAST=15). GATES: bench 250 / 37,320,382 with the batch off and on,

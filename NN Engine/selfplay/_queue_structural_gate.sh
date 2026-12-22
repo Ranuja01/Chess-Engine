@@ -4,7 +4,7 @@
 # KFL+PX only −3.94% (KFL costs PX's endgame gain) · path ladder −1.25% (☠️ DEAD under any C1 table: passer_value_mp's C1
 # branch `continue`s before the ladder — the "stack" arm was byte-identical to KFL+PX). ⇒ two separate arms.
 # Games, BOTH instruments, fresh seeds: SF18 @1000 ship / PX / KFL on 108-109, then self-play @50k PX vs ship and KFL vs ship
-# (seed 110). Node-limited only (safe in the owner's evening window). ≤ 4 engines. No build.
+# (seed 110). Node-limited only (safe in a held window). ≤ 4 engines. No build.
 ND="/mnt/c/Users/Kumodth/OneDrive/Desktop/Programming/Chess Engine/Chess-Engine/NN Engine"
 R="$ND/selfplay/overnight_runner.sh"
 O=/mnt/e/chess_data/texel/revival

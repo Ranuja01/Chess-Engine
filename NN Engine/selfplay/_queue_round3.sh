@@ -1,5 +1,5 @@
 #!/bin/bash
-# 2026-10-13, queue #61 — RETUNE ROUND 3 on the gen-3 base, end to end (owner away ~1.5 days; autonomous; ship = owner's call).
+# 2026-10-13, queue #61 — RETUNE ROUND 3 on the gen-3 base, end to end (autonomous; ship = owner's call).
 # Waits for #60 (cap dumps on v1 + GAUNT slice labelled). Arms, both WIN_AWARE (rows scaled by the winnability factor m) + the 4
 # winnability CAPS + V2_VAL values (PST pinned), λ 0.03, depth target = gen-3 d10 pass (A_ours1012):
 #   R3A = corpus_v2 (+ GAUNT: games vs SF18 / Mediocre)   R3B = corpus_v1 (no GAUNT) — the slice's own contribution

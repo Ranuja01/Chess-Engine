@@ -7,7 +7,7 @@ So seg1-6 (2000g, elo ~+11.5) is ~ONE segment of independent info, not 2000 game
 FIX: `gate` sub now takes [openings_file] [seed] (7th/8th args; default openings.txt/0 = legacy). Use
 `openings_uho.txt` (1000 diverse lines) + a DIFFERENT seed per segment => each samples a fresh ~200 openings.
 seg6 STOPPED (redundant). **REAL VERDICT = seg1 (fixed anchor) + seg7 onward (diversified UHO, varied seeds).**
-No gaming window for weeks => keep running day+night, accumulate to a tight CI. seg1-6 = preliminary only.
+Keep running day+night, accumulate to a tight CI. seg1-6 = preliminary only.
 
 ### DIVERSIFIED VERDICT tally (seg7+ on openings_uho.txt, varied seeds) — THE real result
 | segment | tag | seed | W | L | D | games | notes |
@@ -33,7 +33,7 @@ LOWERED; true value unresolved ~0..+11, first diverse point leans LOW. Need seg8
 verdict: decisive SPRT LLR (±2.944), OR a large pooled sample with a CI tight enough to call (win / practical-null).
 Goal is CONFIDENCE, not breadth — a confirmed eval result validates the structural-KS + wave-tune approach and
 opens the next round of eval ideas. **SEE-captures DEFERRED to another night** (search lane isn't going anywhere).
-No commits while owner away.
+No commits while unattended.
 
 ## Configs
 - **Super-candidate** (p1): `ENABLE_KS_RING_GATE=1 KS_MIN_ATTACKERS=2 KS_FLOOR=0 CAPG_KS_DAMP=25 KING_SAFETY_MAG=4000`
@@ -118,7 +118,7 @@ formally clearing 0). D7 bench PREDICTED this (collapse-wave -0.74) = method may
   Holding the small positive. Heartbeat relaunched.
 - t+12h heartbeat: healthy. seg4 ~154g (+16 this seg, consistent w/ seg2/3). POOLED 1354g: +534 -486 =334,
   elo ~+12.3 ± 17. Firming: every post-seg1 batch +16-19; seg1 (-2) is the outlier. CI lower bound ~-5.
-- OWNER (t+12.5h): away/remote, no gaming-window contention -> keep running into the day. RE-STATED 4-CORE RULE
+- OWNER (t+12.5h): no contention on the box -> keep running into the day. RE-STATED 4-CORE RULE
   (do NOT run 2x 4-core at once). Compliant: only seg4 + sleep-heartbeat; segments strictly sequential.
 - t+13h heartbeat: healthy. seg4 ~270g (+22 this seg). POOLED 1470g: +583 -526 =361, elo ~+13.5 ± 16.5. CI
   lower bound ~-3, closing on 0. Plan: keep pooling to ~3000-3200g for CI to clear 0. Then SEE-captures (pending

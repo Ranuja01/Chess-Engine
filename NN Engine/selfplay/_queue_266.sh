@@ -2,7 +2,7 @@
 # 2026-11-17 ~21:45, queue #266: SORT_KEYED v2 — the generator builds the sort keys while scoring and fills the move list straight
 # from the sorted keys (no ScoredMove round trip). #265 (v1, keys built from the ScoredMove list): instructions +0.88%,
 # mispredictions −7.07% (88.07 → 81.85 M) on game12 d10; the key build / decode was most of the added instructions.
-# Fixed work only (the owner's gaming window): a plain test build, the gates, two cachegrind runs side by side.
+# Fixed work only (a hold): a plain test build, the gates, two cachegrind runs side by side.
 #  1 plain build chess_engine_uci_sktest from the current sources (gen 7.6 + SORT_KEYED, default 0). Production untouched.
 #  2 GATES: default 246 / 35,138,434 == SORT_KEYED=1 == SORT_KEYED=1,SCRATCH_REUSE=2 (every list checked against
 #    std::stable_sort, abort on a difference); SORT_KEYED=1,SV2_VERIFY_PROMOTE=0 = gen 7.5 252 / 35,235,460; v1 with SORT_KEYED=1

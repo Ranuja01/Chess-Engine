@@ -11,7 +11,7 @@
 # read NEUTRAL. S2-6 is at the root and S2-4 in the root's pre-search, so they touch: a base on S2-6 is the production-likely
 # one. The owner's ship yes on it is still pending; the log says so. Nothing passed ⇒ BASE = gen 7.7.
 # Sixth run of the STREAMLINED JUDGING trial, in #281's form: self-play first; gaming.pause or q284.pause holds timed work; any
-# hold (gaming, or the 20:50 to 00:15 block) mid-self-play plays the outside judges' node-limited legs, which count only after a
+# hold (a pause, or the 20:50 to 00:15 block) mid-self-play plays the outside judges' node-limited legs, which count only after a
 # self-play pass (information only otherwise).
 # RESUME MODE (from the 11-20 Windows Update restart, #282): before relaunching after an interruption, copy q284.log to
 # q284_part1.log, move any chunk that did not finish (or overlapped the interruption) to a set-aside folder unread, and write

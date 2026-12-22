@@ -155,7 +155,7 @@ bounded by eval being ~35% of node cost, and it CHANGES the eval's value in bail
   **50.1** · `_v2` **50.5** · class bars `pin_dense` 50.0 · `centre_tension` 50.4 · `centre_locked` 49.4.
 - Unchanged: no `$` inline across PowerShell→WSL (use a script file) · conc ≤ 4 and RAM caps at ~2 engine loads · never rebuild
   while an engine job runs · `wac`/`sts` take the tag first and knobs last · `EVAL-V2-CURRENT-CONFIG.md` is CRLF (single-line
-  Edit anchors) · read the echoed `[toggles]` before trusting any result · owner games ~9pm-midnight (fixed-depth safe, timed not).
+  Edit anchors) · read the echoed `[toggles]` before trusting any result · box in other use: fixed-depth safe, timed not.
 
 ## 8. INSTRUMENT RESOLUTIONS (updated; see `INSTRUMENT-MAP.md` §I2 and §F)
 | instrument | resolution / how it lies |

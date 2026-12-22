@@ -6,7 +6,7 @@
 #  0 fingerprints: default 246 / 36,509,830; keep 245 / 38,661,603; keep_m1000 249 / 37,197,972; keep_gate 247 / 39,852,210.
 #  1 pinned WAC bench, depth 10, off / keep / keep_gate / keep_m1000 x 3 on core 5: time to depth.
 #  2 passed-pawn suites at depth 10 and 12 for keep_gate, paired against #179's per-position files for off / keep / keep_m1000.
-#  3 SF18 at 1,100 nodes vs ours at 250,000 nodes (node-limited, safe in the owner's evening), 250-game chunks, concurrency 3:
+#  3 SF18 at 1,100 nodes vs ours at 250,000 nodes (node-limited, safe in a held window), 250-game chunks, concurrency 3:
 #    seed 185111 ctl, gate, keep, b1; 185112 b1, keep, gate, ctl; 185113 gate, ctl. No chunk starts after 00:30 on 11-09.
 #  4 from 00:45 on 11-09 (or /mnt/e/chess_data/q185.go): timed self-play 10+0.1 UHO, keep_gate vs ctl, seeds 185211-185214,
 #    4 x 500 g, concurrency 3; no timed chunk starts after 12:00 on 11-09.

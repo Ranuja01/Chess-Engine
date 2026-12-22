@@ -8,7 +8,7 @@
 #  3 Speed, instructions: cachegrind, the 12 game positions of #204 at depth 10, arm 1 with SV2_PRUNE_EARLY 0 vs 1.
 #    REGISTERED: identity SAME everywhere; instructions lower with early pruning (prediction −3 to −8%: 56-63% of made moves
 #    were pruned straight away, S3 step 0).
-# Fixed depth throughout (safe beside the owner's evening). Stop: touch /mnt/e/chess_data/q208.stop. Never edit this file,
+# Fixed depth throughout (safe beside a held window). Stop: touch /mnt/e/chess_data/q208.stop. Never edit this file,
 # the tools or the binary while it runs.
 ND="/mnt/c/Users/Kumodth/OneDrive/Desktop/Programming/Chess Engine/Chess-Engine/NN Engine"
 R="$ND/selfplay/overnight_runner.sh"

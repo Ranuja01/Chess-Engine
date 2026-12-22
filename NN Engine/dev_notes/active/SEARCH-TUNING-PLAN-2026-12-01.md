@@ -43,7 +43,7 @@ intended step by the end).
   `<tag>.state.json` atomically (θ, k, the RNG state, games used). A crash, reboot or kill loses at most the iteration in flight.
 - **Holds:** before each iteration the driver checks `gaming.pause`, `tune.pause`, the evening block and the weekend-day hold (the
   same rules as the queues); a hold that starts mid-iteration SIGINTs it within 15 s and the partial iteration is discarded and
-  replayed. While held it sleeps; nothing runs at concurrency 1 (timed games are not safe while gaming).
+  replayed. While held it sleeps; nothing runs at concurrency 1 (timed games are not safe while held).
 - **Resume** = rerun the same command; it reads the state file. Windows-update reboots and WSL restarts are therefore harmless.
 - **Partial runs are usable:** every 10% of N the driver writes a checkpoint vector (the running mean). Any checkpoint can be
   verified like a finished run (Weiss's practice: their first 5k checkpoint already held +4-5 of the gain).
@@ -274,7 +274,7 @@ runs move it the same way.
 2. **Cadence:** block re-tune after each structural change + a full pass at the end, or a calendar slot, or end-only.
 3. **Order:** tier A (the SPSA driver) first, then tier B — or the label fit first.
 4. **The first block** (§5): two arms (gen 7.10 and + S2d), or + S2d only.
-5. **Holds:** tunes pause for gaming and the evening block like every timed queue (proposed); weekend days too?
+5. **Holds:** tunes pause on request and the evening block like every timed queue (proposed); weekend days too?
 
 ## 7. Build steps once decided (no box time until the first run)
 1. `spsa_uci.py` + a 30-minute dry run (2 levers, tiny N) that checks: knobs echoed (0 "have option" warnings), the schedule

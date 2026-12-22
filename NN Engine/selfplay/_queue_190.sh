@@ -1,5 +1,5 @@
 #!/bin/bash
-# 2026-11-09 ~18:50, queue #190 (owner 11-09 "sure"): the overnight follow-on to #189, using the box until the owner is back
+# 2026-11-09 ~18:50, queue #190 (owner 11-09 "sure"): the overnight follow-on to #189, using the idle box
 # (~10:30 on 11-10). It waits for #189 to finish, then:
 #  A only if #189 skipped its stage 2 (c2q read below 0): c2r vs gen 7.1 anyway, as #189 registered it (2,000 g at 10+0.1,
 #    seeds 189221-189228), then its Mediocre (seeds 189311 / 189312, 150 g each) and SF18 (seeds 189111-189113), on the seeds

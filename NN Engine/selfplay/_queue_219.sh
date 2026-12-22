@@ -1,6 +1,6 @@
 #!/bin/bash
 # 2026-11-12 ~15:45, queue #219 = queue #216 rebased on gen 7.3 (#216 was stopped while it waited; gen 7.3 shipped by #217
-# changes the default fingerprint its build gate reads). Tonight, after the owner's gaming: starts on the go file
+# changes the default fingerprint its build gate reads). Tonight, after a hold: starts on the go file
 # /mnt/e/chess_data/q219.go (written when the owner says the box is free) once #217 has finished. Same steps and registered
 # rules as #216; the default fingerprint is gen 7.3's, the games' seed is 219.
 #  1 PGO build of today's sources, profiled with MOVEGEN_FAST both 0 and 1 (one engine each in the training games), so both

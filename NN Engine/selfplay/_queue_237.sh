@@ -1,7 +1,6 @@
 #!/bin/bash
 # 2026-11-14 ~12:15, queue #237: install SW5, search v2's interior as the default (owner 11-14: "if the play shows its positive
-# we can ship and continue"; #225 + #236 pooled 2,000 g +15.8, 95% +3.0 ... +28.7, 0 forfeits). No timed work; done before the
-# owner's 14:00 gaming.
+# we can ship and continue"; #225 + #236 pooled 2,000 g +15.8, 95% +3.0 ... +28.7, 0 forfeits). No timed work.
 #  1 Install chess_engine_uci_g73spgo (built and gated in #225: default 249 / 37,279,382, SEARCH_ARM=0 the same, gen 7.2 / 7.1 /
 #    6.7 knobs; identity games 0 / 120 diverged) as production. The previous build stays as chess_engine_uci_g73fpgo. Gated
 #    again on the installed file.

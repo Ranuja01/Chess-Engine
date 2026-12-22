@@ -3,7 +3,7 @@
 # #50: hybrid λ0.1 (arm_h01t) +56.6 ± 17.9 self-play @50k (2,000 g, seed 211); λ1 (arm_h1t) pending when this was written.
 # Ship rule (owner 10-09): self-play ≥ +2σ AND SF18 better than −1σ AND Mediocre (≥ 200 g/arm) not negative.
 # Here: SF18 @1000 nodes vs ours @250k (the calibrated judge, ship ≈ 48.6%), fresh seeds 212/213, 500 games per arm per seed,
-# ship baseline per seed (pooled reads only). Node-limited ⇒ safe in the owner's evening. ≤ 4 engines. No build.
+# ship baseline per seed (pooled reads only). Node-limited ⇒ safe in a held window. ≤ 4 engines. No build.
 # PREDICTION (registered before the run): h01t vs ship pooled +10…+30 (self-play has overstated external gains ~3×: Fit A
 # +111 → +38); h1t smaller.
 ND="/mnt/c/Users/Kumodth/OneDrive/Desktop/Programming/Chess Engine/Chess-Engine/NN Engine"

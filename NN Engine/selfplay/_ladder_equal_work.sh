@@ -15,7 +15,7 @@ BUDGETS="${BUDGETS:-25000 100000 249014}"
 say() { echo "[ladder $(date '+%m-%d %H:%M:%S')] $*"; }
 
 if [ -e "$PAUSE" ] || [ -e /mnt/e/chess_data/gaming.pause ] || tail -1 "$LOG" | grep -q 'held by'; then
-	# Someone else's hold (gaming, a timer, the evening block): run under it and leave it exactly as found.
+	# Someone else's hold (a pause, a timer, the evening block): run under it and leave it exactly as found.
 	say "tune already held ($(tail -1 "$LOG" | sed 's/.*held by //')); running under that hold, not touching it"
 else
 	trap 'rm -f "$PAUSE"; say "tune pause lifted"' EXIT

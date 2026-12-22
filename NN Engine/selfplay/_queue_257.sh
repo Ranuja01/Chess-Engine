@@ -21,7 +21,7 @@
 #    the bench than the other two, so its time ratio is time to the same depth and its NPS ratio is the per-node speed.
 #  4 PROMOTE on gen 7.5 (SV2_VERIFY_PROMOTE=1 against the gen 7.5 default), as #252: timed self-play 10+0.1 in 150-pair chunks,
 #    seeds from 2571, to 2,000 games (no timed work 20:50 to 00:15 unless q257.go; q257.pause holds; cutoff Tue 20:50); SF18 at
-#    equal nodes (ours 250k, SF18 1,100) ctl + prom, seeds 257111-257116, in the owner's evening; the rest of the self-play;
+#    equal nodes (ours 250k, SF18 1,100) ctl + prom, seeds 257111-257116, in a held window; the rest of the self-play;
 #    Mediocre 10+0.1 ctl + prom, seeds 257311-257312.
 # REGISTERED before any game (ship rule): self-play lower 95% bound > 0 = pass, within ±2σ = NEUTRAL; SF18 prom − ctl z > −1;
 # Mediocre prom − ctl >= 0 pp. Prediction −5 to +10: PROMOTE re-searches at full depth a shallower verify that crosses a bound,

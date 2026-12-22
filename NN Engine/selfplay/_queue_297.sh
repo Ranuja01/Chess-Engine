@@ -27,7 +27,7 @@
 #    confirmation bundle shipped, or a change to how moveFrequency is fed from the PV).
 #  - bench WAC d10 +0.34% (recorded); games: nodes per move −1 … +2%, depth −0.1 … +0.05 ply, time per move unchanged.
 #  - outside judges at equal nodes: pooled pv − ctl z > −1 (then it joins the confirmation bundle, owner's yes there).
-# LIGHT HOLDS (owner 11-21 18:50): while gaming.pause exists or in the evening block, the outside-judge legs play ONE game at
+# LIGHT HOLDS (owner 11-21): while gaming.pause exists or in the evening block, the outside-judge legs play ONE game at
 # a time (-concurrency 1), and in the block no leg starts within 100 min of its end. Other holds keep -concurrency 3.
 # LEG WATCHDOG (after #289's SF1.1 hang): a judge leg's log unchanged for 15 min while its fastchess runs ⇒ SIGINT that
 # fastchess, SIGKILL its engines 60 s later if it is still alive; the leg is then incomplete (replayed once, then given up).

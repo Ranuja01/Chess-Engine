@@ -1,6 +1,5 @@
 #!/bin/bash
-# 2026-11-15 ~12:00, queue #248: timed work while the owner is not gaming (owner 11-15: "no games for now. If i do it will be in
-# a few hours in the afternoon"). Waits for light queue #247 to stop (no side runs while anything timed measures).
+# 2026-11-15 ~12:00, queue #248: timed work while the box is free. Waits for light queue #247 to stop (no side runs while anything timed measures).
 #  1 Pinned UCI bench, gen 7.4 (g74pgo, production) and gen 7.3 (g73spgo) alternating x6 on one core: the ledger's
 #    time / nps row for gen 7.4 (its tree is +0.1% nodes on the bench).
 #  2 H-C1 games: PROMOTE (SV2_VERIFY_PROMOTE=1) vs gen 7.4, both on the production binary (the arms differ only by the knob),

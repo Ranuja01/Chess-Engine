@@ -1,12 +1,12 @@
 #!/bin/bash
-# 2026-11-28 evening (owner gaming, #304 held): the s10 test build — s9 + two S5 Stack D pieces, every new knob default 0:
+# 2026-11-28 evening (box held, #304 held): the s10 test build — s9 + two S5 Stack D pieces, every new knob default 0:
 #   SV2_RESEARCH_ADJ (the SF17 / SF18 ±1: a reduced scout that beat the bound is re-searched one ply deeper when it beat the
 #   node's best so far by > SV2_DEEPER_MARGIN 240 + SV2_DEEPER_PER_PLY 10 per remaining ply (bit 1), one ply shallower when
 #   by < SV2_SHALLOW_MARGIN 45 (bit 2)), and the near-miss rescue profile ([sv2_rescue], counting only, ENABLE_LMR_COUNTERS):
 #   of the near-miss re-searches of reduced scouts, how many end above the bound, by miss size / plies lost / move index /
 #   remaining depth / history / threat made / threat escaped / PV node. BENCH_PER_POS now prints each position's move and
 #   verdict, so two settings' solved sets can be compared (the rescue SET).
-# WHEN: no timed game running (refuses, and stops between benches if one starts). LIGHT, for gaming: one compile job at
+# WHEN: no timed game running (refuses, and stops between benches if one starts). LIGHT, for a held box: one compile job at
 # nice 19 (build_uci.sh), training and benches at concurrency 1, nice 10. TIMES ARE NOT READABLE while the owner games —
 # node counts and solved sets are deterministic; time reads are redone on a quiet box.
 # Output: build_uci/chess_engine_uci_s10pgo (PGO as g78: gen build, 8 training games at st=0.25, use build). Production,

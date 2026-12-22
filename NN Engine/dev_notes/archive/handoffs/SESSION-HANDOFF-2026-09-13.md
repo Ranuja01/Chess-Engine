@@ -63,19 +63,19 @@ Kickoff checklist, in order — each step is the discipline that failed at least
 
 ---
 
-## 4. OVERNIGHT BLOCK — options, ranked (owner sleeps ~2 h after this was written)
+## 4. OVERNIGHT BLOCK — options, ranked (unattended)
 
-⚠️ Owner games ~9pm–midnight: fixed-depth work is safe then, TIMED work is not. After the owner is asleep, timed work is fine.
+⚠️ While the box is in other use, fixed-depth work is safe and TIMED work is not.
 
 | rank | job | unattended? | value |
 |---|---|---|---|
-| 1 | **Slice-2 development** (record-check, scans, five-engine table, design doc, detector + oracle) in the new chat before bedtime; queue a **§I + STS magnitude ladder** overnight IF the gated build lands in time | ladder: yes (fixed-depth) | the actual next rung |
+| 1 | **Slice-2 development** (record-check, scans, five-engine table, design doc, detector + oracle) in the new chat before the block; queue a **§I + STS magnitude ladder** overnight IF the gated build lands in time | ladder: yes (fixed-depth) | the actual next rung |
 | 2 | **Regret-gate re-run on the material taper** — the reading lost to `tail -14`. Tool: `_ks_footprint_regret.py … CAND_KNOBS=…` (see `DIAGNOSTICS-TOOLKIT.md`); ⚠️ quote `n_crit`, confirm sign on the `_v2` cross-set | yes | closes an open leftover; the taper is still UNDECIDED |
 | 3 | `wac_speed` NPS for `DRAW_V2_CLASS=0/1` | yes, minutes | settles the one unmeasured cost of the classifier |
 | 4 | **Taper games** via `sprt_ab` (`EVAL_V2_PAWN_MG≈550` vs rung 2) | yes | ⚠️ **conflicts with the corroboration rule** (§I strongly positive, move-level instruments inside floors ⇒ "don't spend games"). Only as an explicit owner choice |
 | — | KPK bitbase build | no (development) | floats; oracle-gated, no games |
 
-If none of these is ready by bedtime, leaving the machine idle is acceptable (owner, 09-13).
+If none of these is ready in time, leaving the machine idle is acceptable (owner, 09-13).
 
 ---
 

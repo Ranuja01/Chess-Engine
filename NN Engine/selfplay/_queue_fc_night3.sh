@@ -1,5 +1,5 @@
 #!/bin/bash
-# 2026-10-20, queue #88 (owner: go, not gaming tonight) — fresh seeds, restart=on, concurrency 3, book off, UHO, adjudication.
+# 2026-10-20, queue #88 (owner: go) — fresh seeds, restart=on, concurrency 3, book off, UHO, adjudication.
 #   A2C    FIX_MIN_SCOUT on vs off, st=1, 400 g (confirmation of q86's +49 ±37 on fresh seeds)
 #   A2A1   A2+A1 vs A2, st=1, 200 g (the missing 2x2 cell: A1's value given A2; base-vs-A2 / base-vs-A1 = q86)
 #   SF11L  v2 gen 4 @ 1 s vs SF11 @ 10 / 30 / 100 ms, 200 g each (the "playable with SF11" ladder)

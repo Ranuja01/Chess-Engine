@@ -62,7 +62,7 @@ theoretical, not measured, and its +4.6 may be selection (we test what we expect
 **unseparated**. The fastchess harness now has one (row above): no bias, and its ± holds up.
 ☠️ **NEVER PEEK.** One 1200-game run read **−31 at 91 games** and **+1.4 at 1200**.
 ⚠️ `gate` hardcodes `--seed 0` → fixed openings inflate reads. **`openings_uho.txt` + a varied seed are
-mandatory.** ⚠️ Fixed-time work is corrupted by machine suspend and by the owner's evening gaming; fixed
+mandatory.** ⚠️ Fixed-time work is corrupted by machine suspend and by a hold; fixed
 depth is safe then. ⚠️ Tournament Elo sign is **p1**.
 
 ---

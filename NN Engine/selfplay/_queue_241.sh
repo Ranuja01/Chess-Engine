@@ -2,12 +2,12 @@
 # 2026-11-14 ~21:05, queue #241: D7 (SV2_VERIFY_DEEPER=1) after its self-play read passed the registered bar. #238 pooled
 # 1,235 g at 10+0.1 vs production g73spgo: +37.7 (95% +21.2 … +54.3), 0 forfeits, time per move level (0.240 vs 0.242 s),
 # nodes per move -4.5%. Binary build_uci/chess_engine_uci_d7pgo (#238's PGO; nothing is built here). Waits for
-# /mnt/e/chess_data/q241.go (written when the owner's evening gaming is over), then:
+# /mnt/e/chess_data/q241.go (written when the hold ends), then:
 #  1 self-play: the rest of 2,000 (seed 2411, 383 pairs) vs production, pooled with #238's d7a + d7b.
 #  2 Mediocre at 10+0.1 (timed), 300 g per arm, fresh seeds 241311-241312 (150 g per chunk, arm order rotating).
 #  3 SF18 at equal nodes (node-limited: ours 250k, SF18 1,100), 250 g per arm per seed, fresh seeds 241111-241116, arm order
-#    rotating by seed. Node-limited, so safe to run into the owner's Sunday gaming.
-#  Timed steps (1, 2) start only before 12:00 tomorrow (weekend afternoon gaming); SF18 has no cutoff.
+#    rotating by seed. Node-limited, so safe to run into a hold.
+#  Timed steps (1, 2) start only before 12:00 tomorrow; SF18 has no cutoff.
 #  Arms: ctl = no knobs (production: 249 / 37,279,382) · d7 = SV2_VERIFY_DEEPER=1 (250 / 37,320,382).
 # REGISTERED before any game (ship rule: self-play >= +2 sigma, SF18 > -1 sigma, Mediocre not negative):
 #   self-play pooled 2,000: >= +2 sigma stays a pass (an early lead shrinks; +15 to +30 is the expected landing).

@@ -1,5 +1,5 @@
 #!/bin/bash
-# 2026-11-11 ~20:55, queue #207 (builds now from the S1 sources; the timed steps wait until 00:30, after the owner's evening): search v2 watch
+# 2026-11-11 ~20:55, queue #207 (builds now from the S1 sources; the timed steps wait until 00:30, after a held window): search v2 watch
 # SW3, part 2 (plan §7e), and the S1 games smoke agreed with the owner in place of S1's 2,000-game read.
 #  1 Two PGO builds of today's sources, each trained on its own arm (the arm switch changes which code the profile sees):
 #    sv2_pgo0 trained and run with SEARCH_ARM=0, sv2_pgo1 trained and run with SEARCH_ARM=1. Gate on both: bench 247 / 39,861,964

@@ -15,7 +15,7 @@
 # JUDGING: self-play first; the outside judges only after a self-play PASS (3 SF18 + 3 SF1.1 seeds pooled; SF1.1 through
 # selfplay/sf11_guard.py while /mnt/e/chess_data/sf11_guard/APPROVED exists). Holds of timed work play judge legs meanwhile
 # (information only unless self-play passes; one game at a time while gaming.pause exists or in the evening block).
-# gaming.pause or q303.pause holds timed work. q303.go lifts the evening block (the owner 21:29: "gaming done early").
+# gaming.pause or q303.pause holds timed work. q303.go lifts the evening block (owner's word).
 #  1 Production must be g78pgo; the s9 build passed its gates; nothing else running. GATES on s9pgo: default 249 /
 #    36,084,605 == g78pgo; v1 250 / 35,310,775-778; game12 default == g78pgo; the two corners (VERIFY_MARGIN=0,
 #    LMR_PRODUCT_DIV=1024) == their C7 reads and != default; D1 == its C7 read (WAC and game12).

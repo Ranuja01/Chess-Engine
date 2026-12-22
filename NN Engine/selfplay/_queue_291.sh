@@ -23,7 +23,7 @@
 #  - bench WAC d10 nodes move by 3 … 10%, direction not predicted (the s7 build recorded +1.1%: a miss, smaller); games:
 #    depth −0.1 … +0.1 ply, time per move unchanged.
 #  - outside judges at equal nodes: pooled d1 − ctl z > −1.
-# LIGHT HOLDS (owner 11-21 18:50): while gaming.pause exists or in the evening block, the outside-judge legs play ONE game at
+# LIGHT HOLDS (owner 11-21): while gaming.pause exists or in the evening block, the outside-judge legs play ONE game at
 # a time (-concurrency 1), and in the block no leg starts within 100 min of its end. Other holds keep -concurrency 3.
 # LEG WATCHDOG (after #289's SF1.1 hang, 11-22 10:38-11:27): a judge leg's log unchanged for 15 min while its fastchess
 # runs (tc=inf has no move timeout) ⇒ SIGINT that fastchess, SIGKILL its engines 60 s later if it is still alive; the leg

@@ -4,7 +4,7 @@
 # depth 11.5 vs 11.6, nodes −0.2% ⇒ passes the registered self-play bar (lower bound > 0). Starts when #252 ends; the control
 # arm is #252's ctl (production), so PROMOTE plays the SAME seeds and is compared with those chunks.
 #  1 SF18 at equal nodes (node-limited): ours 250k, SF18 1,100, 250 g per seed, seeds 252111-252116 (as #252).
-#  2 Mediocre at 10+0.1 (timed, only before the cutoff and outside the owner's evening): 150 g per seed, seeds 252311-252312.
+#  2 Mediocre at 10+0.1 (timed, only before the cutoff and outside a held window): 150 g per seed, seeds 252311-252312.
 # REGISTERED before any game (ship rule): SF18 prom − ctl z > −1 = pass; Mediocre prom − ctl >= 0 pp = pass. Both pass = a ship
 # candidate for the owner (shipped preset SV2_VERIFY_PROMOTE 1; the default bench must change to 251 / 37,302,143).
 # Prediction: SF18 −1 to +2 pp, Mediocre 0 to +3 pp.

@@ -122,7 +122,7 @@ the result would be silently meaningless. **Invoke through `pyrun` instead** and
 config as `--base`.
 
 - Lane **eval** ⇒ `LONG_FORMAT` fixed depth (`--depth 6`, the tool's intended eval lane). Fixed-depth work
-  is also the lane the record marks SAFE during the owner's gaming window; only TIMED work corrupts.
+  is also the lane the record marks SAFE during a hold; only TIMED work corrupts.
 - ✅ Openings are **hardcoded** to `selfplay/openings_uho.txt` and the seed is `1000 + iter`, so
   `[[fixed-openings-inflate-game-reads]]`'s mandatory conditions (UHO + varied seed) are already met.
 - `--concurrency 4` per `[[wsl-concurrency-crashes-the-box]]`.

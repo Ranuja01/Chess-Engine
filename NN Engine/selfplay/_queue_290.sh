@@ -27,7 +27,7 @@
 #  - the restart=on leg: −5 … +25, centre +8 (the mirror of mode 1's −25 … +5: restarted, gen 7.7 plays mode 1's
 #    middlegame regime).
 #  - outside judges at equal nodes: pooled d3 − ctl z > −1.
-# LIGHT HOLDS (owner 11-21 18:50): while gaming.pause exists or in the evening block, the outside-judge legs play ONE game at
+# LIGHT HOLDS (owner 11-21): while gaming.pause exists or in the evening block, the outside-judge legs play ONE game at
 # a time (-concurrency 1), and in the block no leg starts within 100 min of its end. Other holds keep -concurrency 3.
 # LEG WATCHDOG (after #289's SF1.1 hang, 11-22 10:38-11:27): a judge leg's log unchanged for 15 min while its fastchess
 # runs (tc=inf has no move timeout) ⇒ SIGINT that fastchess, SIGKILL its engines 60 s later if it is still alive; the leg

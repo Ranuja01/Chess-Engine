@@ -7,7 +7,7 @@
 #    10+0.1, 1,000 g, seed 1362. Fires only with a pawn-only mover. Registered: -10 ... +10.
 # Correctness items ship on not harmful (>= -1 sigma); no replicate; any ship is the owner's call.
 # Production PGO binary on both sides, knobs through option.Knobs (preflight: 0 "have option" warnings, both echoes).
-# Timed legs must finish by 20:45 (no timed games 9 pm - midnight). Stop between legs: touch /mnt/e/chess_data/q137.stop.
+# Timed legs must finish by 20:45 (a hold follows). Stop between legs: touch /mnt/e/chess_data/q137.stop.
 # Never edit this file while it runs.
 ND="/mnt/c/Users/Kumodth/OneDrive/Desktop/Programming/Chess Engine/Chess-Engine/NN Engine"
 BIN="$ND/build_uci/chess_engine_uci"

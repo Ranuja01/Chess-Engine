@@ -311,7 +311,7 @@ S2-24 and S2-25 by reading. It did not read `pre_minimizer` (S2-4, S2-10, S2-20)
   games +599 −627 =775, 49.3%, **−5.0 Elo (95% −16.7 … +6.6)**, pentanomial [92, 243, 351, 230, 84]; registered −5 … +12
   (at its floor). Chunks 48.8 / 47.0 / 52.5 (40 g) / 47.2 / 50.2 / 49.2 / 52.7 / 50.7 (146 g): the early deficit faded.
   Time per move 0.226 vs 0.225 s, depth 11.6 / 11.6, nodes per move 352,215 vs 351,163 (+0.3%), nps equal (registered depth
-  −0.05 … +0.0: inside). Outside legs, played during the gaming hold (ours 250k nodes): SF18 (1,100 nodes) seed 284111
+  −0.05 … +0.0: inside). Outside legs, played during a hold (ours 250k nodes): SF18 (1,100 nodes) seed 284111
   62.6% vs gen 7.7's 70.6% (−8.0 pp, z −2.16); SF1.1 (320k) seed 284211 41.0% vs 47.6% (−6.6 pp, z −1.71); pooled 51.8% vs
   59.1%, −7.3 pp ± 5.4, z −2.64. One seed per judge is a third of the hygiene bar's judge set, so it may be partly noise,
   but all three instruments lean the same way and the split (time-limited self-play ≈ −5, node-limited judges ≈ −25 Elo
@@ -354,7 +354,7 @@ S2-24 and S2-25 by reading. It did not read `pre_minimizer` (S2-4, S2-10, S2-20)
 - **S2-3, #280 (2026-11-19) — FINAL: NEUTRAL, ~~PARKED (LOW)~~ → HYGIENE, ELIGIBLE for the confirmation bundle (owner's rule
   11-20, §10 item 4).** 2,001 games +620 −611 =770, 50.2%, **+1.4 Elo (95% −10.7 …
   +13.5)**, pentanomial [95, 241, 325, 239, 100]; depth 11.7 / 11.7, nps 1,603,024 vs 1,606,204. Outside judges skipped (no
-  self-play pass), ≈ 5.1 h saved against the old form. Mid-run read: self-play even, 50.3% after 1,580 of 2,000 games (gaming pause at 16:30). The registered
+  self-play pass), ≈ 5.1 h saved against the old form. Mid-run read: self-play even, 50.3% after 1,580 of 2,000 games. The registered
   prediction was −10 … +15, and the #277 count was below its prediction (20-26% of no-cut exits, ~0.4 pawn, against 30-80%,
   0.3-1.5 pawns). The games' own depth (1,587 games, 106k moves per arm): **11.674 vs 11.652**, time per move 0.226 s vs
   0.225 s, so the +22% game12 node cost does not appear in play. A plain null, not a masked per-depth gain: if neutral it is
@@ -536,9 +536,9 @@ OPTIMIZATION_LOG, `SESSION-HANDOFF-2026-11-29.md` and `search_engine.h`: only S3
    to re-check): ~600 games at 60+0.6 plus ~150 at 180+1.8, a balanced book (not UHO), Mediocre at time odds as a second anchor;
    errors reported separately (statistics, anchor, TC / hardware). Plan in memory `later-test-vs-mediocre-for-an-absolute-rating`.
 7. **The s7 test build (2026-11-21, `chess_engine_uci_s7pgo`, commit 5ed88fc; knobs in `dev_notes/archive/search/BUILD-S7-KNOBS-2026-11-21.md`).**
-   Built 13:59-14:03 under the owner's gaming pause (`_build_s7.sh`, log `/mnt/e/chess_data/build_s7.log`). Every gate passed:
+   Built 13:59-14:03 under a hold (`_build_s7.sh`, log `/mnt/e/chess_data/build_s7.log`). Every gate passed:
    default 254 / 35,922,538 == g77pgo, game12 7/12 2,412,001, v1 250 / 35,310,775, and the s6pgo knobs reproduce (PS_TT_FLAG_FIX
-   252 / 36,566,334; the mate bundle 252 / 35,107,909; CHECK_EXTENSION=0 248 / 35,451,696). One-sample bench time (owner gaming,
+   252 / 36,566,334; the mate bundle 252 / 35,107,909; CHECK_EXTENSION=0 248 / 35,451,696). One-sample bench time (box held,
    so noisy): s7 31.85 s, g77pgo 33.27 s, s6pgo 34.95 s, i.e. the count-only counters moved behind `ENABLE_LMR_COUNTERS` may be
    worth ≈ 4% over production at identical results. To measure on an idle box before calling it (a result-identical speed ship
    candidate, memory `pure-speed-gains-are-always-welcome`). Bench WAC d10 (solved / nodes vs 254 / 35,922,538) and game12 d10
@@ -586,12 +586,12 @@ OPTIMIZATION_LOG, `SESSION-HANDOFF-2026-11-29.md` and `search_engine.h`: only S3
      < 0.1%: miss, above); game12 474 of 627,659 = 0.076%. HYG_FIX=16 raises WAC nodes +0.8% (the liveness miss, sign).
    - Neither count closes its item; both stay in the hygiene bundle, read by games.
 
-8. **Outside-judge legs for #288 pre-played in the 11-21 gaming hold (s7pgo, `CHECK_EXT_FORM=3` vs none; ours 250k nodes).**
+8. **Outside-judge legs for #288 pre-played in the 11-21 hold (s7pgo, `CHECK_EXT_FORM=3` vs none; ours 250k nodes).**
    SF18 seed 288111: ctl 67.2%, cx3 69.4% (250 g each). SF1.1 seed 288211: cx3 stopped at 180 g (51.1%) when **SF1.1
    segfaulted at 16:26:22** (a crash dump; fastchess did not recover the leg). #288 replays any leg without a "Games: 250,"
    summary, so this one is re-played in full. They count only after #288's self-play passes (it did not: item 9).
 9. **#288 DONE (11-21 20:18 → 11-22 07:14): S2-1 form 3 (`CHECK_EXT_FORM=3`, s7pgo) vs today's rule (gen 7.7) — NEUTRAL,
-   PARKED.** Self-play 10+0.1 UHO, 2,001 g (seeds 2881-2888; chunks cut by the evening block and the owner's gaming pause, all
+   PARKED.** Self-play 10+0.1 UHO, 2,001 g (seeds 2881-2888; chunks cut by the evening block and a hold, all
    complete): +605 −587 =809, 50.4%, **+3.1 (−8.2 … +14.4)**, pentanomial [73, 237, 372, 235, 83]. A FORM item, so the +2σ rule:
    neutral ⇒ parked, no further judge legs. Registered checks: self-play −4 … +12 **inside**; bench WAC nodes +1 … +8% **miss
    (sign, −1.9%)**; time per move unchanged **inside** (mean 0.225 s both, p95 0.562 vs 0.564); depth −0.01 … −0.06 read
@@ -602,7 +602,7 @@ OPTIMIZATION_LOG, `SESSION-HANDOFF-2026-11-29.md` and `search_engine.h`: only S3
    third reading. Re-test triggers: pair form 3 with a node-adding fix (it saves 1.9% WAC nodes and solves 9/12 game12 vs 7/12),
    or read it again at a longer TC, where the extension's depth matters more. Log `/mnt/e/chess_data/q288.log`.
 10. **#289 (S2-1 form 1, `CHECK_EXT_FORM=1`) started 11-22 07:14; gates equal (265 / 39,564,281; game12 8/12 3,203,176).** The
-    weekend-morning hold (q289.pause, lifted 10:55 on the owner's word; q289.go set because the owner does not game tonight)
+    weekend-morning hold (q289.pause, lifted 10:55 on the owner's word; q289.go set)
     played the judge legs at concurrency 3, information only until self-play passes: SF18 seeds 289111-3 ctl 61.4 / 61.0 /
     63.8%, cx1 64.0 / 63.6 / 62.4%; SF1.1 seeds 289211-2 ctl 48.2 / 47.8%, cx1 50.2 / 49.0%. **Second SF1.1 fault in two days:
     in s11 seed 289213 cx1, game 239 (ours White) HUNG from ~10:38** — SF1.1 kept searching (58 CPU-min, state R) past its
@@ -686,7 +686,7 @@ OPTIMIZATION_LOG, `SESSION-HANDOFF-2026-11-29.md` and `search_engine.h`: only S3
 18. **#293 DONE (11-23 17:04 → 11-24 04:38): the sweep-3 hygiene bundle (`HYG_FIX=31`: S2-8, S2-11, S2-16, S2-17, S2-32) vs
     gen 7.7 — −4.7 (95% −16.6 … +7.2), NEUTRAL; hygiene z −0.77 ⇒ ELIGIBLE (just). The registered centre MISSED LOW**
     (registered −2 … +8, centre +3). s7pgo, gates equal (WAC 257 / 35,665,589, game12 11/12 2,864,498). UHO 10+0.1, 2,001 g
-    (seeds 2931-2938; the evening block and the owner's gaming held timed work 20:50 → 02:37): +613 −641 =747, 49.3%,
+    (seeds 2931-2938; two holds stopped timed work 20:50 → 02:37): +613 −641 =747, 49.3%,
     pentanomial [104, 225, 355, 226, 90]; chunks 49.7 / 51.3 / 51.3 / **45.2** / 44.4 (80, cut at 20:50) / 52.3 / 49.3 /
     43.9 (106); 0 warnings, stalls, forfeits. Per move: depth 11.4 vs 11.4, nodes 318,240 vs 317,053 (+0.4%, registered ±3%
     inside), time 0.225 vs 0.225 s. Outside legs played during the holds (INFORMATION ONLY): SF18 2 seeds pooled hy − ctl
@@ -745,7 +745,7 @@ OPTIMIZATION_LOG, `SESSION-HANDOFF-2026-11-29.md` and `search_engine.h`: only S3
       hard-limit cuts.
     The owner asked for the 20:50 block to run (q295.go set 18:59); gaming.pause from 22:58 held the short leg after its
     first chunk (s29601: 300 g, 86-94-120, 48.67%).
-22. **The s8 test build (11-25 00:14-00:39 under the owner's gaming pause, `selfplay/_build_s8.sh`, log
+22. **The s8 test build (11-25 00:14-00:39 under a hold, `selfplay/_build_s8.sh`, log
     `/mnt/e/chess_data/build_s8.log`): `chess_engine_uci_s8pgo` + the counter build `chess_engine_uci_cnt8`.** New knobs, both
     default 0 (search_engine.h beside HYG_FIX): **`TT_REPL_FIX`** (S2-29; bits 1 an EXACT result replaces a deeper same-position
     entry, 2 a result fewer than `TT_REPL_SLACK` 4 plies shallower does, 4 an entry from an earlier search is replaced; a
@@ -753,7 +753,7 @@ OPTIMIZATION_LOG, `SESSION-HANDOFF-2026-11-29.md` and `search_engine.h`: only S3
     child's PV row before every child search: root, `sv2::score_move` entry, pre-search; bit 2 S2-18: the minimizer writes its
     row on a move above alpha in its own frame, at the ply-1 node and in sv2 negamax). Counters (FIXCNT build only):
     TTSCNT, PVCNT. **Every gate passed:** default 254 / 35,922,538 == g77pgo, game12 7/12 2,412,001 == g77pgo, v1 250 /
-    35,310,775, the five s7 bundle knobs reproduce exactly, cnt8 default identical. Bench time (gaming box, one sample): s8
+    35,310,775, the five s7 bundle knobs reproduce exactly, cnt8 default identical. Bench time (loaded box, one sample): s8
     39.7 s, g77 37.8, s7 40.2 (s7 read −0.65% vs g77 on an idle box, so this order is load; not a gate).
 
     | knob | WAC d10 | Δ nodes | game12 | registered | read |
@@ -794,7 +794,7 @@ OPTIMIZATION_LOG, `SESSION-HANDOFF-2026-11-29.md` and `search_engine.h`: only S3
       constant), although 3 == 1 in bench: the side rule completes the invariant and costs nothing once the rows are reset.
 23. **#295 DONE (11-24 16:52 → 11-25 06:14, 13.35 h of which 2.43 h held): S2-33(b), the TM iteration cap
     (`TM_ITER_CAP=300,TM_ITER_FLOOR=100`), MEETS ITS PROPOSAL RULE on all three conditions.** SHORT leg, cap (s7pgo, counted)
-    vs gen 7.7 (g77pgo, uncounted), UHO 10+0.1, 2,000 g (seeds 29601, 29603-29608; s29602 was cut by the 22:58 gaming pause
+    vs gen 7.7 (g77pgo, uncounted), UHO 10+0.1, 2,000 g (seeds 29601, 29603-29608; s29602 was cut by a pause
     and replayed): +605 −630 =765, 49.4%, **−4.3 (95% −15.6 … +6.9), NEUTRAL, z −0.76** (not harmful if > −1), pentanomial
     [90, 222, 378, 243, 67]; chunks 48.7 / 49.0 / 50.0 / 48.5 / 49.2 / 50.7 / last 200 49.8, all clean (0 warnings, stalls,
     forfeits, unfinished). The point estimate sits just below the registered −3 … +3 (centre 0); the interval holds it.
@@ -905,7 +905,7 @@ OPTIMIZATION_LOG, `SESSION-HANDOFF-2026-11-29.md` and `search_engine.h`: only S3
     count (`_side_1120_fixed.sh` C) was UNREADABLE, not done. It set the knob but not `Debug`, and the UCI binary sends the
     engine's stderr nowhere unless `setoption name Debug value true` (`set_debug` in `uci_main.cpp`), so `C_lmr.err` was
     empty and nobody noticed.
-    - The re-run: g77pgo, game12 d10, `Debug true`, `ENABLE_LMR_COUNTERS=1`, nice 10, one process during the owner's gaming
+    - The re-run: g77pgo, game12 d10, `Debug true`, `ENABLE_LMR_COUNTERS=1`, nice 10, one process during a hold
       hold (12 s). Bench 7/12 with 2,412,001 nodes == default, so the counters change nothing. Log
       `/mnt/e/chess_data/side_1120/C_lmr_debug.err`; the counters are cumulative, so the last line is the total over the 12
       positions.
@@ -969,7 +969,7 @@ OPTIMIZATION_LOG, `SESSION-HANDOFF-2026-11-29.md` and `search_engine.h`: only S3
         - C1 solves +8 WAC at +12%.
         - A0 is today's probes accepted without the second look: −40% nodes, −6 WAC.
         - The fourth cell, B (cap at 2, no VERIFY), needs the `LMR_RED_CAP` knob.
-30. **#297 self-play DONE (11-25 11:54 → 11-26 01:04; two gaming holds 16:05-19:08 and 20:08-00:27): S2-7 + S2-18
+30. **#297 self-play DONE (11-25 11:54 → 11-26 01:04; two holds): S2-7 + S2-18
     (`PV_FIX=3`, s8pgo) vs gen 7.7 — +7.5 (95% −4.3 … +19.2), NEUTRAL, HYGIENE z +1.24 ⇒ eligible, outside judges run.**
     - UHO 10+0.1, 2,000 g (seeds 2971-2978): +624 −581 =795, 51.1%, pentanomial [80, 240, 330, 257, 93].
     - Chunks: 51.7 / 49.7 / 49.2 / 52.7 / 55.4 (240 g, cut by the pause) / 47.8 / 53.8 (40 g, cut) / 51.5 (200 g). All clean:
@@ -1069,7 +1069,7 @@ OPTIMIZATION_LOG, `SESSION-HANDOFF-2026-11-29.md` and `search_engine.h`: only S3
         (S2-19 carries nearly all of the change).
     - Seeds 3001+, judges 300111-3 and 300211-3 (SF1.1 guarded).
     - New instruments: the watchdog's process snapshot (`$W/stall_*.txt`) and `.try1` files for a replayed leg.
-34. **#300 DONE (11-26 14:57 → 11-27 02:04; 5.4 h of gaming hold): the leftover bundle −11.5 (95% −23.2 … +0.3), z −1.91
+34. **#300 DONE (11-26 14:57 → 11-27 02:04; 5.4 h of hold): the leftover bundle −11.5 (95% −23.2 … +0.3), z −1.91
     ⇒ NOT CONFIRMED, nothing ships.**
     - 2,001 g: +583 −649 =769, 48.4%, pentanomial [94, 258, 356, 204, 88].
     - Chunks: 49.0 / 48.0 / 47.7 / 48.8 / 50.8 / 46.8 / 41.0 (100 g, cut by the pause) / 53.2 (94 g). All clean.
@@ -1127,7 +1127,7 @@ OPTIMIZATION_LOG, `SESSION-HANDOFF-2026-11-29.md` and `search_engine.h`: only S3
     - Inside ⇒ no bias shown, and #300 / #301 read as chance or a real timed-only effect.
     - At or below −6 ⇒ a bias of this configuration is likely: #300 / #301 are re-read against it, and future templates
       send a no-op `Knobs` on the control too.
-38. **#302 DONE (11-27 10:44 → 18:01; 1.6 h of gaming hold): the harness null −3.8 (95% −15.0 … +7.3), z −0.68 ⇒ inside the
+38. **#302 DONE (11-27 10:44 → 18:01; 1.6 h of hold): the harness null −3.8 (95% −15.0 … +7.3), z −0.68 ⇒ inside the
     registered −6 … +6: no bias of this configuration shown.**
     - 2,000 g: +593 −615 =792, pentanomial [77, 235, 400, 209, 79]. Chunks 50.8 / 47.8 / 48.2 / 49.3 / 48.5 / 51.5 /
       37.5 (20 g) / 51.5 (170 g).
@@ -1146,15 +1146,15 @@ OPTIMIZATION_LOG, `SESSION-HANDOFF-2026-11-29.md` and `search_engine.h`: only S3
       - Then the timed SF1.1 CCRL session, which closes phase H.
 39. **Owner 11-27 evening: the leftovers PARKED as proposed in 38** (the owner moved on: "so all of them are neutral or
     negative? In that case, is the CCRL session just to get an elo idea before we move on"). Phase H's bug list is done;
-    only the CCRL session remains, set for Saturday morning while the owner is out ("a perfect thing to do unattended").
+    only the CCRL session remains, set for Saturday morning, unattended.
     S5 opens with Stack D (owner: "We spoke of stack D before so im curious to see that come to life").
     - **The order as reported 11-27 21:35:** D1 → B → C1 → the winner + the SF-style ±1 re-search (a new knob, coded and
-      built Saturday evening during gaming, fixed-depth reads only) → Stage 2 (1/1024-ply reductions, the SF18 / Reckless
+      built Saturday, fixed-depth reads only) → Stage 2 (1/1024-ply reductions, the SF18 / Reckless
       form). D1 first because it is the shape every giant runs (a reduced fail-low is trusted); B is closest to ours; C1
       completes the 2×2 with the near-miss rule.
     - **#303 STARTED 21:32: D1 (`LMR_PRODUCT_DIV=1024,VERIFY_MARGIN=0`) vs gen 7.8**, s9pgo on both arms (the configuration
       #302 measured), fresh seeds 3031+, 2,000 g self-play; outside judges (SF18 303111-3, SF1.1 303211-3) only on a PASS.
-      `q303.go` lifts the evening block (the owner was done gaming at 21:29).
+      `q303.go` lifts the evening block.
       - The normal (form) ship rule: self-play lower 95% > 0, pooled outside z > −1, SF1.1 not negative, the owner's yes.
       - Registered: self-play −30 … +15, centre −8 (the engine was tuned around today's form; the near-miss rule's two
         fixes were worth +38 and +18; A0 costs 6 WAC solves; but D1 keeps every WAC solve at −16% nodes). Per move: nodes
@@ -1218,7 +1218,7 @@ OPTIMIZATION_LOG, `SESSION-HANDOFF-2026-11-29.md` and `search_engine.h`: only S3
       ABSOLUTE line would have been skipped). It now keys on the `{book}` moves when there is no FEN header; output on an
       EPD-book file (`r303/d1_s3031.pgn`) is identical to the committed version. The fix lands before #304's own end read.
     - Leg 2 (180+1.8, 150 g) started 14:02 (50-game chunks, ~2 h 40 each); 100-130 games before the 20:50 hold, the rest after 00:15 unless `q304.go`.
-42. **s10 (11-28 17:22-18:00, owner gaming, #304 held by gaming.pause at 17:13 after 56 of 150 leg-2 games, +22 −17 =17):
+42. **s10 (11-28 17:22-18:00, box held, #304 held by gaming.pause at 17:13 after 56 of 150 leg-2 games, +22 −17 =17):
     the ±1 re-search knob and the near-miss rescue measurement, fixed depth only.**
     - Code (every new knob default 0, byte-identical): `SV2_RESEARCH_ADJ` (bit 1 deeper when the reduced scout beat the node's
       best by > `SV2_DEEPER_MARGIN` 240 + `SV2_DEEPER_PER_PLY` 10 × remaining; bit 2 shallower when by < `SV2_SHALLOW_MARGIN` 45;
@@ -1251,11 +1251,10 @@ OPTIMIZATION_LOG, `SESSION-HANDOFF-2026-11-29.md` and `search_engine.h`: only S3
       ~69%: against the node's best so far, an all-node's fail-soft best sits far below alpha); bit 2 nodes and solved held,
       "most shallower cases skipped" MISSED (122 of 1,246); both: nodes MISSED (+9.4% vs −5 … +6%). Mixed both ways by base:
       only games can read it. It stays the "winner + ±1" step after B and C1.
-    - Times are not readable (the owner gaming doubled bench time); node counts and sets are exact.
+    - Times are not readable (other load doubled bench time); node counts and sets are exact.
     - **#305 queued 18:04 (waits for "QUEUE 304 DONE|ABORTED"): B vs gen 7.8 on s9pgo, seeds 3051+, the form rule.**
       Registered in its header: self-play −15 … +20, centre +3; per move nodes −8 … −20%, NPS −12 … +2%, depth 0 … +0.3;
-      judges (on a PASS) pooled z > −1, centre +0.5. New hold: weekend daytime 09:00-20:50 (the box schedule: weekends on
-      the owner's word) unless `q305.go`; judge legs run one game at a time inside it.
+      judges (on a PASS) pooled z > −1, centre +0.5. New hold: weekend daytime 09:00-20:50 unless `q305.go`; judge legs run one game at a time inside it.
 43. **#306 queued 11-28 22:22 (waits for "QUEUE 305 DONE|ABORTED"): C1 `LMR_PRODUCT_DIV=1024` (the graded table WITH the
     near-miss rule) vs gen 7.8 on s9pgo, seeds 3061+, the form rule** (`selfplay/_queue_306.sh`, generated from #305).
     - Plays only if #305 did NOT pass: a B pass makes C1's control (B or gen 7.8) the owner's call, and #306 ends with no games.
@@ -1266,7 +1265,7 @@ OPTIMIZATION_LOG, `SESSION-HANDOFF-2026-11-29.md` and `search_engine.h`: only S3
     - A non-pass registers C1 as a finalist with the trigger "a node saver to pair with"
       (memory `node-increasing-fixes-park-and-pair-later`).
     - Holds as #305 (weekend daytime 09:00-20:50 unless `q306.go`, which the queue clears at its start).
-44. **#304 DONE (11-28 03:19 → 11-29 01:30; play 19.2 h, held 3.0 h for gaming): gen 7.8 vs Stockfish 1.1 at even time.**
+44. **#304 DONE (11-28 03:19 → 11-29 01:30; play 19.2 h, held 3.0 h): gen 7.8 vs Stockfish 1.1 at even time.**
     The end of phase H's absolute read; record in `dev_notes/current/REFERENCE-BENCH-LADDER.md` (2026-11-29).
     - 60+0.6, 600 g: +205 −213 =182, **−4.6** (95% −28.0 … +18.7) ⇒ **≈ 2755 CCRL 40/15** (2732 … 2778).
     - 180+1.8, 151 g: +60 −44 =47, **+34.9** (95% −11.9 … +82.9) ⇒ **≈ 2794** (2748 … 2842).
@@ -1275,7 +1274,7 @@ OPTIMIZATION_LOG, `SESSION-HANDOFF-2026-11-29.md` and `search_engine.h`: only S3
       (−40 … +40) held at its top edge (+39.5); draws 35-55% MISSED LOW at both TCs (30.3%, 31.1%); our time per move
       ≥ 0.85× SF1.1's held (1.03×, 1.04×).
     - Per batch, 180+1.8: the three full batches (50 / 50 / 30 g) +47 −43 =40 (51.5%, ≈ +11); the two batches cut short by
-      the owner's gaming holds (6 and 15 g) +13 −1 =7 (79%). Both engines' NPS in the cut batches were normal (AlphaUX 1.47 /
+      a hold (6 and 15 g) +13 −1 =7 (79%). Both engines' NPS in the cut batches were normal (AlphaUX 1.47 /
       1.57M, SF1.1 1.91 / 1.93M), so no sign of a loaded box: most likely a lucky stretch (a cut batch keeps only the games
       that finished before the stop, a mild selection). The +34.9 leans on those 21 games; without them the two TCs are
       nearly level (−4.6 vs ≈ +11), so the "gains more from time" lean is weaker than the headline.
@@ -1289,17 +1288,17 @@ OPTIMIZATION_LOG, `SESSION-HANDOFF-2026-11-29.md` and `search_engine.h`: only S3
       before its start on the owner's word**: the owner moves to a fresh chat at this clean point, does checks and UI games
       there, and that chat relaunches #308 afterwards (`bash selfplay/_launch_detached.sh selfplay/_queue_308.sh
       /mnt/e/chess_data/q308.log`).
-46. **#308 DONE 11-30 01:24 (11-29 15:54 →; play 5.67 h, held 3.80 h for the owner's gaming): C1 vs gen 7.9 FAILED ⇒ C1 is
+46. **#308 DONE 11-30 01:24 (11-29 15:54 →; play 5.67 h, held 3.80 h): C1 vs gen 7.9 FAILED ⇒ C1 is
     a REGISTERED Stack D FINALIST; B stays the incumbent; the ±1 re-search (`SV2_RESEARCH_ADJ`) builds on B next.**
     C1 = `LMR_RED_CAP=0,VERIFY_MARGIN=16000,LMR_PRODUCT_DIV=1024` (SF11's graded table with the near-miss rule) on g79pgo.
     - Self-play 10+0.1 UHO, fresh seeds 3081-3087: **2,000 g +538 −695 =767, 46.1%, −27.3 (95% −39.5 … −15.2), z −4.41**,
       pentanomial [119, 275, 334, 188, 84]; 0 forfeits, 0 warnings. Chunks (300 g): 44.7 / 44.0 / 49.0 / 45.0 / 46.2, then
-      44.25 (200 g, cut by the gaming hold) and 48.8 (296 g, to 2,000): all seven below 50%.
+      44.25 (200 g, cut by a hold) and 48.8 (296 g, to 2,000): all seven below 50%.
     - Per move: nodes 329,234 vs 308,478 (+6.7%), nps 1,444k vs 1,366k (+5.7%), depth 11.1 vs 11.8 (−0.7 ply), time 0.228 vs
       0.226 s.
     - Registered: self-play −60 … −5, centre −30 — HELD (−27.3, near the centre); depth −0.6 … −0.2 MISSED LOW (−0.7); NPS
       −8 … +8% held.
-    - Outside judges, information only (the form rule needs a self-play pass; played on the free box during the gaming hold,
+    - Outside judges, information only (the form rule needs a self-play pass; played on the free box during a hold,
       one game at a time): SF18 seed 308111 c1 67.6% vs ctl 67.4% (+0.20 pp ± 7.20, z +0.05); SF1.1 seed 308211 c1 only
       (94-105-51, 47.8%), no paired control.
     - Reading (not measured): C1 pays the near-miss rule's re-searches again (+6.7% nodes per move) and loses 0.7 ply at equal
@@ -1366,7 +1365,7 @@ OPTIMIZATION_LOG, `SESSION-HANDOFF-2026-11-29.md` and `search_engine.h`: only S3
       (z +0.91; seeds +6.2 / +0.2 / −0.8), SF1.1 +2.27 pp (z +1.00; +2.4 / +1.4 / +3.0, all three positive). 0 crashes,
       warnings or stalls. Consistent with self-play: a small, probably real, unresolved gain; S2d stays a Stack D finalist
       and enters Stage 3's first tune as a candidate base.
-51. **#314 DONE (12-01 20:27 → 12-02 10:28; held for the evening block and gaming), information only: does gen 7.9's form B
+51. **#314 DONE (12-01 20:27 → 12-02 10:28; held for the evening block and a pause), information only: does gen 7.9's form B
     (`LMR_RED_CAP 2, VERIFY_MARGIN 0`) hold at 40+0.4? Gen 7.10 vs gen 7.10 with form B off (`LMR_RED_CAP=0,
     VERIFY_MARGIN=16000`), same binary — +2.8 (95% −12.6 … +18.2) ⇒ UNRESOLVED.** 1,001 g UHO (two chunks cut by holds),
     +273 −265 =463, pentanomial [32, 121, 188, 125, 34]; chunks 55.0 (20 g) / 49.5 / 48.75 / 51.25 / 51.0 / 50.7%; 0 warnings,

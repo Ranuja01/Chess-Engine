@@ -177,7 +177,7 @@ rest gains):
 - Games: 10+0.1 UHO, fastchess, the candidate vs `LAZY_V2=0` on the same binary (`selfplay/_queue_177.sh`).
 - **SF18 at equal nodes** (the accuracy cost alone, the most sensitive instrument so far): ours at 250,000 nodes against SF18 at
   1,100, fastchess `-each tc=inf` with per-engine `nodes=` (pure `go nodes`), 250-game chunks, the candidate and lazy off on the
-  same openings (`selfplay/_queue_184.sh`, `_queue_185.sh`). Node-limited, so safe beside the owner's evening.
+  same openings (`selfplay/_queue_184.sh`, `_queue_185.sh`). Node-limited, so safe beside a held window.
 
 **Timing caveat.** Time to depth on the grid moves up to 6% between replicates of one arm, with arms early in a replicate
 slower; run two replicates in reversed order and read the mean. Compare arms on time, never on nodes.

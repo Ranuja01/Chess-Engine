@@ -14,7 +14,7 @@
 # 3,221,293). Mode 2 is the form played; mode 1 is parked (its node cost would mask any gain).
 # Third run of the STREAMLINED JUDGING trial (owner 11-19), with two changes from #280's form:
 #  - one shared pause file, /mnt/e/chess_data/gaming.pause, beside q281.pause (either holds timed work);
-#  - while timed work is held (a gaming pause or the 20:50 to 00:15 block) and self-play is unfinished, the box plays the
+#  - while timed work is held (a hold or the 20:50 to 00:15 block) and self-play is unfinished, the box plays the
 #    outside judges' node-limited legs instead of idling. If self-play then passes they count; if not, they are reported as
 #    information only. A leg in progress when the hold lifts finishes first (≤ ~25 min), and the log says so.
 #  1 Wait for #280; production must be g77pgo; nothing else running. PGO test build chess_engine_uci_s6pgo from the current

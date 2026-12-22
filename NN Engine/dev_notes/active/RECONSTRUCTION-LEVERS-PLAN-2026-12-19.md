@@ -2,7 +2,7 @@
 
 The owner's point (12-18): singular is not the biggest gain left. Replacing the pre-search, rebuilding the caches and speed are.
 This page puts the three side by side: what is already measured, what is stale, what depends on what, and an order.
-Written from our own notes and a code read during a gaming hold. **Nothing here was run, and no engine code was changed.**
+Written from our own notes and a code read during a hold. **Nothing here was run, and no engine code was changed.**
 Estimates are marked as such.
 
 Sources: [`../current/ROOT_SEARCH_MODEL.md`](../current/ROOT_SEARCH_MODEL.md), `S3-ROOT-WITHOUT-PRESEARCH-2026-11-13.md`,
@@ -163,7 +163,7 @@ The owner gave the map (`current/SEARCH-MAP.html`) to another model for review. 
 get today to see how many beat alpha. The old sweep of futility margins was noise in both directions, so this is a question of
 reach, not of margins.
 
-## 8. Step 3b counted on a log we already had (2026-12-19 evening, during a gaming hold; nothing was run)
+## 8. Step 3b counted on a log we already had (2026-12-19 evening, during a hold; nothing was run)
 
 **Question:** how many late quiets would a child-futility test skip at 5-8 plies left if it read the depth the move gets after its
 reduction, and how many of those are wrong?

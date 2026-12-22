@@ -6,7 +6,7 @@
 #   ctl  = no knobs (gen 7.2: 247 / 39,861,964)
 #   see3 = SEE_PER_MOVE=3 (per-move exchange value in capture ordering and the qsearch filter: 249 / 37,279,382)
 #  1 Mediocre at 10+0.1 (timed), 300 g per arm, fresh seeds 211311-211312 (150 g per chunk, arm order rotating). Timed chunks
-#    start only before 19:00 today (the owner's evening games).
+#    start only before 19:00 today (a held window).
 #  2 SF18 at equal nodes (node-limited: ours 250k, SF18 1,100), 250 g per arm per seed, fresh seeds 211111-211116
 #    (1,500 g per arm), arm order rotating by seed.
 # REGISTERED before any game (ship rule: self-play >= +2 sigma [passed], SF18 > -1 sigma, Mediocre not negative):

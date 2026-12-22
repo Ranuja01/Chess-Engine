@@ -1,5 +1,5 @@
 #!/bin/bash
-# Queue #220 = the rest of #219, after the owner's gaming (#219's games were interrupted cleanly at 540 games = 270 complete
+# Queue #220 = the rest of #219, after a hold (#219's games were interrupted cleanly at 540 games = 270 complete
 # pairs so the owner could play; its early-pruning speed read was disturbed by other load in reps 3-5, unreadable).
 # Starts on the go file /mnt/e/chess_data/q220.go (written when the owner says the box is free) once #219 has finished.
 #  1 GAMES, SEE_PER_MOVE bit 4, continued: the same two engines and settings as #219 step 4, 1,460 more games (730 rounds),

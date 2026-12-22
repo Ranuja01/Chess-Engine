@@ -16,7 +16,7 @@ both outside judges.** A one-off absolute baseline put gen 7.8 at **≈ 2755 CCR
    - If something is running, the owner launched it since. Identify it from its log (`E:\chess_data\q3NN.log`), and check it
      is healthy: the log is advancing, RAM is sane (`free -g`), and the fastchess logs show no "not responsive". Launch nothing
      beside it.
-   - Pause files: `E:\chess_data\gaming.pause` (the owner's gaming; it holds every queue) and `q3NN.pause`. `q248.pause` is
+   - Pause files: `E:\chess_data\gaming.pause` (a hold; it holds every queue) and `q3NN.pause`. `q248.pause` is
      old and inert; `q303.go` and `q304.go` belong to finished queues.
 2. **Re-verify the fingerprints** (fixed-depth work, safe at any time). In WSL from `NN Engine/`:
    - `printf 'bench\nquit\n' | build_uci/chess_engine_uci` → **solved 254/300 nodes 29326311**; id "AlphaUX (v2 gen 7.9)".
@@ -57,7 +57,7 @@ both outside judges.** A one-off absolute baseline put gen 7.8 at **≈ 2755 CCR
   - 60+0.6, 600 g: −4.6 (−28.0 … +18.7) ⇒ **≈ 2755 CCRL 40/15**.
   - 180+1.8, 151 g: +34.9 (−11.9 … +82.9) ⇒ ≈ 2794.
   - Both carry the anchor's ±20 and the TC / hardware gap's ±50.
-  - The 180+1.8 headline leans on 21 games from two batches cut short by gaming (+13 −1 =7). The full batches read ≈ +11.
+  - The 180+1.8 headline leans on 21 games from two batches cut short by a hold (+13 −1 =7). The full batches read ≈ +11.
 - **#305, B** (`LMR_RED_CAP=2,VERIFY_MARGIN=0`) vs gen 7.8:
   - Self-play: 2,000 g **+35.9 (+24.3 … +47.6), z +6.05**; all seven chunks above 50%.
   - Judges at equal nodes: SF18 70.5% vs 65.8%, SF1.1 49.2% vs 44.5%; pooled **+4.73 pp, z +2.97**.
@@ -305,8 +305,7 @@ game12 d10 (`bench /mnt/e/chess_data/sv2_speed/game12.txt 10`): gen 7.9 9/12 2,2
   - Untracked copies sit in the `dev_notes/` root (BASELINE_PERF, DIAGNOSTICS-TOOLKIT, EVAL-V2-PARKED-REGISTER, INSTRUMENT-MAP,
     OPTIMIZATION_LOG): not ours, flag them, don't touch.
 - **The box:** nothing running at handoff.
-  - Schedule: nights free; weekday days usually; weekends on the owner's word; evenings are gaming, so keep it LIGHT (fixed
-    depth, or judge legs at concurrency 1).
+  - When the box is held, keep it LIGHT (fixed depth, or judge legs at concurrency 1).
 
 ## DISCIPLINES
 
@@ -326,7 +325,7 @@ game12 d10 (`bench /mnt/e/chess_data/sv2_speed/game12.txt 10`): gen 7.9 9/12 2,2
   - No side runs while anything timed measures.
   - Never recursive-grep / find the engine tree (name the files).
   - Multi-line Python goes in a scratchpad `.py`; foreground sleep is blocked (use until-loops in background tasks).
-  - On "gaming", place `gaming.pause` with the marker "placed by Claude", and remove it on "done".
+  - On the owner's word, place `gaming.pause` with the marker "placed by Claude", and remove it on "done".
 - ★ **Commits:** by feature, explicit paths, no footer; report the unpushed count at each ship and handoff; push only on the
   owner's say-so.
 

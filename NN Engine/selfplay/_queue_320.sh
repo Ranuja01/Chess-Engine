@@ -2,8 +2,8 @@
 # 2026-12-09 ~12:30 (written while #318 leg C ran and #319 waited; nothing here was read from an F1 run),
 # queue #320: F1 BUILD, VERIFY AND SPEED (no games). S4 option 5 (S4-NODE-EVAL-AUDIT §7 / §9b): FUTILITY_PARENT = futility
 # decided on the node's own eval before the move is made (sv2::futility_before_make), a speed item. Owner 12-09: "optimize" —
-# so the build runs in the first box gap rather than after #319: #319 held by the evening block (or done), #318 done, nobody
-# gaming, and early enough to finish before the hold lifts (start by 23:15 on the evening block; 20:00 on a weekend day).
+# so the build runs in the first box gap rather than after #319: #319 held by the evening block (or done), #318 done, no
+# hold, and early enough to finish before the hold lifts (start by 23:15 on the evening block; 20:00 on a weekend day).
 #  1 verify build (-DSV2_PRUNE_VERIFY, not PGO): default bench == 252 / 23,695,629 (F1 off changes nothing); then every
 #    pre-make prune is also made and scored the normal way: "unreached" (the normal path never got to its futility test:
 #    an eligibility or guard the pre-make test missed) must be 0 at FUTILITY_PARENT 1000, 1000 + the null gate (the
@@ -42,7 +42,7 @@ stopped() { [ -e "$STOP" ] && { echo "[q320] $(date) stop file before $1 — QUE
 fp() { local k=""; [ -n "$2" ] && k="setoption name Knobs value $2"; printf '%s\nbench\nquit\n' "$k" | "$1" 2>&1 | grep -oE 'solved [0-9]+/300 nodes [0-9]+|mismatch.*' | head -1; }
 mins() { echo $(( 10#$(date +%H) * 60 + 10#$(date +%M) )); }
 games_running() { pgrep -f "[f]astchess-linux-x86-64/fastchess" >/dev/null || pgrep -f "[u]ci_ladder.py|[s]ts_test|[t]actical_test|[b]uild_uci.sh|[s]psa_uci.py" >/dev/null; }
-# A gap: #318 over; #319 over, or past its start and held with time to spare before the hold lifts; nothing running; no gaming.
+# A gap: #318 over; #319 over, or past its start and held with time to spare before the hold lifts; nothing running; no hold.
 gap() {
 	local m d
 	grep -qE 'QUEUE 318 (DONE|ABORTED)' "$L318" 2>/dev/null && ! pgrep -f "[_]queue_318" >/dev/null || return 1
@@ -57,7 +57,7 @@ gap() {
 }
 
 START=$(date '+%Y-%m-%d %H:%M:%S')
-echo "[q320] $START queued; waiting for a box gap (#318 over; #319 over or held with time to spare; nobody gaming)"
+echo "[q320] $START queued; waiting for a box gap (#318 over; #319 over or held with time to spare; no hold)"
 until gap; do stopped "the start"; sleep 60; done
 echo "[q320] $(date '+%m-%d %H:%M') gap: $(tail -n 1 "$L319" | cut -c1-90)"
 

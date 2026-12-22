@@ -26,7 +26,7 @@ They are placed in the run order (§6) only.
 - *Pre-search*: our root's own shallower pass (`reorder_legal_moves` → `pre_minimizer`) that orders the root moves and
   their replies before the main pass. About 38% of all nodes.
 - *Count-only build*: a binary with counters added and no behaviour change; it runs at fixed depth, which is safe beside
-  the owner's gaming but not beside timed games.
+  a hold but not beside timed games.
 
 ---
 
@@ -367,7 +367,7 @@ together with the verify margins. Step 1 or the store form goes at the head of t
 ## 6. Recommended order for the rest of phase H
 
 Each self-play run is 5.6 h. Outside judges (SF18 and SF1.1, about 5 h) follow only a pass. Count builds and benches are
-fixed-depth and fit the owner's gaming windows, never beside a timed queue.
+fixed-depth and fit a hold, never beside a timed queue.
 
 **Ordering rules used:** (1) a fix that changes what everything else was tuned around goes early; (2) larger expected
 effect first; (3) a result that fires another item's trigger goes before that item; (4) C7 last, by rule.

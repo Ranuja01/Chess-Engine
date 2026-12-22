@@ -1,6 +1,6 @@
 #!/bin/bash
-# 2026-11-12 ~15:35, queue #217: SHIP GEN 7.3 (owner 11-12: "so we can properly ship"; done in the hour before the owner's
-# gaming). Gen 7.3 = gen 7.2 + SEE_PER_MOVE=3 in the shipped preset (search_engine.cpp, the gen-7 block, set before the
+# 2026-11-12 ~15:35, queue #217: SHIP GEN 7.3 (owner 11-12: "so we can properly ship")
+# Gen 7.3 = gen 7.2 + SEE_PER_MOVE=3 in the shipped preset (search_engine.cpp, the gen-7 block, set before the
 # start-up read). Evidence: self-play +12.7 (95% +1.2 … +24.2) over 2,800 g (#209 + #210); SF18 at equal nodes +2.60 pp ± 3.26
 # (z +1.56) and Mediocre +2.33 pp (#211); bench WAC d10 249 / 37,279,382, pinned −7.1% time (#213).
 #  1 PGO build chess_engine_uci_g73pgo from the repo sources. Gates: default 249 / 37,279,382; SEE_PER_MOVE=0 = gen 7.2

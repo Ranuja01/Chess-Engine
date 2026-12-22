@@ -1,5 +1,5 @@
 #!/bin/bash
-# 2026-10-31 evening, queue #127: chained after #126 (waits for it), for the night the owner is away. It branches on RFP 500's
+# 2026-10-31 evening, queue #127: chained after #126 (waits for it), overnight. It branches on RFP 500's
 # pooled 10+0.1 result vs gen 6.4 (#125 rfp500 + #126 rfp500_r):
 #  A  pooled ≥ 2σ ⇒ the ship checks for RFP 500:
 #     WAC at 250k nodes (veto: not more than 5 solves below gen 6.4's 247) · SF18 @1100 nodes, ours 250k, 500 g on seeds 1122 and

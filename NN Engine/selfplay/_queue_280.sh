@@ -203,7 +203,7 @@ fi
 TOT=$(( $(date +%s) - T0 ))
 OLD_EX=$(( (12 * SF18_LEG_MIN + 6 * S11_LEG_MIN) * 60 ))
 NEW_EX_FULL=$(( (6 * SF18_LEG_MIN + 6 * S11_LEG_MIN) * 60 ))
-echo "[q280] TIME: build + gates $(hrs $T_BUILD) · self-play $(hrs $T_SP) (+ $(hrs $T_WAIT) waiting out the gaming window) · outside judges $(hrs $T_EX) · total $(hrs $TOT)"
+echo "[q280] TIME: build + gates $(hrs $T_BUILD) · self-play $(hrs $T_SP) (+ $(hrs $T_WAIT) waiting out the held window) · outside judges $(hrs $T_EX) · total $(hrs $TOT)"
 if [ "$VERDICT" = "PASS" ]; then
 	echo "[q280] TIME: the old form's outside judges (6 SF18 seeds + 3 SF1.1 seeds per arm) ≈ $(hrs $OLD_EX) at these leg times ⇒ saved ≈ $(hrs $(( OLD_EX - T_EX )))"
 else

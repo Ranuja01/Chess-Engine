@@ -1,5 +1,5 @@
 #!/bin/bash
-# 2026-11-28 evening (owner gaming, #304 held): the near-miss rule's NARROW-MARGIN form at fixed depth on s10pgo, from the
+# 2026-11-28 evening (box held, #304 held): the near-miss rule's NARROW-MARGIN form at fixed depth on s10pgo, from the
 # rescue profile (build_s10b.log: of 2,406,904 near-miss re-searches on WAC d10 only 1,029 end above the bound; 81% of those
 # miss by < 1 pawn, where 16% of the re-searches are). VERIFY_MARGIN 500 / 1000 / 2000 / 4000 against today's 16000 and 0:
 # solved, nodes, near-miss nodes, rescues, and how many of the rescue set (WAC 11 + game12 3 positions solved with the rule

@@ -61,13 +61,13 @@ z +0.12), so each ship also gets the external yardstick (STS at equal nodes vs S
 
 **Route from here (owner 11-15: "making sure we are as fast as can be or as 'correct' before making changes so we're working
 with a good base").** Phase H (harden the base) comes before any new part. Its two tracks share the box: correctness needs
-timed games (evenings and nights), speed needs only fixed-work reads (safe while the owner games).
+timed games (evenings and nights), speed needs only fixed-work reads (safe during a hold).
 
 *H-C, correctness* (each behind its knob, default 0 until games decide; register before each run):
 
 | # | item | knob(s) | evidence so far | next read |
 |---|---|---|---|---|
-| C1 | a shallower verify that crosses a bound is re-searched at full depth | `SV2_VERIFY_PROMOTE` | STS1500 +212 vs D7; bench 251 / 37,302,143. **Self-play vs gen 7.4 (#248 + #251, seeds 2481 + 2482, 2,001 g, 1,000 pairs): +800 −723 =478, +13.6 (95% +0.5 … +26.7) ⇒ passes the self-play bar, narrowly** (seed 2481 alone +23.7 over 773, seed 2482 +7.4 over 1,228); 0 forfeits; per move 0.243 vs 0.244 s, depth 11.5 vs 11.6, nodes −0.2% | #253 (SF18 + Mediocre on gen 7.4) stopped at the gen 7.5 ship; **re-tested on gen 7.5 (#257, 11-16/17): self-play 2,001 g +18.1 (95% +6.3 … +30.0; gaming-slowed pairs dropped +20.0, +6.0 … +34.1), SF18 +1.40 pp z +0.90, Mediocre +1.17 pp z +0.59; prediction −5 to +10 ⇒ SHIPPED as gen 7.6 (11-17 18:23, #263, bench 246 / 35,138,434 / EBF 3.698)** |
+| C1 | a shallower verify that crosses a bound is re-searched at full depth | `SV2_VERIFY_PROMOTE` | STS1500 +212 vs D7; bench 251 / 37,302,143. **Self-play vs gen 7.4 (#248 + #251, seeds 2481 + 2482, 2,001 g, 1,000 pairs): +800 −723 =478, +13.6 (95% +0.5 … +26.7) ⇒ passes the self-play bar, narrowly** (seed 2481 alone +23.7 over 773, seed 2482 +7.4 over 1,228); 0 forfeits; per move 0.243 vs 0.244 s, depth 11.5 vs 11.6, nodes −0.2% | #253 (SF18 + Mediocre on gen 7.4) stopped at the gen 7.5 ship; **re-tested on gen 7.5 (#257, 11-16/17): self-play 2,001 g +18.1 (95% +6.3 … +30.0; load-slowed pairs dropped +20.0, +6.0 … +34.1), SF18 +1.40 pp z +0.90, Mediocre +1.17 pp z +0.59; prediction −5 to +10 ⇒ SHIPPED as gen 7.6 (11-17 18:23, #263, bench 246 / 35,138,434 / EBF 3.698)** |
 | C2 | reduced fail-highs verified, with the two symmetric halves (A1-A3) | `FIX_RESEARCH`, `FIX_MIN_SCOUT`, `FIX_MIN_RD1` | **#249 STS1500 vs gen 7.4 (per position):** C2a `FIX_RESEARCH` **+589 (263 / 193, z +3.28)**, WAC 255 at **+27% WAC nodes**; C2b the symmetric pair −89 (z −0.91), WAC 248 at −21%; **C2c all three +210 (z +0.52), WAC 252 at −5.6%** (more accurate and cheaper: the S5 "one mechanism" prediction). **Games (#252, 10+0.1 vs gen 7.4, 1,000 pairs each): C2c +76.4 (95% +64.4 … +88.6), C2a +41.4 (+28.8 … +54.1); SF18 equal nodes 6 seeds C2c +9.63 pp (z +6.07), C2a +2.77 (z +1.71); Mediocre 2 seeds C2c +7.00 pp (z +2.84), C2a +4.50 (z +1.79). Registered prediction for C2c was 0 to +20.** | ✅ **SHIPPED as gen 7.5 (11-16).** C2a vs C2c head-to-head skipped (owner: C2c contains C2a and leads every read). Later, for understanding: the 1+2 and 1+3 splits |
 | C3 | a reverse-futility static value is not stored as a searched bound | `SV2_STATIC_CUT_STORE` | **#247: STS1500 9,638 (−307 vs gen 7.4; per position 192 better / 239 worse, sign z −2.26 ⇒ a real cost by #245's rule)**, WAC 254 at +4.6% nodes. Skipping the store also throws away the cheap cut it caches. For scale, the same per-position test against gen 7.4: production −20 (z −0.80), neutral arm −18 (z 0.00), D7=2 −141 (z −1.00), PROMOTE +212 (z +1.59) | as built: no games. **C3b (#254, 11-15), against gen 7.4 per position: `=2` (stored at depth 1) STS1500 9,743, −202 (190 better / 227 worse, sign z −1.81), WAC 252 / 38,556,508; `=3` (one ply shallower) 9,807, −138 (204 / 233, z −1.39), WAC 254 / 38,602,525.** Neither past 2σ, both below: the shallower the stored static cut, the worse (no store −307, depth 1 −202, rd−1 −138, rd = the base). The store at full `rd` is a productive behaviour, not a defect to fix ⇒ the C3 family is PARKED, no games. Re-test trigger: when S4's node-entry eval changes what reverse futility returns |
 | C4 | history credit only where a move raised alpha; the node-exit write bounded (S5 D1) | `SV2_HIST_ALLNODE_GATE` bit 1 = the gate, bit 2 = the bound (built 11-16, `hist_update` instead of a raw add) | **#249 (gen 7.4 base): gate STS1500 9,810 (−135; 197 better / 222 worse, z −1.22)**, WAC 253 at +1.9% nodes. **On the gen 7.5 base (11-16, #259/#260, base 10,155 = #249's C2c arm move for move): bound alone (`=2`) 10,203, +48 (59 / 54, z +0.47), WAC 252 / 35,235,446 (−14 nodes); gate alone (`=1`) 10,254, +99 (227 / 217, z +0.47), WAC 252 at +4.0% nodes; gate + bound (`=3`) identical to the gate on every position and on WAC (under the gate the bound never binds: only the fail-low credits grow an entry far enough).** Prediction for the gate was −150 … 0: the sign flipped against gen 7.4, both readings within noise | all arms passed the screen ⇒ games (UCI test build `chess_engine_uci_c4pgo`, #261, every gate equal). **Self-play vs gen 7.5 (#262, 11-17, 10+0.1, 2,000 g each, seeds 2621+): gate `=1` +6.9 (95% −4.7 … +18.7), prediction −10 … +10; bound `=2` +4.9 (−6.7 … +16.4), prediction −5 … +5; per move and nps equal ⇒ BOTH NEUTRAL, PARKED.** The gate's +19 at 1,200 g came from its first chunk (58.5%). Re-test trigger: C7 (the verify retune; the bound is a correctness cap whose value may only show after a retune) or any change to the history scale |
@@ -211,7 +211,7 @@ min/max split. S1 alone is expected to be about neutral; it is judged "not harmf
 - **Equal-depth mirages.** Every stage is judged on time and games, never on nodes at fixed depth.
 - **Antagonism.** Parts that win alone can lose together; stacks first.
 - **Box time.** About 2,000 games (≈ 5.3 h) per read at 10+0.1. S3's 2×2 alone is 4 arms. Node-limited SF18 legs run in
-  the owner's evening window.
+  the hold windows.
 
 ## 6. Instrument baselines (S0)
 
@@ -685,8 +685,8 @@ become compile-time constants; not yet ablated. Instructions are not time: real-
 production's form) remain.
 
 **Speed read 2 + games smoke (queue #207's steps 2-3, run as #207b, 11-12 01:17-02:20).** #207 built and gated both PGO
-binaries at 20:12 (`sv2_pgo0` trained on arm 0, `sv2_pgo1` on arm 1; both 247 / 39,861,964 under both arms). The owner was
-gaming past #207's fixed 00:30 start, so #207 was stopped while it waited and #207b ran the same steps on the same binaries
+binaries at 20:12 (`sv2_pgo0` trained on arm 0, `sv2_pgo1` on arm 1; both 247 / 39,861,964 under both arms). The box was
+still held at #207's fixed 00:30 start, so #207 was stopped while it waited and #207b ran the same steps on the same binaries
 after the owner's go (quiet box).
 - Real play, `_ebf_per_iter.py` 40 positions per phase (seed 1), d13, alternated 3×: **same tree True** (cumulative nodes equal
   per position and depth in every repetition; 119 positions reach d13 in every run). Arm 1 − arm 0 time to d13: −5.02%,

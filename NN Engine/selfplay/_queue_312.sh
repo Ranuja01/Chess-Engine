@@ -22,7 +22,7 @@
 #  4 Self-play s2d vs the control, 40+0.4 UHO, 100-pair chunks, seeds 31251+ (fresh), to 1,000 games.
 #  5 IF either reads PASS (lower 95% > 0): the outside judges at equal nodes, SF18 (1,100 nodes) seeds 312111-3 and SF1.1
 #    (320k) seeds 312211-3, ctl and s2d. Held time (the evening block, gaming.pause) plays judge legs meanwhile
-#    (information unless a self-play read passes; one game at a time while gaming).
+#    (information unless a self-play read passes; one game at a time while held).
 # REGISTERED before any game (s2d vs gen 7.10):
 #  - fixed depth: WAC d10 nodes -8 … -35% (more reduction where depth remains), solved 246 … 256; game12 information.
 #  - 10+0.1: -20 … +25, centre +3. Per move: nodes -3 … -20%, depth +0.1 … +0.8 ply. Why: at ~12 plies the graded amount

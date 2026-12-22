@@ -314,7 +314,7 @@ KNIGHT_DEF 15 · CONTEST_EXCESS 14 · CONTEST_SQ 30 · CONTEST_SQ_Q 19):
   - no nohup;
   - write files with Write;
   - move anything worth keeping out of the scratchpad (it dies with the session).
-- ★★★ The owner games ~9pm–midnight: node-limited work is fine then.
+- ★★★ While the box is in other use, node-limited work is fine.
 - ★ Commit by feature with no footer; push only on the owner's say-so.
 - ★ Neutral pronouns for the owner in all written text.
 

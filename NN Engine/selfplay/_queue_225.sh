@@ -8,7 +8,7 @@
 #    7.1 / 6.7 knobs; v1 printed. Live check: cachegrind instructions, default vs SEARCH_ARM=0, 12 game positions at depth 8
 #    (equal nodes, different instructions). Build identity games against production (g73fpgo), 30k nodes, 40 starts per set:
 #    every set "diverged: 0". Ends with "build done": the sources are free to edit from that line on.
-#  2 Waits for /mnt/e/chess_data/q225.go (written on the owner's word, after their gaming).
+#  2 Waits for /mnt/e/chess_data/q225.go (written on the owner's word, after the hold).
 #  3 Pinned bench, production g73fpgo and the candidate alternating x6, on a quiet box.
 #  4 Games: candidate (default) vs production (default), 2,000 at 10+0.1, UHO, seed 225, concurrency 3; start only before 04:00.
 #    REGISTERED before any game: NOT HARMFUL = Elo above −2σ (pentanomial, the report's 95% lower bound above −2σ's line) with
@@ -74,7 +74,7 @@ bash "$R" pyrun diagnostics/_fix_firecount.py BIN="$PRODF" BIN_ON="$NEW" ON= N=4
 	| grep -E '===|diverged|CRASH' | show
 
 # ── 2 the owner's go ──────────────────────────────────────────────────────────────────────────────────────────────────
-echo "[q225] $(date '+%H:%M') waiting for the go file (owner's word after gaming)"
+echo "[q225] $(date '+%H:%M') waiting for the go file (owner's word)"
 until [ -e "$GO" ]; do stopped "the go"; sleep 30; done
 echo "[q225] $(date '+%Y-%m-%d %H:%M:%S') go"
 

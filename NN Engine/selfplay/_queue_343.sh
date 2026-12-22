@@ -1,5 +1,5 @@
 #!/bin/bash
-# 2026-12-11 (written during the owner's gaming hold; launched to wait for it), queue #343: S5's INTERIOR RAZORING SCREEN, the
+# 2026-12-11 (written during a hold; launched to wait for it), queue #343: S5's INTERIOR RAZORING SCREEN, the
 # one setting #342's rule allowed: rd 2 only, 4,000 mp below alpha, form 1 (RAZOR_VERIFY: the quiescence result is returned
 # only when it fails low). #342: wrong 0.89 / 0.98% on two sets, ~3% of nodes saved (counted on the probe's nested searches,
 # so indicative). ⚠️ #342's gate bench: RAZOR_MARGIN=3000 at rd 1-3 solved 230 / 300 against 252 — a large WAC loss at depth 10.

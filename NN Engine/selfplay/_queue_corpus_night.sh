@@ -6,7 +6,7 @@
 #     (_build_variant_regret_set, castling off). All disjoint from A and from every depth/held-out/regret set.
 #  2. OUR d10 DEPTH PASS on slice A (140k) — the depth-target rows (~5.5 rows/s ⇒ ~7 h).
 # Every step is RESUMABLE (re-running skips done rows) ⇒ pausable on the owner's word: kill the process group, relaunch later.
-# Fixed-depth only (safe in the owner's evening window). ≤ 4 engines at any time. Outputs on E:\chess_data\retune.
+# Fixed-depth only (safe in a held window). ≤ 4 engines at any time. Outputs on E:\chess_data\retune.
 ND="/mnt/c/Users/Kumodth/OneDrive/Desktop/Programming/Chess Engine/Chess-Engine/NN Engine"
 R="$ND/selfplay/overnight_runner.sh"
 D=/mnt/e/chess_data/retune
@@ -51,7 +51,7 @@ done
 wait
 echo "[q49] $(date) VAR labelled: $(cat $D/VAR_sf18_s*.csv 2>/dev/null | grep -vc '^fen,')"
 # ── 1e. THIRD-OPPONENT tie-breaker (owner ship rule 10-09) for the KFL+PST pair (self-play +15, SF18 −3 ± 8): ship vs pair vs
-#        Mediocre v0.5, 50 games each, same seed, ~1 s/move. TIMED ⇒ skipped if it would start at/after 20:00 (owner games 9pm). ──
+#        Mediocre v0.5, 50 games each, same seed, ~1 s/move. TIMED ⇒ skipped if it would start at/after 20:00. ──
 O=/mnt/e/chess_data/texel/revival
 if [ "$(date +%H)" -lt 20 ]; then
   for arm in ship kflpst; do

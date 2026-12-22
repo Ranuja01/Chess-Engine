@@ -169,7 +169,7 @@ Set before the start-up reads, so `RFP_IMPROVING_PCT=0,SV2_NODE_EVAL_ALL=0,CORR2
   15.4 vs 15.0. The gain holds with time at about two thirds of A's size.
 - **SF18 + SF1.1 at equal nodes** (ours 250k; 3 + 3 seeds × 250 g per arm): **pooled 63.0% vs 61.4%, +1.60 pp ± 3.04, z
   +1.03**; SF18 69.8% vs 70.2% (−0.40 pp, z −0.19; seeds −0.2 / +1.0 / −2.0); SF1.1 56.2% vs 52.6% (**+3.60 pp, z +1.61**;
-  seeds −0.4 / +7.6 / +3.6). 0 warnings over 3,000 games; SF1.1 seed 3's coie leg ran at concurrency 1 under a gaming hold.
+  seeds −0.4 / +7.6 / +3.6). 0 warnings over 3,000 games; SF1.1 seed 3's coie leg ran at concurrency 1 under a hold.
 - Screen #340 (pinned ×7): coie time 0.921 vs ctl (7 of 7), WAC +7 / +6 / +1 at 25k / 100k / 249k.
 - Bar: the ship rule (self-play 95% lower bound > 0, pooled outside z > −1, SF18 > −1σ, SF1.1 not negative), all met.
 - **Size, honestly:** A +22 and C +14 overlap; the outside judges' +1.6 pp is ≈ +11 Elo ± 22 (≈ 7.2 Elo per pp). The general
@@ -436,8 +436,8 @@ result never decides the move alone. The third item of the "a shallower search n
 gen 7.4). Bench **246 / 35,138,434 / EBF 3.698** (gen 7.5 252 / 35,235,460 / 3.701), id "AlphaUX (v2 gen 7.6)";
 `SV2_VERIFY_PROMOTE=0` restores gen 7.5 exactly.
 **Evidence (#257, registered ship rule, vs gen 7.5):** self-play 10+0.1, 1,000 pairs: **2,001 g +684 −581 =736, 52.6%, +18.1 (95%
-+6.3 … +30.0)**, pentanomial [87, 192, 353, 266, 102], 9 forfeits (all inside the gaming-slowed windows); per move 0.226 vs 0.229 s,
-depth 11.3 both, nps 1,343k vs 1,340k. The owner's gaming slowed 00:15-00:50 and 01:05-02:15 (nps ~0.6-0.9M, ~1 ply shallower);
++6.3 … +30.0)**, pentanomial [87, 192, 353, 266, 102], 9 forfeits (all inside the load-slowed windows); per move 0.226 vs 0.229 s,
+depth 11.3 both, nps 1,343k vs 1,340k. Other load slowed two windows (nps ~0.6-0.9M, ~1 ply shallower);
 the side check registered before the result, every pair started in those windows dropped: **1,391 g +20.0 (+6.0 … +34.1)**
 (slowed pairs alone 608 g +13.7). **SF18 at equal nodes** 6 seeds × 250: ctl 62.9%, prom 64.3%, **+1.40 pp ± 3.05, z +0.90**.
 **Mediocre** 2 seeds × 150: ctl 90.7%, prom 91.8%, **+1.17 pp ± 3.85, z +0.59**. Prediction −5 to +10 (A1 already re-searches
@@ -1259,7 +1259,7 @@ Build 2 (#178, now running) decides which variant goes to that gate.
 
 ## 2026-11-08 00:15 — LAZY EVAL build 2 written (a lost-record bug, per-site margins, counters); queue #178 registered behind #177
 
-**#177 started 00:00** (owner away for the night). Fingerprints matched (246 / 36,509,830 and 245 / 37,305,726). Pinned WAC at depth 10,
+**#177 started 00:00**. Fingerprints matched (246 / 36,509,830 and 245 / 37,305,726). Pinned WAC at depth 10,
 four alternations: off 27,463 ms, on 26,835 ms (−2.3%, nps +4%). The games started 00:12.
 
 **A bug in build 1's parent record.** The null-move search flips the side to move in place, in the same history slot, so its eval

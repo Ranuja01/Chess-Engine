@@ -1,11 +1,11 @@
 #!/bin/bash
-# 2026-11-14 ~23:35, queue #244: games for the best switch from #242/#243 while the owner is away (back ~11:00 Sunday).
+# 2026-11-14 ~23:35, queue #244: games for the best switch from #242/#243, unattended.
 # Waits for queue #241 (D7's last games, Mediocre, SF18) to finish, then:
 #  1 PGO build chess_engine_uci_s6pgo of today's sources (all audit switches, default 0; profile /mnt/e/chess_data/pgo_s6),
 #    built while light queue #245 may still run; gates: default 249 / 37,279,382 · D7 250 / 37,320,382 · D7=2 254 / 35,430,812.
 #  2 writes q245.stop and waits for #245 to end (no side runs during timed games), checks no other games run.
 #  3 games at 10+0.1, D7=2 (SV2_VERIFY_DEEPER=2) vs D7 (SV2_VERIFY_DEEPER=1), BOTH on s6pgo (same binary: the arms differ
-#    only by the knob), seed 2441, up to 1,000 pairs; SIGINT at 12:00 Sunday (weekend-afternoon gaming); finished games kept.
+#    only by the knob), seed 2441, up to 1,000 pairs; SIGINT at 12:00 Sunday; finished games kept.
 #    REGISTERED: D7=2 - D7 >= +2 sigma = candidate on top of D7 (Mediocre / SF18 next); within ±2 sigma = NEUTRAL (D7=2 is
 #    then the cleaner rule at fewer nodes: re-read with more games before choosing); <= -2 sigma = the exact-repeat re-search
 #    carries value (window or TT side effects). Prediction: 0 to +10 (bench −5% nodes on WAC, −2-3% on quiet / game).

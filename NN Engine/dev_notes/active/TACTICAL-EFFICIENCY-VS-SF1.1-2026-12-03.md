@@ -128,13 +128,13 @@ WAC. Left: (a) the threat-move half of item 4 (needs the null search's best repl
 gap is not search shape at all but evaluation of tactical outcomes at the leaves (qsearch / SEE accuracy). Owner's call
 which, if any, before the tune's verification.
 
-### Screen 4 — combined arms, registered 2026-12-04 ~15:30 BEFORE running (owner gaming; tune already paused)
+### Screen 4 — combined arms, registered 2026-12-04 ~15:30 BEFORE running (box held; tune already paused)
 Binary `chess_engine_uci_nt` (it carries both code arms). combo1 = `CHECK_EXT_FORM=1,SV2_SINGLE_REPLY_EXT=1,SV2_NULL_THREAT=1`;
 combo4 = the same with `CHECK_EXT_FORM=4`. Predicted vs `g710u`: WAC Δ +3 … +10 at 100k, 0 … +8 at 249k (the check forms'
 100k lean plus small partner gains; if the parts were truly independent nulls the sum stays inside the floor); STS within
 ±40. Same bar. If combo clears it, the interplay is real and worth a games test; if not, (a) or (c) above is what is left.
 
-**RESULT (15:25-15:45, under the owner's gaming pause, no tune time lost).** Δ vs gen 7.10 on the same binary/driver:
+**RESULT (15:25-15:45, under a hold, no tune time lost).** Δ vs gen 7.10 on the same binary/driver:
 
 | arm | WAC Δ 25k / 100k / 249k | STS Δ | WAC_MIRROR Δ | STS_MIRROR Δ |
 |---|---|---|---|---|

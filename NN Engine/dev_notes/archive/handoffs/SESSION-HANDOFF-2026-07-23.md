@@ -98,7 +98,7 @@ saturation) remain as passer follow-ups.
   KS tiers: `ks_fixable` (36, tune target), `ks_edge` (4, WE-BEAT-SF11 guard = preserve our edge), plus existing
   `ks_real`/`ks_phantom`/families, phase-stratified, train/val split. Tools: `ks_failure_hunt.py`,
   `ks_component_survey.py` (KS_DEBUG_DUMP per-king), `ks_build_fixable_tier.py`, `ks_term_dossier.py`.
-- **NEXT (code + multi-core, HELD while gaming):** implement the confirmed gated levers — (1) `KS_DEFENDER`
+- **NEXT (code + multi-core, on hold for now):** implement the confirmed gated levers — (1) `KS_DEFENDER`
   netting, (2) `KS_OPEN_FILE` conditioned on king exposure [code], (3) NEW initiative/material offset, keep
   `KS_OVERLOAD` graded as uniqueness — default-off + byte-id, then JOINT-tune on `diverse_corpus_ksplus` WITH
   passer V3 + Kaufman + OvD across phases (extend `ks_fit_diverse.py` GRID), metric = root win%-accuracy vs SF18,
@@ -119,7 +119,7 @@ Consolidation came out SMALLER than the blueprint after a byte-id finding (see t
   placement lens we keep). The O/D-decoupling trap never had to be entered. NO OvD/placement surgery was done.
 - **NEXT = TUNING, not structure:** build the KS corpus tier (phantom over-fires + real-attack guards) into the
   existing mixed set → joint-fit KS+OvD (passer V3 ON, +material), win%-space → RE-FIT `KING_SAFETY_MAG` up as
-  `MOD_KS_REALIZ` takes over phantom control → per-class collapse profile in games (HOLD multi-core while gaming).
+  `MOD_KS_REALIZ` takes over phantom control → per-class collapse profile in games (HOLD multi-core during a hold).
 
 ## ★ (SUPERSEDED by the IMPLEMENTED section above) KING-SAFETY CONSOLIDATION — original blueprint
 Residual v3 positional collapses = **we OVER-READ our own attacks** on exposed kings. Diagnosed to code:

@@ -1,6 +1,6 @@
 #!/bin/bash
-# 2026-11-14 ~21:55, queue #243: fixed-depth screens of the shallow-overrules-deep switches on a D7 base (light, for the
-# owner's gaming; no timing; never runs once q241.go exists — stops between runs and restores the module).
+# 2026-11-14 ~21:55, queue #243: fixed-depth screens of the shallow-overrules-deep switches on a D7 base (light, for a
+# held box; no timing; never runs once q241.go exists — stops between runs and restores the module).
 #  1 Cython module rebuilt from today's sources (production SW5 module backed up to /mnt/e/chess_data/so_backup_q243/, restored
 #    at the end), gated: default 249 / 37,279,382, D7 250 / 37,320,382.
 #  2 d10 screens (WAC / STS / quiet nodes / game nodes), arms: S0 (production), D7, D7=2, D7+PROMOTE, D7+STATIC_CUT_STORE,

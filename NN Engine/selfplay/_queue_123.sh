@@ -5,7 +5,7 @@
 # mgl / mg identical; symmetry 0 violations on 6,000 + 5,229. Binary chess_engine_uci_damp (gen 6.4 + the knobs, non-PGO, both sides).
 #  1 damp_uho     damp vs gen 6.4, 10+0.1, 1,000 g UHO, seed 1231
 #  2 damp_rfp500  damp + RFP_MARGIN 500 vs gen 6.4, 10+0.1, 1,000 g, seed 1232 (crank arm)
-# Each leg runs only if it can finish before 12:00 (the owner plays weekend afternoons).
+# Each leg runs only if it can finish before 12:00.
 # Registered: 1 −5 … +15 · 2 −5 … +25 (crank present if it beats damp alone by > 1σ). If both ≤ 0, park with the caps.
 # Never edit this file while it runs.
 ND="/mnt/c/Users/Kumodth/OneDrive/Desktop/Programming/Chess Engine/Chess-Engine/NN Engine"

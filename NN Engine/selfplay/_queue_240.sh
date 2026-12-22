@@ -1,5 +1,5 @@
 #!/bin/bash
-# 2026-11-14 ~16:40, queue #240: light fixed-depth work for the owner's gaming (no timing; never runs once q238.go exists).
+# 2026-11-14 ~16:40, queue #240: light fixed-depth work for a hold (no timing; never runs once q238.go exists).
 #  1 Cython module rebuilt from today's sources (production SW5 module backed up to /mnt/e/chess_data/so_backup_q240/,
 #    restored at the end), gated 249 / 37,279,382 at default.
 #  2 D7 move quality where it changes the move: _ks_footprint_regret.py at depth 7, base = production (V2_PRESET=shipped),

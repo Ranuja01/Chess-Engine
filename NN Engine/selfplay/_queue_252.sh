@@ -9,10 +9,10 @@
 #  B Timed self-play (10+0.1, vs production), C2 of phase H, alternating 150-pair chunks, fresh seed per chunk from 2521:
 #      c2a = FIX_RESEARCH=1 (STS1500 +589 z +3.28, WAC 255 at +27% nodes)
 #      c2c = FIX_RESEARCH=1,FIX_MIN_SCOUT=1,FIX_MIN_RD1=1 (STS1500 +210 z +0.52, WAC 252 at −5.6% nodes)
-#    Runs until 20:50 (the owner games ~21:00 to midnight), resumes at 00:15 (or earlier on touch q252.go), until each arm
+#    Runs until 20:50, resumes at 00:15 (or earlier on touch q252.go), until each arm
 #    has 2,000 finished games or the Monday 20:50 cutoff. A1-A3 have NO valid game evidence: the 10-19/20 matches were void
 #    (Knob_ options were never sent). This is their first real test, now on search v2 with D7 in place.
-#  C SF18 at equal nodes (node-limited, safe while the owner games): ours 250k, SF18 1,100, 250 g per arm per seed, fresh
+#  C SF18 at equal nodes (node-limited, safe during a hold): ours 250k, SF18 1,100, 250 g per arm per seed, fresh
 #    seeds 252111-252116, arm order rotating; arms ctl (production), c2a, c2c.
 #  D Mediocre at 10+0.1 (timed, after self-play): 150 g per arm per seed, seeds 252311-252312, arms ctl, c2a, c2c.
 # REGISTERED before any game (ship rule: self-play >= +2 sigma, SF18 arm − ctl z > −1, Mediocre arm − ctl >= 0 pp):
@@ -45,7 +45,7 @@ stopped() { [ -e "$STOP" ] && { echo "[q252] $(date) stop file before $1 — QUE
 kn() { case $1 in ctl) echo "" ;; c2a) echo "FIX_RESEARCH=1" ;; c2c) echo "FIX_RESEARCH=1,FIX_MIN_SCOUT=1,FIX_MIN_RD1=1" ;; esac; }
 fp() { local k=""; [ -n "$2" ] && k="setoption name Knobs value $2"; printf '%s\nbench\nquit\n' "$k" | "$1" 2>&1 | grep -oE 'solved [0-9]+/300 nodes [0-9]+|mismatch.*' | head -1; }
 busy() { pgrep -f "[f]astchess-linux-x86-64/fastchess" >/dev/null || pgrep -f "[s]ts_test|[t]actical_test|[v]algrind|[_]ks_footprint" >/dev/null; }
-# timed work: never in the owner's evening (20:50 to 00:15 unless q252.go), never while q252.pause exists, never past the cutoff
+# timed work: never in a held window (20:50 to 00:15 unless q252.go), never while q252.pause exists, never past the cutoff
 timed_ok() { local t; t=$(date +%s); [ ! -e "$PAUSE" ] && [ "$t" -lt "$CUT" ] && ! { [ "$t" -ge "$GS" ] && [ "$t" -lt "$GE" ] && [ ! -e "$GO" ]; }; }
 guard() { ( until ! timed_ok; do sleep 15; done; pkill -INT -f "[f]astchess-linux-x86-64/fastchess" && echo "[q252] $(date '+%H:%M') guard: games interrupted" ) & GUARD=$!; }
 finished() { local c; c=$(grep -cE '^\[Result "(1-0|0-1|1/2-1/2)"\]' "$1" 2>/dev/null); echo "${c:-0}"; }

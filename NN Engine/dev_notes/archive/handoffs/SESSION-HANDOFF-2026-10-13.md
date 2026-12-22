@@ -55,7 +55,7 @@ mg potential still parked?, which SF endgame recipes to port.
 Quick experimental understanding over a-priori choices (weights experiment) · ship gen 2 and gen 3 (values arm for structure)
 · piece-value knobs OK'd · corpus breadth incl. "whacky" positions for a general evaluator; the EXPLORE/EXPLOIT generator waits
 for the full retune after POT · bench checkpoints after retune / POT / search transition · concurrency 4 for timed runs OK ·
-busy ~10-13/14 (interview): run autonomously, bring only short decisions.
+10-13/14: run autonomously, bring only short decisions.
 
 ## STATE
 Branch NN-ENgine, ~40 commits since 10-10, none pushed (push only on say-so). Queues #50-#63 in `selfplay/`. Data on

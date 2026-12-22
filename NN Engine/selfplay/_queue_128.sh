@@ -5,7 +5,7 @@
 #  each 1,000-game run: 0 ± ~19 (95%) · pooled over the two: 0 ± ~13.5; a pooled |Elo| above that ⇒ a slot bias in the harness
 #  the two runs, beside RFP 500's three same-config runs (+13.6, +10.4, −17.0; χ² ≈ 6.2 on 2 df), say whether the run-to-run
 #  spread is wider than fastchess's ±; 100-game blocks within each run are checked against the pentanomial variance afterwards
-# Timed legs start only if they can finish by 21:00 today (the owner's evening games). Stop between legs: touch
+# Timed legs start only if they can finish by 21:00 today (a held window). Stop between legs: touch
 # /mnt/e/chess_data/q128.stop. Never edit this file while it runs.
 ND="/mnt/c/Users/Kumodth/OneDrive/Desktop/Programming/Chess Engine/Chess-Engine/NN Engine"
 DMP="$ND/build_uci/chess_engine_uci_damp"

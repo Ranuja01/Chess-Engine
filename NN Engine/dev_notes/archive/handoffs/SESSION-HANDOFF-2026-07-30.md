@@ -296,7 +296,7 @@ history). **If it costs ~11% NPS it exactly cancels the 11% node saving and the 
 2. Same on the **candidate** → confirm gravity does not eat the saving.
 3. Launch the SPRT **only if NPS holds.**
 
-⚠️ **Measure IDLE.** NPS noise is ±5% and load-sensitive; a +22 STS under gaming load once became −58 idle.
+⚠️ **Measure IDLE.** NPS noise is ±5% and load-sensitive; a +22 STS under other load once became −58 idle.
 Never take this reading while anything else is running.
 
 ## ★ THE SPRT CANDIDATE — recalibrated, not the shipped-constant variant
@@ -659,7 +659,7 @@ STS, and it is the obvious next thing to try if this lane is ever reopened.
 | closed on fixed-depth STS (−98) | sign reversed at fixed time (+22) |
 | warming is load-bearing | score is 73%, warming 27% |
 | tied fill scores are a bug | "fix" measured worse; earlier numbers stand |
-| tail C4 is a tactical↔positional trade (+22 STS) | gaming-load artifact; −58 on an idle machine |
+| tail C4 is a tactical↔positional trade (+22 STS) | other-load artifact; −58 on an idle machine |
 | base wins on both axes at fixed time | **unproven — 125-point baseline drift** |
 | root LMR is a loser (−6 solves, −26 STS) | **819 games: +4.7 ±20.3 — LEVEL. The bench had the SIGN wrong.** |
 

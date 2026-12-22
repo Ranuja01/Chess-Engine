@@ -208,7 +208,7 @@ anti-additivity shape.
 
 **Test ladder (cheap → expensive), each with a registered prediction:**
 - **T1 (owner's first test): self-play at 250k nodes** (vs the 50k that gave +32). Node-limited ⇒ safe while the
-  owner plays. Prediction per hypothesis 1: the gain fades toward ~0 by 250k. If +32 persists ⇒ hypothesis 1 dead,
+  box is held. Prediction per hypothesis 1: the gain fades toward ~0 by 250k. If +32 persists ⇒ hypothesis 1 dead,
   3 (exploitation of the ship's blind spot) or 2 live.
 - **T2: SF18 @1000, 2 more fresh seeds** (the 4-seed −5 ± 9 was stopped early); pooled only.
 - **T3: stand-pat ablation** — needs a one-line knob: threats weight at qsearch stand-pat/horizon (an
@@ -485,7 +485,7 @@ from the code read above.
 7. **Node-efficiency instrument:** `make_move`-call counting as the cross-engine node definition, and
    Ethereal/Weiss built under WSL as ladder rungs — do you want them as judges too, or SF11/SF15c only?
 8. **SPSA budget:** search params are to be tuned by GAMES (your call). What nightly budget (games/night, node- or
-   time-limited) can the search arc count on, given the 4-slot limit and your 9pm-midnight play window?
+   time-limited) can the search arc count on, given the 4-slot limit and the held windows?
 9. **Speed inside the port:** pin-aware movegen + undo stack + node-entry TT are move-loop rewrites. Do them inside
    the negamax port (one rewrite) or as a separate, node-identical phase afterwards (cleaner attribution)?
 10. **Mediocre's source** (promised for the NPS phase) — when, and is it the Java v0.5?

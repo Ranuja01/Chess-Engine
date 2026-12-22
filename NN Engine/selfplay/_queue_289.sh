@@ -20,7 +20,7 @@
 #  - self-play −12 … +10. PASS = lower 95% > 0; NEUTRAL = within ±2σ; FAIL = upper < 0.
 #  - bench WAC d10 nodes +8 … +20%; games: depth −0.06 … −0.14 ply, time per move unchanged.
 #  - outside judges at equal nodes: pooled cx1 − ctl z > −1.
-# LIGHT HOLDS (owner 11-21 18:50, gaming at 21:00: "not timing or CPU intensive"): while gaming.pause exists or in the
+# LIGHT HOLDS (owner 11-21: "not timing or CPU intensive"): while gaming.pause exists or in the
 # evening block, the outside-judge legs play ONE game at a time (-concurrency 1, about one core, ~90 min a leg), and in the
 # block no leg starts within 100 min of its end, so self-play starts on time at 00:15. Other holds keep -concurrency 3.
 # Stop: touch /mnt/e/chess_data/q289.stop (between steps). Never edit this file or the binaries while it runs.

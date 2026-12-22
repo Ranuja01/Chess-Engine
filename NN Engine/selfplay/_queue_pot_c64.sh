@@ -6,7 +6,7 @@
 #  2. same starts, TIMED (LIGHTNING), 600 g, seed 271 (daytime). PRED: positive, ≈ step 1 (no speed cost).
 #  3. standard UHO @50k, 2,000 g, seed 272 — "not harmful" (> −1σ). PRED: −5…+5.
 #  4. SF18 @1100, 2 seeds × 500 (+ gen-3 baseline per seed) — "not harmful". PRED: within ±10 of baseline.
-# ≤ 3 processes. Steps 1, 3, 4 node-limited (safe any hour); step 2 timed, scheduled to end before 9pm.
+# ≤ 3 processes. Steps 1, 3, 4 node-limited (safe any hour); step 2 timed, scheduled to end before the evening hold.
 C="POT_V2_WIN_PAWNEND=64 POT_V2_WIN_ONEMINOR=16"
 ND="/mnt/c/Users/Kumodth/OneDrive/Desktop/Programming/Chess Engine/Chess-Engine/NN Engine"
 R="$ND/selfplay/overnight_runner.sh"

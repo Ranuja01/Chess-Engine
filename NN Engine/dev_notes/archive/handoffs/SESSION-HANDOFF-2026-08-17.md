@@ -41,7 +41,7 @@ Diagnose a KS candidate cheaply BEFORE games: **archetype bench** (danger up / c
 - ☠️ Material lane: SF11's "Material" term is NOT comparable to raw piece values (fit gives Q≈6.5 nonsense). Our own `material` term is impure (~0.8 pawns of PST/AST bundled). Material un-diagnosable via SF11; needs SF18-search or a known standard.
 - ☠️ (from prior) additive KS 0-for-9; corpus-fit −85.6 Elo; endgame-KS-hurt was a contamination ghost.
 
-## STATE. HEAD on NN-ENgine = shipped +20.8 bundle. Nothing running. This session's work is DOCS + tooling + gated knobs, UNCOMMITTED (no eval code written except the KS_BATTERY footprint overlay in cpp_bitboard.cpp ~5349, gated off/byte-id; and `KS_BATTERY` default flipped 3→0 in search_engine.h). The regret tool's CONFIGS list was edited. Memory files live outside the repo. No commits (owner away-rule + not asked).
+## STATE. HEAD on NN-ENgine = shipped +20.8 bundle. Nothing running. This session's work is DOCS + tooling + gated knobs, UNCOMMITTED (no eval code written except the KS_BATTERY footprint overlay in cpp_bitboard.cpp ~5349, gated off/byte-id; and `KS_BATTERY` default flipped 3→0 in search_engine.h). The regret tool's CONFIGS list was edited. Memory files live outside the repo. No commits (not asked).
 
 ## DISCIPLINES. Byte-identity every build + wac_speed peak. Clean harness (per-position clear) — STS 1771 not 1670. |balanced STS|<~150 unresolvable. D7 regret NOISY below full sample. Validate MOVE-quality (STS/D7) not just static (bench detection ≠ moves). Games decide, run ALONE, JOBS≤4. Read tool for outputs, never shell-grep. Commit only when asked, no footer. No unsupervised eval code / no load-bearing value changes.
 

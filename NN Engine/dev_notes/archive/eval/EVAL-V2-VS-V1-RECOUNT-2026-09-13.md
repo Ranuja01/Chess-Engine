@@ -71,7 +71,7 @@ Rung 1 vs rung 0 **+101 Elo** · rung 2 vs rung 1 **+60.4 ±25.5**. ⚠️ **v2 
 not worth running yet at a 98-STS deficit.
 
 ### Not measured tonight
-NPS for either arm (timed; the owner's evening games would distort it). Queue a `wac_speed` pair for a quiet window.
+NPS for either arm (timed; a held window would distort it). Queue a `wac_speed` pair for a quiet window.
 
 ---
 

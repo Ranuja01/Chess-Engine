@@ -1,6 +1,6 @@
 #!/bin/bash
 # 2026-12-01 ~17:40, queue #314: Q1 — does gen 7.9's change (S5 Stack D form B: LMR_RED_CAP 2, VERIFY_MARGIN 0) hold at
-# 40+0.4? OWNER 12-01: run it after the evening's gaming (away Wed morning). Form B shipped on 10+0.1 +35.9 (95% +24.3 … +47.6)
+# 40+0.4? Runs overnight 12-01. Form B shipped on 10+0.1 +35.9 (95% +24.3 … +47.6)
 # vs gen 7.8; S2d (#312) faded at 40+0.4, so this checks that the last Elo ship scales. INFORMATION: nothing ships or reverts.
 # Both arms on production (gen 7.10, g710pgo): the arm sends no knobs; the control sends LMR_RED_CAP=0,VERIFY_MARGIN=16000
 # (form B off = gen 7.8's search on today's engine). Same binary ⇒ no build or layout difference between arms.

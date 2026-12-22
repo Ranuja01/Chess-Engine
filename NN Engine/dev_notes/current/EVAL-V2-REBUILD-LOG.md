@@ -218,7 +218,7 @@ flip = the change is search-depth-dependent, which is itself the finding.
 resolve in well under 1,000 games. Fixed-N is only for when we want a MEASUREMENT rather than a DECISION.
 ☠️ `gate` hardcodes `--seed 0` — `openings_uho.txt` + a VARIED seed is mandatory or the read is inflated.
 
-⇒ **Whole-ladder game budget: ~4 checkpoints x 1-2 nights = 4-8 nights**, on nights the owner is not gaming.
+⇒ **Whole-ladder game budget: ~4 checkpoints x 1-2 nights = 4-8 nights**, on nights the box is free.
 ⚠️ These are ESTIMATES, not measurements — the runtime estimate for the overnight screen was wrong by 3.5x
 (8 min/arm predicted, 28 measured). **Calibrate with a pilot before committing a night.**
 

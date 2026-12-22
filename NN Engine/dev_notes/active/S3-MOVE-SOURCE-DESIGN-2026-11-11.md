@@ -174,7 +174,7 @@ filter) is S3's default.** Prediction +0 to +8: the point estimate came in above
   the result holds for today's search up to v2's ~3% speed. That makes it a production candidate (a gen 7.3) under the ship
   rule, which still needs SF18 at equal nodes > −1σ and Mediocre not negative: the owner's call.
 - Bit 4 (v2's losing-capture prune by the per-move value; fingerprint `SEE_PER_MOVE=7`, arm 1 = 247 / 39,685,447), played as
-  `SEE_PER_MOVE` 7 vs 3 on `SEARCH_ARM=1 SV2_PRUNE_EARLY=1` at 10+0.1: #219 550 games (stopped cleanly for the owner's gaming;
+  `SEE_PER_MOVE` 7 vs 3 on `SEARCH_ARM=1 SV2_PRUNE_EARLY=1` at 10+0.1: #219 550 games (stopped cleanly for a hold;
   +15.9 from 274 pairs) and #222 S 1,460 more on fresh openings (−6.9 ± 15.8). **Pooled, files passed separately: 2,010 games,
   1,004 pairs (274 + 730), −0.7 (95% −14.2 … +12.8), 0 time forfeits ⇒ NEUTRAL** under the rule registered in #219 (within ±2σ
   = a knob, default off). Prediction 0 to +5 missed by its point estimate. The interim +15.9 was early-stopping inflation. Bit 4

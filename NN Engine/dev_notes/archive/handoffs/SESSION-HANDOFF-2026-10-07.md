@@ -153,7 +153,7 @@ ProbCut, IIR (built, off). Table: item · premise · still true? · re-test.
   held-out own-play error (then games).
 - **GATE PRACTICE:** screening / bundles / many arms → self-play 50k nodes, 2,000 g (±9 Elo) · ship decision → + SF18 @1000
   (2 seeds × 500) + Mediocre ≥ 200 g per arm when they disagree · final retune confirmation → + one TIMED LIGHTNING run (never in
-  the owner's 9pm-midnight window). Depth-pass rows missing (~3k of 140k) = mate-scored labels (|cp| ≥ 50,000 excluded) — they keep
+  a held window). Depth-pass rows missing (~3k of 140k) = mate-scored labels (|cp| ≥ 50,000 excluded) — they keep
   their SF labels for the static fit (capped).
 - **DYNAMIC TERMS (threats, space, rook files, reach/longdiag/latent — all at 0 in the ship, never tuned):** NOT in the
   structural retune; after the search transition they join NESTED (fit on top, rest frozen, real-depth + games) then a light
@@ -272,7 +272,7 @@ UI: `V2_PRESET=shipped PRESET=LIGHTNING python ChessUI/chess_ui_v2.py` (any pres
   first, never call a direction on partial data.
 - ★★★★ Bounded memory unattended (sample RSS twice; CHUNK loops). Long queues DETACHED via the launcher; watch the LOG.
 - ★★★ Ops: never edit a script a running queue uses; git add explicit paths + check the stored blob's line endings; ≤ 4 engine
-  processes; owner plays 9pm-midnight (node-limited work only then); bulk output to `E:/`, never into the repo.
+  processes; box in other use: node-limited / fixed-depth work only; bulk output to `E:/`, never into the repo.
 - ★ Commit by feature, no footer; push only on the owner's say-so.
 
 ## ★ LOAD-BEARING OWNER CONTRIBUTIONS (this phase)

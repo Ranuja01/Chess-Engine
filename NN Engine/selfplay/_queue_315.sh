@@ -1,6 +1,6 @@
 #!/bin/bash
 # 2026-12-02 ~14:50, queue #315: Stage 3's first tune, tier A (SEARCH-TUNING-PLAN-2026-12-01.md §5 / §5a). OWNER 12-02: medium
-# budget, block 1B only (gen 7.10 + S2d `LMR_FRAC=2`), tuner first, holds for gaming / the evening block / weekend days.
+# budget, block 1B only (gen 7.10 + S2d `LMR_FRAC=2`), tuner first, holds on request / the evening block / weekend days.
 # Two independent SPSA runs of block 1B (12 levers, selfplay/spsa_block1b.json) with selfplay/spsa_uci.py, seeds 1 and 2,
 # 1,000 points × 8 pairs (16,000 games) each at 10+0.1, concurrency 3, with --base LMR_FRAC=2 on #312's build s11pgo (gen 7.10
 # + the LMR_FRAC code; production lacks it, so LMR_FRAC=2 there is silently a no-op — this queue's first launch caught that).

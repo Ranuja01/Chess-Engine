@@ -1,5 +1,5 @@
 #!/bin/bash
-# 2026-12-12 (written during the owner's gaming hold; NOT launched: it runs when the block 2 tune ends, or in a tune pause),
+# 2026-12-12 (written during a hold; NOT launched: it runs when the block 2 tune ends, or in a tune pause),
 # queue #346: GATE THREE NEW OUTSIDE ANCHORS for the absolute reads (REFERENCE-BENCH-LADDER 12-12): Stockfish 1.4 (CCRL 40/15
 # 2866 ± 16), 1.5.1 (2911 ± 20) and 2.0.1 (3060 ± 19), the 64-bit rows, beside SF1.1 (≈ 2760, no row of its own).
 # Sources: 1.4 and 1.5.1 = the official tags sf_1.4 / sf_1.5.1 (github official-stockfish); 2.0.1 = the JA package's src/,

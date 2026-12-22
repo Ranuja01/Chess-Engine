@@ -7,7 +7,7 @@
 #  3 FIX_MATE_50 check: Ra8# on the 100th half-move (clock 99 in the FEN) must score as mate with the knob, a draw without it
 #  4 per knob: self-play from eg_critical / kp_dense / UHO at 30k nodes, OFF vs ON (_fix_firecount.py, resign at 1000 cp):
 #    0 crashes; games diverge where the item fires (MATE_50 / TT_R50 only in eg_critical)
-# Part B, timed, from 00:05 (no timed games 9 pm - midnight), legs must finish by 10:30, each 10+0.1 vs gen 6.4 knobs, same binary:
+# Part B, timed, from 00:05, legs must finish by 10:30, each 10+0.1 vs gen 6.4 knobs, same binary:
 #  b12_eg   FIX_HALFMOVE=1,FIX_REP_KEY=1 on eg_critical.epd (B1 fires only in long endgames), seed 1371. Registered -10 ... +10
 #  mdp_uho  FIX_MDP=1 on UHO, seed 1372. Registered -10 ... +10 (a node saver of ~2.6% on UHO, Elo-neutral alone)
 #  ks_uho   FIX_KILLER_SPLICE=1 on UHO, seed 1373. Registered -10 ... +15

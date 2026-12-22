@@ -746,7 +746,7 @@ corrections, as the truth.
     registered −2 … +26, centre +11.
 
 **2026-12-11: #341 leg A — coie +22.1 (95% +10.7 … +33.5): A PASSES; C and the judges running.** 2,001 g 10+0.1 UHO on
-`corrl`, +664 −538 =799 (53.1%), pentanomial [65, 202, 378, 251, 104]; 0 warnings, forfeits, stalls (a gaming hold cut chunk
+`corrl`, +664 −538 =799 (53.1%), pentanomial [65, 202, 378, 251, 104]; 0 warnings, forfeits, stalls (a hold cut chunk
 s341002 at 100 g, kept). Per 200-game chunk 49.5 / 49.5 (100 g) / 54.0 / 54.75 / 54.75 / 54.0 / 53.0 / 55.5 / 54.25 / ...%.
 Depth per move 12.8 vs 12.5, nps 1.53 M vs 1.51 M.
 - Registered −2 … +26, centre +11: inside, near its top. Not a ship yet: C (40+0.4, 1,000 g) and the judges (SF18, SF1.1, 3
@@ -817,7 +817,7 @@ node-entry eval was the consumer left untested.
   The improving state is computed while it is on (as for the other two consumers).
 - Probe (same `-DSV2_RFP_VERIFY` build as #333's LMP band): reduced moves at null-window nodes by class × remaining depth ×
   plies removed, and how often their final score beat alpha.
-- Written during a gaming hold; a syntax-only compile passed (plain and probe), the first real build is #345's. Its predictions
+- Written during a hold; a syntax-only compile passed (plain and probe), the first real build is #345's. Its predictions
   and rule are in `selfplay/_queue_345.sh` (probe ratio ≤ 0.6, time / coie ≤ 0.99, WAC sum ≥ −6 ⇒ games vs coie).
 
 **2026-12-12: coie SHIPPED as gen 7.12** (owner's yes after the judges; install #344; full record OPTIMIZATION_LOG 12-12).

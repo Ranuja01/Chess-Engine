@@ -4,7 +4,7 @@
 # (mg −0.3%), space −0.9%, rook files −1.0% — but #36's COMBINED re-search (threats + mob-eg + space + rook files) read only
 # −0.7% vs threats with middlegames +4.4% WORSE (space/rook files interact) ⇒ the gated pair is THREATS + MOBILITY-EG only.
 # Games on BOTH instruments, fresh seeds: SF18 @1000 ship / threats / threats+mob-eg on 101-102, then self-play @50k each
-# vs ship (seed 103). Node-limited only (safe in the owner's evening window). ≤ 4 engines. No build.
+# vs ship (seed 103). Node-limited only (safe in a held window). ≤ 4 engines. No build.
 ND="/mnt/c/Users/Kumodth/OneDrive/Desktop/Programming/Chess Engine/Chess-Engine/NN Engine"
 R="$ND/selfplay/overnight_runner.sh"
 O=/mnt/e/chess_data/texel/revival

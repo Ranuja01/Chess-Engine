@@ -92,7 +92,7 @@ and their constants go to a block tune afterwards (memory `settle-forms-now-tune
 2. H1 as one bundle: **yes** ("H1 as one bundle is fine").
 3. The move-frequency ablation: **yes** ("go ahead with the ablation"), as information.
 
-## 7. Built 12-12 (during a gaming hold; syntax-checked only, plain and `-DSV2_RFP_VERIFY`; the first real build is the screen's)
+## 7. Built 12-12 (during a hold; syntax-checked only, plain and `-DSV2_RFP_VERIFY`; the first real build is the screen's)
 
 - **`MOVE_FREQ_PCT`** (default 100 = byte-identical; 0 = the ablation): scales `mf_get`, the only reader of
   `moveFrequency` (capture and quiet ordering); the table is still written.
@@ -149,7 +149,7 @@ inside its registered band except the 249k WAC (+8, one above, on the good side)
 gen 7.12 at 10+0.1, 2,000 g, on the h1 binary; they wait for the block 2 tune to end and run after #346 / #347 (see
 SEARCH-TUNING-PLAN §5g).
 
-## 9. H2 built 12-13 (during a gaming hold; syntax-checked only, plain and `-DSV2_RFP_VERIFY`; nothing run)
+## 9. H2 built 12-13 (during a hold; syntax-checked only, plain and `-DSV2_RFP_VERIFY`; nothing run)
 
 `CONT_FORM` (default 0 = byte-identical) with `CF_W2` / `CF_W4` / `CF_W6` (default 50 each, percent of the ply-1 term,
 Stockfish's half; 0 = that ply off, neither read nor written):
@@ -187,7 +187,7 @@ pinned time, the ladder, then games for a survivor.
 ## 10. The games, queue #349 (from 2026-12-15 17:09; log `E:\chess_data\q349.log`)
 
 Both legs vs gen 7.12 on the h1 binary (its default bench = gen 7.12's), 10+0.1, 2,000 g, UHO openings. Clean: 0 warnings,
-disconnects, time forfeits or unfinished games. A gaming hold (12-15 21:01-22:47) cut chunk s349007 at 180 games; they are
+disconnects, time forfeits or unfinished games. A hold cut chunk s349007 at 180 games; they are
 kept and the leg finished with a fresh chunk.
 
 | leg | arm | result | pentanomial | registered |
@@ -371,7 +371,7 @@ tables: cold, the reduced count barely moved.
 futility, history pruning, SEE); EBF by depth. **The mechanism-profile rule** (memory `search-ships-get-a-mechanism-profile`):
 run cold AND warm at every search ship; cold alone would have missed most of h1.
 
-### 12a. h1's per-part check, queue #353 step 2 (2026-12-17 10:49 to 12-18 10:19; gaming holds 14:34-18:19 and 21:32-00:12)
+### 12a. h1's per-part check, queue #353 step 2 (2026-12-17 10:49 to 12-18 10:19; two holds)
 
 Each arm is gen 7.13 with one `HIST_H1` bit off and the statScore scaling re-fitted by #348's rule, 2,000 g at 10+0.1 UHO
 against gen 7.13. nb2's profile was zero-width (P2.5 = P50 = P97.5 = 0), so it kept gen 7.12's 683 / 422 (the 12-17 fix).

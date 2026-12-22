@@ -70,7 +70,7 @@ overnight_runner.sh' <sub> [KEY=VAL...]"`. Subs: build · wac <tag> [KNOBS] · s
 gauntlet. Games: `pyrun selfplay/vs_sf.py --sf-elo 2400 --games 200 --concurrency 3 --our-config '<knobs>' --tag
 <t> --adjudicate-draw --seed <s>`. conc3 = ~4 cores/~80min per 200g; deterministic screens ~1 core. Read task
 `.output` + games CSVs with the Read/Grep TOOLS (not shell tail/grep). Commit only when asked; no footer; leave
-stray non-ours files. USER GAMES on this box occasionally — HOLD 4-core game runs when the user is gaming.
+stray non-ours files. The box has other uses: HOLD 4-core game runs when the user says so.
 
 ## STATE / tools + corpora built
 Uncommitted gated (all default-off/byte-id): `ENABLE_KAUFMAN_IMBALANCE`+`KAUFMAN_SCALE`, `ENABLE_KS_AIM`+

@@ -1,5 +1,5 @@
 #!/bin/bash
-# 2026-12-12 (written during the owner's gaming hold; NOT launched: it runs in a tune pause or after #347),
+# 2026-12-12 (written during a hold; NOT launched: it runs in a tune pause or after #347),
 # queue #348: THE HISTORY PROGRAM'S FIRST SCREEN (dev_notes/active/S3-HISTORY-PROGRAM-2026-12-12.md §4-§7) on gen 7.12:
 #   h1  = HIST_H1=7 (the hygiene bundle the owner OK'd as ONE, 12-12: gravity on every write + credit only on an improved
 #         bound, the capped linear bonus 384 x rd − 128 up to 3584, per-search aging x 729/1024) with the statScore constants

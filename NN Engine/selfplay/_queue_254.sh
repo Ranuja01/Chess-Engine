@@ -1,5 +1,5 @@
 #!/bin/bash
-# 2026-11-15 ~20:00, queue #254: light fixed-work jobs beside #252's NODE-LIMITED SF18 step (the owner's evening; node-limited
+# 2026-11-15 ~20:00, queue #254: light fixed-work jobs beside #252's NODE-LIMITED SF18 step (a held window; node-limited
 # games do not depend on machine load). One process at a time. Each step starts only while at least 3 of #252's 18 SF18 chunks
 # are still to come (~39 min of margin), so nothing here overlaps #252's timed games; whatever is left is deferred.
 #  1 Test build chess_engine_uci_e3test (plain) with eval speed batch 3, result-identical, each bit defaulting to off:

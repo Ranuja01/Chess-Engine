@@ -1,7 +1,7 @@
 #!/bin/bash
 # 2026-11-17 ~11:00, queue #263: GEN 7.6 = gen 7.5 + PROMOTE (SV2_VERIFY_PROMOTE 1), chained after #262 (C4's self-play).
 # OWNER 11-17 ~10:55: "Ship after C4". #257 on gen 7.5 (registered reads, all pass): self-play 2,001 g +18.1 (95% +6.3 … +30.0);
-# side check with the pairs slowed by the owner's gaming dropped (00:15-00:50, 01:05-02:15), 1,391 g +20.0 (+6.0 … +34.1);
+# side check with the pairs slowed by other load dropped, 1,391 g +20.0 (+6.0 … +34.1);
 # SF18 at equal nodes +1.40 pp (z +0.90); Mediocre +1.17 pp (z +0.59). On gen 7.4 (#248 + #251) it was +13.6 (+0.5 … +26.7).
 #  1 Wait for #262 to end. Production must be g75pgo; nothing else running.
 #  2 Shipped preset += SV2_VERIFY_PROMOTE 1 (search_engine.cpp, after FIX_MIN_RD1 1); id "AlphaUX (v2 gen 7.6)". PGO build
@@ -11,7 +11,7 @@
 #    gen 7.6 are recorded (not gated) for C4's confirmation run.
 #  3 INSTALL (backup = g75pgo), Cython rebuild (pre-7.6 .so backed up to /mnt/e/chess_data/so_backup_g76) with its WAC
 #    fingerprint and EBF, then a pinned bench x9 on core 5, g76 / g75 in alternating order (ledger). The bench waits out the
-#    20:50-00:15 gaming window unless q263.go.
+#    20:50-00:15 held window unless q263.go.
 # Stop: touch /mnt/e/chess_data/q263.stop (between steps). Never edit this file, the binaries or the sources while it runs; the
 # sources are free after "Cython build done".
 ND="/mnt/c/Users/Kumodth/OneDrive/Desktop/Programming/Chess Engine/Chess-Engine/NN Engine"

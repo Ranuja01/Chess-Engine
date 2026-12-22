@@ -1,7 +1,7 @@
 #!/bin/bash
 # 2026-11-14 ~13:00, queue #239: the owner's lost-nodes question for H2 (11-13: "whether its node reductions are losing
-# important nodes"), step 2 of the plan in memory: a fixed-depth move-difference study. Light work for the owner's gaming
-# (~14:00-17:00): fixed depth, JOBS=2, no timing. Starts when queue #238 reaches its wait for q238.go (its screens and builds
+# important nodes"), step 2 of the plan in memory: a fixed-depth move-difference study. Light work for a held box:
+# fixed depth, JOBS=2, no timing. Starts when queue #238 reaches its wait for q238.go (its screens and builds
 # done, the production module restored); stops before #238's part B (never runs while q238.go exists).
 #   _ks_footprint_regret.py, base = today's root (V2_PRESET=shipped), arms riding one base pass:
 #     H2      A4 + PLY1_NODE_PRUNE=3 (the games' arm)

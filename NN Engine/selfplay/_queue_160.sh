@@ -1,7 +1,7 @@
 #!/bin/bash
 # 2026-11-05 afternoon, queue #160: the retune's first step (close-out order, owner 11-04; agenda 11-05) — our d10 DEPTH PASS
 # of the current ship (gen 6.7, 251 / 36,859,850) on the SF18-labelled fit sets. The newest bases are gen 3 (A, EGX, 10-12/15)
-# and gen 1 (fitC, 10-04); none exists for gen 4-6.x. Tag ours1105. Fixed depth (safe any hour, incl. the owner's evening
+# and gen 1 (fitC, 10-04); none exists for gen 4-6.x. Tag ours1105. Fixed depth (safe any hour, incl. a held window
 # games). After #159. At most 3 processes (live server). Jobs, in priority order, from a pool of 3:
 #  slice A  (140k, the retune fit's depth target, _retune_fit.py D10_GLOB=)        12 shards  A_ours1105_d10_s*of12.csv
 #  fitC mg / eg (14.8k / 19.8k, the per-subsystem fit scripts' OURS=ours1105)     4 shards   (their globs need s*of4)

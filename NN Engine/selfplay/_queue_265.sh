@@ -2,7 +2,7 @@
 # 2026-11-17 ~21:30, queue #265: SORT_KEYED (H-S speed item 1, result-identical): the move-ordering sort on unique 64-bit keys
 # with a compare-exchange network per run of 8 and branch-free merges. Gen 7.6's profile (#258 on gen 7.5): the insertion sort
 # and merge lines of stableSortScoredDesc carry ~12.2 M of ~100 M branch mispredictions on `bench game12 10`.
-# Fixed work only (the owner's gaming window): a plain test build, the gates, two cachegrind runs side by side.
+# Fixed work only (a hold): a plain test build, the gates, two cachegrind runs side by side.
 #  1 plain build chess_engine_uci_sktest from the current sources (gen 7.6 + SORT_KEYED, default 0). Production untouched.
 #  2 GATES: default 246 / 35,138,434 == SORT_KEYED=1 == SORT_KEYED=1,SCRATCH_REUSE=2 (every list checked against
 #    std::stable_sort, abort on a difference); SORT_KEYED=1,SV2_VERIFY_PROMOTE=0 = gen 7.5 252 / 35,235,460; v1 with SORT_KEYED=1

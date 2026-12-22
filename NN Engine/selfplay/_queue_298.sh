@@ -43,7 +43,7 @@
 #  - both halves ⇒ the owner's yes ⇒ the gen 7.8 build (the bundle + the TM cap as defaults). Either half missed ⇒ nothing
 #    ships; leave-one-out with a dilution control, HYG_FIX=31 first (the weakest member alone), S2-5's mode 3 vs mode 1
 #    match as the backup item.
-# LIGHT HOLDS (owner 11-21 18:50): while gaming.pause exists or in the evening block, the outside-judge legs play ONE game at
+# LIGHT HOLDS (owner 11-21): while gaming.pause exists or in the evening block, the outside-judge legs play ONE game at
 # a time (-concurrency 1), and in the block no leg starts within 100 min of its end. Other holds keep -concurrency 3.
 # LEG WATCHDOG (after #289's SF1.1 hang): a judge leg's log unchanged for 15 min while its fastchess runs ⇒ SIGINT that
 # fastchess, SIGKILL its engines 60 s later if it is still alive; the leg is then incomplete (replayed once, then given up).

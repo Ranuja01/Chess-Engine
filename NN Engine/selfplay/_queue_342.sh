@@ -1,5 +1,5 @@
 #!/bin/bash
-# 2026-12-11 (written during the owner's gaming hold, launched to wait), queue #342: S5's INTERIOR RAZORING measured before any
+# 2026-12-11 (written during a hold, launched to wait), queue #342: S5's INTERIOR RAZORING measured before any
 # game, and the correction probe once more on fresh games. New knobs (search_engine.h, all inert at defaults): RAZOR_MARGIN (0 =
 # off), RAZOR_SLOPE, RAZOR_MAX_RD (3), RAZOR_VERIFY (1 = return the quiescence result only when it fails low). The probe build
 # (-DSV2_CORR_PROBE) now also reads, at its sampled null-window nodes whose eval is below alpha (rd 1-4), the quiescence

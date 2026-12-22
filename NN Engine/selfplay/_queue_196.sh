@@ -8,7 +8,7 @@
 #    One direct number for the whole arc in place of a sum of per-ship reads (they do not add). Gen 4's binary is not PGO
 #    and has the old time manager; both are transition work, so they count.
 #    REGISTERED: a summary, not a gate. Prediction +120 to +220 Elo for gen 7.1.
-#    Starts only before 04:00 on 11-11 (about 5 h of games; the owner may be back in the morning), else skipped.
+#    Starts only before 04:00 on 11-11 (about 5 h of games), else skipped.
 #  3 checkpoint #3's critical-move leg on a SECOND set: our d10 and d12 moves on game_regret_set_v2 (11,940 rows, fixed
 #    depth, 3 workers; ~80 min). Also test B's replication rows: the registered MISS on set 1 stands, this only narrows
 #    the interval (read by hand with _pot_mg_fit.py MODE=depthgain).

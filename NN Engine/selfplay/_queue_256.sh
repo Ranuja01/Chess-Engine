@@ -17,7 +17,7 @@
 #    EBF, then a pinned bench x9 on core 5, g75 vs g74e alternating, for the ledger.
 #  4 PROMOTE on gen 7.5 (SV2_VERIFY_PROMOTE=1 against the gen 7.5 default), as #252: timed self-play 10+0.1 in 150-pair chunks,
 #    seeds from 2561, to 2,000 games (no timed work 20:50 to 00:15 unless q256.go; q256.pause holds; cutoff Tue 20:50); SF18 at
-#    equal nodes (ours 250k, SF18 1,100) ctl + prom, seeds 256111-256116, in the owner's evening; the rest of the self-play;
+#    equal nodes (ours 250k, SF18 1,100) ctl + prom, seeds 256111-256116, in a held window; the rest of the self-play;
 #    Mediocre 10+0.1 ctl + prom, seeds 256311-256312.
 # REGISTERED before any game (ship rule): self-play lower 95% bound > 0 = pass, within ±2σ = NEUTRAL; SF18 prom − ctl z > −1;
 # Mediocre prom − ctl >= 0 pp. Prediction −5 to +10: PROMOTE re-searches at full depth a shallower verify that crosses a bound,

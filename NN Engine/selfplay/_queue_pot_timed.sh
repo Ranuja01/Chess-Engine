@@ -6,7 +6,7 @@
 # pending a rebuild). ⇒ USE_OPENING_BOOK=0 for BOTH players here (and for every FEN-start venue from now on).
 #  1. NODE-LIMITED @50k, 1,200 games (600 balanced starts × both colours), seed 267, book off — starts now.
 #     PREDICTION (registered): slightly above v2's +8.3 (book dilution removed), 0 void games.
-#  2. TIMED (LIGHTNING), 600 games, seed 268, book off — only 00:00-08:59 (owner plays 9pm-midnight).
+#  2. TIMED (LIGHTNING), 600 games, seed 268, book off — only 00:00-08:59.
 #     PREDICTION: positive, 10-30% below step 1 (race costs −22% NPS inside pure pawn endings).
 # ≤ 3 processes. ⚠️ Machine suspend corrupts timed games.
 A="POT_V2_RACE=1 POT_V2_WIN_PAWNEND=64 POT_V2_WIN_ONEMINOR=16 POT_V2_WIN_RACE=-12 POT_V2_RACE_W_BEST=137 POT_V2_RACE_W_PROMO=217 POT_V2_RACE_W_TEMPI=202 POT_V2_RACE_W_DECISIVE=51"

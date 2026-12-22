@@ -1,5 +1,5 @@
 #!/bin/bash
-# 2026-10-13, queue #60 — RETUNE ROUND 3 data on the gen-3 base (owner away ~1.5 days; autonomous).
+# 2026-10-13, queue #60 — RETUNE ROUND 3 data on the gen-3 base (autonomous).
 #  (1) WINNABILITY CAP dumps: the gen-3 static export with each material-class cap ON at its start value (10-09 SF15.1 forms:
 #      QNOQ −27/+3 · OCBX −17/+1 · ROOKE −28 · LONEMINOR −64) — the fitter prices each as a multiplier on its Δ (CAPS=).
 #  (2) NEW SLICE "GAUNT": positions from games vs STRONGER opponents (SF18 @1000 gauntlets + Mediocre) — the territory a

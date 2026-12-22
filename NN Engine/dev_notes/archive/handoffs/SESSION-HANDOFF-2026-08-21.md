@@ -51,7 +51,7 @@ game-testing (and possibly the D7-tuning) methodology**. Nothing shipped; the en
 ## ⚙️ DISCIPLINE (unchanged)
 Byte-id every build; colour-symmetry ship gate (`_eval_symmetry.py N=800`); STS+mirror on the balanced total; GAMES
 decide on DIVERSE openings; ONE core-loading job at a time (JOBS/conc≤4 OOM); segment SPRTs; read outputs with Read
-not shell-grep; knobs latch at init; no commits while owner away. ⚠️ **DON'T read mid-segment game numbers as signal**
+not shell-grep; knobs latch at init; no commits while unattended. ⚠️ **DON'T read mid-segment game numbers as signal**
 — they swing ±40 and regressed to null repeatedly this session (I over-called +12→0 twice; only closed segments count).
 
 ## STATE

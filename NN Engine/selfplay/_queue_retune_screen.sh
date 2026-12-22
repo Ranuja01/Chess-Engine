@@ -1,12 +1,12 @@
 #!/bin/bash
-# 2026-10-10, queue #50 — STRUCTURAL RETUNE, first games SCREEN (owner away, autonomous; screening only — nothing ships).
+# 2026-10-10, queue #50 — STRUCTURAL RETUNE, first games SCREEN (autonomous; screening only — nothing ships).
 # Arms = the HYBRID fit (_retune_fit.py EXPERIMENT=hybrid: static win% on quiet SF18 labels + depth target on 137k d10 rows,
 # flat bands, stress 0.5, piece-value cells frozen, KD mg frozen, isolated-pawn cells file-tied), exported as engine tables
 # (_retune_export.py): h01 = λ 0.1 (moves the ship's static eval ~27 cp rms; val static −9.3% / depth −5.6%), h1 = λ 1
 # (~16 cp; −4.3% / −2.1%). Closure (engine vs fit, held-out quiet rows) checked before launch.
 # PREDICTIONS (registered before the run): h01 self-play +0…+20, h1 +0…+12 (accuracy gains have not become Elo before:
 # memory real-d10-accuracy-gains-did-not-become-elo — a null here would not surprise).
-# Self-play @50k nodes, 2,000 games per arm vs the ship, fresh seed 211. Node-limited (safe in the owner's evening).
+# Self-play @50k nodes, 2,000 games per arm vs the ship, fresh seed 211. Node-limited (safe in a held window).
 # ≤ 4 engines. No build. Guards: fingerprint → per-arm colour + file symmetry (0 violations each) → games.
 ND="/mnt/c/Users/Kumodth/OneDrive/Desktop/Programming/Chess Engine/Chess-Engine/NN Engine"
 R="$ND/selfplay/overnight_runner.sh"

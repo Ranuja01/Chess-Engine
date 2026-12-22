@@ -1,5 +1,5 @@
 #!/bin/bash
-# 2026-12-16 (written ~23:00 while #352 installed gen 7.13 and #351 waited; the owner asleep: "keep things going"), queue #353.
+# 2026-12-16 (written ~23:00 while #352 installed gen 7.13 and #351 waited), queue #353.
 # Waits for #351 to end (DONE or ABORTED) and a quiet box. Production must be gen 7.13 (254 / 20,379,868).
 #
 # 1 GEN 7.13's MECHANISM PROFILE (owner 12-16: "see exactly what ships beyond ebf and nps, for example if first move cutoffs

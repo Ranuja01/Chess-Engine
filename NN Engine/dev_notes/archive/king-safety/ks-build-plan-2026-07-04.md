@@ -170,7 +170,7 @@ coupling test — explore BOTH RFP directions, don't assume relax), (2) play-opt
 equal-depth positional gap-closure vs SF11 (needs SF). DEFER to when cores free; do NOT over-invest in the STS proxy
 (the −202 lesson). Sub `sts_coupling` added to overnight_runner.sh (baked, permission-clean, reusable).
 
-## 🌙 OVERNIGHT RUN (2026-07-04→05, autonomous, user asleep till ~11am) — the fair-venue conversion test
+## 🌙 OVERNIGHT RUN (2026-07-04→05, autonomous, unattended) — the fair-venue conversion test
 Question: does the consolidated KS (better+faster rep) CONVERT to Elo at a FAIR venue? All prior tests (−50/−95)
 were at LIGHTNING (KS's worst venue) + hot magnitude. Overnight battery (byte-id 245 preflight PASSED):
 - **`ks_nab_battery 40 250000 4`** (new baked sub): each KS config vs base at 250k fixed nodes (~d12, deeper than

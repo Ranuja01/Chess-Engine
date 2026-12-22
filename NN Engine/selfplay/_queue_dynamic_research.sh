@@ -3,7 +3,7 @@
 # the ROOT-Δ depth proxy (memory root-delta-depth-proxy-is-biased-against-dynamic-terms) gets a REAL d10 re-search of the 4,952
 # val rows, each ON TOP OF the threats arm (does it add to the candidate?), same SHARD=4 / CHUNK=800 layout as queues #32/#33
 # (threats-only = dual_val_threats_d10, ship control = dual_val_shipctl_d10). Arm values = the ones each was screened at.
-# Fixed-depth only (safe in the owner's evening window). ≤ 4 engines. No build.
+# Fixed-depth only (safe in a held window). ≤ 4 engines. No build.
 ND="/mnt/c/Users/Kumodth/OneDrive/Desktop/Programming/Chess Engine/Chess-Engine/NN Engine"
 R="$ND/selfplay/overnight_runner.sh"
 O=/mnt/e/chess_data/texel/revival

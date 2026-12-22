@@ -220,6 +220,7 @@ runs move it the same way.
 |---|---|---|---|---|
 | `RFP_MARGIN` | 570 | 300-1200 | 45 | fitted (block 1B) with no improving step and no correction |
 | `RFP_IMPROVING_PCT` | 100 | 0-150 | 10 | the improving step (100 = SF's whole step); above 100 the step can cut below beta at rd 1, which the tune is free to reject |
+| a flat offset on the margin (added 12-22; `RFP_SAFE_SUB_PCT` on branch `threat-pair` is the nearest built form) | 0 | 0-75% of a step | 8 | half a step less saved 4-5% of the nodes with no solves lost (`THREATENED-PIECES-DESIGN-2026-12-22` §4) |
 | `LMP_BASE` | 2 | 0-5 | 0.5 | fitted with one threshold for every node |
 | `LMP_NOTIMP_CUT` | 25 | 0-75 | 7 | iel (50) read +0.7 against ie's +8.3, so it starts halfway |
 | `CORR2_WP` / `CORR2_WN` | 350 / 400 | 0-1000 | 40 / 45 | #339: full weights decide best at reverse futility (k ≈ 1) |

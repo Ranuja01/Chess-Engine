@@ -84,7 +84,7 @@ and §8 lists what nobody has audited yet.
 | 50-move TT guard | `FIX_TT_R50` | +1.7, below the bar | yes |
 | static cut not stored as a searched bound (C3) | `SV2_STATIC_CUT_STORE` | STS only | **no**: STS cannot screen search changes; needs games |
 | malus only on searched moves (C5) | `SV2_MALUS_SEARCHED_ONLY` | STS only | **no**: games running tonight (#275) |
-| history credit only where alpha rose (C4) | `SV2_HIST_ALLNODE_GATE` | games neutral (+6.9, +4.9) | yes, parked until the verify retune. **Trigger fired (noticed 12-19): gen 7.13 changed the history scale and stopped the in-search halving; re-test after #358 (`RECONSTRUCTION-LEVERS-PLAN` §9)** |
+| history credit only where alpha rose (C4) | `SV2_HIST_ALLNODE_GATE` | games neutral (+6.9, +4.9) | yes, parked until the verify retune. **Trigger fired (noticed 12-19): gen 7.13 changed the history scale and stopped the in-search halving; re-test after #358 (`RECONSTRUCTION-LEVERS-PLAN` §9)**. **Re-tested 12-22 on gen 7.14 (value 3, #360): self-play +11.2 ± 8.0, judges pooled −2.30 pp z −1.55 → parked again; trigger: the next change to the history scale or to what the reduction reads, or the final search tuning pass** |
 | threat-aware RFP | `RFP_THREAT_GATE` | games −5.8 / −30.0 (node cost) | the form failed; the idea is kept |
 | keep the aspiration fail-high on a clock cut (C6) | `ASP_KEEP_FAILHIGH` | its liveness count was void (9P stderr) | re-count tonight |
 | root clock exits adopted as complete (C9) | — | 0.94 per 1,000 moves | yes, below the bar |

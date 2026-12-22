@@ -125,7 +125,8 @@ search bodies ~10%, make / unmake ~8%. Gen 7.12 computes the eval at every node,
    - **c. Losing captures:** the careful one-ply reduction, with the growing skip limit as its pair. Count first, games only if
      the counts allow: [`CAPTURE-REDUCTION-DESIGN-2026-12-19.md`](CAPTURE-REDUCTION-DESIGN-2026-12-19.md).
    - **d. The threatened-pieces pair** (§7, second row): more care while a piece of ours is attacked by a cheaper one, a longer
-     reach or a closer cut where none is. Both halves in one package first.
+     reach or a closer cut where none is. Both halves in one package first. **Counted and stopped 12-22 (§12): the signal does not
+     separate wrong cuts from right ones.**
    - b, c and d all move how much is skipped near the leaves, so each is judged on top of what was kept before it.
 4. **R2, R3, R4**: the root replacement, with the box to itself.
 5. **T1, then T3**, with the S3 entry format agreed on paper first.
@@ -322,3 +323,10 @@ history half) follow on gen 7.14.
 **Step 3c counted (12-21):** losing captures with 4+ plies left hold 12-17% of the nodes and beat alpha about once in 200. The reduction
 goes to games at 2 plies without a history bar, alone and with the growing skip limit (which has to spare checks): queue #361, 4,000 games
 each, behind #360. Numbers and the choice of arms: `CAPTURE-REDUCTION-DESIGN-2026-12-19.md` §6. Next: step 3d, then 3b's history half.
+
+**a3 parked (12-22):** +11.2 ± 8.0 in self-play over 4,001 games, but −2.30 pp against SF18 and SF1.1 together (z −1.55; the bar is −1),
+SF1.1 the worse of the two. Gen 7.14 stays, and #361 measures against it unchanged. Numbers and the trigger: OPTIMIZATION_LOG, gen 7.14.
+
+**Step 3d counted and stopped (12-22):** reverse futility is wrong no more often where a cheaper piece attacks one of ours (0.98 times as
+often on STS300, 0.69 on game positions; the bar was 1.5), so the pair does not play. A narrower margin at the other nodes saves 4-5% of the
+nodes with no solves lost: a constant, for block 3. Numbers: `THREATENED-PIECES-DESIGN-2026-12-22.md` §4. **Next: 3b's history half, its count first.**

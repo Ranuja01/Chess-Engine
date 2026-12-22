@@ -82,6 +82,16 @@ extensions 13,516.
 **Next:** #360 plays history credit at the interior's end of node (`SV2_HIST_ALLNODE_GATE=3`, a3) on top of gen 7.14 over
 4,000 games at 10+0.1 (it was to run on gen 7.13 as #359's leg A, stopped before its first chunk), then its judges if z > −1.
 
+**a3 PARKED (12-22 07:12, #360): it beats us and not others.** Production stays gen 7.14.
+- Self-play, 10+0.1 UHO: 4,001 g +1157 −1029 =1815, 51.6%, **+11.2 (95% +3.3 … +19.2), z 2.77**; registered centre +3, band
+  −8 … +14 (inside). Speed and depth level with gen 7.14.
+- Judges, 1,500 games an arm: **pooled −2.30 pp ± 2.91, z −1.55**. SF18 73.9% vs 75.6% (−1.73 ± 3.86, z −0.88); SF1.1 61.1% vs
+  64.0% (−2.87 ± 4.26, z −1.32). The bar is pooled z > −1 and SF1.1 not negative: **both missed**. SF18 alone is inside its bar.
+- The outside loss is not resolved either (its 95% range reaches +0.6 pp), and a true null misses this bar about one time in
+  six. More seeds were not registered, and adding them until it passes would bend the rule, so it is parked, not refuted.
+- **Trigger:** the next change to the history scale or to what the late-move reduction reads (S3's bundle, step 3b's history
+  half), or the final search tuning pass; then with fresh seeds for both judges.
+
 ## ⚡ 2026-12-20 09:08 — GEN 7.13 REBUILT WITH ITS TRAINING PROFILE (owner, 12-19: "yes install it once 357 finishes"): same play, time 0.925
 **What was wrong:** a profile-guided build takes two passes, and the second finds the first's profile by the output name. Every ship
 since #141 (11-03) gave its passes two different names, so the second found nothing and built without a profile, silently.

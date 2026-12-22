@@ -199,3 +199,7 @@ the saving is the reduction's, and the two legs may read much alike.
 Registered: centre +5, band -6 ... +15, so it lands at the top of the band. Same speed (1.535M against 1.538M nodes a second), a little
 deeper (14.1 against 13.9 plies on average). It passes the self-play part of the ship rule. The outside judges (three seeds each of
 SF18 and SF1.1) decide the rest: a3 read +11.2 in self-play and then failed there.
+
+**Next, queue #362:** the form that gains in self-play and passes its judges plays 1,000 games at 40+0.4 against gen 7.14 (the higher
+self-play score if both do; nothing plays if neither does), as gen 7.14's package did. Registered: centre +10, band -7 ... +27. It
+confirms, it does not decide alone.

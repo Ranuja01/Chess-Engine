@@ -1,6 +1,7 @@
 # Losing captures: reduce the deep ones, search more of the shallow ones (2026-12-19)
 
-Status: research and design, no code. The careful reduction (part B) is approved by the owner, to run after the singular
+Status: **written 12-21 on branch `capt-losing` (worktree `E:\chess_data\wt_gen714`), off by default, not compiled yet; the counts run
+next (§5).** The careful reduction (part B) is approved by the owner, to run after the singular
 package. Part A came out of the research; the owner agreed on 12-19 to check it out as B's partner. Found while drawing the search map (`current/SEARCH-MAP.html`):
 from 4 plies left a losing capture gets the same depth as the best move, because `lmr_eligible` in `sv2::score_move` excludes
 every capture.
@@ -9,13 +10,19 @@ every capture.
 
 | plies left | what happens | knob |
 |---|---|---|
-| 1-3 | skipped if the exchange loses more than 1 pawn, unless it gives check | `SEE_PRUNE_CAPTURES`, `SEE_PRUNE_CAPTURE_MARGIN 1000`, `SEE_PRUNE_MAX_DEPTH 3` |
+| 1-3 | skipped if the exchange loses more than 1 pawn, ~~unless it gives check~~ (12-21: checks too, see below) | `SEE_PRUNE_CAPTURES`, `SEE_PRUNE_CAPTURE_MARGIN 1000`, `SEE_PRUNE_MAX_DEPTH 3` |
 | 4 and up | searched at full depth, however much it loses | none |
 
 - The margin and the depth limit were tuned on 08-18, on the old search, by fixed-time depth and the suites. The limit of 3 was
   a peak there, the margin was flat.
 - ⚠️ That note calls the margin "structurally unable to prune a real sacrifice". The reverse is true: a real sacrifice loses
   more than a pawn, so it is exactly what the rule skips, unless it gives check.
+- **Checking captures are not exempt** (corrected 12-21). The skip spares only a check that was *extended*, and a check that loses
+  the exchange isn't extended (`SEE_EXTEND_MARGIN`). So Bxh7+ and Nxf7+ are skipped at 1-3 plies left when they lose material.
+  This was already on record as S2-15 in the defect register: Stockfish skips them too, only our comments were wrong.
+- **The skip itself has read close to neutral** each time: off, it moved the ladder by +5 / −1 / −3 WAC on 10% more nodes
+  (12-03, `seep0`), and reading the move's own exchange value in place of the square's (`SEE_PER_MOVE` bit 4) gave −0.7 Elo
+  (95% −14.2 … +12.8) over 2,010 games. So part A is probably small, whatever the other engines' numbers say.
 - **No trial of reducing captures exists** in `dev_notes` (searched by name and by description, 12-19). The old
   `ENABLE_LMR_CAPCHAIN` is something else: it protects quiet moves after captures.
 
@@ -74,8 +81,10 @@ Every knob defaults to 0 and leaves production byte-identical.
 A reduced capture that beats alpha is searched again at full depth, by the rule quiets already use.
 
 **A. The growing skip limit (owner 12-19: check it out, as B's partner).** `SEE_PRUNE_CAPTURE_SLOPE`: the margin becomes slope × plies left in place of the flat
-1000, and the depth limit rises with it. At a slope near 850 (Stockfish 19's ratio to its own pawn) an exchange sacrifice is
-searched again at 3 plies left, and a rook for a pawn is skipped up to 4.
+1000, and the depth limit rises with it. ~~At a slope near 850 (Stockfish 19's ratio to its own pawn)~~ **At 700** (12-21) the skips
+land where Stockfish's do in the table above: a rook for a knight at 1-2 plies left, a knight for a pawn at 1-3, a rook for a
+pawn at 1-5. 850 matched the ratio to a pawn, but our knight is worth 3.25 pawns against Stockfish 19's 3.75, so it would let
+through sacrifices that Stockfish skips.
 
 **A and B are a pair** by the rule we use for singular: one question ("does this capture win the exchange?") with a half that
 spends nodes (small sacrifices near the leaves) and a half that saves them (big losers with depth left). Test the package
@@ -93,3 +102,38 @@ first, then leave parts out only if it wins.
 
 **Registered now, before any code:** B alone saves 1 … 4% of nodes; A alone moves nodes by −2 … +2%; solved −5 … +2 for B and
 −1 … +4 for A; games for the package centre +4, band −6 … +14.
+
+## 5. As written (2026-12-21), and what the count is expected to say
+
+**Switches** (search v2 only, all off by default):
+
+| knob | value to test | meaning |
+|---|---|---|
+| `CAPT_LOSING_LMR` | 1 | plies a losing capture is searched shallower at first |
+| `CAPT_LMR_MIN_RD` | 4 | plies left from which it applies |
+| `CAPT_LMR_HIST_BAR` | 0 | reduced only if its capture history is at or below this: a capture that has been cutting elsewhere keeps its depth |
+| `SEE_PRUNE_CAPTURE_SLOPE` | 700 | the loss allowed per ply left, in place of the flat 1000 and the limit of 3 plies |
+
+- Both parts read one helper, `capture_loss`: the move's own exchange value, 0 when it does not lose. A pawn never counts as
+  losing. That matters for en passant, whose victim is not on the target square: read plainly it looks like a pawn lost for
+  nothing, and any slope under 1000 would have skipped it at 1 ply left.
+- A reduced capture that beats alpha is searched again at full depth by the re-search rule quiet moves use (`FIX_RESEARCH`).
+
+**The count** (`E:\chess_data\capt_check\count.sh`, about 10 minutes, fixed depth): the bench (WAC), STS300, 100 positions from 100 of
+#360's games, and eg60. It counts losing captures and the nodes below them by plies left and size of the loss, tests the reduction on
+one in four reduced captures by searching them again at full depth, and reads the trees of B, A at 700 and 850, and A + B.
+
+**Registered before it runs:**
+
+| | expected | range |
+|---|---|---|
+| nodes below losing captures with 4+ plies left, null window | 5% | 2 … 12% |
+| of those captures, how many beat alpha | 1.5% | 0.5 … 4% |
+| slope 700: nodes below what it would newly skip | 1% | 0.3 … 3% |
+| of those, how many beat alpha | 1% | 0.2 … 3% |
+| B: reduced captures that failed low and would have beaten alpha at full depth | 0.3% | 0.1 … 1% |
+| nodes: B alone / A alone | −2% / 0% | −1 … −4% / −2 … +2% (as in §4) |
+
+**Rules:** under 2% of nodes on both game100 and STS300 stops B. A bet above 1% on either stops B in this form (the reduced quiets
+read 0.1-0.6%); with the history bar clearly better than without it, the bar moves before B is dropped. A's slope is 700 unless its new
+skips beat alpha above 1%.

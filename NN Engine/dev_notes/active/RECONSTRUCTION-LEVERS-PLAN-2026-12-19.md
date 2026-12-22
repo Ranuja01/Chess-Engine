@@ -318,3 +318,7 @@ the ply-1 port on and off) → pinned speed bench (gen 7.14 against gen 7.13, th
 the mechanism profile, cold and warm → ladders (gen 7.14 must equal #358's package cell for cell; a3 against it) → **leg A, a3 vs gen
 7.14, 4,000 games at 10+0.1** (registered centre +3, band −8 … +14) → its judges if z > −1. Step 3's next items (c, then d, then b's
 history half) follow on gen 7.14.
+
+**Step 3c counted (12-21):** losing captures with 4+ plies left hold 12-17% of the nodes and beat alpha about once in 200. The reduction
+goes to games at 2 plies without a history bar, alone and with the growing skip limit (which has to spare checks): queue #361, 4,000 games
+each, behind #360. Numbers and the choice of arms: `CAPTURE-REDUCTION-DESIGN-2026-12-19.md` §6. Next: step 3d, then 3b's history half.

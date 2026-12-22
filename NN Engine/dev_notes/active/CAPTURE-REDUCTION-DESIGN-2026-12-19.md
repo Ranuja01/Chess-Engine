@@ -1,7 +1,7 @@
 # Losing captures: reduce the deep ones, search more of the shallow ones (2026-12-19)
 
-Status: **written 12-21 on branch `capt-losing` (worktree `E:\chess_data\wt_gen714`), off by default, not compiled yet; the counts run
-next (§5).** The careful reduction (part B) is approved by the owner, to run after the singular
+Status: **written, built and counted 12-21 (branch `capt-losing`, 29dc101), off by default; the games are queue #361 (§6).** The careful
+reduction (part B) is approved by the owner, to run after the singular
 package. Part A came out of the research; the owner agreed on 12-19 to check it out as B's partner. Found while drawing the search map (`current/SEARCH-MAP.html`):
 from 4 plies left a losing capture gets the same depth as the best move, because `lmr_eligible` in `sv2::score_move` excludes
 every capture.
@@ -137,3 +137,54 @@ one in four reduced captures by searching them again at full depth, and reads th
 **Rules:** under 2% of nodes on both game100 and STS300 stops B. A bet above 1% on either stops B in this form (the reduced quiets
 read 0.1-0.6%); with the history bar clearly better than without it, the bar moves before B is dropped. A's slope is 700 unless its new
 skips beat alpha above 1%.
+
+## 6. The counts, and what goes to games (2026-12-21)
+
+Every build plays gen 7.14 with the switches off (250 / 20,978,963; `ENABLE_SINGULAR=0` 254 / 20,379,868). Logs: `E:\chess_data\capt_check\run.log`
+(first count) and `run2.log` (second look).
+
+**Against §5's predictions:**
+
+| | expected (range) | WAC300 | STS300 | game100 | eg60 |
+|---|---|---|---|---|---|
+| nodes below losing captures, 4+ plies left | 5% (2 … 12) | 13.3% | 17.3% | 12.5% | 4.9% |
+| of them, beat alpha | 1.5% (0.5 … 4) | 0.55% | 0.48% | 0.47% | 0.44% |
+| slope 700: nodes below its new skips | 1% (0.3 … 3) | 11.4% | 10.0% | 7.1% | 3.1% |
+| of them, beat alpha | 1% (0.2 … 3) | 0.71% | 0.30% | 0.46% | 0.37% |
+| B's bet, one ply, history bar 0 | 0.3% (0.1 … 1) | 0.02% | 0.02% | 0.00% | 0.00% |
+| B's bet, one ply, no history bar | none registered | 0.09% | 0.08% | 0.08% | 0.12% |
+
+- **Losing captures hold two to three times the nodes I expected**, and they almost never matter. No stop rule fired.
+- **The history bar of 0 was too strict.** It keeps more than half of the losing captures at full depth (53% on WAC, 67% on STS300
+  and on game100), and without it the bet is still at the bottom of what reduced quiets show (0.1-0.6%).
+- **Two plies are as safe:** without the bar, 0.17% of the reduced captures would have beaten alpha (122 of 73,570 on STS300, 61 of
+  35,470 on WAC).
+- Captures that lose up to a pawn beat alpha far more often (2.2-3.1%) than bigger losers (mostly 0.1-0.4%; a rook for a minor
+  0.9-1.9%). A bar on the size of the loss is the next form to try if the reduction wins.
+
+**The arms' trees, nodes / solved against the default** (depth 10):
+
+| arm | WAC300 | STS300 | game100 |
+|---|---|---|---|
+| B, 1 ply, bar 0 | −0.9% / +6 | −0.7% / +5 | +2.0% / +4 |
+| B, 1 ply, no bar | −3.7% / +1 | −5.5% / +3 | −6.5% / +3 |
+| B, 2 plies, bar 0 | −2.7% / +5 | +1.1% / +8 | −2.8% / +5 |
+| **B, 2 plies, no bar (`red`)** | −10.4% / +7 | −7.9% / −2 | −5.3% / 0 |
+| A 700 | −7.9% / −11 | −7.7% / +1 | −5.9% / −2 |
+| A 850 | −2.4% / −6 | −5.7% / −10 | −3.2% / +4 |
+| A 700 + B (1 ply, bar 0) | −6.0% / −16 | −10.1% / −6 | −6.7% / −2 |
+| A 700, guard 1: spare checks | −5.0% / +2 | −6.8% / +9 | −6.6% / −4 |
+| A 700, guard 2: spare full-window nodes | −8.2% / −11 | −7.2% / +2 | −3.9% / −3 |
+| A 700, guard 4: never under one pawn | −7.6% / −10 | −8.9% / +6 | −5.6% / −2 |
+| A 700, all three guards | −4.8% / +1 | −5.7% / −1 | −3.1% / +2 |
+| A 700, all guards + B 2 plies, no bar | −9.5% / +2 | −12.7% / +4 | −6.8% / +1 |
+
+- **Slope 700 lost its WAC solves by skipping checks.** From 4 plies left nothing is skipped today; the slope starts skipping
+  checking captures there. Sparing them (`SEE_PRUNE_CAPTURE_GUARD` 1) turns −11 into +2; the other two guards change nothing.
+
+**To games, queue #361, both against gen 7.14 at 10+0.1:**
+1. `pkg` = slope 700 with guard 1, plus the 2-ply reduction without the bar (centre +5, band −6 … +15);
+2. `red` = the reduction alone (centre +4, band −6 … +13).
+
+⚠️ The second set of variants was chosen after seeing the first count, and solved counts move by several from noise alone. These tables
+say what is safe enough to play, not what is stronger. `pkg` in exactly this form gets its first fixed-depth read in #361's gates.

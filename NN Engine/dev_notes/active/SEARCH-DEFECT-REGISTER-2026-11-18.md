@@ -432,6 +432,32 @@ S2-33 in detail:
   - iterations whose nodes exceed 20 times the previous iteration's, per 1,000 moves, in the #275 games;
   - moves that hit the hard stop (the TMCNT line).
 
+## 6e. Perpetual checks seen far too late (12-22, gen 7.14; open, nothing built)
+
+**Where it comes from.** An exchange-sacrifice position (32.Rxd5+, about +4) played out 50 times as White: 47 wins, 3 draws, all three
+against SF18 at equal nodes, and all three a perpetual check AlphaUX walked into while it read +2 to +6. SF18 read 0.00 from the first
+checking move on. Games, scripts and outputs: `E:\chess_data\owner_games\rxd5_2026-12-22\` (`perpetual.py`, `ablate.sh`).
+
+| position, White to move | the move that lets the win go | AlphaUX | SF18 |
+|---|---|---|---|
+| `5r2/1kB5/1P3p2/2Qp3P/3P2P1/8/q4P1K/8 w - - 5 45` | 45.Qxf8 | still plays it at 8.1M nodes (d22), +5.5 | never picks it; 12M: Bg3 +4.3 |
+| `4r3/8/3P4/8/3B4/3q2PP/1Q3P1K/5k2 w - - 7 68` | 68.d7 | still plays it at 10.1M nodes (d20), +5.1 | off it from 7,700 nodes; 12M: Be5 +3.8 |
+| `7r/2Q5/4kp2/3q4/3P4/B4P1P/6PK/8 w - - 5 54` | 54.Qg7 | leaves it for good at 8.9M nodes (Qe7+) | off it from 7,100 nodes; 12M: Bc5 +1.4 |
+
+The games gave each move about 240,000 nodes, so this is 35-40 times too little search, not a near miss: a defect per depth.
+
+**What it is not:** no switch we have changes the first two at 4M nodes: the check extension's cap (6, 12, 30) and its forms 1-4, the
+single-reply extension with and without them, singular off.
+
+**The candidate: the upcoming-repetition rule**, which we do not have. Our search scores a repetition only once it stands on the path. SF
+and Caissa also test, at each node, whether the side to move has a reversible move back to a position already on the path; if so it is worth
+at least a draw to them, and alpha rises to the draw score. A checking cycle is then cut a ply earlier at every turn, so it collapses
+instead of growing with the king's walk. Named once before as portable (`reference/caissa-search-brief-2026-07-14.md`, item 12). That it fixes
+these positions is a hypothesis until it is built.
+
+**Test when built:** the three positions first (the bar: off the losing move within 1M nodes on at least two), then the bench, time, and
+games. It should also help the other way round, by finding a perpetual when we are the side that is losing.
+
 ## 7. Records found wrong
 
 - `search_engine.h:3193-3196` calls `ENABLE_QPREC_PHASE_GATE` "default-off, a documented negative"; it is on (S2-2).

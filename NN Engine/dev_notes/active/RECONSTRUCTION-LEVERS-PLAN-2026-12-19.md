@@ -129,6 +129,10 @@ search bodies ~10%, make / unmake ~8%. Gen 7.12 computes the eval at every node,
      separate wrong cuts from right ones.**
    - **e. The upcoming-repetition rule** (added 12-22; written the same day, not compiled yet): we walk into perpetual checks that SF18 sees with a thousandth of the
      nodes. Independent of b-d, and small: `SEARCH-DEFECT-REGISTER-2026-11-18.md` §6e.
+   - **f. What the reduction reads** (added 12-22, from §7's open rows; nothing built): the child's cutoff count, the size of the
+     correction as doubt, and credit for the opponent's last quiet on a fail-low. Each is small alone. They are counted one by one and
+     played as one package, with a3 in it: a3's re-test trigger is exactly a change to what the reduction reads or to the history scale.
+     Reducing the other moves after a singular one (S5 design §6) is a separate arm, since the engines disagree on its sign.
    - b, c and d all move how much is skipped near the leaves, so each is judged on top of what was kept before it.
 4. **R2, R3, R4**: the root replacement, with the box to itself.
 5. **T1, then T3**, with the S3 entry format agreed on paper first.

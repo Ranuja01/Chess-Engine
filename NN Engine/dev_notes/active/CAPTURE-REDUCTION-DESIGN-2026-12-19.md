@@ -1,6 +1,6 @@
 # Losing captures: reduce the deep ones, search more of the shallow ones (2026-12-19)
 
-Status: **`pkg` meets the ship rule (12-23, §7: +14.7 in self-play, judges +1.57 pp); `red` alone is playing. The owner said yes
+Status: **`pkg` meets the ship rule (12-23, §7: +14.7 in self-play, judges +1.57 pp) and plays #362; `red` alone read +11.4, its judges were not played. The owner said yes
 (12-23) to installing whichever form does better, unless #362's longer games contradict it: gen 7.15, prepared in §8.** Written, built and counted 12-21 (branch `capt-losing`, 29dc101), off by default. The careful
 reduction (part B) is approved by the owner, to run after the singular
 package. Part A came out of the research; the owner agreed on 12-19 to check it out as B's partner. Found while drawing the search map (`current/SEARCH-MAP.html`):
@@ -212,6 +212,15 @@ SF18 and SF1.1) decide the rest: a3 read +11.2 in self-play and then failed ther
 So `pkg` meets the ship rule: self-play lower bound above 0, pooled z above -1, SF18 above -1 sigma, SF1.1 not negative. The judges show
 no harm; by themselves they do not prove a gain (their interval includes 0), and SF1.1's lead comes mostly from its first seed. It is
 **not installed**: leg B (`red` alone) and #362 come first, and the ship is the owner's decision.
+
+**Leg B, `red` against gen 7.14, 10+0.1, 4,000 games: +1179 -1047 =1774, 51.6%, Elo +11.4 (95% +3.5 ... +19.3), z 2.83.**
+Registered: centre +4, band -6 ... +13, so it lands inside the band. Speed level (1.578M against 1.579M nodes a second), 14.1 against 14.0
+plies. Also a gain, so most of the package's worth is the reduction's, as the time for the bench said. The two forms differ by 3.3 Elo with an
+error of about +-11: the games do not separate them. The package plays on because the rule written before the games picks the higher score.
+
+**The judges for `red` were not played** (stopped 2026-12-23 13:11, 77 seconds into the first leg). `pkg` has passed its judges and has the higher
+self-play score, so #362's rule picks `pkg` whatever they say; they would have cost about 6 hours. `red` has therefore no outside read, and
+must not be proposed without one. Trigger to play them: #362 contradicts `pkg`. Relaunching `_queue_361.sh` resumes exactly there.
 
 **Next, queue #362:** the form that gains in self-play and passes its judges plays 1,000 games at 40+0.4 against gen 7.14 (the higher
 self-play score if both do; nothing plays if neither does), as gen 7.14's package did. Registered: centre +10, band -7 ... +27. It

@@ -457,6 +457,19 @@ these positions is a hypothesis until it is built.
 
 It should also help the other way round, by finding a perpetual when we are the side that is losing.
 
+**How often it costs a game** (12-22, finished games, `E:\chess_data\uprep_check\lost_wins.py`): games of ours drawn by threefold in which
+we claimed at least +2 within our last 15 moves.
+
+| venue | games of ours | claimed +2 or more | the opponent agreed | claimed +1 or more |
+|---|---|---|---|---|
+| against SF18 (#358-#361) | 3,500 | 28 (0.80%) | 11 | 49 (1.40%) |
+| against SF1.1 (#358-#361) | 3,305 | 43 (1.30%) | 22 | 100 (3.03%) |
+| self-play, #361 leg A, both sides | 8,000 | 46 (0.57%) | 24 | 194 (2.42%) |
+
+Turning every +2 case into a win would be worth 0.3-0.65 points in a hundred, about 2-5 Elo. Not every claim was a real win, so saving wins
+alone is worth less than that; finding perpetuals when we are losing adds to it, and perpetuals adjudicated as draws are not counted here. So the
+games' centre of +4 below is on the high side of likely, and 4,000 games (about +-8) may not resolve it.
+
 **Written 12-22, not compiled yet:** `UPCOMING_REP` (off by default), branch `upcoming-rep` from `capt-losing`, worktree
 `E:\chess_data\wt_uprep`. In the move loop, once a move is made: if the opponent can step back with one reversible move into a position
 already on the path, the move is worth at most a draw. With alpha at a draw or better it fails low without a search; otherwise it is searched

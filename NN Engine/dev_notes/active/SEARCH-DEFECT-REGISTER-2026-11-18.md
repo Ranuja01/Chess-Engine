@@ -432,7 +432,7 @@ S2-33 in detail:
   - iterations whose nodes exceed 20 times the previous iteration's, per 1,000 moves, in the #275 games;
   - moves that hit the hard stop (the TMCNT line).
 
-## 6e. Perpetual checks seen far too late (12-22, gen 7.14; open, nothing built)
+## 6e. Perpetual checks seen far too late (12-22, gen 7.14; open, the rule is being tested)
 
 **Where it comes from.** An exchange-sacrifice position (32.Rxd5+, about +4) played out 50 times as White: 47 wins, 3 draws, all three
 against SF18 at equal nodes, and all three a perpetual check AlphaUX walked into while it read +2 to +6. SF18 read 0.00 from the first
@@ -491,6 +491,33 @@ of all 3,668 reversible moves by key. `-DSV2_UPREP_VERIFY` answers every questio
 
 Every bar met: it goes to games on top of whatever #361 leaves. The positions missed: the rule is not the cure, and the cause is looked for
 again before any games.
+
+**First build (12-22): the rule as written fails, because it is half of the rule.** Off is exact, 0 differences from the slow answer, WAC300 248,
+time per node level by medians (849.5 against 850.4 ns; one of the twelve runs stalled at 47 s against 18, which made the script's plain sum
+read +25%). But the nodes rose 1.2-3.7% (+7.0% on the endgame set) and only 1 of the 3 positions was fixed, against a bar of 2.
+
+- *The cause:* SF's `has_game_cycle` does not ask whose piece the linking move belongs to while the earlier position is inside the search
+  (`if (ply > i) return true`). The step can be the side to move's own (it can go back and repeat), or the other side's: it could have come
+  here at once from the earlier position, so its detour gained nothing. The second case is the shape of a perpetual, the queen back on its
+  square and the king one square further. Only the first was written, and the slow answer shared the assumption, so 0 differences proved nothing.
+- *The yardstick was poor too.* In the 68.d7 game the checks are White's own: after 68.d7 Qf3 it is White who must take the draw, so the miss
+  is a quiet threat, not a cycle. And SF18's 8,000 nodes partly show its eval, not that it sees a draw.
+- *A better one:* `mkset.py` takes every game of ours drawn by threefold in which we claimed +2 or more within our last 15 moves (self-play of
+  #358-#361) and keeps the position after our last such move when SF18 at 1M nodes calls it level: **134 positions** (`perp.epd`).
+  `perpset.py` counts how many each setting sees as drawn (|score| < 0.60) at 250,000 nodes. Off 67 (50%), the half rule 65 (49%), **SF11
+  111 (83%)**. The set holds our own misses, so the distance to SF11 is overstated; arms of ours compare fairly.
+
+**`UPCOMING_REP 2` = both halves. Registered before its build:**
+
+| | expected | bar |
+|---|---|---|
+| off | 250 / 20,978,963 | exact |
+| differences from the slow answer (now both sides' pieces) | 0 | 0 |
+| seen as drawn, of the 134 | 95 (71%) | at least 81 (+10 points over off) |
+| nodes, WAC300 / STS300 / game100 at d10 | +1% (-4 ... +5%) | none; reported |
+| WAC300 solved | 249 | 246 |
+| time per node against off, medians | +0.5% | +2% |
+| 4,000 games at 10+0.1 | +5 (-4 ... +14) | the ship rule |
 
 ## 7. Records found wrong
 

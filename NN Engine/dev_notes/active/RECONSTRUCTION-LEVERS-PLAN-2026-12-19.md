@@ -127,8 +127,8 @@ search bodies ~10%, make / unmake ~8%. Gen 7.12 computes the eval at every node,
    - **d. The threatened-pieces pair** (§7, second row): more care while a piece of ours is attacked by a cheaper one, a longer
      reach or a closer cut where none is. Both halves in one package first. **Counted and stopped 12-22 (§12): the signal does not
      separate wrong cuts from right ones.**
-   - **e. The upcoming-repetition rule** (added 12-22, no code yet): we walk into perpetual checks that SF18 sees with a thousandth of the
-     nodes. Independent of b-d, small, and written next: `SEARCH-DEFECT-REGISTER-2026-11-18.md` §6e.
+   - **e. The upcoming-repetition rule** (added 12-22; written the same day, not compiled yet): we walk into perpetual checks that SF18 sees with a thousandth of the
+     nodes. Independent of b-d, and small: `SEARCH-DEFECT-REGISTER-2026-11-18.md` §6e.
    - b, c and d all move how much is skipped near the leaves, so each is judged on top of what was kept before it.
 4. **R2, R3, R4**: the root replacement, with the box to itself.
 5. **T1, then T3**, with the S3 entry format agreed on paper first.

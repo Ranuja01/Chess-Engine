@@ -455,8 +455,29 @@ at least a draw to them, and alpha rises to the draw score. A checking cycle is 
 instead of growing with the king's walk. Named once before as portable (`reference/caissa-search-brief-2026-07-14.md`, item 12). That it fixes
 these positions is a hypothesis until it is built.
 
-**Test when built:** the three positions first (the bar: off the losing move within 1M nodes on at least two), then the bench, time, and
-games. It should also help the other way round, by finding a perpetual when we are the side that is losing.
+It should also help the other way round, by finding a perpetual when we are the side that is losing.
+
+**Written 12-22, not compiled yet:** `UPCOMING_REP` (off by default), branch `upcoming-rep` from `capt-losing`, worktree
+`E:\chess_data\wt_uprep`. In the move loop, once a move is made: if the opponent can step back with one reversible move into a position
+already on the path, the move is worth at most a draw. With alpha at a draw or better it fails low without a search; otherwise it is searched
+against a draw. The test comes before the child's TT entry is read, since that entry knows nothing of the path. Like SF it looks only at
+positions inside the search (three, five, ... plies back, no capture or pawn move between), stops at a null move, and finds the move in a table
+of all 3,668 reversible moves by key. `-DSV2_UPREP_VERIFY` answers every question a second, slow way and counts differences.
+
+**Registered before the first build** (`E:\chess_data\uprep_check\run.sh`, fixed depth and fixed nodes, about 3 minutes):
+
+| | expected | range / bar |
+|---|---|---|
+| off | 250 / 20,978,963 | exact |
+| differences from the slow answer | 0 | 0, else a bug |
+| the three positions at 1M nodes | off the move that lets the win go on 2 | bar: at least 2 of 3 |
+| nodes, WAC300 / STS300 / game100 at d10 | -0.5% | -3 ... +2% |
+| WAC300 solved | 250 | 246 ... 254, bar 246 |
+| time per node against off | +0.5% | bar +2% |
+| 4,000 games at 10+0.1 | centre +4 | band -5 ... +13 |
+
+Every bar met: it goes to games on top of whatever #361 leaves. The positions missed: the rule is not the cure, and the cause is looked for
+again before any games.
 
 ## 7. Records found wrong
 

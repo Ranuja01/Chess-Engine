@@ -123,7 +123,7 @@ search bodies ~10%, make / unmake ~8%. Gen 7.12 computes the eval at every node,
      That is no clear yes for reaching further with the signal, so this half moves **behind c and d**, and starts with a count
      on a fresh reduction log (does summed history tell the 12-18% of moves that cost something apart?) before any code.
      **Counted 12-22/23: with a game's tables, the moves it would skip beat alpha 0.24 times as often as the rest (bar 0.50) and hold up to
-     12.7% of the nodes (bar 3%). The switch is written (`HIST_PRUNE_RED_COEF`) and goes to games:** `HISTORY-SKIP-COUNT-2026-12-22.md` §4-5.
+     12.7% of the nodes (bar 3%). The switch (`HIST_PRUNE_RED_COEF`) saves 2-4% at fixed depth and plays as queue #364's first leg:** `HISTORY-SKIP-COUNT-2026-12-22.md` §4-5.
    - **c. Losing captures:** the careful one-ply reduction, with the growing skip limit as its pair. Count first, games only if
      the counts allow: [`CAPTURE-REDUCTION-DESIGN-2026-12-19.md`](CAPTURE-REDUCTION-DESIGN-2026-12-19.md). **#361 (12-23): both
      together read +14.7 (95% +7.1 … +22.3) over 4,000 games and +1.57 pp (z +1.08) against the outside judges, which meets the ship
@@ -137,7 +137,7 @@ search bodies ~10%, make / unmake ~8%. Gen 7.12 computes the eval at every node,
      count points the wrong way (reductions are wrong five times as often where it is high), the correction's size narrowly misses, the
      fail-low credit adds nodes. So there is no package and a3 stays parked. **The count showed the real signal: how far the side to move is
      below alpha**, which our reduction does not read (wrong 5.1% of the time at or above alpha, almost never from 2 pawns below). Written as
-     `LMR_GAP_W`, its own count next: `REDUCTION-SIGNALS-DESIGN-2026-12-23.md`. Reducing the other moves after a singular one (S5 design
+     `LMR_GAP_W`; it met its rules with the nodes level and plays as queue #364's second leg: `REDUCTION-SIGNALS-DESIGN-2026-12-23.md`. Reducing the other moves after a singular one (S5 design
      §6) is a separate arm, since the engines disagree on its sign.
    - **g. The endgame scale by the leader's pawn count** (added 12-22, eval; built the same day, plays as queue #363): 13,606 endings of our own games say a
      lead with 1-3 pawns is worth 0.67 / 0.74 / 0.86 of what we give it. Goes behind #362: `ENDGAME-PAWN-CAP-DESIGN-2026-12-22.md`.

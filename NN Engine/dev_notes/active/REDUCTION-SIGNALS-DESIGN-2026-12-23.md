@@ -1,8 +1,7 @@
 # What the late-move reduction reads: three open signals, counted one by one (2026-12-23)
 
 Status: **the three signals are counted and none holds (§4), so there is no package and a3 stays parked. The count showed what the
-cutoff count stands in for: how far the side to move is below alpha, which our reduction does not read. That term is written (§5),
-its own count is next.** Branch `red-signals`, every switch off by default. Step 3f of `RECONSTRUCTION-LEVERS-PLAN-2026-12-19.md`.
+cutoff count stands in for: how far the side to move is below alpha, which our reduction does not read. That term met both of its rules (§6) and plays in queue #364.** Branch `red-signals`, every switch off by default. Step 3f of `RECONSTRUCTION-LEVERS-PLAN-2026-12-19.md`.
 
 ## 1. The question
 
@@ -75,7 +74,7 @@ Gates passed: 250 / 20,978,963 on both builds, `ENABLE_SINGULAR=0` 254 / 20,379,
 | more than 3 cutoffs one ply down | ratio at most 0.70 | **4.98** (95% 4.59 ... 5.40), 2.9 ... 6.7 by set | fails, with the **opposite sign**: our reductions are wrong five times as often there |
 | the largest quarter of corrections | ratio at least 1.5 | 1.44 (1.32 ... 1.57), 1.43 / 1.43 / 1.66 by set | fails narrowly; it only asks for more nodes (+0.1 ... +3.1%) |
 | fail-low credit, butterfly | nodes at least -1% on two sets | +2.2 / +3.4 / +8.7% | fails |
-| fail-low credit, continuation | same | no change at all, also alone and at four times the size | **not tested: the write never lands.** Cause open; a trace is in the next build |
+| fail-low credit, continuation | same | first build: no change at all, because the write never landed. Repaired: +1.4 / +3.1 / +1.8% alone, +2.9 / +6.9 / +5.8% with the butterfly half | fails |
 
 Nodes for `LMR_CUTCNT=3`: +1.9 / -4.3 / -4.5%. That saving is not a reason to play it: it cuts exactly where the reduction is already wrong
 most often.
@@ -117,3 +116,29 @@ with c plies left needs 570 x c.
 **Rules.** The first at most 0.30 and the second at least 10%: the arm goes to a ladder and then to games. Form 1 replaces form 0 only if its
 AUC is at least 0.03 better. WAC at least 246 and no set more than 5 solves down, or the arm is halved once (W 512) and read again; no
 other tuning before games.
+
+**Why the continuation half was silent:** it looked up the move two plies back in `g_searchStack`, which search v2 fills only while the two-ply
+continuation table is on (it is off). A trace found 0 of 65,536 credits with such a move. Fixed in 1e08685; the table above has both reads.
+
+## 6. The distance term's count (12-23): both rules hold, and little is saved
+
+536,040 samples, 2,520 wrong. Logs: `E:\chess_data\redsig\count2.log`, `hold3.log`, `hold4.log`; scripts `gap2.py`, `nd.py`.
+
+| | expected (range) | node's own eval (form 0) | eval after the move (form 1) |
+|---|---|---|---|
+| at least 1,000 below alpha: wrong, with / without | 0.10 (0.03 ... 0.30) | **0.035** (95% 0.029 ... 0.043) | 0.009 (0.007 ... 0.013) |
+| share of the nodes below them, 5+ plies left | 20% (5 ... 45) | 43.7% as registered; **20.5%** without each move's own node | 46.5% |
+| AUC | 0.88 / 0.93 | 0.861 | **0.907** |
+| nodes, WAC300 / STS300 / game100 | -4% (-10 ... +2) | -1.2 / +0.3 / +1.9% | -0.2 / 0.0 / -2.0% |
+| solves | WAC at least 246 | -1 / +5 / +1 (WAC 249) | +1 / -2 / -1 (WAC 251) |
+
+- **The registered node measure was flawed:** it counted each reduced move's own node, which no reduction can save. The honest share, 20.5%, still
+  clears the 10% bar, but such a search takes 2-3 nodes on average, so there is little to cut. The term moves effort from hopeless moves to
+  close ones; it hardly saves any. That is why the nodes stay level and only games can say what it is worth.
+- **Form 1 plays**, by the rule (AUC better by 0.046, bar 0.03). Its first bench read +11 ... +15% nodes, which was bookkeeping: an eval call counts
+  as a node, and the child asks for the same eval again. Not counted twice, it is level.
+- **One rule added after these reads, before any timing:** the rule for the form said nothing about cost. Form 1 has to stay within 1.03 of the
+  base's time on the pinned bench, the bar every arm has; if it does not, form 0 takes its place under the same bar.
+
+**Queue #364** (behind #363) plays it for 4,000 games at 10+0.1, after the reduced-depth history skip, each on the base #361 and #362 leave.
+Registered: centre +3, band -8 ... +13.

@@ -96,3 +96,18 @@ the penalty at a later cutoff still reaches it. A move that history has wronged 
 
 **Registered before its build:** nodes on the default bench -2% (-6 ... +1), WAC at least 246; in self-play at 10+0.1 against its own base
 over 4,000 games, centre +4, band -7 ... +15 (the node-depth form with its capture-history pair read +5.5, 95% -2.5 ... +13.5).
+
+**The first build (12-23, branch `prune-pack`, every gate passed): as registered.** With the switch the default bench reads 252 / 20,184,376. Nodes /
+solves against the base, at fixed depth and from empty tables:
+
+| arm | WAC300 | STS300 | game100 |
+|---|---|---|---|
+| 3000, from 5 plies left (the arm) | -3.8% / +2 | -4.3% / +2 | -2.5% / +6 |
+| 2000 | -5.0% / 0 | -7.1% / +2 | -5.1% / +4 |
+| 5000 | -3.2% / +2 | -2.2% / -1 | -1.0% / -1 |
+| 3000, from 3 plies left | -2.5% / -2 | -4.3% / -5 | -2.9% / +2 |
+| the arm on `red` | -0.3% / -5 | -5.5% / +6 | -6.0% / +4 |
+| the arm on `pkg` | -2.2% / +1 | -4.4% / -1 | -1.6% / +1 |
+
+The saving holds on top of the losing-captures forms. **It plays as queue #364's first leg**, on the base #361 and #362 leave. 2000 looks as safe
+here and saves more, but the counted constant plays first; the others are for the tuning pass.

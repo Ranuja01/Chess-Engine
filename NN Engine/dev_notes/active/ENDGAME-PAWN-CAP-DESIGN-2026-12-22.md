@@ -66,3 +66,16 @@ those positions**; the case rests on section 2.
 | after the games: section 2's table on them | the rows flatten | none; it tells whether the cap did what it was built for |
 
 A null in the games ends it as a separate item; the values then go into the final retune as a form, not a constant.
+
+## 5. First build (12-22) and the games
+
+Off is exact (250 / 20,978,963). The arm: WAC300 **246** / 21,153,711 (on the bar), nodes WAC +0.8%, STS300 +1.8%, game100 +3.5%, endgame set
++10.4%; solved STS300 171 against 166, game100 60 against 56 (both within noise). Still open: time per node (read by the queue) and the colour
+mirror (it needs the Python module, so it is a condition before any ship, not before the games).
+
+**Against it:** of the 134 drawn positions the arm sees **58 as drawn, the default 67** (2 gained, 11 lost at 250,000 nodes). Not a bar, and not
+expected. The likely reason, untested: a scaled-down lead sits closer to the pruning margins, less is pruned, and seeing a draw takes depth. So the
+centre registered for the games is +2, not +4.
+
+**Queue #363** (`selfplay/_queue_363.sh`, log `E:\chess_data\q363.log`): 4,000 games at 10+0.1 against gen 7.14, seeds 363001+, behind #362;
+judges on a gain. If the games are level, the pruning margins under a scaled lead are the first thing to look at, before the idea is dropped.

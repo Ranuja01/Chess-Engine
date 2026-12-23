@@ -2450,15 +2450,6 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
         Config::SEE_PRUNE_MAX_DEPTH = env_int("SEE_PRUNE_MAX_DEPTH", Config::SEE_PRUNE_MAX_DEPTH);
         Config::SEE_PRUNE_CAPTURES = env_flag("SEE_PRUNE_CAPTURES", Config::SEE_PRUNE_CAPTURES);
         Config::SEE_PRUNE_CAPTURE_MARGIN = env_int("SEE_PRUNE_CAPTURE_MARGIN", Config::SEE_PRUNE_CAPTURE_MARGIN);
-        Config::SEE_PRUNE_CAPTURE_SLOPE = env_int("SEE_PRUNE_CAPTURE_SLOPE", Config::SEE_PRUNE_CAPTURE_SLOPE);
-        Config::SEE_PRUNE_CAPTURE_GUARD = env_int("SEE_PRUNE_CAPTURE_GUARD", Config::SEE_PRUNE_CAPTURE_GUARD);
-        Config::CAPT_LOSING_LMR = env_int("CAPT_LOSING_LMR", Config::CAPT_LOSING_LMR);
-        if (Config::CAPT_LOSING_LMR < 0 || Config::CAPT_LOSING_LMR > Config::CAPT_LOSING_LMR_MAX){
-            std::cerr << "☠️ CAPT_LOSING_LMR must be 0-" << Config::CAPT_LOSING_LMR_MAX << " -- restoring 0.\n";
-            Config::CAPT_LOSING_LMR = 0;
-        }
-        Config::CAPT_LMR_MIN_RD = std::max(Config::CAPT_LMR_MIN_RD_FLOOR, env_int("CAPT_LMR_MIN_RD", Config::CAPT_LMR_MIN_RD));
-        Config::CAPT_LMR_HIST_BAR = env_int("CAPT_LMR_HIST_BAR", Config::CAPT_LMR_HIST_BAR);
         Config::LMP_MAX_DEPTH = env_int("LMP_MAX_DEPTH", Config::LMP_MAX_DEPTH);
         Config::LMP_BASE = env_int("LMP_BASE", Config::LMP_BASE);
         Config::LMP_SCALE = env_int("LMP_SCALE", Config::LMP_SCALE);
@@ -3206,6 +3197,15 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
             Config::SINGULAR_REST = 0;
         }
         Config::SINGULAR_NEG_EXT = std::max(1, env_int("SINGULAR_NEG_EXT", Config::SINGULAR_NEG_EXT));
+        Config::SEE_PRUNE_CAPTURE_SLOPE = env_int("SEE_PRUNE_CAPTURE_SLOPE", Config::SEE_PRUNE_CAPTURE_SLOPE);
+        Config::SEE_PRUNE_CAPTURE_GUARD = env_int("SEE_PRUNE_CAPTURE_GUARD", Config::SEE_PRUNE_CAPTURE_GUARD);
+        Config::CAPT_LOSING_LMR = env_int("CAPT_LOSING_LMR", Config::CAPT_LOSING_LMR);
+        if (Config::CAPT_LOSING_LMR < 0 || Config::CAPT_LOSING_LMR > Config::CAPT_LOSING_LMR_MAX){
+            std::cerr << "☠️ CAPT_LOSING_LMR must be 0-" << Config::CAPT_LOSING_LMR_MAX << " -- restoring 0.\n";
+            Config::CAPT_LOSING_LMR = 0;
+        }
+        Config::CAPT_LMR_MIN_RD = std::max(Config::CAPT_LMR_MIN_RD_FLOOR, env_int("CAPT_LMR_MIN_RD", Config::CAPT_LMR_MIN_RD));
+        Config::CAPT_LMR_HIST_BAR = env_int("CAPT_LMR_HIST_BAR", Config::CAPT_LMR_HIST_BAR);
         Config::ENABLE_CUTNODE_PROBE = env_flag("ENABLE_CUTNODE_PROBE", Config::ENABLE_CUTNODE_PROBE);
         Config::EVAL_NOISE_SIGMA = env_int("EVAL_NOISE_SIGMA", Config::EVAL_NOISE_SIGMA);
         Config::ENABLE_ORACLE_EVAL = env_flag("ENABLE_ORACLE_EVAL", Config::ENABLE_ORACLE_EVAL);

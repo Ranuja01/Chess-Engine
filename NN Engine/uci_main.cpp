@@ -497,6 +497,7 @@ namespace
 #endif
 #ifdef SV2_SAVER_COUNT
         g_sv2_saver = Sv2SaverCount{};
+        g_sv2_lc = Sv2LosingCaptures{};
 #endif
         g_sing_eligible = g_sing_gatepass = g_sing_fire = 0;
         const auto t0 = std::chrono::steady_clock::now();
@@ -672,6 +673,23 @@ namespace
                 std::to_string(c.negative) + " neither " + std::to_string(c.neither) + " | nodes in exclusion searches " + std::to_string(c.sing_nodes));
             say("info string savers, checks: quiet checks " + std::to_string(c.checks) + " losing " + std::to_string(c.losing) + " nodes under losing " +
                 std::to_string(c.losing_nodes));
+        }
+        {
+            // Losing captures by plies left (1 … 7, 8+): one line per loss band, then the capture-history split, then the slopes.
+            const Sv2LosingCaptures &c = g_sv2_lc;
+            auto row = [](auto get) { std::string s; for (int r = 0; r < SV2_LC_RD; ++r) s += " " + std::to_string(get(r)); return s; };
+            for (int b = 0; b < SV2_LC_BANDS; ++b)
+                say("info string lc band " + std::to_string(b) + " n" + row([&](int r) { return c.n[r][b]; }) + " raised" + row([&](int r) { return c.raised[r][b]; }) +
+                    " nodes" + row([&](int r) { return c.nodes[r][b]; }) + " skipped" + row([&](int r) { return c.skipped[r][b]; }));
+            say("info string lc checks searched" + row([&](int r) { return c.checks[r]; }) + " skipped" + row([&](int r) { return c.skipped_checks[r]; }) + " pv " +
+                std::to_string(c.pv));
+            say("info string lc hist n " + std::to_string(c.hist_n[0]) + " " + std::to_string(c.hist_n[1]) + " " + std::to_string(c.hist_n[2]) + " raised " +
+                std::to_string(c.hist_raised[0]) + " " + std::to_string(c.hist_raised[1]) + " " + std::to_string(c.hist_raised[2]) + " reduced " +
+                std::to_string(c.reduced) + " researched " + std::to_string(c.researched));
+            for (int k = 0; k < SV2_LC_SLOPES; ++k)
+                say("info string lc slope " + std::to_string(SV2_LC_SLOPE[k]) + " n" + row([&](int r) { return c.slope_n[k][r]; }) + " raised" +
+                    row([&](int r) { return c.slope_raised[k][r]; }) + " nodes" + row([&](int r) { return c.slope_nodes[k][r]; }) + " back" +
+                    row([&](int r) { return c.slope_back[k][r]; }));
         }
 #endif
 #ifdef SV2_NODE_EVAL_PROBE

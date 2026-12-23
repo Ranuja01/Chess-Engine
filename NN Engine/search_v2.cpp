@@ -168,6 +168,13 @@ namespace sv2
 		return true;
 	}
 
+	// SV2_SHADOW_CAPT=1: sample only the reduced captures (CAPT_LOSING_LMR), which are a small share of all reduced scouts.
+	static bool sv2_shadow_wants(bool capture_move)
+	{
+		static const bool captures_only = [] { const char *e = std::getenv("SV2_SHADOW_CAPT"); return e && std::atoi(e) != 0; }();
+		return capture_move || !captures_only;
+	}
+
 	static inline uint64_t sv2_shadow_rand()
 	{
 		uint64_t &x = g_sv2_shadow.rng;   // xorshift64
@@ -1602,6 +1609,9 @@ namespace sv2
 				                             currently_in_check, move,
 				                             previous_move, position_count, zobrist, t0, state_history, current_state, using_fp, num_iterations, is_in_null_search);
 			}
+#ifdef SV2_SAVER_COUNT
+			sv2_lc_result(cur_depth, score > alpha);
+#endif
 			// SV2_MALUS_SEARCHED_ONLY: a move pruned (the -MATE sentinel) or futility-cut was never searched.
 			if (Config::ENABLE_HISTORY_MALUS && (Ply1 || !(Config::SV2_MALUS_SEARCHED_ONLY && (using_fp || score == -MATE))))
 				(capture_move ? searched_captures : searched_quiets).push_back(move);
@@ -2051,16 +2061,28 @@ namespace sv2
 #endif
 			return -MATE;
 		}
-		// SEE pruning of a losing capture (a checking capture extends, so it is never pruned).
-		if (Config::SEE_PRUNE_CAPTURES && capture_move && !currently_in_check && !extend && !prune_gate && rd >= 1 && rd <= Config::SEE_PRUNE_MAX_DEPTH &&
-		    ((Config::SEE_PER_MOVE & 4) ? see_move(move.from_square, move.to_square, current_state.turn, current_state)
-		                                : see(move.to_square, current_state.turn, current_state)) < -Config::SEE_PRUNE_CAPTURE_MARGIN)
+		// SEE pruning of a losing capture; an extended checking capture is exempt. SEE_PRUNE_CAPTURE_SLOPE: the loss allowed
+		// grows with the remaining depth, and no depth limit applies.
+		if (Config::SEE_PRUNE_CAPTURES && capture_move && !currently_in_check && !extend && !prune_gate && rd >= 1 &&
+		    (Config::SEE_PRUNE_CAPTURE_SLOPE > 0
+		         ? capture_beyond_slope(move, current_state, rd, move_is_check, (beta - alpha) > 1)
+		         : rd <= Config::SEE_PRUNE_MAX_DEPTH &&
+		               ((Config::SEE_PER_MOVE & 4) ? see_move(move.from_square, move.to_square, current_state.turn, current_state)
+		                                           : see(move.to_square, current_state.turn, current_state)) < -Config::SEE_PRUNE_CAPTURE_MARGIN))
 		{
 #ifdef SV2_MOVE_PROBE
 			++g_sv2_probe.pruned_seec[probe_rd(rd)];
 #endif
+#ifdef SV2_SAVER_COUNT
+			g_sv2_lc.skip(rd, capture_loss(move, current_state), move_is_check);
+#endif
 			return -MATE;
 		}
+#ifdef SV2_SAVER_COUNT
+		const int lc_loss = (capture_move && !currently_in_check && !extend) ? capture_loss(move, current_state) : 0;
+		Sv2LcSpan lc_span(cur_depth, rd, lc_loss, lc_loss > 0 ? capture_hist_ref(current_state.turn, move.from_square, move.to_square, current_state) : 0,
+		                  move_is_check, (beta - alpha) > 1, !prune_gate, num_iterations);
+#endif
 
 		// The scout window. A2: the minimizer scouts at the root-frame (alpha, alpha + 1), which in its own frame is (beta - 1,
 		// beta), unless FIX_MIN_SCOUT.
@@ -2237,24 +2259,40 @@ namespace sv2
 		}
 		else
 		{
+			// CAPT_LOSING_LMR: a losing capture is scouted shallower; the re-search rules below treat it as any reduced move.
+			if (Config::CAPT_LOSING_LMR > 0 && capture_move && !currently_in_check && !move_is_check && !extend && (beta - alpha) == 1 &&
+			    rd >= Config::CAPT_LMR_MIN_RD && !mate_threat && !(g_verify_no_reduce_until >= 0 && cur_depth <= g_verify_no_reduce_until) &&
+			    capture_hist_ref(current_state.turn, move.from_square, move.to_square, current_state) <= Config::CAPT_LMR_HIST_BAR &&
+			    capture_loss(move, current_state) > 0)
+			{
+				was_reduced = true;
+				first_depth = depth_limit - Config::CAPT_LOSING_LMR;
+#ifdef SV2_SAVER_COUNT
+				++g_sv2_lc.reduced;
+#endif
+			}
 			TTEntry *sentry = accessSearchEvalCache(zobrist, updated_state.castling_rights, updated_state.ep_square);
 			if (sentry != nullptr)
 			{
 				tt_probes++;
-				if (sentry->depth >= (depth_limit - cur_depth))
+				if (sentry->depth >= (first_depth - cur_depth))
 					tt_use<RootSide>(*sentry, score, using_tt, sa, sb, num_iterations, updated_state.halfmove_clock, plies);
 			}
+#ifdef SV2_SHADOW_LOG
+			sh_scout_depth = first_depth;
+			sh_scout_tt = using_tt;
+#endif
 			if (!using_tt)
 			{
 				g_static_cut = false;
-				score = child_search<RootSide>(cur_depth, depth_limit, sa, sb, t0, state_history, position_count, zobrist, move, num_iterations, capture_move, is_in_null_search);
+				score = child_search<RootSide>(cur_depth, first_depth, sa, sb, t0, state_history, position_count, zobrist, move, num_iterations, capture_move, is_in_null_search);
 				const bool static_cut = g_static_cut;
 				g_static_cut = false;
-				if (cur_depth < depth_limit - 1 && static_cut_writes(static_cut))
+				if (cur_depth < first_depth - 1 && static_cut_writes(static_cut))
 				{
 					const TTFlag flag = root_flag<RootSide>(score, sa, sb);
 					if (flag != TTFlag::EXACT)
-						tt_store<RootSide>(zobrist, state_history.size(), score, static_cut_depth(static_cut, depth_limit - cur_depth), flag, sa, sb, updated_state);
+						tt_store<RootSide>(zobrist, state_history.size(), score, static_cut_depth(static_cut, first_depth - cur_depth), flag, sa, sb, updated_state);
 				}
 			}
 			else
@@ -2309,7 +2347,7 @@ namespace sv2
 		// (uniform), on the scout's window. Label raised = that search beats the scout's bound. Every other field is known when
 		// the reduction is decided (no hindsight), except sc (the scout's score) and sct (the TT answered it), kept for the
 		// re-search side. The shadow's nodes are kept out of num_iterations so node limits and time checks see the normal tree.
-		if (was_reduced && !research && score <= sa && !time_up.load(std::memory_order_relaxed) && sv2_shadow_fire())
+		if (was_reduced && !research && score <= sa && !time_up.load(std::memory_order_relaxed) && sv2_shadow_wants(capture_move) && sv2_shadow_fire())
 		{
 			Sv2Shadow &g = g_sv2_shadow;
 			const int r = depth_limit - sh_scout_depth;
@@ -2358,6 +2396,9 @@ namespace sv2
 #endif
 		if (research)
 		{
+#ifdef SV2_SAVER_COUNT
+			g_sv2_lc.researched += was_reduced && capture_move;
+#endif
 			if (Config::ENABLE_LMR_COUNTERS && do_lmr)
 				g_lmr_researches++;
 			if (Config::ENABLE_LMR_COUNTERS && was_reduced)

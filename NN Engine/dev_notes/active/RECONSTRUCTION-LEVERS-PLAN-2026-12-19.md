@@ -122,6 +122,8 @@ search bodies ~10%, make / unmake ~8%. Gen 7.12 computes the eval at every node,
      stays. **#357 (12-20): history pruning with the capture-history pair read +5.5 (95% −2.5 … +13.5) over 4,001 games, unresolved.**
      That is no clear yes for reaching further with the signal, so this half moves **behind c and d**, and starts with a count
      on a fresh reduction log (does summed history tell the 12-18% of moves that cost something apart?) before any code.
+     **Counted 12-22/23: with a game's tables, the moves it would skip beat alpha 0.24 times as often as the rest (bar 0.50) and hold up to
+     12.7% of the nodes (bar 3%). The switch is written (`HIST_PRUNE_RED_COEF`) and goes to games:** `HISTORY-SKIP-COUNT-2026-12-22.md` §4-5.
    - **c. Losing captures:** the careful one-ply reduction, with the growing skip limit as its pair. Count first, games only if
      the counts allow: [`CAPTURE-REDUCTION-DESIGN-2026-12-19.md`](CAPTURE-REDUCTION-DESIGN-2026-12-19.md). **#361 (12-23): both
      together read +14.7 (95% +7.1 … +22.3) over 4,000 games and +1.57 pp (z +1.08) against the outside judges, which meets the ship
@@ -131,10 +133,12 @@ search bodies ~10%, make / unmake ~8%. Gen 7.12 computes the eval at every node,
      separate wrong cuts from right ones.**
    - **e. The upcoming-repetition rule** (added 12-22; **built the same day, correct, and parked: it missed its bar**, re-test with f): we walk into perpetual checks that SF18 sees with a thousandth of the
      nodes. Independent of b-d, and small: `SEARCH-DEFECT-REGISTER-2026-11-18.md` §6e.
-   - **f. What the reduction reads** (added 12-22, from §7's open rows; nothing built): the child's cutoff count, the size of the
-     correction as doubt, and credit for the opponent's last quiet on a fail-low. Each is small alone. They are counted one by one and
-     played as one package, with a3 in it: a3's re-test trigger is exactly a change to what the reduction reads or to the history scale.
-     Reducing the other moves after a singular one (S5 design §6) is a separate arm, since the engines disagree on its sign.
+   - **f. What the reduction reads** (added 12-22, from §7's open rows). **Counted 12-23, none of the three holds:** the child's cutoff
+     count points the wrong way (reductions are wrong five times as often where it is high), the correction's size narrowly misses, the
+     fail-low credit adds nodes. So there is no package and a3 stays parked. **The count showed the real signal: how far the side to move is
+     below alpha**, which our reduction does not read (wrong 5.1% of the time at or above alpha, almost never from 2 pawns below). Written as
+     `LMR_GAP_W`, its own count next: `REDUCTION-SIGNALS-DESIGN-2026-12-23.md`. Reducing the other moves after a singular one (S5 design
+     §6) is a separate arm, since the engines disagree on its sign.
    - **g. The endgame scale by the leader's pawn count** (added 12-22, eval; built the same day, plays as queue #363): 13,606 endings of our own games say a
      lead with 1-3 pawns is worth 0.67 / 0.74 / 0.86 of what we give it. Goes behind #362: `ENDGAME-PAWN-CAP-DESIGN-2026-12-22.md`.
    - b, c and d all move how much is skipped near the leaves, so each is judged on top of what was kept before it.

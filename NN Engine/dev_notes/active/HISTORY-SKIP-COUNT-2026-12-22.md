@@ -1,6 +1,7 @@
 # Skipping late quiets deeper, on history: the count (2026-12-22)
 
-Status: **counted 12-22: a narrow miss on the first rule, so the one repeat with warm tables runs next (§3).** Branch `hist-depth`,
+Status: **counted; the repeat with warm tables passed both rules on 12-23 (§4: 0.24 against a bar of 0.50, 12.7% of the nodes against
+3%), so the reduced-depth key is written as a switch and goes to games (§5).** Branch `hist-depth`,
 `-DSV2_HIST_COUNT`. Step 3b's history half in `RECONSTRUCTION-LEVERS-PLAN-2026-12-19.md` (§5, §8).
 
 ## 1. The question
@@ -63,3 +64,35 @@ The build passed both gates (250 / 20,978,963; `ENABLE_SINGULAR=0` 254 / 20,379,
 tables carried from move to move; `E:\chess_data\hist_check\warm.sh`, between #361's judges and its next leg. Expected: ratio 0.45
 (0.30 ... 0.65), nodes below 5% (2 ... 9), more moves under the bar than from empty tables. **Rule: the ratio at most 0.50 and the nodes at
 least 3%. Both hold: the reduced-depth key is written as a switch and goes to games. Either fails: the item stops, with no third look.**
+
+## 4. The repeat with warm tables (12-23): both rules hold
+
+100 games, gen 7.14 against itself (30-30-40), 2.25 billion nodes, 404.6 million reduced quiets at null-window nodes. The first start stopped
+at its gate because the script ran the bench outside the engine folder; `warm2.sh` is the corrected copy. Log:
+`E:\chess_data\hist_check\warm2.log`.
+
+| 5+ plies left, key = -3000 x the reduced depth | expected (range) | warm | from empty tables (§3) |
+|---|---|---|---|
+| share of the reduced quiets | more than from empty tables | 39.7% | 13 ... 21% |
+| beat alpha, skipped / kept moves | | 0.054 / 0.223% | 0.060 / 0.112% (STS300) |
+| ... as a ratio | 0.45 (0.30 ... 0.65) | **0.24** | 0.54 ... 0.72 |
+| nodes below them, share of the tree | 5% (2 ... 9) | **12.7%** | 2.6 ... 3.8% |
+
+- **Rule 1 (at most 0.50) and rule 2 (at least 3%) both hold.** Both numbers fall outside the registered ranges on the good side: a game
+  fills the tables far more than a bench does, so the two earlier counts undersold the signal. The same holds for any bench of the switch.
+- The rate falls steadily with the history, from 1.10% above +4000 to 0.06% below -4000. Below about -6000 it is flat, so a stricter bar would
+  buy no safety; it would only skip less.
+- The key on the node's own depth still reaches nothing (0.1% of the moves).
+- **The 12.7% is an upper bound on the saving:** a skipped move that sits below another skipped move is counted in both.
+
+## 5. The switch and its games
+
+`HIST_PRUNE_RED_COEF` (0 = off): at a null-window node with at least `HIST_PRUNE_RED_MIN_RD` (5) plies left, a quiet the reduction would
+reduce is skipped when its summed history is below -COEF x the plies it would have left. It obeys the gates of the other shallow skips. The
+arm is the counted one, 3000 and 5, with no limit on the reduced depth.
+
+**The risk the count cannot see:** a skipped move is never searched, so nothing can repair its history except the decay between moves, while
+the penalty at a later cutoff still reaches it. A move that history has wronged once can stay skipped for the rest of the search.
+
+**Registered before its build:** nodes on the default bench -2% (-6 ... +1), WAC at least 246; in self-play at 10+0.1 against its own base
+over 4,000 games, centre +4, band -7 ... +15 (the node-depth form with its capture-history pair read +5.5, 95% -2.5 ... +13.5).

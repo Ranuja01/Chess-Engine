@@ -1,7 +1,8 @@
 # What the late-move reduction reads: three open signals, counted one by one (2026-12-23)
 
-Status: **written, not yet built or counted.** Branch `red-signals`, every switch off by default. Step 3f of
-`RECONSTRUCTION-LEVERS-PLAN-2026-12-19.md` (§5; the signals come from §7's open rows).
+Status: **the three signals are counted and none holds (§4), so there is no package and a3 stays parked. The count showed what the
+cutoff count stands in for: how far the side to move is below alpha, which our reduction does not read. That term is written (§5),
+its own count is next.** Branch `red-signals`, every switch off by default. Step 3f of `RECONSTRUCTION-LEVERS-PLAN-2026-12-19.md`.
 
 ## 1. The question
 
@@ -63,3 +64,56 @@ switches at fixed depth.
 
 **Limits.** The shadow sees only moves the reduced search called bad, not the extra re-searches a signal causes or saves; the nodes cover
 that side. Benches start from empty tables. Wrong reductions from one position are not independent, so the intervals are a little narrow.
+
+## 4. The count (12-23): none of the three holds
+
+Gates passed: 250 / 20,978,963 on both builds, `ENABLE_SINGULAR=0` 254 / 20,379,868. 538,783 samples, 2,633 of them wrong reductions
+(0.36% on WAC300, 0.49% on STS300, 0.80% on game100). Log: `E:\chess_data\redsig\count.log`; scripts `count.sh`, `shadow_mh.py`, `gap.py`.
+
+| signal | registered bar | read | verdict |
+|---|---|---|---|
+| more than 3 cutoffs one ply down | ratio at most 0.70 | **4.98** (95% 4.59 ... 5.40), 2.9 ... 6.7 by set | fails, with the **opposite sign**: our reductions are wrong five times as often there |
+| the largest quarter of corrections | ratio at least 1.5 | 1.44 (1.32 ... 1.57), 1.43 / 1.43 / 1.66 by set | fails narrowly; it only asks for more nodes (+0.1 ... +3.1%) |
+| fail-low credit, butterfly | nodes at least -1% on two sets | +2.2 / +3.4 / +8.7% | fails |
+| fail-low credit, continuation | same | no change at all, also alone and at four times the size | **not tested: the write never lands.** Cause open; a trace is in the next build |
+
+Nodes for `LMR_CUTCNT=3`: +1.9 / -4.3 / -4.5%. That saving is not a reason to play it: it cuts exactly where the reduction is already wrong
+most often.
+
+**Why the cutoff count has the opposite sign.** A child that cuts inside its move loop was not refuted by its static eval, so the position
+is close to alpha; a hopeless one is refuted without a search. Hold the distance below alpha equal and the count says nothing: the ratio
+is **1.00** (0.92 ... 1.09). It was a stand-in. The distance is the signal (alpha less the eval after the move, the mover's view):
+
+| wrong reductions, by distance below alpha | 3-4 plies left | 5-6 | 7+ |
+|---|---|---|---|
+| at or above alpha | 5.12% | 2.96% | 1.68% |
+| 0 - 300 millipawns below | 1.81% | 0.93% | 1.07% |
+| 300 - 600 | 0.84% | 0.36% | 0.29% |
+| 600 - 1,000 | 0.32% | 0.24% | 0.16% |
+| 1,000 - 1,500 | 0.07% | 0.09% | 0.05% |
+| 1,500 - 2,200 | 0 | 0.04% | 0.01% |
+| 2,200 and more | 0 | 0.00% (1) | 0.00% (1) |
+
+Our reduction does not read it. The S4 audit listed it as missing in November (M3: SF19 adds `3 * clamp(alpha - eval, -64, 96)`), and it was
+never built. The summed history hardly separates by comparison (below 0: ratio 0.88).
+
+## 5. The distance below alpha in the reduction: written, registered before its build
+
+`LMR_GAP_W` adds clamp((alpha - eval - `LMR_GAP_C`) x W / 1000, `LMR_GAP_MIN`, `LMR_GAP_MAX`) in 1/1024 ply to the reduction, at null-window
+nodes. Far below alpha a late quiet loses up to one ply more; at or above alpha up to half a ply less. The arm: W 1024, C 500, -512 ... +1024.
+`LMR_GAP_FORM` 0 reads the node's own corrected eval, which costs nothing; 1 the eval after the move, as counted above.
+
+**What could make it worthless:** far below alpha, the child's reverse futility often returns at once (step 3b's eval half was dropped for
+exactly that, 99.7%). So the count also logs what each reduced search costs. The room is where the child is too deep for that cut: a child
+with c plies left needs 570 x c.
+
+| | expected | range |
+|---|---|---|
+| node's own eval at least 1,000 below alpha: wrong reductions, with / without | 0.10 | 0.03 ... 0.30 |
+| ... share of the nodes under accepted reductions that lie below them, 5+ plies left | 20% | 5 ... 45% |
+| how well the distance ranks wrong reductions (AUC): node's eval / eval after the move | 0.88 / 0.93 | 0.80 ... 0.93 / 0.88 ... 0.96 |
+| nodes, the arm on form 0 | -4% | -10 ... +2% |
+
+**Rules.** The first at most 0.30 and the second at least 10%: the arm goes to a ladder and then to games. Form 1 replaces form 0 only if its
+AUC is at least 0.03 better. WAC at least 246 and no set more than 5 solves down, or the arm is halved once (W 512) and read again; no
+other tuning before games.

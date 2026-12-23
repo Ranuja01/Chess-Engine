@@ -127,12 +127,14 @@ search bodies ~10%, make / unmake ~8%. Gen 7.12 computes the eval at every node,
    - **d. The threatened-pieces pair** (§7, second row): more care while a piece of ours is attacked by a cheaper one, a longer
      reach or a closer cut where none is. Both halves in one package first. **Counted and stopped 12-22 (§12): the signal does not
      separate wrong cuts from right ones.**
-   - **e. The upcoming-repetition rule** (added 12-22; written the same day, not compiled yet): we walk into perpetual checks that SF18 sees with a thousandth of the
+   - **e. The upcoming-repetition rule** (added 12-22; **built the same day, correct, and parked: it missed its bar**, re-test with f): we walk into perpetual checks that SF18 sees with a thousandth of the
      nodes. Independent of b-d, and small: `SEARCH-DEFECT-REGISTER-2026-11-18.md` §6e.
    - **f. What the reduction reads** (added 12-22, from §7's open rows; nothing built): the child's cutoff count, the size of the
      correction as doubt, and credit for the opponent's last quiet on a fail-low. Each is small alone. They are counted one by one and
      played as one package, with a3 in it: a3's re-test trigger is exactly a change to what the reduction reads or to the history scale.
      Reducing the other moves after a singular one (S5 design §6) is a separate arm, since the engines disagree on its sign.
+   - **g. The endgame scale by the leader's pawn count** (added 12-22, eval; written, not built): 13,606 endings of our own games say a
+     lead with 1-3 pawns is worth 0.67 / 0.74 / 0.86 of what we give it. Goes behind #362: `ENDGAME-PAWN-CAP-DESIGN-2026-12-22.md`.
    - b, c and d all move how much is skipped near the leaves, so each is judged on top of what was kept before it.
 4. **R2, R3, R4**: the root replacement, with the box to itself.
 5. **T1, then T3**, with the S3 entry format agreed on paper first.

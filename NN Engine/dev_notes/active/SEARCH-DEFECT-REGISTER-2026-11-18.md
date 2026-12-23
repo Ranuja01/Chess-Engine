@@ -432,7 +432,7 @@ S2-33 in detail:
   - iterations whose nodes exceed 20 times the previous iteration's, per 1,000 moves, in the #275 games;
   - moves that hit the hard stop (the TMCNT line).
 
-## 6e. Perpetual checks seen far too late (12-22, gen 7.14; open, the rule is being tested)
+## 6e. Perpetual checks seen far too late (12-22, gen 7.14; the rule is built and parked; most of the gap is the endgame scale)
 
 **Where it comes from.** An exchange-sacrifice position (32.Rxd5+, about +4) played out 50 times as White: 47 wins, 3 draws, all three
 against SF18 at equal nodes, and all three a perpetual check AlphaUX walked into while it read +2 to +6. SF18 read 0.00 from the first
@@ -518,6 +518,24 @@ read +25%). But the nodes rose 1.2-3.7% (+7.0% on the endgame set) and only 1 of
 | WAC300 solved | 249 | 246 |
 | time per node against off, medians | +0.5% | +2% |
 | 4,000 games at 10+0.1 | +5 (-4 ... +14) | the ship rule |
+
+**Second build (12-22): the full rule is correct and still misses its bar.** 0 differences from the slow answer; WAC300 247; nodes WAC +1.4%, STS300
++1.1% (160 solved against 166), game100 +4.5%, endgames +5.2%. The time read is missing (the script ran from the wrong folder); the first build's
+was level. Seen as drawn, of the 134:
+
+| nodes a position | off | full rule | gained / lost | constant checks, of 67: off → on |
+|---|---|---|---|---|
+| 250,000 | 67 | 71 (bar 81) | 9 / 5 | 48 → 52 |
+| 1,000,000 | 82 | 89 | 12 / 5 | 51 → 57 |
+
+So it helps perpetual checks a little, more so with more search, and it is not the cure. **PARKED, off, branch `upcoming-rep`.** Trigger: step 3f's
+package (more reduction leaves more room for a cheap draw), or a longer time control. No games on its own: its likely gain (2-4 Elo) is below what
+4,000 games resolve. Switching off late-move pruning, futility, reverse futility or null move, or lifting the check-extension cap, does not help either.
+
+**What the set shows instead: most of the gap is not repetition.** By how SF18's line holds the draw (`classify.py`): constant checks 67 positions
+(off 48, SF11 62), mixed 23 (6, SF11 18), quiet play 44 (13, SF11 31). Of the 67 mixed and quiet ones, 30 are still not level at 2M nodes
+(`quiet.py`), mostly plain drawn endings: rook and rook pawn against rook, knight and pawns against knight and pawns, queen endings on one wing.
+That is the eval's endgame scale: `ENDGAME-PAWN-CAP-DESIGN-2026-12-22.md`.
 
 ## 7. Records found wrong
 

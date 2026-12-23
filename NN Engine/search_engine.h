@@ -1614,7 +1614,7 @@ namespace Config
     // own exchange (capture_loss) loses more than SLOPE x the remaining depth, so small sacrifices are searched again near the
     // leaves and large losses are skipped deeper. 700 skips a rook for a knight at 1-2 plies left, a knight for a pawn at 1-3
     // and a rook for a pawn at 1-5, which is where Stockfish 11's limit puts them on its own piece values. 0 = off
-    // (byte-identical). Not measured yet: dev_notes/active/CAPTURE-REDUCTION-DESIGN-2026-12-19.md, part A.
+    // (byte-identical). Measured in #361 (dev_notes/active/CAPTURE-REDUCTION-DESIGN-2026-12-19.md, sections 5-7).
     inline int SEE_PRUNE_CAPTURE_SLOPE = 0;
     // SEE_PRUNE_CAPTURE_GUARD: what the slope leaves alone, as bits. 1 = a capture that gives check, and 2 = any capture at a
     // full-window node, both only past SEE_PRUNE_MAX_DEPTH (where nothing is skipped without the slope). 4 = the limit never
@@ -1625,7 +1625,7 @@ namespace Config
     // null-window node with CAPT_LMR_MIN_RD or more plies left, when it is not the first move, gives no check, answers no check
     // and its capture history is at most CAPT_LMR_HIST_BAR (one that has been working elsewhere keeps its depth). A reduced
     // capture that beats alpha is searched again at full depth. 0 = off: every capture gets the best move's depth
-    // (byte-identical). Not measured yet: the same design, part B.
+    // (byte-identical). Gen 7.15's preset sets 2, with the history bar out of reach (the same design, sections 5-7).
     inline int CAPT_LOSING_LMR = 0;
     inline constexpr int CAPT_LOSING_LMR_MAX = 2;
     inline int CAPT_LMR_MIN_RD = 4;

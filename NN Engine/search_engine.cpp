@@ -3139,6 +3139,14 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
                     Config::SINGULAR_ISO = 15;
                     Config::SINGULAR_MARGIN = 12;
                     Config::SINGULAR_REST = 3;
+                    // ── GEN 7.15: losing captures get less work. A capture that loses its own exchange (capture_loss) is searched two
+                    // plies shallower first, from 4 plies left at null-window nodes, unless it is the first move, gives check or answers
+                    // one; it is searched again at full depth when it beats alpha. Such captures held 12-17% of the nodes and beat alpha
+                    // about once in 200. The capture-history bar is at the table's own limit, so it never holds a reduction back.
+                    // Set before the start-up reads, so CAPT_LOSING_LMR=0,SEE_PRUNE_CAPTURE_SLOPE=0 restores gen 7.14 exactly
+                    // (250 / 20,978,963). Games: OPTIMIZATION_LOG, #361 / #362.
+                    Config::CAPT_LOSING_LMR = 2;
+                    Config::CAPT_LMR_HIST_BAR = 16384;
                 }
                 // ── V2_PRESET=candidate (2026-10-18, owner's "LAZY SHIP"): the DEVELOPMENT BASE = the official ship + items that
                 // are NOT HARMFUL and positive where they fire but not yet proven alone (narrow-item pool). New items are tested on

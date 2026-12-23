@@ -123,7 +123,9 @@ search bodies ~10%, make / unmake ~8%. Gen 7.12 computes the eval at every node,
      That is no clear yes for reaching further with the signal, so this half moves **behind c and d**, and starts with a count
      on a fresh reduction log (does summed history tell the 12-18% of moves that cost something apart?) before any code.
    - **c. Losing captures:** the careful one-ply reduction, with the growing skip limit as its pair. Count first, games only if
-     the counts allow: [`CAPTURE-REDUCTION-DESIGN-2026-12-19.md`](CAPTURE-REDUCTION-DESIGN-2026-12-19.md).
+     the counts allow: [`CAPTURE-REDUCTION-DESIGN-2026-12-19.md`](CAPTURE-REDUCTION-DESIGN-2026-12-19.md). **#361 (12-23): both
+     together read +14.7 (95% +7.1 … +22.3) over 4,000 games and +1.57 pp (z +1.08) against the outside judges, which meets the ship
+     rule. Not installed: the reduction alone plays next, then #362's longer games, then the owner decides.**
    - **d. The threatened-pieces pair** (§7, second row): more care while a piece of ours is attacked by a cheaper one, a longer
      reach or a closer cut where none is. Both halves in one package first. **Counted and stopped 12-22 (§12): the signal does not
      separate wrong cuts from right ones.**
@@ -133,7 +135,7 @@ search bodies ~10%, make / unmake ~8%. Gen 7.12 computes the eval at every node,
      correction as doubt, and credit for the opponent's last quiet on a fail-low. Each is small alone. They are counted one by one and
      played as one package, with a3 in it: a3's re-test trigger is exactly a change to what the reduction reads or to the history scale.
      Reducing the other moves after a singular one (S5 design §6) is a separate arm, since the engines disagree on its sign.
-   - **g. The endgame scale by the leader's pawn count** (added 12-22, eval; written, not built): 13,606 endings of our own games say a
+   - **g. The endgame scale by the leader's pawn count** (added 12-22, eval; built the same day, plays as queue #363): 13,606 endings of our own games say a
      lead with 1-3 pawns is worth 0.67 / 0.74 / 0.86 of what we give it. Goes behind #362: `ENDGAME-PAWN-CAP-DESIGN-2026-12-22.md`.
    - b, c and d all move how much is skipped near the leaves, so each is judged on top of what was kept before it.
 4. **R2, R3, R4**: the root replacement, with the box to itself.

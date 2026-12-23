@@ -1,6 +1,7 @@
 # Losing captures: reduce the deep ones, search more of the shallow ones (2026-12-19)
 
-Status: **written, built and counted 12-21 (branch `capt-losing`, 29dc101), off by default; the games are queue #361 (§6).** The careful
+Status: **`pkg` meets the ship rule (12-23, §7: +14.7 in self-play, judges +1.57 pp), not installed; `red` alone plays next, then the
+longer games of #362.** Written, built and counted 12-21 (branch `capt-losing`, 29dc101), off by default. The careful
 reduction (part B) is approved by the owner, to run after the singular
 package. Part A came out of the research; the owner agreed on 12-19 to check it out as B's partner. Found while drawing the search map (`current/SEARCH-MAP.html`):
 from 4 plies left a losing capture gets the same depth as the best move, because `lmr_eligible` in `sv2::score_move` excludes
@@ -199,6 +200,18 @@ the saving is the reduction's, and the two legs may read much alike.
 Registered: centre +5, band -6 ... +15, so it lands at the top of the band. Same speed (1.535M against 1.538M nodes a second), a little
 deeper (14.1 against 13.9 plies on average). It passes the self-play part of the ship rule. The outside judges (three seeds each of
 SF18 and SF1.1) decide the rest: a3 read +11.2 in self-play and then failed there.
+
+**Its outside judges: passed.** 250 games per seed and side at fixed nodes, control = gen 7.14 on the same binary, 0 warnings.
+
+| judge | `pkg` | gen 7.14 | difference | z | by seed |
+|---|---|---|---|---|---|
+| SF18 (750 / 750 games) | 78.1% | 77.5% | +0.60 pp +- 3.70 | +0.32 | +0.6 / +1.2 / 0.0 |
+| SF1.1 (750 / 750) | 66.3% | 63.8% | +2.53 pp +- 4.22 | +1.18 | +6.2 / +1.6 / -0.2 |
+| **pooled** (1,500 / 1,500) | **72.2%** | **70.7%** | **+1.57 pp +- 2.84** | **+1.08** | |
+
+So `pkg` meets the ship rule: self-play lower bound above 0, pooled z above -1, SF18 above -1 sigma, SF1.1 not negative. The judges show
+no harm; by themselves they do not prove a gain (their interval includes 0), and SF1.1's lead comes mostly from its first seed. It is
+**not installed**: leg B (`red` alone) and #362 come first, and the ship is the owner's decision.
 
 **Next, queue #362:** the form that gains in self-play and passes its judges plays 1,000 games at 40+0.4 against gen 7.14 (the higher
 self-play score if both do; nothing plays if neither does), as gen 7.14's package did. Registered: centre +10, band -7 ... +27. It

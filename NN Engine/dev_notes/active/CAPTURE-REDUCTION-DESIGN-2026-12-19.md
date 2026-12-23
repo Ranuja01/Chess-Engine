@@ -257,3 +257,24 @@ So the saving comes from where the count said it was (12-17% of the nodes under 
 search is left as it was: the same moves cut, the late quiets behave the same. The reduction is close to free of mistakes by its own
 measure, one re-search in 200-250. `pkg` searches 38% fewer of those captures than `red` and spends what that saves elsewhere: its
 total is level with `red`'s. The warm half (100 games) comes with the install.
+
+## 9. Does it newly miss sacrifices? (2026-12-23)
+
+**First answer, from the ladder runs of #361** (WAC, 300 positions, the same position before and after; summed over 25k / 100k / 249k nodes,
+so one position can count three times). Classed by the right move:
+
+| right move | positions | `red` newly wrong / newly right | `pkg` newly wrong / newly right |
+|---|---|---|---|
+| a capture that loses the exchange | 94 | 4 / 7 | 4 / 8 |
+| a quiet move that leaves a piece to be taken | 123 | 3 / 3 | 8 / 5 |
+| no sacrifice | 83 | 5 / 8 | 6 / 10 |
+
+At 249k nodes `pkg` newly misses four sacrifices (WAC.116, .174, .194, .226) and newly finds four. `red` shares only WAC.116. a3, a change
+that has nothing to do with captures, flips about as many (3 / 11 and 6 / 4 on the two sacrifice classes). So nothing stands out, but the
+set is too small to see less than a few percent, and in it the sacrifice is the first move, on which neither rule acts: the root and ply 1
+still run the older code (`PLY1_V2 0`), so the skip and the reduction start at ply 2. WAC can only show harm further down the line.
+
+**The sharper test** is `selfplay/_queue_362_sac.sh` (about 10 minutes, by itself after the install stage, before #363), on 2,000 Lichess
+puzzles. In the main group the sacrifice is the solver's second move, so it sits at ply 2, or at ply 3 from one move earlier: exactly
+where the rules act. Sacrifices they leave alone (quiet ones, checks) are the control. Predictions and the rule are in its header,
+written before the run. A first version put the sacrifice at ply 0 and 1, where it could not have shown harm; it was stopped before it ran.

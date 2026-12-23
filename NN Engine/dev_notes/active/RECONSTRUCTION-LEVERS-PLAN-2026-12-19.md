@@ -127,7 +127,8 @@ search bodies ~10%, make / unmake ~8%. Gen 7.12 computes the eval at every node,
    - **c. Losing captures:** the careful one-ply reduction, with the growing skip limit as its pair. Count first, games only if
      the counts allow: [`CAPTURE-REDUCTION-DESIGN-2026-12-19.md`](CAPTURE-REDUCTION-DESIGN-2026-12-19.md). **#361 (12-23): both
      together read +14.7 (95% +7.1 … +22.3) over 4,000 games and +1.57 pp (z +1.08) against the outside judges, which meets the ship
-     rule. Not installed: the reduction alone plays next, then #362's longer games, then the owner decides.**
+     rule. The owner's yes (12-23) covers the form that does better, unless #362's longer games contradict it. The reduction alone is
+     playing; the install as gen 7.15 is queued behind #362 (`_queue_362_ship.sh`; the design's §8 has its profile).**
    - **d. The threatened-pieces pair** (§7, second row): more care while a piece of ours is attacked by a cheaper one, a longer
      reach or a closer cut where none is. Both halves in one package first. **Counted and stopped 12-22 (§12): the signal does not
      separate wrong cuts from right ones.**

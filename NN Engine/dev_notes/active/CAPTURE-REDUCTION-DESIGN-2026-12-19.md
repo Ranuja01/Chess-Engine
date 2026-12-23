@@ -1,7 +1,7 @@
 # Losing captures: reduce the deep ones, search more of the shallow ones (2026-12-19)
 
-Status: **`pkg` meets the ship rule (12-23, §7: +14.7 in self-play, judges +1.57 pp), not installed; `red` alone plays next, then the
-longer games of #362.** Written, built and counted 12-21 (branch `capt-losing`, 29dc101), off by default. The careful
+Status: **`pkg` meets the ship rule (12-23, §7: +14.7 in self-play, judges +1.57 pp); `red` alone is playing. The owner said yes
+(12-23) to installing whichever form does better, unless #362's longer games contradict it: gen 7.15, prepared in §8.** Written, built and counted 12-21 (branch `capt-losing`, 29dc101), off by default. The careful
 reduction (part B) is approved by the owner, to run after the singular
 package. Part A came out of the research; the owner agreed on 12-19 to check it out as B's partner. Found while drawing the search map (`current/SEARCH-MAP.html`):
 from 4 plies left a losing capture gets the same depth as the best move, because `lmr_eligible` in `sv2::score_move` excludes
@@ -216,3 +216,35 @@ no harm; by themselves they do not prove a gain (their interval includes 0), and
 **Next, queue #362:** the form that gains in self-play and passes its judges plays 1,000 games at 40+0.4 against gen 7.14 (the higher
 self-play score if both do; nothing plays if neither does), as gen 7.14's package did. Registered: centre +10, band -7 ... +27. It
 confirms, it does not decide alone.
+
+## 8. Gen 7.15 prepared, and the first half of its profile (2026-12-23)
+
+**The install** is `selfplay/_queue_362_ship.sh` (log `q362s.log`). It runs by itself after #362 and holds #363 back until it is done. It
+installs the form #362 played when all 1,000 games are in, their 95% upper bound is not below 0 and their point estimate is not below -5;
+otherwise gen 7.14 stays and the result goes back to the owner. Both forms are ready: branches `gen715-red` (the reduction alone) and
+`gen715-pkg` (the same, plus the skip limit), each frozen in `q362s/src_<form>`. The switches-off code is merged into NN-ENgine.
+
+**One defect found and fixed before it could matter.** The five switches were read before the preset runs, so once the preset set them, the
+environment could no longer turn them off: with both off, the new build still gave the new bench. They are now read after the preset, like
+the singular switches. Both builds then gave every bench asked of them: 257 / 18,792,845 (`red`), 253 / 18,832,674 (`pkg`), and with
+`CAPT_LOSING_LMR=0,SEE_PRUNE_CAPTURE_SLOPE=0` gen 7.14 exactly (250 / 20,978,963).
+
+**Mechanism, cold tables** (default bench, one probe build, the three arms by knobs). Losing captures here are those at null-window nodes that
+give no check, after the first move:
+
+| | gen 7.14 | `red` | `pkg` |
+|---|---|---|---|
+| bench nodes | 20,978,963 | 18,792,845 | 18,832,674 |
+| losing captures searched | 211,361 | 190,828 | 117,673 |
+| nodes under them (share of the bench) | 2,745,986 (13.1%) | 1,046,521 (5.6%) | 738,879 (3.9%) |
+| searched shallower first | - | 143,942 | 81,062 |
+| of those, searched again at full depth | - | 591 (0.4%) | 394 (0.5%) |
+| first move cuts, share of cut nodes | 90.2% | 90.1% | 89.7% |
+| first move is best at exact nodes with 6+ plies left | 74.6% | 76.2% | 77.6% |
+| late quiets reduced | 2,454,550 | 2,167,875 | 2,197,693 |
+| reduced late quiets that raise alpha, improving / not | 0.8 / 0.1% | 0.7 / 0.1% | 0.7 / 0.1% |
+
+So the saving comes from where the count said it was (12-17% of the nodes under captures that almost never work), and the rest of the
+search is left as it was: the same moves cut, the late quiets behave the same. The reduction is close to free of mistakes by its own
+measure, one re-search in 200-250. `pkg` searches 38% fewer of those captures than `red` and spends what that saves elsewhere: its
+total is level with `red`'s. The warm half (100 games) comes with the install.

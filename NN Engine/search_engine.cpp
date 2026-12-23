@@ -3138,6 +3138,11 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
                     // (250 / 20,978,963). Games: OPTIMIZATION_LOG, #361 / #362.
                     Config::CAPT_LOSING_LMR = 2;
                     Config::CAPT_LMR_HIST_BAR = 16384;
+                    // A capture is skipped when its exchange loses more than 0.7 pawn for each ply left (it was more than a pawn at 1-3
+                    // plies left): small sacrifices are searched again near the leaves, large losses are skipped deeper. Past 3 plies left
+                    // a capture that gives check is never skipped (without that, 11 of 300 WAC positions are lost).
+                    Config::SEE_PRUNE_CAPTURE_SLOPE = 700;
+                    Config::SEE_PRUNE_CAPTURE_GUARD = Config::CAPT_GUARD_CHECK;
                 }
                 // ── V2_PRESET=candidate (2026-10-18, owner's "LAZY SHIP"): the DEVELOPMENT BASE = the official ship + items that
                 // are NOT HARMFUL and positive where they fire but not yet proven alone (narrow-item pool). New items are tested on

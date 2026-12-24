@@ -1,18 +1,19 @@
 #!/bin/bash
 # 2026-12-24, queue #363b: NARROWER FORMS OF THE LOSING-CAPTURE RULES, a screen at fixed work (branch capt-narrow). Evidence, forms and
-# the rule for what goes to games: dev_notes/active/CAPTURE-REDUCTION-DESIGN-2026-12-19.md section 10. About 35 minutes, nothing timed.
+# the rule for what goes to games: dev_notes/active/CAPTURE-REDUCTION-DESIGN-2026-12-19.md section 10. About 40 minutes, nothing timed.
 # It starts when #363 ends and holds #364 back until it is done (#364's busy check looks for _queue_36[123]).
 #   pkg  gen 7.15: a skip limit of 0.7 pawn per ply left, and the 2-ply reduction.      red  the reduction alone (skip as in gen 7.14).
 #   q    pkg, but a losing capture by a queen is never skipped with more than 3 plies left.
 #   s    pkg, but nothing is skipped with more than 3 plies left (the reduction still acts there).
 #   sk   s, and the reduction is 1 ply instead of 2 for a capture that lands within 2 squares of the enemy king.
 #   sg   sk, and also 1 ply for a capture that loses at most a pawn.
+#   h    pkg, and a capture's own history moves its skip limit by up to 2 plies' worth either way (Stockfish 19's share).
 #  1  Plain build from a frozen copy of the branch.   2 Gates: gen 7.15, `red` and gen 7.14 by knobs.   3 Nodes at depth 10 on three sets.
 #  4  The sacrifice test at 250,000 nodes on a NEW sample (seed 2, no puzzle of the first set), base = gen 7.14, then base = pkg.
 # REGISTERED (before any run): net against gen 7.14 on near + deep + see, losing: pkg -3.6 pp (-5.0 ... -2.2), red -1.2 (-2.4 ... 0),
 #   q -1.5 (-2.7 ... -0.4), s -1.0 (-2.2 ... +0.3), sk -0.4 (-1.6 ... +0.9), sg -0.3 (-1.6 ... +1.0). By a queen: pkg worse than red by
 #   10 pp (6 ... 14); by another piece within 1.5 pp of it. Nodes at depth 10 against pkg, the three sets together: q and s +1% (-2 ... +4),
-#   sk +2 (-1 ... +6), sg +3 (0 ... +7).
+#   sk +2 (-1 ... +6), sg +3 (0 ... +7). h (added while this still waited): net -2.8 (-4.2 ... -1.4), nodes +1% (-2 ... +4).
 # HOLDS: gaming.pause or q363b.pause before each job (jobs last about a minute). Stop: touch /mnt/e/chess_data/q363b.stop. Resume: relaunch.
 ND="/mnt/c/Users/Kumodth/OneDrive/Desktop/Programming/Chess Engine/Chess-Engine/NN Engine"
 WT="/mnt/e/chess_data/wt_gen715/NN Engine"
@@ -30,8 +31,8 @@ abort() { say "☠️ $* — QUEUE 363B ABORTED"; exit 1; }
 hold() { while [ -e "$PAUSE" ] || [ -e "$GPAUSE" ]; do [ -e "$STOP" ] && break; sleep 15; done; [ -e "$STOP" ] && { say "stopped before $1 — QUEUE 363B DONE (relaunch to resume)"; exit 0; }; return 0; }
 declare -A KN=([off]="CAPT_LOSING_LMR=0,SEE_PRUNE_CAPTURE_SLOPE=0" [red]="SEE_PRUNE_CAPTURE_SLOPE=0" [pkg]="SEE_PRUNE_CAPTURE_MAX_RD=0"   # pkg: a switch at its default, changes nothing
 	[q]="SEE_PRUNE_CAPTURE_GUARD=9" [s]="SEE_PRUNE_CAPTURE_MAX_RD=3" [sk]="SEE_PRUNE_CAPTURE_MAX_RD=3,CAPT_LMR_KING_DIST=2"
-	[sg]="SEE_PRUNE_CAPTURE_MAX_RD=3,CAPT_LMR_KING_DIST=2,CAPT_LMR_SMALL_LOSS=1000")
-ARMS="off red pkg q s sk sg"
+	[sg]="SEE_PRUNE_CAPTURE_MAX_RD=3,CAPT_LMR_KING_DIST=2,CAPT_LMR_SMALL_LOSS=1000" [h]="SEE_PRUNE_CAPTURE_HIST=1400")
+ARMS="off red pkg q s sk sg h"
 
 say "queued; waiting for #363 to end"
 until tail -2 /mnt/e/chess_data/q363.log | grep -qE "QUEUE 363 (DONE|ABORTED)" && ! tail -1 /mnt/e/chess_data/q363.log | grep -q "relaunch to resume"; do
@@ -63,7 +64,7 @@ nod() { bn $1 $2 | awk '{print $NF}'; }
 [ "$(bn pkg wac)" = "solved 253/300 nodes 18832674" ] || abort "with the new switches off this is not gen 7.15: [$(bn pkg wac)]"
 [ "$(bn red wac)" = "solved 257/300 nodes 18792845" ] || abort "the reduction alone differs from the one that was played: [$(bn red wac)]"
 [ "$(bn off wac)" = "solved 250/300 nodes 20978963" ] || abort "both rules off is not gen 7.14: [$(bn off wac)]"
-for a in q s sk sg; do for x in wac sts300 game100; do
+for a in q s sk sg h; do for x in wac sts300 game100; do
 	[ -n "$(nod $a $x)" ] || abort "$a gave no result on $x"
 	[ "$(nod $a $x)" != "$(nod pkg $x)" ] || say "☠️ $a changes nothing on $x"
 done; done
@@ -90,10 +91,10 @@ for ((i = 0; i < SL; i++)); do for a in $ARMS; do echo "$a|${KN[$a]}|$i"; done; 
 	xargs -d '\n' -P $JOBS -I{} bash -c 'IFS="|" read -r a k i <<< "$1"; job "$a" "$k" "$i" '$SL _ {}
 hold "the report"
 n=$(ls "$W"/r1/*.csv 2>/dev/null | wc -l)
-[ "$n" = $((7 * SL)) ] || abort "$n of $((7 * SL)) parts written"
+[ "$n" = $((8 * SL)) ] || abort "$n of $((8 * SL)) parts written"
 rep() { "$PY" diagnostics/_sacrifice_ab.py MODE=report SET="$SET" DIR="$W/r1" "$@" 2>&1 | sed 's/^/[q363b]   /'; }
 say "250,000 nodes a position ($(( $(date +%s) - T0 )) s so far), against gen 7.14:"
-rep BASE=off ARMS=red,pkg,q,s,sk,sg SPLIT=1
+rep BASE=off ARMS=red,pkg,q,s,sk,sg,h SPLIT=1
 say "the same runs, against gen 7.15:"
-rep BASE=pkg ARMS=red,q,s,sk,sg SPLIT=1
+rep BASE=pkg ARMS=red,q,s,sk,sg,h SPLIT=1
 say "$(date) $(( $(date +%s) - T0 )) s QUEUE 363B DONE"

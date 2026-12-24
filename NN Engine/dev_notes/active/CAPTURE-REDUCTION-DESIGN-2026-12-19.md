@@ -316,7 +316,7 @@ between them is not resolved (95% about +-11), so the games neither ask for the 
 20,000 games. ~~A narrower skip (a steeper slope, or none at the first plies) is the form to try if the skip is worth keeping; not built.~~
 §10: the misses point at a different narrowing.
 
-## 10. Narrower forms: what the misses have in common, and four forms to try (2026-12-24)
+## 10. Narrower forms: what the misses have in common, and five forms to try (2026-12-24)
 
 The owner agreed to test the two forms further and to look for one that improves on both. The saved results of §9 were joined with the
 sacrificing move itself: what it loses by the engine's own values, and how far from the enemy king it lands. Net change against gen 7.14
@@ -340,7 +340,18 @@ on `near` + `deep` + `see`, `losing`:
   the reduction still acts on them.
 - ⚠️ These groups were cut after seeing the results, so the forms are judged on a new sample that shares no puzzle with the first.
 
-**The forms** (branch `capt-narrow`, c77b5d0, all switches off by default):
+**How the reference engines keep the balance** (re-read in source 12-24: Stockfish 11 and 19, Reckless):
+- **Their skip limit reaches as far as ours.** On Stockfish's own piece values a queen for a knight is skipped up to 9 plies from the leaves in
+  both versions, a queen for a pawn up to 12 (11) and 13 (19). Ours: 9 and 12. They also skip losing checks, which we spare past 3 plies left.
+- So the protection is not a kinder limit but **depth**: the zone is a fixed number of plies above the leaves, and the more plies are searched
+  above it, the less it hides. We average 14 plies at 10+0.1 and 17 at 40+0.4, so for a queen the zone is most of our tree. Trigger: as play depth
+  rises, a longer reach costs less, so re-test the full slope then.
+- **A capture's own history moves the limit** in Stockfish 19 (by up to 355, two plies' worth) and in Reckless. Ours ignores it, although in §6's count
+  losing captures with a history above 0 beat alpha in 0.66-0.90% of cases against 0.09-0.16% for the rest. That is form `h`.
+- Stockfish 19 never skips the sacrifice of the last piece when the score is below a draw, to keep stalemate tricks. We have no such rule: a
+  small endgame item, parked with this trigger: a stalemate missed in a game or a suite.
+
+**The forms** (branch `capt-narrow`, c77b5d0 and the commit after it, all switches off by default):
 
 | form | switches on gen 7.15 | what changes |
 |---|---|---|
@@ -348,10 +359,11 @@ on `near` + `deep` + `see`, `losing`:
 | `s` | `SEE_PRUNE_CAPTURE_MAX_RD=3` | nothing is skipped with more than 3 plies left; the growing limit stays at 1-3, where it searches the small sacrifices again that gen 7.14 and `red` skip |
 | `sk` | `s` + `CAPT_LMR_KING_DIST=2` | also: 1 ply of reduction instead of 2 within 2 squares of the enemy king |
 | `sg` | `sk` + `CAPT_LMR_SMALL_LOSS=1000` | also: 1 ply for a capture that loses at most a pawn (they beat alpha in 2.3-2.5% of cases, larger losses mostly in 0.1-0.4%, §6) |
+| `h` | `SEE_PRUNE_CAPTURE_HIST=1400` | the skip limit moves with the capture's own history, by up to 2 plies' worth either way |
 
 `s`, `sk` and `sg` are the attempt at a form better than both. §2's reading noted no engine whose reduction depends on the enemy king.
 
-**The screen** is `selfplay/_queue_363b.sh` (fixed work, about 35 minutes, between #363 and #364); its predictions are in its header.
+**The screen** is `selfplay/_queue_363b.sh` (fixed work, about 40 minutes, between #363 and #364); its predictions are in its header.
 
 **The rule for games, written before the screen runs.** A form qualifies when it is right on at least 1.5 pp more of `near` + `deep` + `see`,
 `losing`, than `pkg` at z > 2, searches at most 3% more nodes than `pkg` at depth 10 over the three sets together, and solves at least 247 on

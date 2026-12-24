@@ -16,7 +16,7 @@ the fingerprint register.
 |---|---|---|---|
 | — | `get_engine_move()`: iterative deepening, aspiration, the time manager | `search_engine.cpp` | — |
 | 0 | `alpha_beta()`: the root, with the pre-search `pre_minimizer()` ordering it and root razoring | `search_engine.cpp` | the old min/max code, root-side frame |
-| 1 | `minimizer()`: the root's children (`PLY1_V2 1` runs ply 1 through `sv2::negamax` instead; built and merged with gen 7.14, off, same nodes on every fixed-depth check, same time: RECONSTRUCTION-LEVERS-PLAN step R1) | `search_engine.cpp` | the old min/max code, root-side frame |
+| 1 | `minimizer()`: the root's children (`PLY1_V2 1` runs ply 1 through `sv2::negamax` instead; built and merged with gen 7.14, off, same nodes on every fixed-depth check, same time: RECONSTRUCTION-LEVERS-PLAN step R1). **Only the node's body is old: it scores its moves with `sv2::score_move`, so every per-move rule below (reductions, skips, extensions) acts at ply 1 too**, except child futility, which that function leaves out there | `search_engine.cpp` | the old min/max code, root-side frame |
 | 2 and below | `sv2::negamax<RootSide>()` and, per move, `sv2::score_move<RootSide>()` | `search_v2.cpp` | negamax, side-to-move frame |
 | horizon | `sv2::qsearch()` | `search_v2.cpp` | negamax, side-to-move frame |
 

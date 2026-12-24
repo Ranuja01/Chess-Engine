@@ -2450,15 +2450,6 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
         Config::SEE_PRUNE_MAX_DEPTH = env_int("SEE_PRUNE_MAX_DEPTH", Config::SEE_PRUNE_MAX_DEPTH);
         Config::SEE_PRUNE_CAPTURES = env_flag("SEE_PRUNE_CAPTURES", Config::SEE_PRUNE_CAPTURES);
         Config::SEE_PRUNE_CAPTURE_MARGIN = env_int("SEE_PRUNE_CAPTURE_MARGIN", Config::SEE_PRUNE_CAPTURE_MARGIN);
-        Config::SEE_PRUNE_CAPTURE_SLOPE = env_int("SEE_PRUNE_CAPTURE_SLOPE", Config::SEE_PRUNE_CAPTURE_SLOPE);
-        Config::SEE_PRUNE_CAPTURE_GUARD = env_int("SEE_PRUNE_CAPTURE_GUARD", Config::SEE_PRUNE_CAPTURE_GUARD);
-        Config::CAPT_LOSING_LMR = env_int("CAPT_LOSING_LMR", Config::CAPT_LOSING_LMR);
-        if (Config::CAPT_LOSING_LMR < 0 || Config::CAPT_LOSING_LMR > Config::CAPT_LOSING_LMR_MAX){
-            std::cerr << "☠️ CAPT_LOSING_LMR must be 0-" << Config::CAPT_LOSING_LMR_MAX << " -- restoring 0.\n";
-            Config::CAPT_LOSING_LMR = 0;
-        }
-        Config::CAPT_LMR_MIN_RD = std::max(Config::CAPT_LMR_MIN_RD_FLOOR, env_int("CAPT_LMR_MIN_RD", Config::CAPT_LMR_MIN_RD));
-        Config::CAPT_LMR_HIST_BAR = env_int("CAPT_LMR_HIST_BAR", Config::CAPT_LMR_HIST_BAR);
         Config::LMP_MAX_DEPTH = env_int("LMP_MAX_DEPTH", Config::LMP_MAX_DEPTH);
         Config::LMP_BASE = env_int("LMP_BASE", Config::LMP_BASE);
         Config::LMP_SCALE = env_int("LMP_SCALE", Config::LMP_SCALE);
@@ -3139,6 +3130,19 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
                     Config::SINGULAR_ISO = 15;
                     Config::SINGULAR_MARGIN = 12;
                     Config::SINGULAR_REST = 3;
+                    // ── GEN 7.15: losing captures get less work. A capture that loses its own exchange (capture_loss) is searched two
+                    // plies shallower first, from 4 plies left at null-window nodes, unless it is the first move, gives check or answers
+                    // one; it is searched again at full depth when it beats alpha. Such captures held 12-17% of the nodes and beat alpha
+                    // about once in 200. The capture-history bar is at the table's own limit, so it never holds a reduction back.
+                    // Set before the start-up reads, so CAPT_LOSING_LMR=0,SEE_PRUNE_CAPTURE_SLOPE=0 restores gen 7.14 exactly
+                    // (250 / 20,978,963). Games: OPTIMIZATION_LOG, #361 / #362.
+                    Config::CAPT_LOSING_LMR = 2;
+                    Config::CAPT_LMR_HIST_BAR = 16384;
+                    // A capture is skipped when its exchange loses more than 0.7 pawn for each ply left (it was more than a pawn at 1-3
+                    // plies left): small sacrifices are searched again near the leaves, large losses are skipped deeper. Past 3 plies left
+                    // a capture that gives check is never skipped (without that, 11 of 300 WAC positions are lost).
+                    Config::SEE_PRUNE_CAPTURE_SLOPE = 700;
+                    Config::SEE_PRUNE_CAPTURE_GUARD = Config::CAPT_GUARD_CHECK;
                 }
                 // ── V2_PRESET=candidate (2026-10-18, owner's "LAZY SHIP"): the DEVELOPMENT BASE = the official ship + items that
                 // are NOT HARMFUL and positive where they fire but not yet proven alone (narrow-item pool). New items are tested on
@@ -3198,6 +3202,15 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
             Config::SINGULAR_REST = 0;
         }
         Config::SINGULAR_NEG_EXT = std::max(1, env_int("SINGULAR_NEG_EXT", Config::SINGULAR_NEG_EXT));
+        Config::SEE_PRUNE_CAPTURE_SLOPE = env_int("SEE_PRUNE_CAPTURE_SLOPE", Config::SEE_PRUNE_CAPTURE_SLOPE);
+        Config::SEE_PRUNE_CAPTURE_GUARD = env_int("SEE_PRUNE_CAPTURE_GUARD", Config::SEE_PRUNE_CAPTURE_GUARD);
+        Config::CAPT_LOSING_LMR = env_int("CAPT_LOSING_LMR", Config::CAPT_LOSING_LMR);
+        if (Config::CAPT_LOSING_LMR < 0 || Config::CAPT_LOSING_LMR > Config::CAPT_LOSING_LMR_MAX){
+            std::cerr << "☠️ CAPT_LOSING_LMR must be 0-" << Config::CAPT_LOSING_LMR_MAX << " -- restoring 0.\n";
+            Config::CAPT_LOSING_LMR = 0;
+        }
+        Config::CAPT_LMR_MIN_RD = std::max(Config::CAPT_LMR_MIN_RD_FLOOR, env_int("CAPT_LMR_MIN_RD", Config::CAPT_LMR_MIN_RD));
+        Config::CAPT_LMR_HIST_BAR = env_int("CAPT_LMR_HIST_BAR", Config::CAPT_LMR_HIST_BAR);
         Config::ENABLE_CUTNODE_PROBE = env_flag("ENABLE_CUTNODE_PROBE", Config::ENABLE_CUTNODE_PROBE);
         Config::EVAL_NOISE_SIGMA = env_int("EVAL_NOISE_SIGMA", Config::EVAL_NOISE_SIGMA);
         Config::ENABLE_ORACLE_EVAL = env_flag("ENABLE_ORACLE_EVAL", Config::ENABLE_ORACLE_EVAL);

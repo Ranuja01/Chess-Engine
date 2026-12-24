@@ -274,8 +274,8 @@ that has nothing to do with captures, flips about as many (3 / 11 and 6 / 4 on t
 set is too small to see less than a few percent, and in it the sacrifice is the first move, on which neither rule acts. WAC can only show
 harm further down the line.
 
-~~The root and ply 1 still run the older code (`PLY1_V2 0`), so the skip and the reduction start at ply 2.~~ **Wrong, corrected the same
-evening from the code:** ply 1 has its own node body in `minimizer`, but scores its moves with `sv2::score_move`, where both rules live. Only
+~~The root and ply 1 still run the older code (`PLY1_V2 0`), so the skip and the reduction start at ply 2.~~ **Wrong, corrected
+from the code:** ply 1 has its own node body in `minimizer`, but scores its moves with `sv2::score_move`, where both rules live. Only
 the root's own moves are exempt. So the rules also act on the opponent's immediate replies, the closest place to the root a miss can happen.
 
 **The sharper test** is `selfplay/_queue_362_sac.sh` (about 15 minutes, by itself after the install stage, before #363), on Lichess puzzles,
@@ -283,3 +283,26 @@ with the sacrifice at ply 1 (`near`: does the engine avoid the move that allows 
 prepares it?) and ply 3 (`see`). Sacrifices the rules leave alone (quiet ones, checks) are the control. Predictions and the rule are in
 its header, written before the run. The first version had a ply-1 group; it was dropped on the wrong claim above and put back with 1,200
 positions.
+
+**The result (2026-12-23, `q362c.log`, parts in `E:\chess_data\sac_ab\`).** Run before the install stage, not after it, because a trial of 86
+positions read 9 newly wrong against 1 newly right. 250,000 nodes a position; gen 7.14 is the base; `null` (5% more nodes) flips at most 0.3%.
+
+| the sacrifice loses the exchange (the rules act) | positions | base right | `red` newly wrong / right, net | `pkg` newly wrong / right, net |
+|---|---|---|---|---|
+| `near`: allowed at once (ply 1) | 1,200 | 89.9% | 31 / 39, +0.7 pp (z +1.0) | 40 / 33, -0.6 pp (z -0.8) |
+| `deep`: our own, prepared by the move (ply 2) | 1,200 | 82.3% | 84 / 35, **-4.1 pp (z -4.5)** | 133 / 43, **-7.5 pp (z -6.8)** |
+| `see`: allowed two moves later (ply 3) | 1,165 | 90.3% | 44 / 42, -0.2 pp (z -0.2) | 73 / 41, **-2.7 pp (z -3.0)** |
+| `play`: the move itself (the rules exempt it) | 400 | 79.2% | 8 / 19, +2.8 pp (z +2.1) | 9 / 13, +1.0 pp (z +0.9) |
+
+- The controls (`spared`: quiet sacrifices and checks, 1,171 positions) move by -1.5 ... +1.3 pp, none past z 1.4. The loss is where the rules act.
+- The skip half by itself (`pkg` against `red`, the same positions): near -1.2 pp (z -1.8), deep -3.4 (z -3.4), see -2.6 (z -3.1).
+- At 1,000,000 nodes `pkg` is right again on 77% of its new `deep` misses, 68% of `near`, 67% of `see`; `red` on 87 / 68 / 70%. Mostly late, not
+  blind. The base itself is right on 95% of `pkg`'s there.
+- Against the predictions: `near` inside its bands for both. `deep` outside for both (11.1% and 7.0% newly wrong; bands to 6% and 5%), `see` outside for
+  `pkg` (6.3%; band to 5%). "null flips about as many as the arms" was wrong: it flips almost nothing, so read the net, not the flips.
+- **The rule fires, on `see`:** `pkg` loses more than 1.5 pp net at z < -2 and `red` does not. On `deep` both lose, `pkg` more. So **the skip half goes back
+  to the owner as a candidate to leave out** (`SEE_PRUNE_CAPTURE_SLOPE=0` on gen 7.15 = `red`).
+
+**What it does not say.** Every position here was picked because a sacrifice wins; in ordinary games both forms gain (+14.7 `pkg`, +11.4 `red`). The 3.3 Elo
+between them is not resolved (its error is about 5), so the games neither ask for the skip nor speak against it. Resolving 3 Elo takes well over
+15,000 games. A narrower skip (a steeper slope, or none at the first plies) is the form to try if the skip is worth keeping; not built.

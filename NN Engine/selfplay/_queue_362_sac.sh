@@ -1,6 +1,6 @@
 #!/bin/bash
-# 2026-12-23: DO THE LOSING-CAPTURE RULES NEWLY MISS SACRIFICES? Runs once the gen 7.15 install stage has ended, before #363 (whose busy
-# check matches this file's name). About 15 minutes, fixed nodes. The tool and the kinds of positions: diagnostics/_sacrifice_ab.py.
+# 2026-12-23: DO THE LOSING-CAPTURE RULES NEWLY MISS SACRIFICES? Written to run once the gen 7.15 install stage had ended;
+# run by hand before it instead (TEST=1 JOBS=8). About 15 minutes, fixed nodes. The tool and the kinds of positions: diagnostics/_sacrifice_ab.py.
 #  1  250,000 nodes a position, about 5,100 positions from Lichess puzzles that give up material (set2.csv, seed 1), on #361's binary: off
 #     (gen 7.14), null (gen 7.14 with 5% more nodes: how much moves by itself), red (reduction alone), pkg (reduction + skip).
 #  2  What an arm newly gets wrong, again at 1,000,000 nodes: right then = found late, wrong = missed.
@@ -31,7 +31,7 @@ job() {  # output file, knobs, nodes, slice, id file (or -)
 	nice -n 10 "$PY" diagnostics/_sacrifice_ab.py MODE=run SET="$SET" BIN="$BIN" OUT="$1.tmp" KNOBS="$2" NODES=$3 SLICE=$4 "${x[@]}" && mv "$1.tmp" "$1"
 }
 export -f job
-go() { xargs -d '\n' -P 6 -I{} bash -c 'IFS="|" read -r a b c d e <<< "$1"; job "$a" "$b" "$c" "$d" "$e"' _ {}; }
+go() { xargs -d '\n' -P ${JOBS:-6} -I{} bash -c 'IFS="|" read -r a b c d e <<< "$1"; job "$a" "$b" "$c" "$d" "$e"' _ {}; }
 rep() { "$PY" diagnostics/_sacrifice_ab.py MODE=report SET="$SET" "$@" 2>&1 | sed 's/^/[q362c]   /'; }
 
 if [ -z "$TEST" ]; then

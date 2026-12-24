@@ -1,7 +1,7 @@
 # The endgame scale by the leader's pawn count (2026-12-22)
 
 **In one line:** in our own finished games, the same claimed lead wins less often the fewer pawns the leader has. Our eval stops scaling at two
-pawns; every reference engine goes on to four or more. A cap by pawn count is written, off by default, and waits for games.
+pawns; every reference engine goes on to four or more. A cap by pawn count corrects that and is level in games (§6), so it is parked, off by default.
 
 ## 1. Where it comes from
 
@@ -79,3 +79,30 @@ centre registered for the games is +2, not +4.
 
 **Queue #363** (`selfplay/_queue_363.sh`, log `E:\chess_data\q363.log`): 4,000 games at 10+0.1 against gen 7.14, seeds 363001+, behind #362;
 judges on a gain. If the games are level, the pruning margins under a scaled lead are the first thing to look at, before the idea is dropped.
+
+## 6. Result (#363, 12-24): the calibration is fixed, the games are level
+
+**4,000 games at 10+0.1 against gen 7.14: -1.3 Elo (95% -8.8 ... +6.2, z -0.34)**, +1113 -1128 =1759. Registered centre +2, band -7 ... +11:
+inside. Not a gain, so no judges. Time per bench 1.006 of the default (faster in 2 of 8), depth 13.9 against 14.0 plies. A 200-game batch ran
+from 43% to 59%, so nothing read from a part of this match meant much.
+
+**The cap did what it was built for.** Section 2's table on these games, split by the engine that makes the claim (`uprep_check/calib363.py`, 5,354
+positions, pawn endings left out). Worth of a claim against the same engine's own average with 5+ pawns, 95% from resampling the 20 files:
+
+| leader's pawns | gen 7.14's claims | the cap's claims | change |
+|---|---|---|---|
+| 1 | 0.51 (0.44 - 0.61) | 1.11 (0.91 - 1.49) | +0.60 (+0.36 ... +0.98) |
+| 2 | 0.67 (0.58 - 0.76) | 0.86 (0.70 - 1.03) | +0.19 (+0.03 ... +0.37) |
+| 3 | 0.82 (0.73 - 0.94) | 1.03 (0.87 - 1.25) | +0.21 (+0.03 ... +0.43) |
+| 4 | 0.86 (0.73 - 0.99) | 0.98 (0.79 - 1.15) | +0.12 (-0.10 ... +0.37) |
+
+Gen 7.14's column repeats section 2 on fresh games, so the overstated claims are real. The cap's rows are flat within their error.
+
+**Why a truer score did not win games: not known.** Two candidates, neither tested:
+1. *It costs search.* The endgame set takes +10.4% nodes at the same depth and fewer drawn positions are seen (§5): scaled-down leads sit closer to
+   pruning margins that were tuned on the unscaled ones.
+2. *It rarely changes the move.* A scale by the leader's pawns shifts all moves alike, except trades of the leader's own pawns.
+
+**Decision, as registered in §4: closed as a separate item; the form goes into the final retune.** Before that, one partner is worth a cheap
+look (§5's last line): the reverse-futility and futility margins multiplied by the same factor when the cap acts. It should bring the endgame set back
+to within 3% of the default's nodes without losing solved positions; if it does, cap + margins play together. If it does not, only the retune is left.

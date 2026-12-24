@@ -141,7 +141,9 @@ search bodies ~10%, make / unmake ~8%. Gen 7.12 computes the eval at every node,
      `LMR_GAP_W`; it met its rules with the nodes level and plays as queue #364's second leg: `REDUCTION-SIGNALS-DESIGN-2026-12-23.md`. Reducing the other moves after a singular one (S5 design
      §6) is a separate arm, since the engines disagree on its sign.
    - **g. The endgame scale by the leader's pawn count** (added 12-22, eval; built the same day, plays as queue #363): 13,606 endings of our own games say a
-     lead with 1-3 pawns is worth 0.67 / 0.74 / 0.86 of what we give it. Goes behind #362: `ENDGAME-PAWN-CAP-DESIGN-2026-12-22.md`.
+     lead with 1-3 pawns is worth 0.67 / 0.74 / 0.86 of what we give it. **Played 12-24 (#363): -1.3 Elo
+     (-8.8 … +6.2), level; the claims themselves became right.** Parked for the final retune, one partner to look at first (margins scaled with it):
+     `ENDGAME-PAWN-CAP-DESIGN-2026-12-22.md` §6.
    - b, c and d all move how much is skipped near the leaves, so each is judged on top of what was kept before it.
 4. **R2, R3, R4**: the root replacement, with the box to itself. **R2 and R3 written as queue #365 (12-23), behind #364, all switches in #364's
    binary, no new code:** [`ROOT-REPLACEMENT-DESIGN-2026-12-23.md`](ROOT-REPLACEMENT-DESIGN-2026-12-23.md).

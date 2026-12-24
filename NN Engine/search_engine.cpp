@@ -3135,7 +3135,7 @@ void initialize_engine(std::vector<BoardState> &state_history, std::unordered_ma
                     // one; it is searched again at full depth when it beats alpha. Such captures held 12-17% of the nodes and beat alpha
                     // about once in 200. The capture-history bar is at the table's own limit, so it never holds a reduction back.
                     // Set before the start-up reads, so CAPT_LOSING_LMR=0,SEE_PRUNE_CAPTURE_SLOPE=0 restores gen 7.14 exactly
-                    // (250 / 20,978,963). Games: OPTIMIZATION_LOG, #361 / #362.
+                    // (250 / 20,978,963). +14.7 over 4,000 games at 10+0.1, +9.4 over 1,001 at 40+0.4: OPTIMIZATION_LOG 12-24.
                     Config::CAPT_LOSING_LMR = 2;
                     Config::CAPT_LMR_HIST_BAR = 16384;
                     // A capture is skipped when its exchange loses more than 0.7 pawn for each ply left (it was more than a pawn at 1-3

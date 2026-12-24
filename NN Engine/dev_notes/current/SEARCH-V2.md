@@ -1,6 +1,6 @@
 # Search v2 — the search as built
 
-**Status: gen 7.14 (2026-12-21), bench 250 / 20,978,963.** This page describes the search that plays today: where
+**Status: gen 7.15 (2026-12-24), bench 253 / 18,832,674.** This page describes the search that plays today: where
 each part lives, its knob and shipped value, and what is built but switched off. It does not hold the plan (that is
 [`../active/SEARCH-V2-PLAN-2026-11-10.md`](../active/SEARCH-V2-PLAN-2026-11-10.md) and
 [`../active/SEARCH-TUNING-PLAN-2026-12-01.md`](../active/SEARCH-TUNING-PLAN-2026-12-01.md)) or the evidence (OPTIMIZATION_LOG).
@@ -67,7 +67,8 @@ Values are the shipped preset's; "header" means the `Config` default applies. St
 | … by improving | the threshold loses a percentage at a node known not to be improving | `LMP_NOTIMP_CUT` | ⏸️ built 12-10 (#333-#335) |
 | history pruning | a late quiet with very negative history: the butterfly entry, or with `HIST_PRUNE_FORM 1` the summed history (butterfly + 1- and 2-ply continuation, the statScore's terms), below −coef × rd; `HIST_PRUNE_FORM` also keys the LMP history exemption | `ENABLE_HIST_PRUNE`, `HIST_PRUNE_COEF 512`, `HIST_PRUNE_MAX_DEPTH 4`, `HIST_PRUNE_FORM 0` | ⏸️ (inert until the malus; with the capture-history pair +5.5, 95% −2.5 … +13.5, over 4,001 games in #357: parked, triggers in S3-HISTORY-PROGRAM §14) |
 | SEE pruning, quiets | a quiet whose moved piece the recapture wins | `ENABLE_SEE_PRUNE` | ⏸️ |
-| SEE pruning, captures | a capture losing more than a pawn (1000) in the exchange at rd ≤ 3 (a checking capture is spared only while it is extended, and a losing one is not: S2-15) | `SEE_PRUNE_CAPTURES`, `SEE_PRUNE_CAPTURE_MARGIN 1000` | ✅ |
+| SEE pruning, captures | a capture losing more than 0.7 pawn per ply left in the exchange (`capture_loss`), at any depth; past rd 3 one that gives check is never skipped (at rd ≤ 3 it is spared only while it is extended, and a losing one is not: S2-15). ⚠️ Newly misses some sacrifices (CAPTURE-REDUCTION-DESIGN §9); leaving it out is an open question. `SEE_PRUNE_CAPTURE_SLOPE 0` = the flat limit before gen 7.15 (more than 1000 at rd ≤ 3) | `SEE_PRUNE_CAPTURES`, `SEE_PRUNE_CAPTURE_SLOPE 700`, `SEE_PRUNE_CAPTURE_GUARD 1` (`SEE_PRUNE_CAPTURE_MARGIN 1000` with slope 0) | ✅ gen 7.15 |
+| reduction of losing captures | a capture that loses its exchange is searched two plies shallower first, at rd ≥ 4 on a null window, unless it is the first move, gives check or answers one; searched again at full depth when it beats alpha | `CAPT_LOSING_LMR 2`, `CAPT_LMR_MIN_RD 4`, `CAPT_LMR_HIST_BAR 16384` (out of reach: no history bar) | ✅ gen 7.15 |
 | futility of the child | at rd 2-4 (depth limit ≥ 5, no relevant pin), a reducible move whose child eval + margin cannot reach alpha; lazy eval may answer early | `ENABLE_FUTILITY`, `FUTILITY_MARGINS_EFF`, `LAZY_V2` bit 4 | ✅ |
 | … on the parent's eval | the same test before the move is made | `FUTILITY_PARENT`, `SV2_PRUNE_EARLY` | ⏸️ (S4) |
 | LMR | the reduced scout's depth: base, history, cap, depth-graded minimum. **Full table: [`ENGINE-ORIENTATION.md`](ENGINE-ORIENTATION.md) "The interior LMR as it stands"** | `LMR_SHAPE 1`, `STATSCORE_OFFSET 2952`, `STATSCORE_DIVISOR 4779`, `LMR_RED_CAP 2`, `LMR_FRAC 2` | ✅ (gens 7.9, 7.11, 7.13) |
@@ -160,8 +161,9 @@ since). Every gen is restored by setting its knobs back as the preset comment sa
 | 7.12 (12-12) | S4 "coie": the eval at every node, reverse futility by improving (`RFP_IMPROVING_PCT 100`, `SV2_NODE_EVAL_ALL 1`), correction history at reverse futility only (`CORR2 1`, `CORR2_QS 0`, `CORR2_LEARN 7`, `CORR2_CUT_PCT 40`) | +22.1; 40+0.4 +13.9 | +1.60 pp (z +1.03); SF1.1 +3.60 pp |
 | 7.13 (12-16) | S3 H1, history hygiene (`HIST_H1 7`: gravity on every write and credit only when the bound improved, the capped linear bonus, aging per search) with the statScore re-fitted (`STATSCORE_OFFSET 2952`, `STATSCORE_DIVISOR 4779`) | +42.6; 40+0.4 +35.6 | +2.84 pp (z +1.73); SF18 +2.80, SF1.1 +2.90 |
 | 7.14 (12-21) | S5, the singular package: the singular extension with its exclusion search isolated, multi-cut and the negative extension (`ENABLE_SINGULAR 1`, `SINGULAR_ISO 15`, `SINGULAR_MARGIN 12`, `SINGULAR_REST 3`) | +23.5; 40+0.4 +20.5 | +2.30 pp (z +1.58); SF18 +2.60, SF1.1 +2.00 |
+| 7.15 (12-24) | losing captures: two plies shallower first, and a skip limit that grows with the plies left (`CAPT_LOSING_LMR 2`, `SEE_PRUNE_CAPTURE_SLOPE 700`, `SEE_PRUNE_CAPTURE_GUARD 1`) | +14.7; 40+0.4 +9.4 | +1.57 pp (z +1.08); SF18 +0.60, SF1.1 +2.53 |
 
 Gen 6.6 (the mate-score bundle `FIX_TT_MATE`, `FIX_MDP`, `ENABLE_NULL_MATE_CLAMP`) was not kept: not harmful in self-play,
 SF18 −3.60 pp. Absolute strength: gen 7.8 ≈ 2755 CCRL 40/15, gen 7.11 ≈ 2805 (`REFERENCE-BENCH-LADDER.md`); gen 7.13 is
-estimated at ≈ 2835-2845 from the judges' gains since, and gen 7.14 about +18 above it (≈ 8 Elo per judge pp; not measured; the
-New Year read measures it).
+estimated at ≈ 2835-2845 from the judges' gains since, gen 7.14 about +18 above it and gen 7.15 about +14 above that (≈ 8-9 Elo per judge pp;
+not measured; the New Year read measures it).

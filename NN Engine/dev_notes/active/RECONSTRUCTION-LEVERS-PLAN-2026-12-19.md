@@ -340,6 +340,9 @@ history half) follow on gen 7.14.
 goes to games at 2 plies without a history bar, alone and with the growing skip limit (which has to spare checks): queue #361, 4,000 games
 each, behind #360. Numbers and the choice of arms: `CAPTURE-REDUCTION-DESIGN-2026-12-19.md` §6. Next: step 3d, then 3b's history half.
 
+**Step 3c shipped as gen 7.15 (12-24):** the reduction with the skip limit, +14.7 at 10+0.1, +9.4 at 40+0.4, judges +1.57 pp. The skip half newly
+misses some sacrifices, so whether it stays is an open question for the owner: `CAPTURE-REDUCTION-DESIGN-2026-12-19.md` §9.
+
 **a3 parked (12-22):** +11.2 ± 8.0 in self-play over 4,001 games, but −2.30 pp against SF18 and SF1.1 together (z −1.55; the bar is −1),
 SF1.1 the worse of the two. Gen 7.14 stays, and #361 measures against it unchanged. Numbers and the trigger: OPTIMIZATION_LOG, gen 7.14.
 

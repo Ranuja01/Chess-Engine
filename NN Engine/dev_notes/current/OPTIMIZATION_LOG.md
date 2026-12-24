@@ -4,6 +4,61 @@ Baseline (pre-everything): eval **−56**, **3,144,112** positions, ~**16.7 s**,
 
 > **⚠️ DEPTH-LABEL CONVENTION CHANGED 2026-06-03.** `MAX_DEPTH` is now **literal** — `MAX_DEPTH=10` searches to depth 10. Older commands/notes in this file used the off-by-one convention where the cap was `+1` (the iterative loop used `depth_limit + 1 < MAX_ITERATIVE_DEPTH`), so **a historical `MAX_DEPTH=11` ≡ today's `MAX_DEPTH=10`** ("d10"), `=12`≡`=11`, etc. When re-running any banked command below, subtract one from its `MAX_DEPTH`. New commands use the literal value.
 
+## 🚀 2026-12-24 03:49 — GEN 7.15 SHIPPED (owner, 12-23: "yes install whichever does better"): losing captures get less work
+**What (search, CAPTURE-REDUCTION-DESIGN; RECONSTRUCTION-LEVERS-PLAN step 3c):** four shipped-preset defaults,
+`CAPT_LOSING_LMR 2, CAPT_LMR_HIST_BAR 16384, SEE_PRUNE_CAPTURE_SLOPE 700, SEE_PRUNE_CAPTURE_GUARD 1`.
+- **The reduction:** a capture that loses its own exchange is searched two plies shallower first, with 4+ plies left at a
+  null-window node, unless it is the first move, gives check or answers one; it is searched again at full depth when it beats alpha.
+- **The skip limit:** a capture is skipped when it loses more than 0.7 pawn per ply left (it was more than a pawn at 1-3 plies
+  left), so small sacrifices are searched again near the leaves and large losses are skipped deeper; past 3 plies left a
+  checking capture is never skipped.
+- **Why:** such captures held 12-17% of the nodes and beat alpha about once in 200. Both rules act on every move but the root's own.
+
+`CAPT_LOSING_LMR=0,SEE_PRUNE_CAPTURE_SLOPE=0` restores gen 7.14 exactly. Id "AlphaUX (v2 gen 7.15)". Bench **253 / 18,832,674**
+(gen 7.14 250 / 20,978,963: −10.2% nodes, +3 WAC).
+
+**Evidence:**
+- **10+0.1 UHO (#361 leg A): 4,000 g +1185 −1016 =1799, +14.7 (95% +7.1 … +22.3)**, pentanomial [104, 458, 755, 531, 152];
+  registered centre +5, band −6 … +15.
+- **40+0.4 (#362): 1,001 g +270 −242 =489, 51.4%, +9.4 (95% −5.1 … +23.9), z 1.27**, pentanomial [24, 117, 192, 142, 25];
+  registered centre +10, band −7 … +27. Depth 17.0 vs 16.8, nps −0.5%. It agrees with the short games; alone it proves no gain.
+- **SF18 + SF1.1 at fixed nodes: pooled 72.2% vs 70.7%, +1.57 pp ± 2.84, z +1.08**; SF18 +0.60 (z +0.32), SF1.1 +2.53 (z +1.18, most
+  of it from one seed).
+- The reduction alone (`red`): +11.4 (+3.5 … +19.3) over 4,000 g; no outside read. The games do not separate the two forms.
+- Bar: the ship rule (self-play 95% lower bound > 0, pooled outside z > −1, SF18 > −1σ, SF1.1 not negative), all met.
+- **Size, honestly:** the outside +1.57 pp is ≈ +14 Elo ± 25. Not measured as a rating.
+- ⚠️ **It newly misses some sacrifices** (design §9; puzzles where a sacrifice wins, equal nodes, net against gen 7.14): our own at ply 2
+  **−7.5 pp (z −6.8)**, the reduction alone −4.1; the opponent's at ply 3 **−2.7 pp (z −3.0)**, the reduction alone −0.2; the opponent's at
+  ply 1 no change. About 70-77% of the new misses are found at four times the nodes. By the rule written before the run, the skip
+  half goes back to the owner as a candidate to leave out (`SEE_PRUNE_CAPTURE_SLOPE=0` = the reduction alone, 257 / 18,792,845). **Open.**
+
+**Install (#362S, 03:29-04:07):**
+- PGO `chess_engine_uci_g715` (7 of 7 profile files), Cython module rebuilt (WAC 253 / 18,832,674).
+- Gates, all passed: default 253 / 18,832,674; the two switches off = gen 7.14 (250 / 20,978,963), + `ENABLE_SINGULAR=0` = gen 7.13
+  (254 / 20,379,868), + gen 7.12's switches = gen 7.12 (253 / 21,484,635); `SCRATCH_REUSE=2`, `EVAL_MAT_CACHE=2`, `EvalArm 1`,
+  `PLY1_V2=1` and the plain, probe and counter builds = default; game12 and eg60 at depth 10 = the binary that played.
+- **Pinned bench ×8 on core 5:** gen 7.15 / gen 7.14 time **0.923** (faster in 8 of 8; registered 0.88 … 0.92, just missed), median nps
+  1,256,329 vs 1,298,190 (**0.968**; registered 0.98 … 1.02, missed). So 10.2% fewer nodes give 7.7% less time. Rounds 1-3 were marked
+  disturbed (load 4.1 → 1.6); the other five alone give 0.924. With / without the training profile 0.930 (8 of 8).
+- **Smoke, 40 games at 10+0.1:** clean. Nps −4.0% (1,607,554 vs 1,674,120), depth **+0.3** (14.4 vs 14.1); both inside their bands. The
+  long matches read nps level (#361 −0.2%, #362 −0.5%).
+- `build_uci/chess_engine_uci` == `g715`, **backup `g714`**. Ladder: 6 of 6 cells equal to #361's.
+- **Mechanism profile** (cold = the 300-position bench; warm = 100 games at 250k nodes a move; `E:\chess_data\q362s\`):
+
+  | | cold 7.15 | cold 7.14 | warm 7.15 | warm 7.14 |
+  |---|---|---|---|---|
+  | cut nodes: the first move cuts | 89.7% | 90.2% | 87.5% | 87.7% |
+  | … with 6+ plies left | 94.8% | 95.1% | 93.9% | 94.4% |
+  | exact nodes, 6+ plies left: the first move is best | 77.6% | 74.6% | 72.8% | 73.4% |
+  | moves searched at a fail-low node, 6+ plies left | 29.8 | 30.4 | 17.8 | 17.7 |
+  | reduced quiets per node that ran the move loop | 1.17 | 1.17 | 1.06 | 1.07 |
+  | reduced quiets that raised alpha (improving) | 0.7% | 0.8% | 1.2% | 1.3% |
+
+  - Registered: first-move cutoff within 1 point of gen 7.14, cold and warm (−0.5 and −0.2: inside).
+  - **What changed:** the losing captures and little else. At the bench the nodes under them fall from 13.1% to 3.9% of the total, and one
+    reduced capture in 200 is searched again. Ordering and the late quiets read the same in games. The better first move at deep exact
+    nodes in the cold table does not appear in the warm one.
+
 ## 🚀 2026-12-21 14:29 — GEN 7.14 SHIPPED (owner, 12-21 before the judges finished: "if it stays ahead like this that we can ship"): S5, the singular package
 **What (search, S5-SINGULAR-ISOLATION-DESIGN §11; RECONSTRUCTION-LEVERS-PLAN step 3a):** four shipped-preset defaults,
 `ENABLE_SINGULAR 1, SINGULAR_ISO 15, SINGULAR_MARGIN 12, SINGULAR_REST 3`.

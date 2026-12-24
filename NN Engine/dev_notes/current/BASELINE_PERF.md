@@ -80,7 +80,29 @@ a/b/c pawns 60%, AT 58%.
 Strength: about 2835-2845 CCRL (estimated, REFERENCE-BENCH-LADDER). Gen 4 beat v1 by +178 / +199 at equal time; the
 self-play gains since then are in TIMELINE.
 
-## ⭐⭐⭐⭐⭐ CURRENT ENGINE: v2 gen 7.14 + PGO (2026-12-21 14:53, owner), the build `chess_engine_uci_g714` (before it: gen 7.13 `g713m` 12-20 and `g713pgo` 12-16; gen 7.12 `g712pgo` 12-12; gen 7.11 `g711pgo` 12-09; gen 7.10 `g710pgo` 11-30; gen 7.9 `g79pgo` 11-29;
+## ⭐⭐⭐⭐⭐ CURRENT ENGINE: v2 gen 7.15 + PGO (2026-12-24 03:49, owner), the build `chess_engine_uci_g715` (before it: gen 7.14 `g714` 12-21; gen 7.13 `g713m` 12-20 and `g713pgo` 12-16; gen 7.12 `g712pgo` 12-12; gen 7.11 `g711pgo` 12-09; gen 7.10 `g710pgo` 11-30; gen 7.9 `g79pgo` 11-29;
+- 12-24: gen 7.15 = losing captures get less work, in the shipped preset (`CAPT_LOSING_LMR 2`, `CAPT_LMR_HIST_BAR 16384`,
+  `SEE_PRUNE_CAPTURE_SLOPE 700`, `SEE_PRUNE_CAPTURE_GUARD 1`). A search change: a capture that loses its exchange is searched two plies
+  shallower first, and the loss at which it is skipped grows with the plies left. Training profile: 7 of 7 files.
+  - Bench **253 / 18,832,674** (−10.2% nodes, +3 WAC at d10). `CAPT_LOSING_LMR=0,SEE_PRUNE_CAPTURE_SLOPE=0` = gen 7.14, 250 /
+    20,978,963; + `ENABLE_SINGULAR=0` 254 / 20,379,868; + gen 7.12's switches 253 / 21,484,635. `SCRATCH_REUSE=2`, `EVAL_MAT_CACHE=2`,
+    `EvalArm 1`, `PLY1_V2=1` and the plain build change nothing. game12 d10 **9/12, 1,231,780** (was 6/12, 1,429,490); eg60 d10 0/60,
+    3,373,387 (was 3,335,798). The Cython module agrees. Id "AlphaUX (v2 gen 7.15)".
+  - Pinned bench ×8 on core 5, three builds in rotation (#362S, 03:36-03:43; rounds 1-3 marked disturbed, the other five agree at 0.924):
+
+    | | median time | median nps | within-round time ratio | registered |
+    |---|---|---|---|---|
+    | gen 7.15 (`g715`) | 14,990 ms | 1,256,329 | | |
+    | gen 7.14 (`g714`) | 16,160 ms | 1,298,190 | new / old **0.923** (faster in 8 of 8) | 0.88 … 0.92 ✗ |
+    | gen 7.15 without the profile | 16,031 ms | 1,174,750 | new / plain **0.930** (faster in 8 of 8) | |
+
+    Nps new / old **0.968** (registered 0.98 … 1.02 ✗): the nodes it no longer visits were cheaper than the average one, or the build is a
+    little slower; not measured which.
+  - Real play: the 40-game smoke at 10+0.1 nps 1,607,554 vs 1,674,120 (−4.0%), depth 14.4 vs 14.1, nodes/move 362,084 vs 368,227,
+    time/move 0.225 vs 0.220 s, 0 warnings, stalls or forfeits. In the long matches: 10+0.1 nps 1.535M vs 1.538M, depth +0.2 (#361);
+    40+0.4 nps 1,475,227 vs 1,482,618, depth 17.0 vs 16.8 (#362).
+  - Static ladder: not run (search-only change).
+  - Backup `g714`. Queue #362S, log `E:\chess_data\q362s.log`. OPTIMIZATION_LOG 12-24.
 - 12-21: gen 7.14 = S5, the singular package in the shipped preset (`ENABLE_SINGULAR 1`, `SINGULAR_ISO 15`, `SINGULAR_MARGIN 12`,
   `SINGULAR_REST 3`), merged with the `node-savers` and `ply1-port` branches (`PLY1_V2 0`). A search change: the TT move is searched
   deeper where it stands alone, and a node returns early where it does not. Built with its training profile under one name (8 games,

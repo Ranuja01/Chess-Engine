@@ -226,6 +226,9 @@ must not be proposed without one. Trigger to play them: #362 contradicts `pkg`. 
 self-play score if both do; nothing plays if neither does), as gen 7.14's package did. Registered: centre +10, band -7 ... +27. It
 confirms, it does not decide alone.
 
+**#362 (2026-12-24 03:28): `pkg`, 1,001 games at 40+0.4, +270 -242 =489, 51.4%, Elo +9.4 (95% -5.1 ... +23.9), z 1.27.** On its registered
+centre. Depth 17.0 against 16.8, speed level (-0.5%), 0 warnings. It agrees with the short games and met the install conditions.
+
 ## 8. Gen 7.15 prepared, and the first half of its profile (2026-12-23)
 
 **The install** is `selfplay/_queue_362_ship.sh` (log `q362s.log`). It runs by itself after #362 and holds #363 back until it is done. It
@@ -256,7 +259,12 @@ give no check, after the first move:
 So the saving comes from where the count said it was (12-17% of the nodes under captures that almost never work), and the rest of the
 search is left as it was: the same moves cut, the late quiets behave the same. The reduction is close to free of mistakes by its own
 measure, one re-search in 200-250. `pkg` searches 38% fewer of those captures than `red` and spends what that saves elsewhere: its
-total is level with `red`'s. The warm half (100 games) comes with the install.
+total is level with `red`'s.
+
+**Installed 2026-12-24 03:49 as gen 7.15 (`pkg`).** Every gate passed; time for the bench 0.923 of gen 7.14's (registered 0.88 ... 0.92, just
+missed), nps 0.968. **The warm half** (100 games at 250,000 nodes a move, gen 7.15 against gen 7.14): the first move cuts 87.5 / 87.7%, late quiets
+reduced per node 1.06 / 1.07 and raising alpha as often, history's spread unchanged. The better first move at deep exact nodes above (77.6 against
+74.6%) is a cold-table effect: in games it reads 72.8 / 73.4%. Full table: OPTIMIZATION_LOG 12-24.
 
 ## 9. Does it newly miss sacrifices? (2026-12-23)
 
@@ -304,5 +312,5 @@ positions read 9 newly wrong against 1 newly right. 250,000 nodes a position; ge
   to the owner as a candidate to leave out** (`SEE_PRUNE_CAPTURE_SLOPE=0` on gen 7.15 = `red`).
 
 **What it does not say.** Every position here was picked because a sacrifice wins; in ordinary games both forms gain (+14.7 `pkg`, +11.4 `red`). The 3.3 Elo
-between them is not resolved (its error is about 5), so the games neither ask for the skip nor speak against it. Resolving 3 Elo takes well over
-15,000 games. A narrower skip (a steeper slope, or none at the first plies) is the form to try if the skip is worth keeping; not built.
+between them is not resolved (95% about +-11), so the games neither ask for the skip nor speak against it. Resolving 3 Elo takes about
+20,000 games. A narrower skip (a steeper slope, or none at the first plies) is the form to try if the skip is worth keeping; not built.

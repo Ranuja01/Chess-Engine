@@ -313,4 +313,49 @@ positions read 9 newly wrong against 1 newly right. 250,000 nodes a position; ge
 
 **What it does not say.** Every position here was picked because a sacrifice wins; in ordinary games both forms gain (+14.7 `pkg`, +11.4 `red`). The 3.3 Elo
 between them is not resolved (95% about +-11), so the games neither ask for the skip nor speak against it. Resolving 3 Elo takes about
-20,000 games. A narrower skip (a steeper slope, or none at the first plies) is the form to try if the skip is worth keeping; not built.
+20,000 games. ~~A narrower skip (a steeper slope, or none at the first plies) is the form to try if the skip is worth keeping; not built.~~
+§10: the misses point at a different narrowing.
+
+## 10. Narrower forms: what the misses have in common, and four forms to try (2026-12-24)
+
+The owner agreed to test the two forms further and to look for one that improves on both. The saved results of §9 were joined with the
+sacrificing move itself: what it loses by the engine's own values, and how far from the enemy king it lands. Net change against gen 7.14
+on `near` + `deep` + `see`, `losing`:
+
+| the sacrifice | positions | `red` | `pkg` | `pkg` against `red` |
+|---|---|---|---|---|
+| loses up to a pawn | 145 | +3.4 pp (z +1.5) | 0.0 | -3.4 (z -1.5) |
+| a rook for a minor (up to 2.0) | 1,459 | -1.3 (z -1.7) | -2.1 (z -2.6) | -0.8 (z -1.1) |
+| a minor for a pawn (up to 3.0) | 859 | -0.7 (z -0.6) | -0.6 (z -0.5) | +0.1 (z +0.1) |
+| a rook for a pawn (up to 4.5) | 522 | -1.9 (z -1.6) | -4.2 (z -3.3) | -2.3 (z -1.9) |
+| **more: the queen** | 580 | -2.2 (z -3.0) | **-12.4 (z -7.8)** | **-10.2 (z -6.6)** |
+| lands within 2 squares of the enemy king | 1,768 | **-2.5 (z -3.6)** | -3.5 (z -4.6) | -0.9 (z -1.3) |
+| lands further away | 1,797 | +0.1 (z +0.2) | -3.8 (z -5.0) | -3.9 (z -5.6) |
+
+- **What the skip newly loses is mostly the queen sacrifice.** At 0.7 pawn per ply left a queen for a minor is skipped up to 9 plies from the leaves
+  and a queen for a pawn up to 12, which at these depths is nearly every node below the root's replies. On the kinds that lose less, the
+  two forms read alike, except perhaps the rook for a pawn (skipped at 4 and 5 plies left).
+- **What the reduction newly loses lands near the enemy king.** Further away its net is zero.
+- Sparing the queen should be cheap: at full depth, captures that lose more than 4.5 pawns held 3.4-4.1% of the nodes (§6's count), and
+  the reduction still acts on them.
+- ⚠️ These groups were cut after seeing the results, so the forms are judged on a new sample that shares no puzzle with the first.
+
+**The forms** (branch `capt-narrow`, c77b5d0, all switches off by default):
+
+| form | switches on gen 7.15 | what changes |
+|---|---|---|
+| `q` | `SEE_PRUNE_CAPTURE_GUARD=9` | a losing capture by a queen is never skipped with more than 3 plies left |
+| `s` | `SEE_PRUNE_CAPTURE_MAX_RD=3` | nothing is skipped with more than 3 plies left; the growing limit stays at 1-3, where it searches the small sacrifices again that gen 7.14 and `red` skip |
+| `sk` | `s` + `CAPT_LMR_KING_DIST=2` | also: 1 ply of reduction instead of 2 within 2 squares of the enemy king |
+| `sg` | `sk` + `CAPT_LMR_SMALL_LOSS=1000` | also: 1 ply for a capture that loses at most a pawn (they beat alpha in 2.3-2.5% of cases, larger losses mostly in 0.1-0.4%, §6) |
+
+`s`, `sk` and `sg` are the attempt at a form better than both. §2's reading noted no engine whose reduction depends on the enemy king.
+
+**The screen** is `selfplay/_queue_363b.sh` (fixed work, about 35 minutes, between #363 and #364); its predictions are in its header.
+
+**The rule for games, written before the screen runs.** A form qualifies when it is right on at least 1.5 pp more of `near` + `deep` + `see`,
+`losing`, than `pkg` at z > 2, searches at most 3% more nodes than `pkg` at depth 10 over the three sets together, and solves at least 247 on
+the default bench. The qualifier with the best net plays; within 0.7 pp of it, the one with the fewest nodes on game100. It plays 4,000
+games at 10+0.1 against gen 7.15, between #364 and #365 (registered: centre +2, band -8 ... +12). It replaces `pkg` as a strength gain when it
+meets the ship rule. As a repair (fewer missed sacrifices, no proven gain) it may replace it on self-play z > -1 and pooled judges z > -1.
+Either way with the owner's yes. If none qualifies, or the games say no, `red`'s outside judges are played next.

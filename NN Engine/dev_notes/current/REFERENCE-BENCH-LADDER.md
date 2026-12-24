@@ -554,3 +554,5 @@ From the full CCRL 40/15 list (`computerchess.org.uk/ccrl/4040/rating_list_all.h
   - These three sanity checks (2.0.1 ≈ 2820, 1.4 ≈ 2770, 1.5.1 ≈ 2790) are 100 games each at 10+0.1, not CCRL's time
     control, so ±70 each and probably short-TC-biased; they sit a little under the 60+0.6 SF1.1 chain's ≈ 2815-2820. The
     New Year absolute read uses 1.4 / 1.5.1 / 2.0.1 at a longer TC with ~600 games each.
+    **12-23: the script is `selfplay/_queue_366_rating.sh`** (60+0.6; SF 1.1 on #304's and #321's seeds, so three generations are paired, then
+    1.5.1, and 1.4 when there is time; predictions in its header; launched by hand with production's bench as `FP`).

@@ -143,7 +143,8 @@ search bodies ~10%, make / unmake ~8%. Gen 7.12 computes the eval at every node,
    - **g. The endgame scale by the leader's pawn count** (added 12-22, eval; built the same day, plays as queue #363): 13,606 endings of our own games say a
      lead with 1-3 pawns is worth 0.67 / 0.74 / 0.86 of what we give it. Goes behind #362: `ENDGAME-PAWN-CAP-DESIGN-2026-12-22.md`.
    - b, c and d all move how much is skipped near the leaves, so each is judged on top of what was kept before it.
-4. **R2, R3, R4**: the root replacement, with the box to itself.
+4. **R2, R3, R4**: the root replacement, with the box to itself. **R2 and R3 written as queue #365 (12-23), behind #364, all switches in #364's
+   binary, no new code:** [`ROOT-REPLACEMENT-DESIGN-2026-12-23.md`](ROOT-REPLACEMENT-DESIGN-2026-12-23.md).
 5. **T1, then T3**, with the S3 entry format agreed on paper first.
 6. **S3's staged picker**, then block 3 of the tuning plan on the new base. S2's speed batches fill the gaps.
 

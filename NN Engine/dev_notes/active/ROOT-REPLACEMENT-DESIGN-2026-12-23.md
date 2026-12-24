@@ -1,0 +1,72 @@
+# The root replacement, steps R2 and R3: the arms, the screen and the rules (2026-12-23)
+
+Steps R2 and R3 of [`RECONSTRUCTION-LEVERS-PLAN-2026-12-19.md`](RECONSTRUCTION-LEVERS-PLAN-2026-12-19.md) §1, as queue #365
+(`selfplay/_queue_365.sh`, behind #364). Background: [`../current/ROOT_SEARCH_MODEL.md`](../current/ROOT_SEARCH_MODEL.md).
+**Written before any run. No new code: every arm is a set of switches that #364's binary already carries.**
+
+## 1. The question
+
+The pre-search takes 25-28% of the nodes on ordinary positions (gen 7.13). It exists to bring back the root moves the razor skips. Other
+engines skip no root move: they dismiss a bad one at its reply node, with a null move or reverse futility. The best root of ours built
+that way (H2, gen 7.3) read −6.3 (95% −19.5 … +7.0), untuned. Two things changed since: the interior is ten generations better, and ply 1
+now runs through `sv2::negamax` (R1), so its cuts read the corrected eval and the improving margin like the rest of the tree.
+
+- **R2:** do those cuts at ply 1 pay **with** the pre-search and the razor still there?
+- **R3:** does the root **without** both now stand level or ahead?
+
+## 2. The arms
+
+Every arm sits on #364's base (the losing-captures form #362 leaves).
+
+| arm | switches on top of the base | what it asks |
+|---|---|---|
+| `port` | `PLY1_V2=1` | nothing: it must give the base's bench exactly (a gate) |
+| `p3` | `PLY1_V2=1, PLY1_NODE_PRUNE=3` | R2: null move and reverse futility at ply 1, today's root |
+| `n3` | `p3` + pre-search off, razor off, root table on, provenance sort (mode 2), reply scores carried | R3: H2's successor |
+| `n5` | `n3` with sort mode 5 | the tail ordered by the last *proven* score instead of bounds taken against different alphas (never tried on search v2) |
+| `nd` | `n3` + `ENABLE_ROOT_ALPHA_DECAY=1` | after a root move raises alpha, the rest are searched 2 plies shallower (below depth 14), Stockfish's rule. Built in September, never measured |
+
+`ROOT_TABLE_REPLY_SCORES=1` is in every `n` arm: without it a root move the pass did not reach loses its refutation's place (defect D1 of
+`S3-ROOT-WITHOUT-PRESEARCH-2026-11-13.md`; no material effect in November, and there is no reason to keep the defect).
+
+**Checked in the code first:** ply 1 already scores its moves with `sv2::score_move`, in the old node body and in the port. So the port
+still visits the same nodes with the losing-captures rules on, and those rules act at ply 1 in every arm, the base included.
+
+**Left out on purpose:** root reductions by move number (three forms failed on WAC in November), and the interior's other parts at ply 1
+(singular, correction lessons at a cutoff, child futility). Those need code and come after this answers whether the root is worth it.
+
+## 3. The screen, and what plays
+
+1. Gates: the base and `port` give the base's bench; every other arm changes it.
+2. Nodes at depth 10 on WAC300, STS300 and game100.
+3. Time on game100 at depth 10, pinned, 8 rounds, arms rotating. **Not on WAC:** its trees are not like a game's at the root (pre-search
+   43% there against 25-28%).
+4. The equal-work ladder (WAC and STS300 at 25k / 100k / 249k nodes).
+
+**Registered:**
+
+| | `p3` | `n3` | `n5` | `nd` |
+|---|---|---|---|---|
+| nodes, game100, against the base | −8 … −1% | −12 … +3% | within 4% of `n3` | 10 … 35% below `n3` |
+| nodes, WAC, against the base | −8 … −2% | −25 … −3% | within 5% of `n3` | 10 … 35% below `n3` |
+| time, game100, against the base | 0.92 … 1.00 | 0.88 … 1.04 | — | — |
+| WAC ladder sum | −6 … +8 | −8 … +12 | −8 … +12 | −20 … +4 |
+| games at 10+0.1, 4,000 | centre +3, band −8 … +13 | centre 0, band −13 … +13 | as `n3` | centre 0, band −18 … +15 |
+
+**What plays:**
+- Leg P: `p3`, when its WAC sum is at least −10 and its time at most 1.02 of the base.
+- Leg N: **one** pre-search-free form. `n3`, unless `n5` or `nd` takes at most 0.97 of its time; among those the fastest. Any form whose
+  WAC sum is below −10 is out. STS is reported, not used (it resolves only to about ±150).
+
+## 4. Reading the games
+
+- **A gain** (95% lower bound above 0) goes to the outside judges, then to the owner. Nothing installs from this queue.
+- **Leg N inside ±2σ is a finalist, not a loss.** The incumbent was tuned with the pre-search present and the challenger was not
+  (`JUDGING-SEARCH-IDEAS.md` §2.9), so R4 gives it a short tune before the two are compared again.
+- **Leg N clearly behind:** its counters say which part is missing; the row goes into the root register with a trigger.
+- **The clock:** without the pre-search the time manager's node share counts every root move, and H2 used 1.7% more time per move. 1% of
+  time is worth about 1.4 Elo, well under what 4,000 games resolve, so there is no calibration run. The report prints the mean time per move of both
+  sides, and a difference above 1% is stated beside the Elo.
+- If both legs gain, `n` contains `p3`'s cuts: the pre-search-free form goes forward only if it beats `p3` head to head.
+
+The pre-search and the razor stay in the code behind their switches whatever wins.

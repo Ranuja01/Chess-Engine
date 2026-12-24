@@ -1,20 +1,20 @@
 #!/bin/bash
 # 2026-12-23: DO THE LOSING-CAPTURE RULES NEWLY MISS SACRIFICES? Runs once the gen 7.15 install stage has ended, before #363 (whose busy
-# check matches this file's name). About 10 minutes, fixed nodes. The tool and the kinds of positions: diagnostics/_sacrifice_ab.py.
-#  1  250,000 nodes a position, 3,536 positions from 2,000 Lichess puzzles that give up material (set.csv, seed 1), on #361's binary: off
+# check matches this file's name). About 15 minutes, fixed nodes. The tool and the kinds of positions: diagnostics/_sacrifice_ab.py.
+#  1  250,000 nodes a position, about 5,100 positions from Lichess puzzles that give up material (set2.csv, seed 1), on #361's binary: off
 #     (gen 7.14), null (gen 7.14 with 5% more nodes: how much moves by itself), red (reduction alone), pkg (reduction + skip).
 #  2  What an arm newly gets wrong, again at 1,000,000 nodes: right then = found late, wrong = missed.
 # REGISTERED (before any run), on `losing`, where the rules act: deep: pkg newly wrong 3% (1 ... 6), newly right 3% (1 ... 6), red newly wrong
-#   2.5% (1 ... 5); see: pkg newly wrong 2.5% (1 ... 5). Net of every arm within +-1.5 pp, and `spared` no different. null flips about as
-#   many as the arms. At 1,000,000 nodes the arm is right again in at least half of its new misses.
-# RULE: this describes, games decide. If pkg loses more than 1.5 pp net at z < -2 on `losing` (deep or see) and red does not, the skip half
+#   2.5% (1 ... 5); see: pkg newly wrong 2.5% (1 ... 5); near: pkg newly wrong 2.5% (1 ... 5), red 2% (1 ... 4). Net of every
+#   arm within +-1.5 pp, and `spared` no different. null flips about as many as the arms. At 1,000,000 nodes the arm is right again in at least half of its new misses.
+# RULE: this describes, games decide. If pkg loses more than 1.5 pp net at z < -2 on `losing` (near, deep or see) and red does not, the skip half
 #   goes back to the owner as a candidate to leave out.
 # HOLDS: gaming.pause or q362c.pause before each job (jobs last about 40 s). Stop: touch /mnt/e/chess_data/q362c.stop. Resume: relaunch.
 ND="/mnt/c/Users/Kumodth/OneDrive/Desktop/Programming/Chess Engine/Chess-Engine/NN Engine"
 PY=/home/ranuja/anaconda3/bin/python
 export BIN=/mnt/e/chess_data/q361/src/build_uci/chess_engine_uci_capt
 export W=${W:-/mnt/e/chess_data/sac_ab}
-export SET=/mnt/e/chess_data/sac_ab/set.csv
+export SET=/mnt/e/chess_data/sac_ab/set2.csv
 export STOP=/mnt/e/chess_data/q362c.stop PAUSE=/mnt/e/chess_data/q362c.pause GPAUSE=/mnt/e/chess_data/gaming.pause PY
 SL=${SL:-12}; TAKE=${TAKE:-$SL}          # TAKE < SL runs only the first slices (smoke test, with TEST=1)
 RED="CAPT_LOSING_LMR=2,CAPT_LMR_HIST_BAR=16384"
@@ -38,7 +38,12 @@ if [ -z "$TEST" ]; then
 	say "queued; waiting for the install stage to end"
 	until tail -3 /mnt/e/chess_data/q362s.log | grep -qE "QUEUE 362S (DONE|ABORTED)"; do [ -e "$STOP" ] && { say "stopped — QUEUE 362C DONE"; exit 0; }; sleep 20; done
 fi
+while [ -e "$PAUSE" ] || [ -e "$GPAUSE" ]; do [ -e "$STOP" ] && { say "stopped — QUEUE 362C DONE"; exit 0; }; sleep 15; done
 T0=$(date +%s); say "start"
+if [ ! -s "$SET" ]; then      # about a minute, one core
+	nice -n 10 "$PY" diagnostics/_sacrifice_ab.py MODE=build ZST=/mnt/e/chess_data/puzzles/lichess_db_puzzle.csv.zst OUT="$SET.tmp" 2>&1 | sed 's/^/[q362c]   /'
+	[ -s "$SET.tmp" ] && mv "$SET.tmp" "$SET" || { say "☠️ the set was not written — QUEUE 362C ABORTED"; exit 1; }
+fi
 for ((i = 0; i < TAKE; i++)); do
 	echo "$W/r1/off_$i.csv||250000|$i/$SL|-"; echo "$W/r1/null_$i.csv||262500|$i/$SL|-"
 	echo "$W/r1/red_$i.csv|$RED|250000|$i/$SL|-"; echo "$W/r1/pkg_$i.csv|$PKG|250000|$i/$SL|-"

@@ -1,15 +1,17 @@
 # -*- coding: utf-8 -*-
 """How often does a search change newly miss a sacrifice? Paired, at equal nodes, on Lichess puzzles whose solution gives up material.
 
-The skip and the reduction of losing captures act from ply 2 on (the root and ply 1 run the older code), so the test needs positions
-where the sacrifice comes that deep. Lichess guarantees that every solver move is the only good one. Three kinds:
+The skip and the reduction of losing captures act on every move but the root's own (ply 0): ply 1 has its own node code but scores its
+moves with sv2::score_move like the rest. So the test needs positions where the sacrifice comes later than the first move. Lichess
+guarantees that every solver move is the only good one. Four kinds:
+  near   the opponent can sacrifice right after the move (ply 1): does the engine avoid the move that allows it?
   deep   the sacrifice is the solver's SECOND move (ply 2): does the engine play the first move, which only works because of it?
   see    the same puzzle one move earlier, the other side to move (the sacrifice at ply 3): does it play the move that allows it?
   play   the sacrifice is the first move (ply 0): does the engine play it? No rule acts on that move itself, only on later ones.
 Classes: `losing` = a capture that loses the exchange and gives no check: the rules act on it. `spared` = a sacrifice they leave alone (a
 quiet move that leaves a piece to be taken, or a check). `spared` is the control inside the test.
 
-  MODE=build   ZST=<lichess_db_puzzle.csv.zst> OUT=<set.csv> [N_DEEP=1200 N_SPARED=400 N_PLAY=400 MINRATING=1800 MAXRATING=3000 SEED=1]
+  MODE=build   ZST=<lichess_db_puzzle.csv.zst> OUT=<set.csv> [N_DEEP=1200 N_NEAR=1200 N_SPARED=400 N_PLAY=400 MINRATING=1800 MAXRATING=3000 SEED=1]
   MODE=run     SET=<set.csv> BIN=<uci binary> OUT=<csv> [KNOBS=A=1,B=2] [NODES=250000] [SLICE=i/n] [IDS=<file of kind/id lines>]
   MODE=report  SET=<set.csv> DIR=<folder> BASE=off ARMS=null,red,pkg [MISSES=<prefix>]   (reads <folder>/<arm>_*.csv)
 
@@ -37,7 +39,8 @@ def build():
 	import zstandard
 	from _critical_mine import see
 	lo, hi = int(KV.get("MINRATING", 1800)), int(KV.get("MAXRATING", 3000))
-	want = {("deep", "losing"): int(KV.get("N_DEEP", 1200)), ("deep", "spared"): int(KV.get("N_SPARED", 400)), ("play", "losing"): int(KV.get("N_PLAY", 400))}
+	want = {("deep", "losing"): int(KV.get("N_DEEP", 1200)), ("deep", "spared"): int(KV.get("N_SPARED", 400)), ("play", "losing"): int(KV.get("N_PLAY", 400)),
+			("near", "losing"): int(KV.get("N_NEAR", 1200)), ("near", "spared"): int(KV.get("N_SPARED", 400))}     # last: the samples above stay the same
 	pool, scanned = {k: [] for k in want}, 0
 
 	def kind_of(b, m):       # None = not a sacrifice
@@ -57,13 +60,15 @@ def build():
 			replies = b.legal_moves.count()
 			b.push(mv[0])
 			start, k = b.fen(), kind_of(b, mv[1])
+			if k and replies >= 5:   # with fewer legal moves the setup move is close to forced: no `near` (or `see`) position
+				pool[("near", k)].append((row[0], row[1], mv[0].uci(), None, None, row[3]))
 			if k == "losing":
 				pool[("play", k)].append((row[0], start, mv[1].uci(), None, None, row[3]))
 			elif k is None and len(mv) >= 4:
 				b.push(mv[1])
 				b.push(mv[2])
 				k = kind_of(b, mv[3])
-				if k:            # with fewer than 5 legal moves the setup move is close to forced: no `see` position
+				if k:
 					pool[("deep", k)].append((row[0], start, mv[1].uci(), row[1] if replies >= 5 else None, mv[0].uci(), row[3]))
 	print("sacrifice puzzles %d · pool" % scanned, {"/".join(k): len(v) for k, v in pool.items()})
 	rng, rows = random.Random(int(KV.get("SEED", 1))), []
@@ -124,8 +129,8 @@ def report():
 					d[(r["kind"], r["id"])] = r["played"]
 		return d
 	base = arm(KV["BASE"])
-	right = lambda r, d: (d[(r["kind"], r["id"])] == r["move"]) == (r["kind"] != "see")   # see: right = avoids the move that allows it
-	for kind, text in (("deep", "plays the move that prepares it"), ("see", "avoids the move that allows it"), ("play", "plays the sacrifice")):
+	right = lambda r, d: (d[(r["kind"], r["id"])] == r["move"]) == (r["kind"] not in ("near", "see"))   # these two: right = avoids the move that allows it
+	for kind, text in (("near", "avoids the move that allows it"), ("deep", "plays the move that prepares it"), ("see", "avoids the move that allows it"), ("play", "plays the sacrifice")):
 		for cls in ("losing", "spared"):
 			rs = [r for r in rows if r["kind"] == kind and r["cls"] == cls and (kind, r["id"]) in base]
 			if not rs:

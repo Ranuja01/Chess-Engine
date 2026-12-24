@@ -271,10 +271,15 @@ so one position can count three times). Classed by the right move:
 
 At 249k nodes `pkg` newly misses four sacrifices (WAC.116, .174, .194, .226) and newly finds four. `red` shares only WAC.116. a3, a change
 that has nothing to do with captures, flips about as many (3 / 11 and 6 / 4 on the two sacrifice classes). So nothing stands out, but the
-set is too small to see less than a few percent, and in it the sacrifice is the first move, on which neither rule acts: the root and ply 1
-still run the older code (`PLY1_V2 0`), so the skip and the reduction start at ply 2. WAC can only show harm further down the line.
+set is too small to see less than a few percent, and in it the sacrifice is the first move, on which neither rule acts. WAC can only show
+harm further down the line.
 
-**The sharper test** is `selfplay/_queue_362_sac.sh` (about 10 minutes, by itself after the install stage, before #363), on 2,000 Lichess
-puzzles. In the main group the sacrifice is the solver's second move, so it sits at ply 2, or at ply 3 from one move earlier: exactly
-where the rules act. Sacrifices they leave alone (quiet ones, checks) are the control. Predictions and the rule are in its header,
-written before the run. A first version put the sacrifice at ply 0 and 1, where it could not have shown harm; it was stopped before it ran.
+~~The root and ply 1 still run the older code (`PLY1_V2 0`), so the skip and the reduction start at ply 2.~~ **Wrong, corrected the same
+evening from the code:** ply 1 has its own node body in `minimizer`, but scores its moves with `sv2::score_move`, where both rules live. Only
+the root's own moves are exempt. So the rules also act on the opponent's immediate replies, the closest place to the root a miss can happen.
+
+**The sharper test** is `selfplay/_queue_362_sac.sh` (about 15 minutes, by itself after the install stage, before #363), on Lichess puzzles,
+with the sacrifice at ply 1 (`near`: does the engine avoid the move that allows it at once?), ply 2 (`deep`: does it play the move that
+prepares it?) and ply 3 (`see`). Sacrifices the rules leave alone (quiet ones, checks) are the control. Predictions and the rule are in
+its header, written before the run. The first version had a ply-1 group; it was dropped on the wrong claim above and put back with 1,200
+positions.

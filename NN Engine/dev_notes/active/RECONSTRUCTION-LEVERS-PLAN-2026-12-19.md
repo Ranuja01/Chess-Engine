@@ -345,7 +345,8 @@ each, behind #360. Numbers and the choice of arms: `CAPTURE-REDUCTION-DESIGN-202
 **Step 3c shipped as gen 7.15 (12-24):** the reduction with the skip limit, +14.7 at 10+0.1, +9.4 at 40+0.4, judges +1.57 pp. The skip half newly
 misses some sacrifices, so whether it stays is an open question for the owner: `CAPTURE-REDUCTION-DESIGN-2026-12-19.md` §9.
 **Step 3c, second round (12-24, owner's yes):** the skip's extra misses are mostly queen sacrifices, the reduction's land near the enemy king.
-Five narrower forms are screened in #363b (between #363 and #364); the one the rule picks plays gen 7.15 for 4,000 games before #365.
+Five narrower forms were screened in #363b: **`q`** (never skip a losing queen capture with more than 3 plies left) keeps the node saving (+0.5%) and
+     drops nearly all the newly missed sacrifices (+2.8 pp against gen 7.15, z +8.5). It plays gen 7.15 for 4,000 games as #364b, before #365 (design §11).
 `CAPTURE-REDUCTION-DESIGN` §10.
 
 **a3 parked (12-22):** +11.2 ± 8.0 in self-play over 4,001 games, but −2.30 pp against SF18 and SF1.1 together (z −1.55; the bar is −1),

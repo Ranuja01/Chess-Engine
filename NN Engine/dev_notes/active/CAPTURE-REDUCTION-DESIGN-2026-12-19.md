@@ -371,3 +371,31 @@ the default bench. The qualifier with the best net plays; within 0.7 pp of it, t
 games at 10+0.1 against gen 7.15, between #364 and #365 (registered: centre +2, band -8 ... +12). It replaces `pkg` as a strength gain when it
 meets the ship rule. As a repair (fewer missed sacrifices, no proven gain) it may replace it on self-play z > -1 and pooled judges z > -1.
 Either way with the owner's yes. If none qualifies, or the games say no, `red`'s outside judges are played next.
+
+## 11. The screen (#363b, 12-24): `q` goes to games
+
+A new sample (seed 2), 250,000 nodes a position; net change on `near` + `deep` + `see`, `losing` (5,912 positions). Nodes are the three depth-10
+sets together against `pkg`.
+
+| form | against gen 7.14 | by a queen (1,070) | by another piece (4,842) | against `pkg` | nodes | default bench | qualifies |
+|---|---|---|---|---|---|---|---|
+| `pkg` (gen 7.15) | -4.0 pp (z -9.7) | **-13.7** (z -11.0) | -1.9 (z -4.4) | | | 253 | |
+| `red` | -1.5 (z -4.2) | -1.0 | -1.5 (z -3.9) | +2.6 (z +6.5) | +3.9% | 257 | |
+| **`q`** | **-1.2 (z -3.3)** | -0.6 | -1.3 (z -3.2) | **+2.8 (z +8.5)** | **+0.5%** | 253 | **yes, plays** |
+| `s` | -1.4 (z -3.8) | -0.8 | -1.5 (z -3.5) | +2.7 (z +7.4) | +1.7% | 252 | yes |
+| `sk` | -0.9 (z -2.6) | -0.5 | -1.0 (z -2.5) | +3.1 (z +7.9) | +4.6% | 252 | no, nodes |
+| `sg` | -0.7 (z -2.0) | -0.6 | -0.7 (z -1.7) | +3.3 (z +8.4) | +4.1% | 253 | no, nodes |
+| `h` | -2.8 (z -7.2) | -7.5 (z -7.8) | -1.7 (z -4.1) | +1.3 (z +3.7) | +1.9% | 250 | no, under 1.5 pp |
+
+- **Every registered prediction held** (nets, the queen's share and nodes). The queen reading of §10, cut after the fact there, repeats on new puzzles:
+  what the skip newly loses is the queen sacrifice (`pkg` 12.7 pp below `red` there, 0.3 pp below it elsewhere).
+- **`q` keeps nearly all of the skip's saving and drops nearly all of its harm.** It has `red`'s record on sacrifices with 3.3% fewer nodes.
+  By the rule it plays: best net of the two qualifiers and 4.7% fewer nodes than `s` on game100.
+- `h` takes back about half of the queen's losses. Moving the limit by history does not replace sparing the queen.
+- The smaller reduction near the king helps where it should (`sk` -0.6 pp near the king, `red` -1.5) but costs 4-5% nodes. If `q` ships, the same two switches
+  on top of `q` are a possible next form; not planned now.
+- Not seen elsewhere: `play`, `losing` (300 positions) moves by at most 2.7 pp either way, z under 2 for every form.
+
+**Next: #364b** (`selfplay/_queue_364b.sh`): `q` against gen 7.15, 4,000 games at 10+0.1, after #364 and before #365. The two differ only in queen
+captures that lose material with more than 3 plies left, so a small Elo difference is expected (centre +2, band -8 ... +12). Its judges run when self-play z > -1,
+because as a repair it may replace `pkg` without a proven gain.

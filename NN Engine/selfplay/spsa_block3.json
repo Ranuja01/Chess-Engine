@@ -1,0 +1,10 @@
+[
+ {"name": "RFP_MARGIN",              "init": 570,  "min": 300,  "max": 1200,  "c_end": 45},
+ {"name": "RFP_IMPROVING_PCT",       "init": 100,  "min": 0,    "max": 150,   "c_end": 10},
+ {"name": "LMP_BASE",                "init": 2,    "min": 0,    "max": 5,     "c_end": 0.5},
+ {"name": "CORR2_CUT_PCT",           "init": 40,   "min": 10,   "max": 100,   "c_end": 7},
+ {"name": "STATSCORE_OFFSET",        "init": 2952, "min": 0,    "max": 8000,  "c_end": 400},
+ {"name": "STATSCORE_DIVISOR",       "init": 4779, "min": 2000, "max": 12000, "c_end": 450},
+ {"name": "SINGULAR_MARGIN",         "init": 12,   "min": 4,    "max": 40,    "c_end": 2},
+ {"name": "SEE_PRUNE_CAPTURE_SLOPE", "init": 700,  "min": 300,  "max": 1500,  "c_end": 60}
+]

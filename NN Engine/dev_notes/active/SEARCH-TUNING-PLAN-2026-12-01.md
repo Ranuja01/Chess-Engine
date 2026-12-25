@@ -210,7 +210,7 @@ each at 10+0.1 on g711pgo, no base knobs; spec `selfplay/spsa_block2.json`, tags
   budget; a lean this small needs more than 600 points a run to resolve, and a single 2,000-game test at a guessed step
   would not read it either.
 
-### 5f. Block 3, S4's form (drafted 2026-12-11; runs after block 2's two runs, not before)
+### 5f. Block 3, S4's form (drafted 2026-12-11; runs after block 2's two runs, not before) — **replaced by §5h, 12-25**
 The "way back" step 3 (S4 audit 12-10): the improving form was compared on constants block 1B fitted to the incumbent's
 form, so before any further comparison its own constants get a short tune. Spec `selfplay/spsa_s4_form.json`; both sides
 carry the form's switches as base knobs (`--base SV2_NODE_EVAL_ALL=1,CORR2=1,CORR2_QS=0,CORR2_LEARN=7`), on a plain build that
@@ -270,6 +270,29 @@ runs move it the same way.
   (S3-HISTORY-PROGRAM §11a). #353 runs the mechanism profile, then h1's per-part check.**
 - **Block 3 after the history games**: a landed H1 changes the history scale the statScore and pruning levers read, so block 3
   tunes on top of it (settle forms before constants).
+
+### 5h. Block 3 as it will run (written 2026-12-25, queue #367; not launched)
+Replaces the list in §5f, which predates gens 7.13-7.15. Spec `selfplay/spsa_block3.json`; every start value is the shipped one, so the
+tune starts from today's engine and needs no base knobs unless a root arm of #365 is about to ship.
+
+| lever | start | range | c_end | why it is in |
+|---|---|---|---|---|
+| `RFP_MARGIN` | 570 | 300-1200 | 45 | fitted (block 1B) before the improving step, the correction and the new history scale |
+| `RFP_IMPROVING_PCT` | 100 | 0-150 | 10 | Stockfish's whole step, never tuned here (gen 7.12) |
+| `LMP_BASE` | 2 | 0-5 | 0.5 | fitted before gen 7.13 changed the order late quiets come in |
+| `CORR2_CUT_PCT` | 40 | 10-100 | 7 | picked offline at equal cuts (#339) |
+| `STATSCORE_OFFSET` / `_DIVISOR` | 2952 / 4779 | 0-8000 / 2000-12000 | 400 / 450 | re-derived from the tables' spread for gen 7.13, never tuned in games |
+| `SINGULAR_MARGIN` | 12 | 4-40 | 2 | set once by the form rule in gen 7.14, not tuned (S5 singular design §12) |
+| `SEE_PRUNE_CAPTURE_SLOPE` | 700 | 300-1500 | 60 | gen 7.15's skip, never tuned |
+
+- **Left out:** `LMP_NOTIMP_CUT` (off in production, so starting it at 25 would not start from today's engine), `CORR2_WP` / `_WN` (#339: full
+  weights decide best), `HIST_PRUNE_COEF` (its form is off; a tune cannot start from off), `HISTORY_BONUS_SCALE` (dead since `HIST_H1` bit 2),
+  and the values one unit of which is a large step (`CAPT_LOSING_LMR`, `LMR_RED_CAP`).
+- **What it tunes is settled first:** #365 (the root) and #365b, plus any install that follows from them. The script copies its binary, so both runs tune one
+  engine. It is resumable and takes a time to stop at, so it can fill a gap between other matches and go on afterwards.
+- **Cost:** 800 points a run at 180 s a point (what blocks 1B and 2 took), about 40 h a run, two runs.
+- **Registered before any point:** one to three levers agree (`spsa_agree.py`'s rule), `STATSCORE_*` the likeliest; the tuned vector against its
+  start in 4,000 games: centre +6, band -3 … +18. No lever agreeing, as in block 2, is a real possibility.
 
 ## 6. Decisions for the owner
 1. **Budget per tune:** small (~4-5 days), medium (~7-9 days) or large (~2 weeks) calendar, replication included.

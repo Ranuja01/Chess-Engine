@@ -106,3 +106,29 @@ Gen 7.14's column repeats section 2 on fresh games, so the overstated claims are
 **Decision, as registered in §4: closed as a separate item; the form goes into the final retune.** Before that, one partner is worth a cheap
 look (§5's last line): the reverse-futility and futility margins multiplied by the same factor when the cap acts. It should bring the endgame set back
 to within 3% of the default's nodes without losing solved positions; if it does, cap + margins play together. If it does not, only the retune is left.
+
+## 7. The partner: the pruning margins shrink with the lead (written 12-24, not built)
+
+**Why it should matter.** The cap multiplies a lead by 41-62 of 64, and so every difference between two leads of the same pawn count. The reverse
+futility step (570 a ply) and the futility margins stay in full pawns, so in such an ending they ask for up to 1.56 times the difference they
+were tuned for: fewer cuts, and the +10% nodes of §5. The same holds for any engine that damps its eval in endings and keeps fixed margins; §6's games
+do not show that this is what cost the Elo.
+
+**The switch:** `CAP_MARGIN_PCT` (branch `pawn-ramp`, merged with gen 7.15; 0 = off, 100 = the margin shrinks as the lead does). It acts on the reverse
+futility step and both futility tests, with the cap's own pawn count, phase share and pawn-ending exception. The leader is the side that is ahead at
+the score where the test would fire. Null move, late-move pruning and the reductions read no margin and stay.
+
+**The screen** (fixed work, about 10 minutes; the endgame set, WAC300, STS300, game100 at depth 10, and the 134 drawn positions at 250,000 nodes):
+
+| arm | knobs | asks |
+|---|---|---|
+| off | | the production bench, exact |
+| cap | the four caps | §5's numbers on gen 7.15 |
+| capm | cap + `CAP_MARGIN_PCT=100` | does the endgame set come back to the default's nodes? |
+| ctl | no cap, `RFP_MARGIN` and `FUTILITY_MARGIN_SCALE` lowered until the endgame set saves what `capm` saves on `cap` | smaller margins save nodes with any eval: is `capm` more than that? |
+
+Registered (before the build), against off: endgame set nodes `cap` +10% (+6 ... +15), `capm` +2% (-3 ... +6); drawn positions seen `cap` -9 (-14 ... -3), `capm`
+-4 (-10 ... +3); WAC300 of `capm` at least 246.
+
+**It plays 4,000 games against production only when** `capm`'s endgame set is within +3% of off's nodes, it sees at least as many drawn positions as `cap`, and
+WAC300 is at least 246. Registered for the games: +1 (-9 ... +11). Otherwise the retune is all that is left for the cap. Slot: after the root tests (#365).

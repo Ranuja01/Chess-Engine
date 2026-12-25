@@ -1,7 +1,7 @@
 # What the late-move reduction reads: three open signals, counted one by one (2026-12-23)
 
 Status: **the three signals are counted and none holds (§4), so there is no package and a3 stays parked. The count showed what the
-cutoff count stands in for: how far the side to move is below alpha, which our reduction does not read. That term met both of its rules (§6) and plays in queue #364.** Branch `red-signals`, every switch off by default. Step 3f of `RECONSTRUCTION-LEVERS-PLAN-2026-12-19.md`.
+cutoff count stands in for: how far the side to move is below alpha, which our reduction does not read. That term met both of its rules (§6) and lost in games: -8.6 Elo (95% -16.6 … -0.6) over 4,000, 12-25 (§7). Every switch stays off.** Branch `red-signals`, every switch off by default. Step 3f of `RECONSTRUCTION-LEVERS-PLAN-2026-12-19.md`.
 
 ## 1. The question
 
@@ -142,3 +142,17 @@ continuation table is on (it is off). A trace found 0 of 65,536 credits with suc
 
 **Queue #364** (behind #363) plays it for 4,000 games at 10+0.1, after the reduced-depth history skip, each on the base #361 and #362 leave.
 Registered: centre +3, band -8 ... +13.
+
+## 7. The games (12-25, queue #364 leg G): harmful
+
+`LMR_GAP_W=1024,LMR_GAP_FORM=1` on gen 7.15's base, 4,000 games at 10+0.1, no forfeits or stalls: **-8.6 Elo (95% -16.6 … -0.6, z -2.11)**,
++1055 -1154 =1791, just outside the band. Depth 13.9 against 14.0, nodes a move -3.9%, nodes a second -3.9%.
+
+- **The signal is real and the form is wrong.** The distance ranks wrong reductions well (AUC 0.907), and moving effort by it still lost. The upper
+  bound is close to zero, so "no gain" is certain and "harmful" only just.
+- **It bought no depth.** At equal time the arm searched fewer nodes at a slower rate and reached 0.1 ply less. §6 had said that little is saved.
+- **Which half costs is not known.** The arm did two things at once: up to a ply more far below alpha, up to half a ply less at or above it.
+  The second half alone (`LMR_GAP_MAX=0`) is a node adder and has not been played. **Trigger:** after tuning block 3, if the reduction's own
+  constants move toward reducing less; then it plays by itself, not with the first half.
+- **Beside #364's other leg** (the history skip, -15.5): two different ways to spend less on late quiets both lost on gen 7.15. That fits a
+  search that already skips about as much there as it can afford, but two results do not prove it. Block 3 tunes the constants that would show it.

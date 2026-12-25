@@ -143,7 +143,8 @@ search bodies ~10%, make / unmake ~8%. Gen 7.12 computes the eval at every node,
      count points the wrong way (reductions are wrong five times as often where it is high), the correction's size narrowly misses, the
      fail-low credit adds nodes. So there is no package and a3 stays parked. **The count showed the real signal: how far the side to move is
      below alpha**, which our reduction does not read (wrong 5.1% of the time at or above alpha, almost never from 2 pawns below). Written as
-     `LMR_GAP_W`; it met its rules with the nodes level and plays as queue #364's second leg: `REDUCTION-SIGNALS-DESIGN-2026-12-23.md`. Reducing the other moves after a singular one (S5 design
+     `LMR_GAP_W`; it met its rules with the nodes level. **Played 12-25 (#364): -8.6 Elo (95% -16.6 … -0.6), harmful, closed**
+     (its protecting half alone is unplayed, trigger in §7): `REDUCTION-SIGNALS-DESIGN-2026-12-23.md`. Reducing the other moves after a singular one (S5 design
      §6) is a separate arm, since the engines disagree on its sign.
    - **g. The endgame scale by the leader's pawn count** (added 12-22, eval; built the same day, plays as queue #363): 13,606 endings of our own games say a
      lead with 1-3 pawns is worth 0.67 / 0.74 / 0.86 of what we give it. **Played 12-24 (#363): -1.3 Elo

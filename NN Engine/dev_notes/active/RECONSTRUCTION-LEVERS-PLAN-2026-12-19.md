@@ -74,8 +74,12 @@ The pre-search and the razor stay in the code behind their switches whatever win
 | T3 | the raw static eval in the entry, then the TT score as a better node eval when its bound allows (S4 option 7) | first part no, second yes | screen, then games |
 | T4 | buckets and replacement by age, at real game lengths | yes | 40+0.4: short games barely fill the table |
 
-T1 needs its arithmetic checked first: mate scores and our millipawn range must survive the narrower score field. If they do
-not, 24 bytes does not divide a cache line, and the entry stays at 32 with the eval placed in the dead fields instead.
+**T1 written 12-24 (branch `tt-pack`, syntax-checked, not built). The worry about the score field falls away: 16 bytes hold the full 64-bit key and the
+full 32-bit score.** Depth takes 8 bits (`MAX_PLY` is 64), the move 16, and bound, valid and generation share a byte (generation modulo 32, read only
+under `TT_REPL_FIX`, which is off). 2^22 entries become 64 MB, below the 96 MB L3 cache. Read in queue #365b: every position's nodes
+must agree, then time, alone and with three copies at once.
+**T3's format on paper, same 16 bytes:** the stored key drops to its upper 32 bits (the index already uses the low 22, so 54 bits are checked, a false
+match about once in 4 billion probes) and the freed 32 bits hold the raw static eval. S3's picker needs only the move, which is there.
 
 ## 3. Speed
 

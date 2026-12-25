@@ -122,7 +122,8 @@ What is live at gen 7.10 decides the blocks:
   tune the divisor, not `MAX_HISTORY`); `LMR_FRAC_DIV` with `LMR_PRODUCT_K` (tune one); `NULLMOVE_CURDEPTH_MINI/_MAXI` act as
   one gate (left out). The null-move target is an absolute depth from `DEPTH_REDUCTION` (register S2-25 / S2-2, known).
 - **For block 3 (added 12-20):** `HIST_PRUNE_COEF` at `HIST_PRUNE_FORM 1`, start 3000. The form leaned up without resolving in #357
-  (+5.5, 95% −2.5 … +13.5; S3-HISTORY-PROGRAM §14), and 3000 is one borrowed value that was never swept.
+  (+5.5, 95% −2.5 … +13.5; S3-HISTORY-PROGRAM §14), and 3000 is one borrowed value that was never swept. Its deeper cousin `HIST_PRUNE_RED_COEF` is **not** for this block: −15.5 in games
+  (#364, 12-25; `HISTORY-SKIP-COUNT-2026-12-22.md` §6). Keep the reach at 4 plies when sweeping this one.
 - Kept fixed by rule: the root razor, the pre-search, TM, the lazy-eval margins.
 
 | block | base | levers | spec |

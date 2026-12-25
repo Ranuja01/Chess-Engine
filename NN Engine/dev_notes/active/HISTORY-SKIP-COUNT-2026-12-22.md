@@ -1,7 +1,7 @@
 # Skipping late quiets deeper, on history: the count (2026-12-22)
 
-Status: **counted; the repeat with warm tables passed both rules on 12-23 (§4: 0.24 against a bar of 0.50, 12.7% of the nodes against
-3%), so the reduced-depth key is written as a switch and goes to games (§5).** Branch `hist-depth`,
+Status: **CLOSED 12-25: harmful in games, -15.5 Elo (95% -23.2 … -7.8) over 4,000 (§6), although the count with warm tables had passed
+both rules (§4: 0.24 against a bar of 0.50, 12.7% of the nodes against 3%). The switch stays off.** Branch `hist-depth`,
 `-DSV2_HIST_COUNT`. Step 3b's history half in `RECONSTRUCTION-LEVERS-PLAN-2026-12-19.md` (§5, §8).
 
 ## 1. The question
@@ -111,3 +111,26 @@ solves against the base, at fixed depth and from empty tables:
 
 The saving holds on top of the losing-captures forms. **It plays as queue #364's first leg**, on the base #361 and #362 leave. 2000 looks as safe
 here and saves more, but the counted constant plays first; the others are for the tuning pass.
+
+## 6. The games (12-25, queue #364 leg H): harmful
+
+`HIST_PRUNE_RED_COEF=3000` on gen 7.15's base, 4,000 games at 10+0.1, no forfeits or stalls.
+
+| | registered | read |
+|---|---|---|
+| Elo | centre +4, band -7 … +15 | **-15.5 (95% -23.2 … -7.8, z -3.95)**, +1021 -1200 =1779 |
+| default bench | -2% nodes (-6 … +1) | -2.2%, 254 solves against 253 |
+| pinned time | 0.96 … 1.00 | 0.994 |
+| ladder at equal work, WAC sum | -8 … +8 | +11 |
+| in the games: depth, nodes a move, nodes a second | | 14.1 against 14.0, -5.5%, -5.7% |
+
+- **The result is outside the registered band, so the expectation was wrong, not just unlucky.** Every check before the games was level or
+  good: the count, the bench, the time, and the best WAC ladder of the three arms.
+- **There was little to win.** At equal time the skip bought 0.1 ply. The tree lost nodes, and the ones left cost more each.
+- **What it cost is not measured.** The likeliest cause is the risk §5 named: the count read the moves in a search that still searched them, so
+  their history was still being repaired. Once skipped, they stop correcting it. This is a guess until something separates it from the plain
+  misses the count did see (0.054% of the skipped moves, which are many).
+- **Closed, and not for the tuning pass:** 2000 skips more of the same, and 5000 or a start at 3 plies has no reason to change the sign. The
+  older form near the leaves (`ENABLE_HIST_PRUNE`, up to 4 plies, +5.5 unresolved) is a different rule and stays in block 3.
+- **Re-test only if** the skip can no longer hide its own mistakes, for example when a skipped move is searched again on some visits, and a
+  count made **with the skip switched on** shows that the moves it hides stay rarely right through a game.

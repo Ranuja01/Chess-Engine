@@ -127,7 +127,8 @@ search bodies ~10%, make / unmake ~8%. Gen 7.12 computes the eval at every node,
      That is no clear yes for reaching further with the signal, so this half moves **behind c and d**, and starts with a count
      on a fresh reduction log (does summed history tell the 12-18% of moves that cost something apart?) before any code.
      **Counted 12-22/23: with a game's tables, the moves it would skip beat alpha 0.24 times as often as the rest (bar 0.50) and hold up to
-     12.7% of the nodes (bar 3%). The switch (`HIST_PRUNE_RED_COEF`) saves 2-4% at fixed depth and plays as queue #364's first leg:** `HISTORY-SKIP-COUNT-2026-12-22.md` §4-5.
+     12.7% of the nodes (bar 3%). The switch (`HIST_PRUNE_RED_COEF`) saves 2-4% at fixed depth.** **Played 12-25 (#364): -15.5 Elo (95% -23.2 … -7.8) over 4,000 games:
+     harmful, closed.** `HISTORY-SKIP-COUNT-2026-12-22.md` §4-6.
    - **c. Losing captures:** the careful one-ply reduction, with the growing skip limit as its pair. Count first, games only if
      the counts allow: [`CAPTURE-REDUCTION-DESIGN-2026-12-19.md`](CAPTURE-REDUCTION-DESIGN-2026-12-19.md). **#361 (12-23): both
      together read +14.7 (95% +7.1 … +22.3) over 4,000 games and +1.57 pp (z +1.08) against the outside judges, which meets the ship

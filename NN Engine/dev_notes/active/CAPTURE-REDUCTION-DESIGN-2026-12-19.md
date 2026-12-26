@@ -399,3 +399,29 @@ sets together against `pkg`.
 **Next: #364b** (`selfplay/_queue_364b.sh`): `q` against gen 7.15, 4,000 games at 10+0.1, after #364 and before #365. The two differ only in queen
 captures that lose material with more than 3 plies left, so a small Elo difference is expected (centre +2, band -8 ... +12). Its judges run when self-play z > -1,
 because as a repair it may replace `pkg` without a proven gain.
+
+## 12. The games (#364b, 2026-12-26): level in self-play, weaker against Stockfish 18
+
+`q` against gen 7.15, one profile build told apart by the knob. Before the games: time 0.968 of the switches-off build on the pinned bench
+(registered 0.99 ... 1.03, a little below it; 6 of 8 rounds), WAC sum +1 at equal work, so it played.
+
+**Leg A, 10+0.1, 4,000 games: +1153 -1123 =1724, 50.4%, Elo +2.6 (95% -5.2 ... +10.4), z 0.65.** Registered: centre +2, band -8 ... +12. Same depth
+(13.7) and speed. No proven gain, so it can only replace the form as a repair, and its judges ran.
+
+| judge | `q` | gen 7.15 | difference | z | by seed |
+|---|---|---|---|---|---|
+| SF18 (750 / 750 games) | 73.1% | 77.4% | **-4.27 pp +- 3.87** | **-2.16** | -4.4 / -6.6 / -1.8 |
+| SF1.1 (750 / 750) | 66.5% | 64.1% | +2.40 pp +- 4.18 | +1.12 | -3.0 / +4.6 / +5.6 |
+| **pooled** (1,500 / 1,500) | 69.8% | 70.8% | -0.93 pp +- 2.87 | -0.64 | |
+
+(One crash of SF1.1 in seed 364812, `q`'s side; the guard restarted it and the game counts.)
+
+- **As a gain: no.** The self-play lower bound is under 0 and SF18 is past its bar of -1 sigma.
+- **As a repair: the rule of section 10 is met** (self-play z > -1, pooled z > -1). That rule has no bar for one judge alone, and this result shows the
+  gap: SF18 is down in all three seeds. Gen 7.15's own score is not the odd one out (77.4% here, 78.1% in #361), `q`'s is.
+- No mechanism is known. Searching queen sacrifices again costs 0.3% more nodes at the bench, and `q` found more of them on the puzzles, which does not explain
+  a loss against SF18 alone. The two judges disagree with each other at z 2.3. Chance is possible; it is not shown.
+
+**So `q` is not proposed yet. #365c** (`selfplay/_queue_365c.sh`, after #365b, ~1.6 h) plays SF18 again on four fresh seeds, 2,000 games. Registered:
+centre -1.5 pp, band -5 ... +2. The fresh seeds decide alone: at z > -1 `q` goes to the owner as the repair; otherwise it is parked, gen 7.15 keeps its form
+and `red`'s outside judges are next, as section 10 says. This check can only make the rule stricter, and no further seeds follow it.

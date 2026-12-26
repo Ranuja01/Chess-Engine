@@ -354,6 +354,8 @@ misses some sacrifices, so whether it stays is an open question for the owner: `
 Five narrower forms were screened in #363b: **`q`** (never skip a losing queen capture with more than 3 plies left) keeps the node saving (+0.5%) and
      drops nearly all the newly missed sacrifices (+2.8 pp against gen 7.15, z +8.5). It plays gen 7.15 for 4,000 games as #364b, before #365 (design §11).
 `CAPTURE-REDUCTION-DESIGN` §10.
+**#364b (12-26): `q` is level with gen 7.15 in self-play (+2.6, −5.2 … +10.4) but −4.3 pp against SF18 (z −2.16)**, SF1.1 +2.4 pp. It meets the repair rule as
+written, yet it is not proposed until #365c has played SF18 again on four fresh seeds (after #365b, ~1.6 h; design §12).
 
 **a3 parked (12-22):** +11.2 ± 8.0 in self-play over 4,001 games, but −2.30 pp against SF18 and SF1.1 together (z −1.55; the bar is −1),
 SF1.1 the worse of the two. Gen 7.14 stays, and #361 measures against it unchanged. Numbers and the trigger: OPTIMIZATION_LOG, gen 7.14.

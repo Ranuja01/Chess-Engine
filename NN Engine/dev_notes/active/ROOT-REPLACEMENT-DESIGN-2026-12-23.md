@@ -70,3 +70,23 @@ still visits the same nodes with the losing-captures rules on, and those rules a
 - If both legs gain, `n` contains `p3`'s cuts: the pre-search-free form goes forward only if it beats `p3` head to head.
 
 The pre-search and the razor stay in the code behind their switches whatever wins.
+
+## 5. The screen (#365, 2026-12-26): `p3` is out, `nd` plays
+
+| against the base (gen 7.15) | `p3` | `n3` | `n5` | `nd` |
+|---|---|---|---|---|
+| nodes, game100 | **+4.7%** ✗ | −7.1% ✓ | −6.9% (+0.2% on `n3` ✓) | −12.4% (−5.7% on `n3` ✗) |
+| nodes, WAC | −1.0% ✗ | −17.7% ✓ | −19.7% (−2.5% on `n3` ✓) | −19.2% (−1.9% on `n3` ✗) |
+| time, game100, pinned x8 | **1.053** (0 of 8) ✗ | 0.970 (7 of 8) ✓ | 1.005 of `n3` | **0.934** (8 of 8); 0.960 of `n3` |
+| WAC ladder sum | −6 ✓ | +18 ✗ above | +26 ✗ above | +18 ✗ above |
+| solved at depth 10: WAC / STS300 / game100 (base 253 / 171 / 58) | 251 / 157 / 57 | 261 / 171 / 56 | 259 / 172 / 55 | 258 / 164 / 58 |
+
+(✓ / ✗ = inside / outside the registered range. Pinned rounds 1-3 were marked disturbed by the load average; all eight are in the medians.)
+
+- **R2 answered: no.** Cutting at ply 1 while the pre-search and the razor stay costs time on ordinary positions, so leg P does not play (its bar was 1.02).
+- **Without the pre-search the engine reaches depth 10 sooner and solves a little more** in all three forms, against the registered expectation of about level.
+- The shallower tail saves much less than registered (6% on `n3`, not 10-35%), but clears the 0.97 bar, so `nd` is the form in leg N.
+
+**Leg N** (`nd` against gen 7.15, 4,000 games at 10+0.1) runs now. **#365d** (`selfplay/_queue_365d.sh`, behind #365c) plays 1,000 games at 40+0.4 only when leg N is a gain
+and passes its judges; registered with 1,800 of leg N's games seen (+16 ± 12): centre +8, band −9 … +25. The shallower tail stops at depth 14 and games at
+40+0.4 average 17 plies, so a smaller effect than at 10+0.1 is likely. Without a gain, §4's finalist rule applies.

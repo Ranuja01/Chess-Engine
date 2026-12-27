@@ -90,3 +90,27 @@ The pre-search and the razor stay in the code behind their switches whatever win
 **Leg N** (`nd` against gen 7.15, 4,000 games at 10+0.1) runs now. **#365d** (`selfplay/_queue_365d.sh`, behind #365c) plays 1,000 games at 40+0.4 only when leg N is a gain
 and passes its judges; registered with 1,800 of leg N's games seen (+16 ± 12): centre +8, band −9 … +25. The shallower tail stops at depth 14 and games at
 40+0.4 average 17 plies, so a smaller effect than at 10+0.1 is likely. Without a gain, §4's finalist rule applies.
+
+## 6. The games (#365, 2026-12-26 / 27): `nd` gains in self-play and misses the Stockfish 18 rule
+
+| `nd` against gen 7.15 | games | result |
+|---|---|---|
+| leg N, 10+0.1 | 4,000 | +1224 −1026 =1750, **+17.2 Elo (95% +9.1 … +25.3)**, z 4.16; registered centre 0, band −18 … +15, so just above the band |
+| SF18 | 750 / 750 | 76.3% vs 78.6%, **−2.33 pp ± 3.62, z −1.26** (seeds −0.8, −4.2, −2.0): below the −1 the ship rule allows |
+| SF1.1 | 750 / 750 | 69.2% vs 68.7%, +0.47 pp ± 4.03, z +0.23 |
+| pooled | 1,500 / 1,500 | 72.7% vs 73.7%, −0.93 pp ± 2.73, z −0.67 |
+
+Per move in leg N: depth 14.0 vs 13.8, nodes 301k vs 305k, nps −2.0%, time 0.224 vs 0.222 s (+0.9%). No forfeits, stalls or warnings.
+
+- **Not proposed as it stands.** It passes three of the four checks and misses SF18 by about half a point. The miss is not proof of harm (the interval reaches +1.3).
+- **It is not replayed on fresh seeds.** Repeating one form until it passes would let luck through; a changed form gets a new full set of tests.
+- **A finalist** (§4), so R4 stands. #365d plays nothing, by its own rule.
+
+**What to settle before R4.** Leg N runs on the clock and the judges run on a fixed 250,000 nodes a move. The time manager's node share and iteration
+cap read the root's node counts, and those change when the pre-search goes (H2 already showed it: every root move counts). So part of the +17 may be time
+spent better, which no node-limited judge can see. **#365e** (`selfplay/_queue_365e.sh`, behind #365d) plays the same two sides at 250,000 nodes a move,
+4,000 games. Registered before any game: centre +10, band −3 … +21.
+- Lower bound above 0: the gain does not need the clock, and R4 follows with the judges unchanged.
+- Point estimate below +5: the clock carries a good part. The next root candidate is then also judged on the clock, and today's root gets a time-manager
+  arm of its own.
+- In between: not separated (the difference of the two matches resolves to about ±12).

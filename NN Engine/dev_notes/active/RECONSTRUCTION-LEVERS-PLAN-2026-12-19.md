@@ -371,6 +371,8 @@ Five narrower forms were screened in #363b: **`q`** (never skip a losing queen c
 written, yet it is not proposed until #365c has played SF18 again on four fresh seeds (after #365b, ~1.6 h; design §12).
 **#365c (12-27): −2.2 pp against SF18 on the fresh seeds (z −1.37, bar −1), so `q` is parked** and gen 7.15 keeps its form. `red`'s outside judges play next,
 behind #365e; what they must show is written in design §13.
+**`red`'s judges (12-27): passed, +3.12 pp pooled (z +2.02), SF18 +4.00, SF1.1 +1.80 (two seeds).** The games do not separate it from gen 7.15, which stays unless the
+owner prefers `red`. Trigger for a direct match: both runs of block 3 push `SEE_PRUNE_CAPTURE_SLOPE` up clearly (design §14).
 
 **a3 parked (12-22):** +11.2 ± 8.0 in self-play over 4,001 games, but −2.30 pp against SF18 and SF1.1 together (z −1.55; the bar is −1),
 SF1.1 the worse of the two. Gen 7.14 stays, and #361 measures against it unchanged. Numbers and the trigger: OPTIMIZATION_LOG, gen 7.14.

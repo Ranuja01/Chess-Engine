@@ -452,3 +452,31 @@ Registered: centre -1.5, band -5 ... +2, so it lands inside the band and past th
   negative) **and** it is not worse than `pkg` by the same measure: the difference between the two forms' pooled leads over their own controls at z > -1.
   In self-play that comparison is already in: 3.3 Elo lower with an error of about +-11, z -0.6.
 - Otherwise the question of narrower forms closes with gen 7.15 as it is.
+
+## 14. `red`'s outside judges (#361, 2026-12-27): passed
+
+| judge | `red` | gen 7.14 | difference | z | by seed |
+|---|---|---|---|---|---|
+| SF18 (750 / 750 games) | 79.9% | 75.9% | **+4.00 pp +- 3.64** | +2.15 | +4.6 / -0.2 / +7.6 |
+| SF1.1 (500 / 500) | 66.4% | 64.6% | +1.80 pp +- 5.12 | +0.69 | +3.8 / left out / -0.2 |
+| **pooled** (1,250 / 1,250) | 74.5% | 71.4% | **+3.12 pp +- 3.03** | **+2.02** | |
+
+Registered: pooled centre +1, band -2 ... +4. SF1.1's second seed is left out by the queue's rule: one of `red`'s 250 games never finished and the watchdog cut the leg
+(the other 249: 65.7% against 67.2%). It is the third stall of this kind, always in a leg with SF1.1, and it was not the game of that leg's caught crash. Cause open.
+
+**Both conditions of section 13 hold.** `red` meets the outside half of the ship rule against gen 7.14, and it is not worse than `pkg` by the same measure
+(+3.12 against +1.57 pp, difference +1.55 +- 4.15, z +0.73). So it is a valid alternative form, and the choice is the owner's:
+
+| | gen 7.15 (`pkg`: reduction and longer skip) | `red` (reduction alone) |
+|---|---|---|
+| self-play against gen 7.14, 4,000 games | +14.7 (+7.1 ... +22.3) | +11.4 (+3.5 ... +19.3) |
+| 40+0.4, 1,000 games | +9.4 (-5.1 ... +23.9) | not played |
+| outside judges, pooled | +1.57 pp +- 2.84 | +3.12 pp +- 3.03 |
+| sacrifices found, against gen 7.14 (section 11) | -4.0 pp | -1.5 pp |
+| nodes to depth 10, three sets | base | +3.9% |
+
+- **The games do not separate the two**, in self-play or outside. A direct match resolves about +-8 Elo in 4,000 games, and the gap is likely smaller.
+- **Suggested: gen 7.15 stays.** A change of form needs a reason in games, and there is none yet. #365c is a warning as well: `q` found the sacrifices again and lost ground
+  against SF18.
+- **What would bring `red` back:** `SEE_PRUNE_CAPTURE_SLOPE` is a lever of tune block 3 (#367). It is the loss allowed per ply left, so a higher value skips less. If both
+  runs push it up clearly, `red` plays gen 7.15 directly, 4,000 games and then the judges.

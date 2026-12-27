@@ -285,6 +285,9 @@ tune starts from today's engine and needs no base knobs unless a root arm of #36
 | `SINGULAR_MARGIN` | 12 | 4-40 | 2 | set once by the form rule in gen 7.14, not tuned (S5 singular design §12) |
 | `SEE_PRUNE_CAPTURE_SLOPE` | 700 | 300-1500 | 60 | gen 7.15's skip, never tuned |
 
+- **12-27: it tunes the root without the pre-search** (`nd`, `BASEK` = its switches), which gained in two self-play matches and is due a tune before its next tests
+  (`ROOT-REPLACEMENT-DESIGN-2026-12-23.md` §7). A ninth lever joins for it: `ROOT_ALPHA_DECAY_MAX_DEPTH`, start 14, range 4-22, c_end 2. Agreed values that do not
+  touch the root can still be tried on today's root if `nd` fails its judges, with games of their own.
 - **Left out:** `LMP_NOTIMP_CUT` (off in production, so starting it at 25 would not start from today's engine), `CORR2_WP` / `_WN` (#339: full
   weights decide best), `HIST_PRUNE_COEF` (its form is off; a tune cannot start from off), `HISTORY_BONUS_SCALE` (dead since `HIST_H1` bit 2),
   and the values one unit of which is a large step (`CAPT_LOSING_LMR`, `LMR_RED_CAP`).

@@ -164,7 +164,8 @@ search bodies ~10%, make / unmake ~8%. Gen 7.12 computes the eval at every node,
 4. **R2, R3, R4**: the root replacement, with the box to itself. **R2 and R3 written as queue #365 (12-23), behind #364, all switches in #364's
    binary, no new code:** [`ROOT-REPLACEMENT-DESIGN-2026-12-23.md`](ROOT-REPLACEMENT-DESIGN-2026-12-23.md).
    **Played 12-26 (#365): R2 costs time and is out. R3's `nd` gains +17.2 Elo (95% +9.1 … +25.3) in self-play but misses the SF18 rule
-   (−2.33 pp, z −1.26), so it is a finalist and not a ship. #365e asks whether the gain needs the clock; then R4 (its §6).**
+   (−2.33 pp, z −1.26), so it is a finalist and not a ship. At equal nodes it gains as well (#365e, 12-27: +20.3, 95% +12.1 … +28.6), so R4 follows
+   as block 3 of the tuning plan on this root (#367; its §7).**
 5. **T1, then T3**, with the S3 entry format agreed on paper first.
 6. **S3's staged picker**, then block 3 of the tuning plan on the new base. S2's speed batches fill the gaps.
 

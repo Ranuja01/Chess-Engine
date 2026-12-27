@@ -114,3 +114,23 @@ spent better, which no node-limited judge can see. **#365e** (`selfplay/_queue_3
 - Point estimate below +5: the clock carries a good part. The next root candidate is then also judged on the clock, and today's root gets a time-manager
   arm of its own.
 - In between: not separated (the difference of the two matches resolves to about ±12).
+
+## 7. At equal nodes (#365e, 2026-12-27): the gain does not need the clock
+
+`nd` against gen 7.15 at 250,000 nodes a move, 4,000 games: +1263 −1029 =1708, 52.9%, **+20.3 Elo (95% +12.1 … +28.6)**. Registered centre +10, band −3 … +21,
+so near its top. All 20 chunks of 200 games stand above 50%. Depth 13.8 against 13.5 at the same node count. 0 warnings, stalls or unfinished games.
+
+- **Reading a of §6 holds:** the gain is there without a clock, so the time manager is not where it comes from. No time-manager arm for today's root, and the judges
+  stay as they are.
+- `nd` now stands ahead in two separate self-play matches of 4,000 games (+17.2 and +20.3). The SF18 miss is therefore not explained by the judges' node limit. It
+  is either chance (±3.6 pp) or a gain that shows against our own engine and less against a stronger one. The next full set of tests decides, on the tuned form.
+
+**R4 as it will run: block 3 of the tuning plan, on this root** (`selfplay/_queue_367.sh`, `SEARCH-TUNING-PLAN-2026-12-01.md` §5h). One tune does both jobs: its margins
+and thresholds were fitted with the pre-search present, and at ply 1 the new root reads the same reverse futility margin as the interior. One lever is the root's own:
+`ROOT_ALPHA_DECAY_MAX_DEPTH`, the depth from which the shallower tail stops (14, Stockfish's value; games at 10+0.1 average 14 plies, so it sits where it matters).
+`ROOT_ALPHA_DECAY_PLIES` stays at 2, since one unit of it is a large step.
+
+- Checked before launch: the production binary with `nd`'s switches benches 258 / 15,209,171, the form both matches played. The new lever is live (256 / 15,765,431 at 8).
+- **After the two runs:** the tuned vector on `nd` against gen 7.15 as a new candidate, 4,000 games at 10+0.1 on fresh seeds, then the judges on fresh seeds, by the ship
+  rule. Registered: centre +22, band +8 … +36. When no lever agrees between the runs there is no changed form. Then `n3` (the same root without the shallower tail) is
+  the next form to play, not `nd` again.

@@ -2,10 +2,8 @@
 # 2026-12-25, queue #367: search tune BLOCK 3 (SEARCH-TUNING-PLAN-2026-12-01 section 5h). Eight constants that are live in gen 7.15 and
 # were either never tuned in games or tuned for a search that has changed since. Spec: selfplay/spsa_block3.json; every start value is
 # the shipped one, so the tune starts from today's engine.
-# 12-27: it tunes the root without the pre-search (nd), which gained in self-play twice (#365 +17.2, #365e +20.3) and gets its tune here before its
-# next tests (ROOT-REPLACEMENT-DESIGN-2026-12-23 section 7). So BASEK = nd's switches, and a ninth lever joins, the root's own.
-#   FP="solved 258/300 nodes 15209171"  BASEK="PLY1_V2=1,PLY1_NODE_PRUNE=3,ENABLE_ROOT_PRESEARCH=0,ENABLE_ROOT_RAZOR=0,ENABLE_PRESEARCH_OFF_SORT=1,
-#   ENABLE_ROOT_TABLE=1,ROOT_TABLE_REPLY_SCORES=1,PRESEARCH_OFF_SORT_MODE=2,ENABLE_ROOT_ALPHA_DECAY=1" (one string)
+# 12-27: it tunes gen 7.15 as it is, with no base knobs: FP="solved 253/300 nodes 18832674". The root without the pre-search waits
+# (ROOT-REPLACEMENT-DESIGN-2026-12-23 section 7).
 # NOT SELF-CHAINING: it is launched by hand once #365 and #365b have settled which engine it tunes (forms before constants).
 #   ENG    the binary to tune (required). It is copied to b3/engine on the first launch and only the copy plays, so both runs tune one
 #          engine even if production changes in between.

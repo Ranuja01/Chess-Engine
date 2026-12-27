@@ -6,6 +6,5 @@
  {"name": "STATSCORE_OFFSET",        "init": 2952, "min": 0,    "max": 8000,  "c_end": 400},
  {"name": "STATSCORE_DIVISOR",       "init": 4779, "min": 2000, "max": 12000, "c_end": 450},
  {"name": "SINGULAR_MARGIN",         "init": 12,   "min": 4,    "max": 40,    "c_end": 2},
- {"name": "SEE_PRUNE_CAPTURE_SLOPE", "init": 700,  "min": 300,  "max": 1500,  "c_end": 60},
- {"name": "ROOT_ALPHA_DECAY_MAX_DEPTH", "init": 14, "min": 4,   "max": 22,    "c_end": 2}
+ {"name": "SEE_PRUNE_CAPTURE_SLOPE", "init": 700,  "min": 300,  "max": 1500,  "c_end": 60}
 ]

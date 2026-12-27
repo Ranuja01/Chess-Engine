@@ -125,7 +125,7 @@ so near its top. All 20 chunks of 200 games stand above 50%. Depth 13.8 against 
 - `nd` now stands ahead in two separate self-play matches of 4,000 games (+17.2 and +20.3). The SF18 miss is therefore not explained by the judges' node limit. It
   is either chance (±3.6 pp) or a gain that shows against our own engine and less against a stronger one. The next full set of tests decides, on the tuned form.
 
-**R4 as it will run: block 3 of the tuning plan, on this root** (`selfplay/_queue_367.sh`, `SEARCH-TUNING-PLAN-2026-12-01.md` §5h). One tune does both jobs: its margins
+**R4 as first planned, not launched (see the end of this section): block 3 of the tuning plan, on this root** (`selfplay/_queue_367.sh`, `SEARCH-TUNING-PLAN-2026-12-01.md` §5h). One tune does both jobs: its margins
 and thresholds were fitted with the pre-search present, and at ply 1 the new root reads the same reverse futility margin as the interior. One lever is the root's own:
 `ROOT_ALPHA_DECAY_MAX_DEPTH`, the depth from which the shallower tail stops (14, Stockfish's value; games at 10+0.1 average 14 plies, so it sits where it matters).
 `ROOT_ALPHA_DECAY_PLIES` stays at 2, since one unit of it is a large step.
@@ -134,3 +134,11 @@ and thresholds were fitted with the pre-search present, and at ply 1 the new roo
 - **After the two runs:** the tuned vector on `nd` against gen 7.15 as a new candidate, 4,000 games at 10+0.1 on fresh seeds, then the judges on fresh seeds, by the ship
   rule. Registered: centre +22, band +8 … +36. When no lever agrees between the runs there is no changed form. Then `n3` (the same root without the shallower tail) is
   the next form to play, not `nd` again.
+
+**Set aside the same day (the owner's call): a half success after several months on this question, so it waits and comes back later from another angle.** Block 3 goes to
+today's root instead, where its values can ship on their own. The new root stays a finalist, complete behind its switches on the production binary. Nothing is lost by waiting.
+
+- **What stands:** +17.2 and +20.3 in self-play, −2.33 pp against SF18 (z −1.26), +0.47 pp against SF1.1.
+- **Angles for its return**, none started: its own tune, as above; `n3`, without the shallower tail; the interior's other parts at ply 1 (singular, correction lessons,
+  child futility), which need code; and what it plays differently in the games lost to SF18, which costs reading and no games.
+- **Trigger:** block 3's result is in production or closed, or the root is opened for another reason. It then plays a full new set of tests on the base of that day.

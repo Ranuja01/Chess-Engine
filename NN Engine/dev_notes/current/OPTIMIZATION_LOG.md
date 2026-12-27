@@ -4,6 +4,24 @@ Baseline (pre-everything): eval **−56**, **3,144,112** positions, ~**16.7 s**,
 
 > **⚠️ DEPTH-LABEL CONVENTION CHANGED 2026-06-03.** `MAX_DEPTH` is now **literal** — `MAX_DEPTH=10` searches to depth 10. Older commands/notes in this file used the off-by-one convention where the cap was `+1` (the iterative loop used `depth_limit + 1 < MAX_ITERATIVE_DEPTH`), so **a historical `MAX_DEPTH=11` ≡ today's `MAX_DEPTH=10`** ("d10"), `=12`≡`=11`, etc. When re-running any banked command below, subtract one from its `MAX_DEPTH`. New commands use the literal value.
 
+## ⚡ 2026-12-27 14:22 — SPEED BUILD OF GEN 7.15 INSTALLED (owner's yes): a transposition table entry of 16 bytes
+**What (T1 of RECONSTRUCTION-LEVERS-PLAN §2, branch `tt-pack`):** the entry went from 32 to 16 bytes, four per cache line instead of two. The two bounds
+nobody read are gone, the move takes 16 bits, the depth 8, and bound, valid and generation share a byte. The full 64-bit key and the full score stay, so nothing
+is rounded. Same number of entries (2^22) in 64 MB instead of 128. **The search is the same, so the generation stays 7.15.**
+
+**Evidence:**
+- **Same search (#365b):** nodes, move and verdict equal on every position of WAC300, STS300, game100 and eg60 at depth 10. **From warm tables (#368):** 20 games at
+  100,000 nodes a move are the same games, move for move, with the old build (twice) and the new one.
+- **Time, pinned (#365b), the searches alone:** one copy **0.991** of the old build (faster in 6 of 8 rounds), three copies at once **0.943** (4 of 4). The
+  whole bench reads 0.897 and 0.837, but it also clears every table before each position, which half the memory makes cheaper and a game does not do.
+- No Elo match: 1% of time is worth about 1.4 Elo by our rule of thumb, far under what a match resolves.
+
+**Install (#368, 14:11-14:23):** the binary that was timed. Bench 253 / 18,832,674; the two switches off = gen 7.14 (250 / 20,978,963); game12 and eg60 equal to production; id
+unchanged; 40-game smoke at 10+0.1 clean (nps 1,443,732 vs 1,446,176). `build_uci/chess_engine_uci` == `chess_engine_uci_g715tt`, **backup `chess_engine_uci_g715`**.
+Cython module rebuilt (WAC 253 / 18,832,674).
+- ⚠️ **UCI `Hash`:** the default is now 64, for the same entry count as before. `Hash=128` now means twice the entries, so an old match script that sets it changes the search.
+- The `bench` line ends with a new field, `search N ms`: the searches without the clearing of the tables.
+
 ## 🚀 2026-12-24 03:49 — GEN 7.15 SHIPPED (owner, 12-23: "yes install whichever does better"): losing captures get less work
 **What (search, CAPTURE-REDUCTION-DESIGN; RECONSTRUCTION-LEVERS-PLAN step 3c):** four shipped-preset defaults,
 `CAPT_LOSING_LMR 2, CAPT_LMR_HIST_BAR 16384, SEE_PRUNE_CAPTURE_SLOPE 700, SEE_PRUNE_CAPTURE_GUARD 1`.

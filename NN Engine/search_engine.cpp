@@ -1397,7 +1397,7 @@ namespace
         const TTEntry *tte = accessSearchEvalCache(zob, child_state.castling_rights, child_state.ep_square);
         int tth   = (tte != nullptr);
         int ttdge = (tte != nullptr && tte->depth >= rd);
-        int ttm   = (tte != nullptr && tte->move.from_square != tte->move.to_square);
+        int ttm   = (tte != nullptr && tte->move.real());
         int ttd   = (tte != nullptr) ? tte->depth : -1;
         int tts   = (tte != nullptr) ? tte->score : 0;
         // Derived node type (0=PV, 1=CUT, 2=ALL) for THIS node. `cn` is the cut-node indicator SF's biggest
@@ -7432,7 +7432,7 @@ int minimizer(int cur_depth, int depth_limit, int alpha, int beta, const TimePoi
                 int null_move_score = 0;
                 bool null_from_tt = false;
                 TTEntry *entry = accessSearchEvalCache(zobrist, state_history.back().castling_rights, state_history.back().ep_square);
-                if (entry != nullptr && entry->depth >= (reduced_depth - cur_depth) && entry->flag == TTFlag::EXACT)
+                if (entry != nullptr && entry->depth >= (reduced_depth - cur_depth) && entry->flag() == TTFlag::EXACT)
                 {
                     null_move_score = tt_score_from_entry(entry->score, static_cast<int>(state_history.size()));
                     null_from_tt = true;
@@ -7813,7 +7813,7 @@ int minimizer(int cur_depth, int depth_limit, int alpha, int beta, const TimePoi
                 // TTEntry entry = entry_opt.value();
                 if (entry->depth >= (reduced_depth - cur_depth))
                 {
-                    if (entry->flag == TTFlag::EXACT)
+                    if (entry->flag() == TTFlag::EXACT)
                     {
                         null_move_score = tt_score_from_entry(entry->score, static_cast<int>(state_history.size()));
                         using_tt = true;
@@ -7941,7 +7941,7 @@ int minimizer(int cur_depth, int depth_limit, int alpha, int beta, const TimePoi
                 ttMove = nodeTT->move;
                 ttScore = tt_score_from_entry(nodeTT->score, static_cast<int>(state_history.size()));
                 ttDepth = nodeTT->depth;
-                ttFlag = nodeTT->flag;
+                ttFlag = nodeTT->flag();
                 haveTT = true;
             }
             if (haveTT && ttMove.from_square != ttMove.to_square)
@@ -8551,7 +8551,7 @@ int maximizer(int cur_depth, int depth_limit, int alpha, int beta, const TimePoi
             // TTEntry entry = entry_opt.value();
             if (entry->depth >= (reduced_depth - cur_depth))
             {
-                if (entry->flag == TTFlag::EXACT)
+                if (entry->flag() == TTFlag::EXACT)
                 {
                     null_move_score = tt_score_from_entry(entry->score, static_cast<int>(state_history.size()));
                     using_tt = true;
@@ -8682,7 +8682,7 @@ int maximizer(int cur_depth, int depth_limit, int alpha, int beta, const TimePoi
             ttMove = nodeTT->move;
             ttScore = tt_score_from_entry(nodeTT->score, static_cast<int>(state_history.size()));
             ttDepth = nodeTT->depth;
-            ttFlag = nodeTT->flag;
+            ttFlag = nodeTT->flag();
             haveTT = true;
         }
         if (haveTT && ttMove.from_square != ttMove.to_square)
@@ -9797,7 +9797,7 @@ int pre_minimizer(int cur_depth, int depth_limit, int alpha, int beta, const Tim
                             if (Config::PS_TT_PROBE_FIX)
                                 use_tt_entry(*entry, score, using_tt, sa, sa + 1, num_iterations, false, false, updated_state.halfmove_clock,
                                              static_cast<int>(state_history.size()));
-                            else if (entry->flag == TTFlag::EXACT)
+                            else if (entry->flag() == TTFlag::EXACT)
                             {
                                 score = tt_score_from_entry(entry->score, static_cast<int>(state_history.size()));
                                 using_tt = true;
@@ -10792,7 +10792,7 @@ inline void use_tt_entry(TTEntry &entry, int &score, bool &using_tt, int alpha, 
         return;
 
     const int stored = tt_score_from_entry(entry.score, ply);
-    if (entry.flag == TTFlag::EXACT)
+    if (entry.flag() == TTFlag::EXACT)
     {
         score = stored;
         using_tt = true;
@@ -10801,7 +10801,7 @@ inline void use_tt_entry(TTEntry &entry, int &score, bool &using_tt, int alpha, 
         return;
     }
 
-    if (entry.flag == TTFlag::LOWERBOUND && stored >= beta)
+    if (entry.flag() == TTFlag::LOWERBOUND && stored >= beta)
     {
         score = stored;
         using_tt = true;
@@ -10810,66 +10810,13 @@ inline void use_tt_entry(TTEntry &entry, int &score, bool &using_tt, int alpha, 
         return;
     }
 
-    if (entry.flag == TTFlag::UPPERBOUND && stored <= alpha)
+    if (entry.flag() == TTFlag::UPPERBOUND && stored <= alpha)
     {
         score = stored;
         using_tt = true;
         increment_node_count_with_decay(num_iterations);
         FIXCNT_TT_CUT(alpha, beta);
         return;
-    }
-}
-
-inline void use_tt_entry1(TTEntry &entry, int &score, bool &using_tt, int alpha, int beta, int &num_iterations, bool is_maximizing, bool use_extra_precautions)
-{
-    using_tt = false;
-
-    /* if(!(use_extra_precautions && entry.alpha <= alpha && entry.beta >= beta)){
-        return;
-    } */
-    if (entry.flag == TTFlag::EXACT)
-    {
-        score = entry.score;
-        using_tt = true;
-        increment_node_count_with_decay(num_iterations);
-        return;
-    }
-    else
-    {
-        if (is_maximizing)
-        {
-            if (entry.flag == TTFlag::LOWERBOUND && entry.score >= beta /* && entry.beta >= beta */)
-            {
-                score = entry.score;
-                using_tt = true;
-                increment_node_count_with_decay(num_iterations);
-                return;
-            }
-            else if (entry.flag == TTFlag::UPPERBOUND && entry.score <= alpha && entry.alpha <= alpha)
-            {
-                score = entry.score;
-                using_tt = true;
-                increment_node_count_with_decay(num_iterations);
-                return;
-            }
-        }
-        else
-        {
-            if (entry.flag == TTFlag::LOWERBOUND && entry.score >= beta && entry.beta >= beta)
-            {
-                score = entry.score;
-                using_tt = true;
-                increment_node_count_with_decay(num_iterations);
-                return;
-            }
-            else if (entry.flag == TTFlag::UPPERBOUND && entry.score <= alpha /* && entry.alpha <= alpha */)
-            {
-                score = entry.score;
-                using_tt = true;
-                increment_node_count_with_decay(num_iterations);
-                return;
-            }
-        }
     }
 }
 
@@ -11470,7 +11417,7 @@ inline std::vector<Move> &buildMoveListFromReordered(std::vector<BoardState> &st
             // The former source, g_ttMoveTable, has no write site anywhere in the engine -- every lookup
             // returned the default {0,0,0}, which is why enabling this flag was byte-identical.
             TTEntry *tte = accessSearchEvalCache(zobrist, current_state.castling_rights, current_state.ep_square);
-            if (tte != nullptr && tte->move.from_square != tte->move.to_square)
+            if (tte != nullptr && tte->move.real())
             {
                 if (Config::TT_MOVE_POLICY == Config::TT_MOVE_POLICY_FRONT)
                 {
@@ -11511,7 +11458,7 @@ inline std::vector<Move> &buildMoveListFromReordered(std::vector<BoardState> &st
     if (Config::ENABLE_TT_MOVE)
     {
         TTEntry *tte = accessSearchEvalCache(zobrist, current_state.castling_rights, current_state.ep_square);
-        if (tte != nullptr && tte->move.from_square != tte->move.to_square)
+        if (tte != nullptr && tte->move.real())
         {
             if (Config::TT_MOVE_POLICY == Config::TT_MOVE_POLICY_FRONT)
             {

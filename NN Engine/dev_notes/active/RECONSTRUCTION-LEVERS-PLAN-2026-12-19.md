@@ -56,7 +56,7 @@ The pre-search and the razor stay in the code behind their switches whatever win
 **Today**
 | table | entry | entries | holds |
 |---|---|---|---|
-| TT | 32 bytes, 8 of them dead (`alpha`, `beta` are written, never read) | 2^22 = 128 MB | score, depth, bound; the move only with node TT or singular on |
+| TT | 16 bytes since 12-27 (it was 32, 8 of them dead) | 2^22 = 64 MB | score, depth, bound; the move only with node TT or singular on |
 | move cache | 48 bytes + a heap list (a second cache miss) | 2^20 | the ordered list; its head acts as our hash move |
 | eval cache | 16 bytes | 2^20 | the static eval, keyed without castling or en passant |
 | q-cache | — | 2^20 | qsearch scores |
@@ -166,7 +166,7 @@ search bodies ~10%, make / unmake ~8%. Gen 7.12 computes the eval at every node,
    **Played 12-26 (#365): R2 costs time and is out. R3's `nd` gains +17.2 Elo (95% +9.1 … +25.3) in self-play but misses the SF18 rule
    (−2.33 pp, z −1.26), so it is a finalist and not a ship. At equal nodes it gains as well (#365e, 12-27: +20.3, 95% +12.1 … +28.6), and is
    set aside by the owner's call, to return later from another angle (its §7). Block 3 goes to today's root (#367).**
-5. **T1, then T3**, with the S3 entry format agreed on paper first.
+5. **T1, then T3**, with the S3 entry format agreed on paper first. **T1 installed 12-27 as a speed build of gen 7.15 (#368).**
 6. **S3's staged picker**, then block 3 of the tuning plan on the new base. S2's speed batches fill the gaps.
 
 **What would change this order:** R0 showing the pre-search share already well under 20% (the root drops behind the tables);

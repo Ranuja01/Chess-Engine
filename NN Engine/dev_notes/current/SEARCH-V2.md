@@ -1,6 +1,6 @@
 # Search v2 — the search as built
 
-**Status: gen 7.15 (2026-12-24), bench 253 / 18,832,674.** This page describes the search that plays today: where
+**Status: gen 7.15 (2026-12-24; speed build 12-27, the same search), bench 253 / 18,832,674.** This page describes the search that plays today: where
 each part lives, its knob and shipped value, and what is built but switched off. It does not hold the plan (that is
 [`../active/SEARCH-V2-PLAN-2026-11-10.md`](../active/SEARCH-V2-PLAN-2026-11-10.md) and
 [`../active/SEARCH-TUNING-PLAN-2026-12-01.md`](../active/SEARCH-TUNING-PLAN-2026-12-01.md)) or the evidence (OPTIMIZATION_LOG).

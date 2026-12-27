@@ -315,8 +315,7 @@ namespace
         }
         else if (name == "Hash")
         {
-            // The transposition table: the largest power-of-two entry count that fits in Hash MB (128 = the v2 gen-6 default,
-            // 512 = the old fixed size).
+            // The transposition table: the largest power-of-two entry count that fits in Hash MB (64 = the default).
             // Latched like the other table knobs, so it must be set before the first search.
             const long long mb = std::max(1LL, std::atoll(value.c_str()));
             const unsigned long long entries = (unsigned long long)(mb << 20) / sizeof(TTEntry);
@@ -501,6 +500,7 @@ namespace
 #endif
         g_sing_eligible = g_sing_gatepass = g_sing_fire = 0;
         const auto t0 = std::chrono::steady_clock::now();
+        double search_sec = 0;   // the searches alone: "time" also holds the clearing of every table before each position
         std::string line;
         while (std::getline(f, line))
         {
@@ -517,7 +517,9 @@ namespace
             pos::reset(g, root);
             Config::side_to_play = root.turn;
             clearSearchTables();
+            const auto s0 = std::chrono::steady_clock::now();
             const MoveData md = get_engine_move(g.history, g.counts);
+            search_sec += std::chrono::duration<double>(std::chrono::steady_clock::now() - s0).count();
             nodes += md.num_iterations;
             ++n;
             std::string u;
@@ -539,7 +541,8 @@ namespace
         Config::ACTIVE = saved;
         g_last_side = -1;
         say("bench: solved " + std::to_string(solved) + "/" + std::to_string(n) + " nodes " + std::to_string(nodes) +
-            " time " + std::to_string((int)(sec * 1000)) + " ms nps " + std::to_string(sec > 0 ? (long long)(nodes / sec) : 0));
+            " time " + std::to_string((int)(sec * 1000)) + " ms nps " + std::to_string(sec > 0 ? (long long)(nodes / sec) : 0) +
+            " search " + std::to_string((int)(search_sec * 1000)) + " ms");
 #ifdef SV2_ORDER_PROBE
         {
             std::istringstream lines(sv2_order_text());
@@ -800,7 +803,7 @@ int main()
             say("option name BookFile type string default M11.2.bin");
             say("option name BookMaxPly type spin default 30 min 0 max 200");
             say("option name Knobs type string default <empty>");
-            say("option name Hash type spin default 128 min 1 max 4096");   // the v2 gen-6 TT (2^22 entries); v1 keeps 512
+            say("option name Hash type spin default 64 min 1 max 4096");   // 2^22 entries of 16 bytes
             say("uciok");
         }
         else if (cmd == "isready") { ensure_init(); say("readyok"); }

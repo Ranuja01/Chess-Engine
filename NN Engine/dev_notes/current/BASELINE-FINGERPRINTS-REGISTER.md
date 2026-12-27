@@ -36,6 +36,8 @@ build — it is the frozen reference, not a v2 baseline. v2's own shipped finger
                             EVAL_MAT_CACHE=2 / EvalArm 1 / the plain build the same; game12 d10 9/12 1,231,780; eg60 d10 0/60 3,373,387;
                             Cython == UCI. Pinned bench time 0.923 vs g714 (8 of 8 faster; nps 0.968). #361 +14.7, #362 (40+0.4) +9.4,
                             judges +1.57 pp z +1.08. Backup g714.
+                            12-27: speed build g715tt (TT entry of 16 bytes, UCI Hash default 64 = 2^22 entries), every number the same;
+                            backup g715.
 250 / 20,978,963           ★★★★ GEN 7.14 (2026-12-21 14:53, owner's conditional yes, met by the judges): gen 7.13
                             + S5, the singular package in the shipped preset (ENABLE_SINGULAR 1, SINGULAR_ISO 15, SINGULAR_MARGIN 12,
                             SINGULAR_REST 3; the last three read only with singular on) + the node-savers and ply1-port branches

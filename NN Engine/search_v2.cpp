@@ -550,8 +550,8 @@ namespace sv2
 		if (Config::FIX_TT_R50 && halfmove_clock >= 90)
 			return false;
 		const int stored = tt_score_from_entry(entry.score, plies);
-		return entry.flag == TTFlag::EXACT || (entry.flag == TTFlag::LOWERBOUND && stored >= root_beta) ||
-		       (entry.flag == TTFlag::UPPERBOUND && stored <= root_alpha);
+		return entry.flag() == TTFlag::EXACT || (entry.flag() == TTFlag::LOWERBOUND && stored >= root_beta) ||
+		       (entry.flag() == TTFlag::UPPERBOUND && stored <= root_alpha);
 	}
 
 	template <bool RootSide>
@@ -1162,7 +1162,7 @@ namespace sv2
 			TTEntry *entry = accessSearchEvalCache(zobrist, state_history.back().castling_rights, state_history.back().ep_square);
 			int null_move_score = 0;
 			bool null_tt = false;
-			if (entry != nullptr && entry->depth >= (reduced_depth - cur_depth) && entry->flag == TTFlag::EXACT)
+			if (entry != nullptr && entry->depth >= (reduced_depth - cur_depth) && entry->flag() == TTFlag::EXACT)
 			{
 				null_move_score = s * tt_score_from_entry(entry->score, g);
 				null_tt = true;
@@ -1344,7 +1344,7 @@ namespace sv2
 				tt_move = node_tt->move;
 				tt_score = s * tt_score_from_entry(node_tt->score, g);
 				tt_depth = node_tt->depth;
-				tt_flag = node_tt->flag;
+				tt_flag = node_tt->flag();
 				have_tt = true;
 			}
 			if (have_tt && tt_move.from_square != tt_move.to_square)

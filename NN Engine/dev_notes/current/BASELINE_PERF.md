@@ -80,7 +80,12 @@ a/b/c pawns 60%, AT 58%.
 Strength: about 2835-2845 CCRL (estimated, REFERENCE-BENCH-LADDER). Gen 4 beat v1 by +178 / +199 at equal time; the
 self-play gains since then are in TIMELINE.
 
-## ⭐⭐⭐⭐⭐ CURRENT ENGINE: v2 gen 7.15 + PGO (2026-12-24 03:49, owner), the build `chess_engine_uci_g715` (before it: gen 7.14 `g714` 12-21; gen 7.13 `g713m` 12-20 and `g713pgo` 12-16; gen 7.12 `g712pgo` 12-12; gen 7.11 `g711pgo` 12-09; gen 7.10 `g710pgo` 11-30; gen 7.9 `g79pgo` 11-29;
+## ⭐⭐⭐⭐⭐ CURRENT ENGINE: v2 gen 7.15 + PGO, speed build of 2026-12-27 14:22 (owner), the build `chess_engine_uci_g715tt` (before it: gen 7.15 `g715` 12-24; gen 7.14 `g714` 12-21; gen 7.13 `g713m` 12-20 and `g713pgo` 12-16; gen 7.12 `g712pgo` 12-12; gen 7.11 `g711pgo` 12-09; gen 7.10 `g710pgo` 11-30; gen 7.9 `g79pgo` 11-29;
+- 12-27: the same gen 7.15 with a transposition table entry of 16 bytes instead of 32 (T1, branch `tt-pack`). Every fingerprint below holds unchanged.
+  - Time of the searches alone against `g715`, pinned: **0.991** with one copy (6 of 8), **0.943** with three (4 of 4) (#365b). Whole bench 0.897 / 0.837, which includes
+    clearing the tables before each position: ⚠️ bench times and nps from before 12-27 do not compare with later ones; use the new `search N ms` field or a same-session ratio.
+  - Real play: the 40-game smoke at 10+0.1 nps 1,443,732 vs 1,446,176, depth 13.4 vs 13.5, time/move 0.218 vs 0.223 s, clean.
+  - UCI `Hash` default 64 (it was 128) = the same 2^22 entries. The Cython module agrees. Backup `g715`. Queue #368, log `E:\chess_data\q368.log`. OPTIMIZATION_LOG 12-27.
 - 12-24: gen 7.15 = losing captures get less work, in the shipped preset (`CAPT_LOSING_LMR 2`, `CAPT_LMR_HIST_BAR 16384`,
   `SEE_PRUNE_CAPTURE_SLOPE 700`, `SEE_PRUNE_CAPTURE_GUARD 1`). A search change: a capture that loses its exchange is searched two plies
   shallower first, and the loss at which it is skipped grows with the plies left. Training profile: 7 of 7 files.

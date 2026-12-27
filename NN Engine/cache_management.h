@@ -110,23 +110,35 @@ enum class TTFlag : uint8_t {
     UPPERBOUND    // Score is an upper bound (fail-low)
 };
 
-struct TTEntry {
-    uint64_t key = 0;
-    int score;             // Evaluated score
-    int depth;             // Depth at which this score was obtained
-    TTFlag flag;           // Type of score
-    Move move;             // Node's best/cutoff move (singular verification); default {0,0,0} = no move
-    int alpha = -9999999; // (dead: written, never read on the live path)
-    int beta = 9999999;  // (dead)
-    bool valid = false;
-    uint8_t gen = 0;       // g_tt_gen of the search that stored the score (TT_REPL_FIX bit TT_REPL_AGE); sits in padding
+// A move in 16 bits, as the TT keeps it: 6 bits a square, 4 for the promotion. All zero = no move, as Move{0,0,0}.
+struct PackedMove {
+    uint16_t from : 6;
+    uint16_t to : 6;
+    uint16_t promo : 4;
 
-	TTEntry() : score(0), depth(0), flag(TTFlag::EXACT) {}
-
-    TTEntry(int s, int d, TTFlag f, int a = -9999999, int b = 9999999)
-        : score(s), depth(d), flag(f), alpha(a), beta(b) {}
+    PackedMove(const Move &m = Move()) : from(m.from_square), to(m.to_square), promo(m.promotion) {}
+    operator Move() const { return Move(from, to, promo); }
+    bool real() const { return from != to; }
 };
-static_assert(sizeof(TTEntry) == 32, "TTEntry must stay 32 bytes (two per cache line)");
+
+// The transposition table's entry: 16 bytes, four per cache line, so the default 2^22 entries take 64 MB. The full key and the
+// full score are kept: nothing is rounded, and the search is the same as with a wider entry.
+struct TTEntry {
+    static constexpr int GEN_MASK = 31;   // the bits of g_tt_gen an entry keeps
+
+    uint64_t key = 0;
+    int score = 0;          // Evaluated score
+    int8_t depth = 0;       // Depth at which this score was obtained (remaining plies, below MAX_PLY)
+    uint8_t bound : 2;      // TTFlag: type of score
+    uint8_t valid : 1;
+    uint8_t gen : 5;        // g_tt_gen of the search that stored the score, modulo 32 (TT_REPL_FIX bit TT_REPL_AGE)
+    PackedMove move;        // Node's best/cutoff move (ordering, singular verification)
+
+    TTEntry() : bound(0), valid(0), gen(0) {}
+    TTFlag flag() const { return static_cast<TTFlag>(bound); }
+};
+static_assert(sizeof(TTEntry) == 16, "TTEntry must stay 16 bytes (four per cache line)");
+static_assert(MAX_PLY < 128, "TTEntry::depth is 8 bits");
 
 // Search generation: advanced once per root search (get_engine_move), wrapping at 256. Stored with every TT score so the
 // replacement rule can tell an entry left by an earlier search (TT_REPL_FIX bit TT_REPL_AGE).
@@ -1232,7 +1244,7 @@ inline bool tt_same_position_replaces(const TTEntry& e, int depth_used, TTFlag f
         return false;
     return ((f & Config::TT_REPL_EXACT) && flag == TTFlag::EXACT) ||
            ((f & Config::TT_REPL_NEAR) && depth_used > e.depth - Config::TT_REPL_SLACK) ||
-           ((f & Config::TT_REPL_AGE) && e.gen != g_tt_gen);
+           ((f & Config::TT_REPL_AGE) && e.gen != (g_tt_gen & TTEntry::GEN_MASK));
 }
 
 // S2-29 counts (counter build only, EXTRA_FLAGS=-DFIXCNT_BUILD; printed as TTSCNT with FIX_COUNT_LOG): stores reaching a slot,
@@ -1251,8 +1263,8 @@ inline void ttsCount(const TTEntry& e, uint64_t key, int depth_used, TTFlag flag
     ++g_cnt_tts_kept;
     g_cnt_tts_kept_exact += (flag == TTFlag::EXACT);
     g_cnt_tts_kept_near += (depth_used > e.depth - Config::TT_REPL_SLACK);
-    g_cnt_tts_kept_old += (e.gen != g_tt_gen);
-    g_cnt_tts_kept_flip += (flag != e.flag);
+    g_cnt_tts_kept_old += (e.gen != (g_tt_gen & TTEntry::GEN_MASK));
+    g_cnt_tts_kept_flip += (flag != e.flag());
 }
 #define TTS_COUNT(e, k, d, f) ttsCount(e, k, d, f)
 #else
@@ -1291,11 +1303,9 @@ inline void addToSearchEvalCache(uint64_t key, int num_plies, int score, int dep
             entry.key = updatedKey;
             entry.score = score;
             entry.depth = depth_used;
-            entry.flag = flag;
-            entry.alpha = alpha_orig;
-            entry.beta = beta_orig;
+            entry.bound = static_cast<uint8_t>(flag);
             entry.valid = true;
-            entry.gen = g_tt_gen;
+            entry.gen = g_tt_gen & TTEntry::GEN_MASK;
         }
         return;
     }
@@ -1322,11 +1332,9 @@ inline void addToSearchEvalCache(uint64_t key, int num_plies, int score, int dep
         entry.key = updatedKey;
         entry.score = score;
         entry.depth = depth_used;
-        entry.flag = flag;
-        entry.alpha = alpha_orig;
-        entry.beta = beta_orig;
+        entry.bound = static_cast<uint8_t>(flag);
         entry.valid = true;
-        entry.gen = g_tt_gen;
+        entry.gen = g_tt_gen & TTEntry::GEN_MASK;
     }
 }
 

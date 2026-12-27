@@ -78,6 +78,16 @@ The pre-search and the razor stay in the code behind their switches whatever win
 full 32-bit score.** Depth takes 8 bits (`MAX_PLY` is 64), the move 16, and bound, valid and generation share a byte (generation modulo 32, read only
 under `TT_REPL_FIX`, which is off). 2^22 entries become 64 MB, below the 96 MB L3 cache. Read in queue #365b: every position's nodes
 must agree, then time, alone and with three copies at once.
+**T1 measured 12-27 (#365b): the same search, faster. It meets its rule and goes to the owner as a speed change.** Nodes, move and verdict agree on every position of the
+four sets at depth 10. Time of the searches alone, profile builds, pack against base:
+
+| | time | faster in | registered |
+|---|---|---|---|
+| one copy running | **0.991** | 6 of 8 | 0.98 (0.95 ... 1.00) |
+| three copies at once, as in our matches | **0.943** | 4 of 4 | 0.97 (0.93 ... 1.00) |
+
+The gain is mostly room in the shared L3 cache, so it is large when several games run and about 1% for one engine alone. The install is written and waits for the owner's
+yes (`selfplay/_queue_368_ttship.sh`): it adds the check #365b could not make, the same games move for move from warm tables. The bench is unchanged, so the build stays gen 7.15.
 **T3's format on paper, same 16 bytes:** the stored key drops to its upper 32 bits (the index already uses the low 22, so 54 bits are checked, a false
 match about once in 4 billion probes) and the freed 32 bits hold the raw static eval. S3's picker needs only the move, which is there.
 

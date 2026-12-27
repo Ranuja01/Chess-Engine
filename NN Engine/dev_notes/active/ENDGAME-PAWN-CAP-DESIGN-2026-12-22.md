@@ -132,3 +132,17 @@ Registered (before the build), against off: endgame set nodes `cap` +10% (+6 ...
 
 **It plays 4,000 games against production only when** `capm`'s endgame set is within +3% of off's nodes, it sees at least as many drawn positions as `cap`, and
 WAC300 is at least 246. Registered for the games: +1 (-9 ... +11). Otherwise the retune is all that is left for the cap. Slot: after the root tests (#365).
+
+### 7a. The screen (#365b, 2026-12-27): the margins help, but not enough. It does not play
+
+| against off | endgame set, nodes | WAC300 | STS300 | game100 | drawn positions seen (off 62 of 134) |
+|---|---|---|---|---|---|
+| cap | +8.7% ✓ | 251, +1.5% | 158, −1.3% | 60, +7.5% | 59 (−3 ✓) |
+| **capm** | **+4.3%** ✓ | 253, −1.8% | 160, −1.9% | 52, +3.3% | **65 (+3 ✓)** |
+| margins at 95% | −3.6% | 247, −0.5% | 171, −2.0% | 57, +4.4% | 62 |
+| margins at 90% | −5.0% | 247, −2.5% | 164, −3.0% | 56, +1.6% | 65 |
+| margins at 85% | −12.0% | 250, −2.3% | 174, −4.9% | 62, −1.4% | 62 |
+
+(✓ = inside the registered range.) The scaled margins do what they were built for: they take back half of the cap's extra nodes and see six more drawn positions than the cap
+alone. But the endgame set stays 4.3% above off, over the +3% bar, so by the rule of §7 it plays no games. The controls show that smaller margins save
+as much without any cap. **The cap and `CAP_MARGIN_PCT` wait for the final retune, together.** `CAP_MARGIN_PCT` stays on branch `pawn-ramp`.

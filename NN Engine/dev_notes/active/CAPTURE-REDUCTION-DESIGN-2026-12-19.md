@@ -425,3 +425,30 @@ because as a repair it may replace `pkg` without a proven gain.
 **So `q` is not proposed yet. #365c** (`selfplay/_queue_365c.sh`, after #365b, ~1.6 h) plays SF18 again on four fresh seeds, 2,000 games. Registered:
 centre -1.5 pp, band -5 ... +2. The fresh seeds decide alone: at z > -1 `q` goes to the owner as the repair; otherwise it is parked, gen 7.15 keeps its form
 and `red`'s outside judges are next, as section 10 says. This check can only make the rule stricter, and no further seeds follow it.
+
+## 13. SF18 again on fresh seeds (#365c, 2026-12-27): `q` is parked
+
+| seed | `q` | gen 7.15 | difference |
+|---|---|---|---|
+| 365901 | 78.0% | 82.2% | -4.2 pp |
+| 365902 | 77.6% | 80.6% | -3.0 |
+| 365903 | 75.0% | 79.6% | -4.6 |
+| 365904 | 79.4% | 76.4% | +3.0 |
+| **fresh, decides** (1,000 / 1,000 games) | 77.5% | 79.7% | **-2.20 pp +- 3.15, z -1.37** |
+
+Registered: centre -1.5, band -5 ... +2, so it lands inside the band and past the bar of -1. **`q` is parked and gen 7.15 keeps its form.** No further seeds follow.
+
+- With #364b's three seeds (shown only, they are the reason for this check): -3.1 pp over 1,750 games a side, z -2.5, and lower in 6 of 7 seeds. So the first
+  result was probably not chance alone, although its size was inflated.
+- What it means: finding more queen sacrifices on puzzles did not become points. Self-play is level and SF18 scores better against it. No mechanism is known.
+- **Trigger to re-test:** play depth rises by 2 plies or more (section 10: the skip's zone then hides less, and sparing the queen costs relatively less), or the final
+  retune, where the slope and the guard are tuned together. The switch stays in branch `capt-narrow`, off by default there.
+- Suggested to the owner, not decided: the repair rule should also ask for SF18 > -1 sigma, as the rule for gains does.
+
+**Next: `red`'s outside judges** (relaunch of `_queue_361.sh`, about 4 hours, behind #365e), as section 10 says. Written before they play:
+
+- `red` against gen 7.14, three seeds each of SF18 and SF1.1. Registered: pooled centre +1 pp, band -2 ... +4.
+- **It goes to the owner as the alternative form only when** it meets the outside half of the ship rule against gen 7.14 (pooled z > -1, SF18 > -1 sigma, SF1.1 not
+  negative) **and** it is not worse than `pkg` by the same measure: the difference between the two forms' pooled leads over their own controls at z > -1.
+  In self-play that comparison is already in: 3.3 Elo lower with an error of about +-11, z -0.6.
+- Otherwise the question of narrower forms closes with gen 7.15 as it is.

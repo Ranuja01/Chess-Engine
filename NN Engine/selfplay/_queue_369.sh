@@ -11,7 +11,7 @@
 # RULES: leg E plays e15, unless e15 takes more than 1.02 of e11's time and has the lower WAC sum: then e11. A form with a WAC sum < -10 is out.
 #   Leg G plays when the guard refuses at least 3% of the cuts the step alone decides, and gb's WAC sum is >= -10. A gain needs the self-play 95% lower
 #   bound > 0, then pooled outside z > -1, SF18 > -1 sigma, SF1.1 not negative, and the owner's yes. Level = parked with its partner (the margins).
-# Waits for #366. HOLDS: gaming.pause or q369.pause before each stage, pinned round, games chunk and judge leg (a guard interrupts running games within
+# Waits for #371 (which waits for #366). HOLDS: gaming.pause or q369.pause before each stage, pinned round, games chunk and judge leg (a guard interrupts running games within
 #   ~15 s; finished games are kept). Stop: touch /mnt/e/chess_data/q369.stop. Never edit this file or its binary while it waits or runs. Resume: relaunch.
 ND="/mnt/c/Users/Kumodth/OneDrive/Desktop/Programming/Chess Engine/Chess-Engine/NN Engine"
 WT="/mnt/e/chess_data/wt_tteval/NN Engine"
@@ -57,8 +57,8 @@ guard() { ( until ! timed_ok; do sleep 15; done; pkill -INT -f "[f]astchess-linu
 med() { sort -g | awk '{a[NR] = $1} END { if (NR % 2) print a[(NR + 1) / 2]; else print (a[NR / 2] + a[NR / 2 + 1]) / 2 }'; }
 COMMON="-openings file=$O/openings_uho.epd format=epd order=random -repeat -concurrency 3 -recover -resign movecount=3 score=1000 -draw movenumber=40 movecount=8 score=10"
 
-say "queued; waiting for #366 to end and the box to be quiet"
-until tail -3 /mnt/e/chess_data/q366.log | grep -qE "QUEUE 366 (DONE|ABORTED)$"; do stopped "the start"; sleep 60; done
+say "queued; waiting for #371 to end and the box to be quiet"
+until tail -3 /mnt/e/chess_data/q371.log 2>/dev/null | grep -qE "QUEUE 371 (DONE|ABORTED)$"; do stopped "the start"; sleep 60; done
 q=0; while [ $q -lt 3 ]; do stopped "the start"; if busy; then q=0; else q=$((q + 1)); fi; sleep 20; done
 START=$(date '+%Y-%m-%d %H:%M:%S'); T0=$(date +%s)
 say "start"

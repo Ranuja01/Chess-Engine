@@ -93,6 +93,7 @@ inline int sv2_rv_stride()
 // A measuring build only: the extra searches write the TT and the history tables.
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <cstdlib>
 
 inline constexpr int SV2_CP_WINDOW = 2000;   // millipawns
@@ -152,6 +153,13 @@ inline int sv2_cp_stride()
 {
 	static const int n = [] { const char *e = std::getenv("SV2_CP_STRIDE"); return e ? std::atoi(e) : 0; }();
 	return n;
+}
+// The trust log (SV2_TRUST_LOG = a file; unset = off): one line per sampled reverse-futility node, so the error of the eval can be
+// grouped by what the eval says the position is made of (diagnostics/trust_log.py, dev_notes/active/TRUST-LOG-DESIGN-2026-12-31.md).
+inline std::FILE *sv2_trust_file()
+{
+	static std::FILE *const f = [] { const char *e = std::getenv("SV2_TRUST_LOG"); return e && *e ? std::fopen(e, "w") : nullptr; }();
+	return f;
 }
 #endif
 

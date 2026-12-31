@@ -19,6 +19,9 @@
 #else
 
 #include "sv2_probe.h"
+#ifdef SV2_CORR_PROBE
+#include "eval_v2.h"   // ks_probe, for the trust log
+#endif
 #ifdef SV2_SHADOW_LOG
 #include <unistd.h>
 #endif
@@ -372,6 +375,26 @@ namespace sv2
 
 	// ── Root-frame access to the shared tables ─────────────────────────────────────────────────────────────────────────
 	// A window (a, b) in the frame of a node whose side to move is (or is not) the root side, as the root-frame window.
+#ifdef SV2_CORR_PROBE
+	// One line of the trust log (sv2_trust_file): "N rd lazy raw corr margin beta value | 44 king-safety counts | FEN". Scores are
+	// the side to move's view in millipawns: raw = the full static eval, corr = the correction history's change, margin = the
+	// reverse-futility margin asked at this node, value = what its own search says. The counts are ks_probe's first 44 (pairs, the
+	// white king's first; 10-11 are the scored units, 36-43 the safe checks by piece type).
+	static void trust_log_line(std::FILE *f, const BoardState &st, int rd, bool lazy, int raw, int corr, int margin, int beta, int value)
+	{
+		long long ks[70] = {};
+		uint64_t pawns = st.pawns, knights = st.knights, bishops = st.bishops, rooks = st.rooks, queens = st.queens, kings = st.kings,
+		         occupied = st.occupied, white = st.occupied_colour[true], black = st.occupied_colour[false], promoted = st.promoted,
+		         castling = st.castling_rights;
+		int ep = st.ep_square;
+		ks_probe(pawns, knights, bishops, rooks, queens, kings, white, black, ks);
+		std::fprintf(f, "N %d %d %d %d %d %d %d |", rd, (int)lazy, raw, corr, margin, beta, value);
+		for (int i = 0; i < 44; ++i)
+			std::fprintf(f, " %lld", ks[i]);
+		std::fprintf(f, " | %s\n", create_fen(pawns, knights, bishops, rooks, queens, kings, occupied, white, black, promoted, castling, ep, st.turn).c_str());
+	}
+#endif
+
 	template <bool RootSide> static inline int root_lo(int a, int b) { return RootSide ? a : -b; }
 	template <bool RootSide> static inline int root_hi(int a, int b) { return RootSide ? b : -a; }
 
@@ -985,6 +1008,9 @@ namespace sv2
 					q.w[r][side_bit] += pieces, q.ww[r][side_bit] += pieces * pieces, q.wy[r][side_bit] += pieces * y;
 					q.pw[r][side_bit] += pawn * pieces;
 					q.cut(0, raw - rfp_margin - beta, value >= beta, Config::CORR2_WP * pawn + Config::CORR2_WN * pieces);
+					if (std::FILE *const log = sv2_trust_file())
+						trust_log_line(log, current_state, rd, rfp_lazy, raw, (int)std::lround(Config::CORR2_WP * pawn + Config::CORR2_WN * pieces),
+						               rfp_margin, beta, value);
 				}
 				// Razoring's question at the same node, when its eval is below alpha: does the quiescence search fail low where the
 				// node's own search on its own window does?

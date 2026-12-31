@@ -817,6 +817,13 @@ int main()
         else if (cmd == "quit") { stop_search(); break; }
 #ifdef SV2_CORR_PROBE
         else if (cmd == "corrprobe") { wait_search(); say_corr_probe(); }
+        else if (cmd == "trustmark")   // starts a new game in the trust log
+        {
+            wait_search();
+            std::string tag;
+            in >> tag;
+            if (std::FILE *f = sv2_trust_file()) { std::fprintf(f, "G %s\n", tag.c_str()); std::fflush(f); }
+        }
 #endif
         else if (cmd == "d") say(g_have_pos ? pos::to_fen(g_game.history.back()) : std::string("(no position)"));
         else if (cmd == "perft") cmd_perft(in, false);

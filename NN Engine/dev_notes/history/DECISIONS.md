@@ -368,6 +368,17 @@ Conventions:
 - **Owner's words:** "i suppose then we can do that, and of course i bet there will be little tests and things to discuss in the meantime over the next few days"
 - **Evidence:** `active/SEARCH-TUNING-PLAN-2026-12-01.md` §5e · `active/S4-NODE-EVAL-AUDIT-2026-11-13.md` (12-10 entries) · queue #326
 
+### 2026-12-31: The network trains on our own data only
+- **Decision:** when the network stage comes, its training data is the engine's own: own games, own evaluation and search as the teacher. Other engines are read for ideas, not used as a data source.
+- **Why:** the engine should be truly the project's own. The price is known to be possible, not measured: the two engines in the histories that added another engine's data did better with it, in comparisons that were not controlled for size.
+- **Owner's words:** "i've always liked the idea that the engine, even when becoming NNUE based is truly our own, even if we are inspired by other engines. So id say yes."
+- **Evidence:** `reference/future-2026-12-31/ROADMAP-LATER.md` §5 · `reference/future-2026-12-31/NNUE-ONE-PERSON.md`
+
+### 2026-12-31: A hand-written and a network version side by side (direction, not final)
+- **Direction:** keep both evaluations in one engine with a switch, as Stockfish 12 to 15 did with `Use NNUE`. When and how to release stays open.
+- **Owner's words:** "I'm thinking we maintain an HCE and NNUE version, kinda like SF15 which can be turned on and off. For the release, well ill think about it when the time comes"
+- **Evidence:** `reference/future-2026-12-31/ROADMAP-LATER.md` §5
+
 ---
 
 ## Not yet covered

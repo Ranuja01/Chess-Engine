@@ -41,10 +41,14 @@ fixed nodes, never by loss.
 ## 4. Before a release (`THE-REST.md`)
 Memory bounded per process → stored values from the side to move, so the caches survive a change of side → Windows build and processor targets → `Threads` → several best lines. Free now: a protocol test script and a sanitizer run at ships.
 
-## 5. For the owner to decide, none of it now
-1. **Own data only?** Both engines that added another engine's data did better with it; neither comparison was fair, and own data was enough everywhere for the first network. The recommendation is to stay with our own: it is the point of the project.
-2. **A release before the network, or after?** Before means the HCE gets its place on the lists as itself.
-3. **A small network inside the HCE** (pawns and kings: +12 to +26 in Berserk and Ethereal) would exercise the whole chain years early, but the engine would no longer be purely hand-written.
+## 5. Decided, and still open
+1. **Decided 2026-12-31: own data only.** The two engines that added another engine's data did better with it, in comparisons that were not fair; own data was enough everywhere for the first network. Being our own is the point of the project.
+2. **Direction 2026-12-31: both evaluations stay, with a switch**, as in Stockfish 12 to 15. What follows from it (inference):
+   - "Retiring" a hand-written part (section 3) means taking it out of the network's path. The code stays, for the hand-written mode.
+   - The hand-written mode stays purely hand-written, so a small network inside it (pawns and kings: +12 to +26 in Berserk and Ethereal) would belong to the network side or not be built.
+   - The two modes need their own search margins: those are written in units of the evaluation, and a network's scale drifts with every new one.
+   - **Still open: does the hand-written mode keep improving, or is it frozen at its best version?** Stockfish froze its own. Kept alive, every search change needs testing in both modes, about twice the games.
+3. **Open: when to release.** A release before the network would put the hand-written engine on the lists as itself.
 
 ## 6. What brings this page back
 The evaluation retune is done and the engine measures above 3100, or the owner opens a stage earlier. The first two checks of section 3 do not wait for that.

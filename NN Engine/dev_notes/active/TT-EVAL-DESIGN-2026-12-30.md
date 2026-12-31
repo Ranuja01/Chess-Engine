@@ -47,3 +47,12 @@ happens today with the static eval; `SV2_STATIC_CUT_STORE` (built, off) is the c
 
 A miss does not close it: the margins of reverse futility and child futility were tuned on the static eval, and Stockfish retuned right after. A level result is parked with
 that partner (both margins, two levers), not rejected.
+
+## 5. On the same branch: a guard for the improving step (`RFP_IMPROVING_GUARD`, 0 = off)
+**The owner's rule of pairs:** a cut can look weak only because its guard is missing. Reverse futility lets an improving node cut one margin step sooner (gen 7.12). Koivisto brought the step in together with "the opponent has no
+threat" (#150, +10.4 and +6.0, tested twice against **no step at all**, so it shows that step and guard work, not that the step alone fails; v9.0 `search.cpp`: `depth - (isImproving && !enemyThreats)`), and Berserk has the same form. Koivisto's plain threat guard, which forbids the cut, was removed for a gain later; that is the form we
+played (`RFP_THREAT_GATE`, -5.8 / -30.0). In tune block 3 both runs moved the step down a little (94.2 and 93.6 from 100), as one would expect of a step that is wrong in some positions; below the rule's bar, so only a hint.
+- **Here:** at a node where the step alone decides the cut, it is dropped if a piece of the side to move is attacked by a cheaper one (2: any piece; 1: the queen only). Asked nowhere else, so the attack maps are rarely built.
+- **The pair:** guard 2 with today's step, and guard 2 with a **bolder** step (`RFP_IMPROVING_PCT 150`): the guard should be what makes the bolder cut affordable. The bolder step without the guard is the control.
+- **Registered (before any build):** guard 2 alone: nodes +1% (0 ... +3), Elo +1 (-6 ... +8). Step 150 alone: nodes -4% (-8 ... -1), -2 (-10 ... +6). Both: nodes -3% (-6 ... 0), **+4 (-5 ... +12)**.
+- **Before games:** the counters say how often the step decides a cut and how often a threat stands there. Under 3% held, the guard cannot matter and is closed without games.

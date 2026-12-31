@@ -1,0 +1,49 @@
+# The stored score as a better node eval (T3, S4 option 7) — design, 2026-12-30
+
+**Status: written on branch `tt-eval` (worktree `E:\chess_data\wt_tteval`), compiles, not built, nothing measured.** Knob `TT_EVAL`, 0 = off.
+
+## 1. The idea
+A position the table knows, but not deeply enough to end its search, still has a searched score with a bound. Where that bound says the static eval is
+off in one direction, the score is the better estimate: a lower bound above the eval, an upper bound below it, or an exact score.
+
+**The reference** (`research-2026-12-31/STOCKFISH-SEARCH-HISTORY.md`): in Stockfish since 2010-01-01 (807844ea, +14 Elo from 908 games, no error bar) in the same
+form ever since; their own count with the network is about 4 Elo in the main search and 7 at the quiescence stand-pat (sf_15). It came with a full eval at every node
+four days later (+12), which gen 7.12 has, and a retune of the null-move and razoring margins (+12).
+
+**What is different here:**
+- Our null-move gate, razoring and the null move's eval term are off, so in the main search only **reverse futility** reads the value. Stockfish's gain included null move.
+- Quiescence has a cache of its own and never reads the main table. So the stand-pat has two possible sources, one free (the slot just probed), one a second probe.
+- Child futility tests the child's eval from the parent, and the parent has just read the child's entry. The references test at the node itself, so this place is ours.
+- Lazy eval answers "is it above the bar" early. Where the stored score alone keeps the value below the bar, the full eval is asked for instead (`holds_below`);
+  `lazy_nocut` must stay 0.
+
+## 2. The switch: `TT_EVAL`, bits
+| bit | place | source |
+|---|---|---|
+| 1 | reverse futility at the node's entry (null gate, razoring, null eval term when on) | the node's own entry in the main table |
+| 2 | quiescence stand-pat | the quiescence cache's entry |
+| 4 | quiescence stand-pat | the main table's entry first |
+| 8 | child futility | the child's entry, already read |
+
+The improving comparison, the corrections' learning and delta pruning keep the static eval. Not used in an exclusion search, for mate scores, or near the fifty-move limit.
+
+**A risk to watch:** reverse futility returns the refined value and the parent stores it with the depth it asked for, so a shallow score can come back as a deeper entry. The same
+happens today with the static eval; `SV2_STATIC_CUT_STORE` (built, off) is the control if the numbers look wrong.
+
+## 3. Order of tests
+1. Gates: `TT_EVAL=0` = gen 7.15 (253 / 18,832,674) and equal node counts on every set; each bit changes the search; `lazy_nocut` = 0; counters show how often each place
+   has a score, changes the eval, and makes or undoes a cut.
+2. Screens, each bit alone and 3, 11, 15: nodes to depth 10 on three sets, the equal-node ladder, pinned time.
+3. Games at 10+0.1, 4,000 for the best form by the screens (one form, not a pick among results), then the judges by the ship rule.
+
+## 4. Registered (before any build)
+| | nodes at d10 | Elo at 10+0.1 |
+|---|---|---|
+| bit 1 | -1% (-4 ... +2) | +2 (-5 ... +9) |
+| bit 2 | -1% (-3 ... +1) | +2 (-5 ... +9) |
+| bit 4 | -2% (-5 ... +1), 1-3% more time a node | +2 (-7 ... +11) |
+| bit 8 | -1% (-3 ... +1) | +1 (-6 ... +8) |
+| the best form | -3% (-7 ... +1) | **+5 (-4 ... +14)** |
+
+A miss does not close it: the margins of reverse futility and child futility were tuned on the static eval, and Stockfish retuned right after. A level result is parked with
+that partner (both margins, two levers), not rejected.

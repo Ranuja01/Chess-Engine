@@ -271,7 +271,7 @@ runs move it the same way.
 - **Block 3 after the history games**: a landed H1 changes the history scale the statScore and pruning levers read, so block 3
   tunes on top of it (settle forms before constants).
 
-### 5h. Block 3 as it will run (written 2026-12-25, queue #367; not launched)
+### 5h. Block 3 (queue #367, ran 12-27 to 12-30): no lever agreed, gen 7.15 keeps its values
 Replaces the list in §5f, which predates gens 7.13-7.15. Spec `selfplay/spsa_block3.json`; every start value is the shipped one, so the
 tune starts from today's engine and needs no base knobs unless a root arm of #365 is about to ship.
 
@@ -295,6 +295,25 @@ tune starts from today's engine and needs no base knobs unless a root arm of #36
 - **Cost:** 800 points a run at 180 s a point (what blocks 1B and 2 took), about 40 h a run, two runs.
 - **Registered before any point:** one to three levers agree (`spsa_agree.py`'s rule), `STATSCORE_*` the likeliest; the tuned vector against its
   start in 4,000 games: centre +6, band -3 … +18. No lever agreeing, as in block 2, is a real possibility.
+
+**RESULT, 12-30 22:49. Two runs of 800 points (25,600 games in all), no warnings, stalls or errors. No lever meets the rule, so no match was played.**
+
+| lever | start | z run 1 | z run 2 | pooled (needs 2.5) | end 1 | end 2 | why it is dropped |
+|---|---|---|---|---|---|---|---|
+| `STATSCORE_OFFSET` | 2952 | -0.71 | -3.15 | -2.73 | 2895 | 2633 | run 1 is below 1.0 |
+| `RFP_IMPROVING_PCT` | 100 | -1.64 | -1.52 | -2.24 | 94.2 | 93.6 | pooled below 2.5 |
+| `RFP_MARGIN` | 570 | -0.81 | -2.16 | -2.10 | 561 | 549 | run 1 below 1.0, pooled below 2.5 |
+| `LMP_BASE` | 2 | -1.38 | -1.14 | -1.78 | 1.86 | 1.89 | pooled below 2.5, rounds to 2 |
+| `STATSCORE_DIVISOR` | 4779 | -0.29 | +2.40 | +1.50 | 4699 | 5027 | opposite signs |
+| `SEE_PRUNE_CAPTURE_SLOPE` | 700 | +0.50 | +0.56 | +0.75 | 701 | 709 | below every bar |
+| `SINGULAR_MARGIN` | 12 | -0.10 | -0.74 | -0.59 | 12.0 | 11.5 | below every bar |
+| `CORR2_CUT_PCT` | 40 | -1.81 | +1.28 | -0.38 | 37.6 | 42.1 | opposite signs |
+
+- **Reading:** the search is flat around today's values at this resolution; the registered "no lever agreeing, as in block 2" is what happened. It does not
+  prove the values are best: a lever worth 1-3 Elo does not show in 12,800 games a run.
+- **For the final tuning pass,** three leans had the same sign in both runs: `RFP_IMPROVING_PCT` near 94, `RFP_MARGIN` near 555, `STATSCORE_OFFSET` near 2760.
+- `RFP_IMPROVING_PCT` met the rule at 644 points of run 2 (pooled -2.81) and no longer did at 782: an unfinished run is not a verdict.
+- `SEE_PRUNE_CAPTURE_SLOPE` stayed at its start in both runs, so the trigger for a direct match of `red` (CAPTURE-REDUCTION-DESIGN §14) has not fired.
 
 ## 6. Decisions for the owner
 1. **Budget per tune:** small (~4-5 days), medium (~7-9 days) or large (~2 weeks) calendar, replication included.

@@ -1,0 +1,1018 @@
+# build: AlphaUX (v2 gen 7.15) (build_uci/chess_engine_uci, md5 969a2aab1bfc)
+# knobs: 
+# started: 2026-12-30 21:47
+pygame 2.6.0 (SDL 2.28.4, Python 3.11.5)
+Hello from the pygame community. https://www.pygame.org/contribute.html
+
+Evaluation:  +0.37  (engine's view; White's view +37)
+Depth:  17
+Positions Analyzed:  5950933
+Average Static Analysis Speed:  1223716
+PV:  1. Kc3 e5 2. b3 Kb6 3. Kb2 d5 4. d4 exd4
+Move:  Kc3  (ply 1 )
+Time Taken:  4.949
+
+AlphaUX   clock White 2:57.1  Black 3:00.0
+Stockfish clock White 3:00.0  Black 2:56.5
+
+Evaluation:  +0.31  (engine's view; White's view +31)
+Depth:  17
+Positions Analyzed:  2042598
+Average Static Analysis Speed:  1263202
+PV:  2. d4 e5 3. Kd2 exd4 4. Ke1 Kb6 5. Qxd4+ c5
+Move:  d4  (ply 3 )
+Time Taken:  1.619
+
+AlphaUX   clock White 2:57.4  Black 2:56.3
+Stockfish clock White 3:00.1  Black 2:52.1
+
+Evaluation:  +0.44  (engine's view; White's view +44)
+Depth:  19
+Positions Analyzed:  7525720
+Average Static Analysis Speed:  1290197
+PV:  3. b3 Kb6 4. Kb2 a5 5. Nc3 Bb4 6. Qd3 Bxc3+
+Move:  b3  (ply 5 )
+Time Taken:  5.834
+
+AlphaUX   clock White 2:53.6  Black 2:51.7
+Stockfish clock White 2:56.0  Black 2:47.8
+
+Evaluation:  +0.23  (engine's view; White's view +23)
+Depth:  19
+Positions Analyzed:  5338598
+Average Static Analysis Speed:  1368520
+PV:  4. a4 Kb6 5. Kb2 Ka7 6. Nf3
+Move:  a4  (ply 7 )
+Time Taken:  3.902
+
+AlphaUX   clock White 2:51.7  Black 2:47.1
+Stockfish clock White 2:53.8  Black 2:43.2
+
+Evaluation:  +0.51  (engine's view; White's view +51)
+Depth:  21
+Positions Analyzed:  4890167
+Average Static Analysis Speed:  1378288
+PV:  5. Kb2 Ka7 6. Nf3
+Move:  Kb2  (ply 9 )
+Time Taken:  3.549
+
+AlphaUX   clock White 2:50.1  Black 2:42.1
+Stockfish clock White 2:51.8  Black 2:35.9
+
+Evaluation:  +0.52  (engine's view; White's view +52)
+Depth:  20
+Positions Analyzed:  5755217
+Average Static Analysis Speed:  1366385
+PV:  6. Nf3 Nc6 7. Ne5 Qe8 8. Nxc6+ dxc6 9. f3 e5
+Move:  Nf3  (ply 11 )
+Time Taken:  4.214
+
+AlphaUX   clock White 2:47.9  Black 2:34.3
+Stockfish clock White 2:49.1  Black 2:29.7
+
+Evaluation:  +0.24  (engine's view; White's view +24)
+Depth:  18
+Positions Analyzed:  7191099
+Average Static Analysis Speed:  1275469
+PV:  7. Ne5 Qe7 8. a5
+Move:  Ne5  (ply 13 )
+Time Taken:  5.64
+
+AlphaUX   clock White 2:44.3  Black 2:27.6
+Stockfish clock White 2:45.0  Black 2:25.3
+
+Evaluation:  +0.23  (engine's view; White's view +23)
+Depth:  19
+Positions Analyzed:  7355315
+Average Static Analysis Speed:  1299525
+PV:  8. a5 b5 9. Nc3 d6 10. Nd3 Nc6 11. e4 Nxd4
+Move:  a5  (ply 15 )
+Time Taken:  5.662
+
+AlphaUX   clock White 2:40.6  Black 2:22.7
+Stockfish clock White 2:40.7  Black 2:22.3
+
+Evaluation:  +0.38  (engine's view; White's view +38)
+Depth:  17
+Positions Analyzed:  3773436
+Average Static Analysis Speed:  1274809
+PV:  9. f3 d5 10. e4 dxe4 11. c4 bxc4 12. Bxc4 Bb7
+Move:  f3  (ply 17 )
+Time Taken:  2.961
+
+AlphaUX   clock White 2:39.7  Black 2:19.0
+Stockfish clock White 2:39.1  Black 2:19.8
+
+Evaluation:  +0.42  (engine's view; White's view +42)
+Depth:  18
+Positions Analyzed:  8535055
+Average Static Analysis Speed:  1210817
+PV:  10. e4 dxe4 11. c4 bxc4 12. fxe4 Bb7 13. Bxc4 Nbd7
+Move:  e4  (ply 19 )
+Time Taken:  7.051
+
+AlphaUX   clock White 2:34.6  Black 2:15.9
+Stockfish clock White 2:33.4  Black 2:15.2
+
+Evaluation:  +0.57  (engine's view; White's view +57)
+Depth:  19
+Positions Analyzed:  11676314
+Average Static Analysis Speed:  1278755
+PV:  11. c4 bxc4 12. fxe4 Nxe4 13. Be3 Bb7 14. Bxc4 Nd7
+Move:  c4  (ply 21 )
+Time Taken:  9.133
+
+AlphaUX   clock White 2:27.5  Black 2:10.5
+Stockfish clock White 2:25.5  Black 2:11.3
+
+Evaluation:  +0.46  (engine's view; White's view +46)
+Depth:  17
+Positions Analyzed:  9948204
+Average Static Analysis Speed:  1215715
+PV:  12. fxe4 Nbd7 13. Bxc4 Bb7 14. Nc3 Bb4 15. Be3 Bxc3+
+Move:  fxe4  (ply 23 )
+Time Taken:  8.185
+
+AlphaUX   clock White 2:21.3  Black 2:05.9
+Stockfish clock White 2:18.5  Black 2:08.1
+
+Evaluation:  +0.43  (engine's view; White's view +43)
+Depth:  17
+Positions Analyzed:  4506931
+Average Static Analysis Speed:  1385895
+PV:  13. Be3 Bb7 14. Nc3 f6 15. Bxc4 fxe5 16. d5+ Nc5
+Move:  Be3  (ply 25 )
+Time Taken:  3.253
+
+AlphaUX   clock White 2:20.0  Black 2:02.0
+Stockfish clock White 2:16.6  Black 2:00.7
+
+Evaluation:  +0.82  (engine's view; White's view +82)
+Depth:  16
+Positions Analyzed:  3563228
+Average Static Analysis Speed:  1341576
+PV:  14. Bxc4 Nxe5 15. dxe5+ Kb8 16. Nd2
+Move:  Bxc4  (ply 27 )
+Time Taken:  2.657
+
+AlphaUX   clock White 2:19.4  Black 1:53.8
+Stockfish clock White 2:15.2  Black 1:54.9
+
+Evaluation:  +0.47  (engine's view; White's view +47)
+Depth:  18
+Positions Analyzed:  11598582
+Average Static Analysis Speed:  1389218
+PV:  15. Nd2 Nxd2 16. Qxd2 Kb8 17. Rhe1 Bb7 18. Bf2 Bxg2
+Move:  Nd2  (ply 29 )
+Time Taken:  8.351
+
+AlphaUX   clock White 2:13.0  Black 1:47.4
+Stockfish clock White 2:08.2  Black 1:50.8
+
+Evaluation:  +0.70  (engine's view; White's view +70)
+Depth:  19
+Positions Analyzed:  8012838
+Average Static Analysis Speed:  1398645
+PV:  16. d5+ Kb8 17. dxe6 Bxe6 18. Re1 Nd5 19. Bd4 Nb5
+Move:  d5+  (ply 31 )
+Time Taken:  5.73
+
+AlphaUX   clock White 2:09.3  Black 1:42.6
+Stockfish clock White 2:03.7  Black 1:51.6
+
+Evaluation:  +0.78  (engine's view; White's view +78)
+Depth:  18
+Positions Analyzed:  4328379
+Average Static Analysis Speed:  1560901
+PV:  17. dxe6 Bxe6 18. Re1 Nb5 19. Qf3 Bd5 20. Ba7+ Rxa7
+Move:  dxe6  (ply 33 )
+Time Taken:  2.775
+
+AlphaUX   clock White 2:08.5  Black 1:42.6
+Stockfish clock White 2:02.2  Black 1:49.6
+
+Evaluation:  +0.79  (engine's view; White's view +79)
+Depth:  17
+Positions Analyzed:  3214478
+Average Static Analysis Speed:  1439533
+PV:  18. Ndxc4 Qxe6 19. Qd4 Nd5 20. Rhe1 f6 21. Bd2
+Move:  Ndxc4  (ply 35 )
+Time Taken:  2.235
+
+AlphaUX   clock White 2:08.3  Black 1:39.9
+Stockfish clock White 2:01.2  Black 1:46.0
+
+Evaluation:  +0.53  (engine's view; White's view +53)
+Depth:  18
+Positions Analyzed:  10259186
+Average Static Analysis Speed:  1498347
+PV:  19. Bd4 Nd5 20. Qf3 f6 21. Nd3 Qb5 22. Rhe1
+Move:  Bd4  (ply 37 )
+Time Taken:  6.848
+
+AlphaUX   clock White 2:03.5  Black 1:35.5
+Stockfish clock White 1:55.6  Black 1:43.1
+
+Evaluation:  +0.36  (engine's view; White's view +36)
+Depth:  16
+Positions Analyzed:  9949817
+Average Static Analysis Speed:  1353900
+PV:  20. Re1 Bc5 21. Bxc5 Qxc5 22. Qf3 Bd5 23. Qe3 Qxe3
+Move:  Re1  (ply 39 )
+Time Taken:  7.351
+
+AlphaUX   clock White 1:58.1  Black 1:31.9
+Stockfish clock White 1:49.5  Black 1:38.7
+
+Evaluation:  +0.20  (engine's view; White's view +20)
+Depth:  16
+Positions Analyzed:  5223123
+Average Static Analysis Speed:  1377042
+PV:  21. Qf3+ Bd5 22. Qg3 Ne4 23. Qg4 f5 24. Qxf5 Bxc4
+Move:  Qf3+  (ply 41 )
+Time Taken:  3.795
+
+AlphaUX   clock White 1:56.3  Black 1:26.7
+Stockfish clock White 1:46.9  Black 1:35.6
+
+Evaluation:  +0.00  (engine's view; White's view 0)
+Depth:  17
+Positions Analyzed:  18994650
+Average Static Analysis Speed:  1325608
+PV:  22. Qf4 Re8 23. Rac1 Bb4 24. Re3 Kb8 25. Re2 Bxa5
+Move:  Qf4  (ply 43 )
+Time Taken:  14.33
+
+AlphaUX   clock White 1:44.0  Black 1:22.8
+Stockfish clock White 1:33.8  Black 1:15.9
+
+Evaluation:  -0.53  (engine's view; White's view -53)
+Depth:  18
+Positions Analyzed:  5470362
+Average Static Analysis Speed:  1454110
+PV:  23. Qc1 Rd8 24. Ra4 f6 25. Nd3 c5 26. Bc3 Bxc4
+Move:  Qc1  (ply 45 )
+Time Taken:  3.763
+
+AlphaUX   clock White 1:42.2  Black 1:02.4
+Stockfish clock White 1:31.3  Black 1:14.4
+
+Evaluation:  -0.64  (engine's view; White's view -64)
+Depth:  19
+Positions Analyzed:  5592152
+Average Static Analysis Speed:  1615761
+PV:  24. Nd3 Rd8 25. Ra4 c5 26. Bc3 Bxc4 27. Rxc4
+Move:  Nd3  (ply 47 )
+Time Taken:  3.463
+
+AlphaUX   clock White 1:40.7  Black 1:00.1
+Stockfish clock White 1:29.1  Black 1:12.4
+
+Evaluation:  -0.64  (engine's view; White's view -64)
+Depth:  19
+Positions Analyzed:  8493462
+Average Static Analysis Speed:  1559578
+PV:  25. Ra4 c5 26. Bc3 Bxc4
+Move:  Ra4  (ply 49 )
+Time Taken:  5.448
+
+AlphaUX   clock White 1:37.3  Black 0:57.2
+Stockfish clock White 1:24.8  Black 1:07.8
+
+Evaluation:  -1.46  (engine's view; White's view -146)
+Depth:  16
+Positions Analyzed:  7317953
+Average Static Analysis Speed:  1326196
+PV:  26. Qc3 Qg5 27. Bf2 Bxa4 28. bxa4 Nf4 29. Nxf4 Qxf4
+Move:  Qc3  (ply 51 )
+Time Taken:  5.52
+
+AlphaUX   clock White 1:33.8  Black 0:51.8
+Stockfish clock White 1:20.5  Black 1:06.5
+
+Evaluation:  -0.96  (engine's view; White's view -96)
+Depth:  16
+Positions Analyzed:  12690757
+Average Static Analysis Speed:  1354114
+PV:  27. Ka1 Nf4 28. Nxf4 Qxf4 29. Bg1 Re8 30. Ra2 Rxe1+
+Move:  Ka1  (ply 53 )
+Time Taken:  9.374
+
+AlphaUX   clock White 1:26.4  Black 0:49.7
+Stockfish clock White 1:12.3  Black 1:03.5
+
+Evaluation:  -0.69  (engine's view; White's view -69)
+Depth:  16
+Positions Analyzed:  9036190
+Average Static Analysis Speed:  1325148
+PV:  28. Bg1 Qxg2 29. Ra2 Qg5 30. Rd2
+Move:  Bg1  (ply 55 )
+Time Taken:  6.821
+
+AlphaUX   clock White 1:21.6  Black 0:46.0
+Stockfish clock White 1:06.7  Black 0:59.2
+
+Evaluation:  +0.00  (engine's view; White's view 0)
+Depth:  18
+Positions Analyzed:  18586764
+Average Static Analysis Speed:  1431292
+PV:  29. Ndb2 Qxg2 30. Qe3 Kc8 31. Rc1 Qg5 32. Nb6+ Kb8
+Move:  Ndb2  (ply 57 )
+Time Taken:  12.988
+
+AlphaUX   clock White 1:10.6  Black 0:40.9
+Stockfish clock White 0:55.0  Black 0:58.4
+
+Evaluation:  +0.00  (engine's view; White's view 0)
+Depth:  18
+Positions Analyzed:  5206205
+Average Static Analysis Speed:  1573346
+PV:  30. Qe3 Kc8 31. Rc1 Qg5 32. Nb6+ Kb8 33. Nd7+ Kc8
+Move:  Qe3  (ply 59 )
+Time Taken:  3.311
+
+AlphaUX   clock White 1:09.3  Black 0:39.4
+Stockfish clock White 0:52.9  Black 0:55.3
+
+Evaluation:  +0.91  (engine's view; White's view +91)
+Depth:  17
+Positions Analyzed:  5030616
+Average Static Analysis Speed:  1503022
+PV:  31. Qe6 Qd5 32. Qb6+ Kc8 33. h3
+Move:  Qe6  (ply 61 )
+Time Taken:  3.349
+
+AlphaUX   clock White 1:07.9  Black 0:35.5
+Stockfish clock White 0:50.8  Black 0:53.0
+
+Evaluation:  +0.42  (engine's view; White's view +42)
+Depth:  20
+Positions Analyzed:  18260607
+Average Static Analysis Speed:  1679908
+PV:  32. Qb6+ Kc8 33. h3 Qb7 34. Qe6+ Kb8 35. Bh2+ Ka7
+Move:  Qb6+  (ply 63 )
+Time Taken:  10.872
+
+AlphaUX   clock White 0:59.1  Black 0:32.5
+Stockfish clock White 0:41.2  Black 0:52.5
+
+Evaluation:  +0.42  (engine's view; White's view +42)
+Depth:  19
+Positions Analyzed:  10946275
+Average Static Analysis Speed:  1705558
+PV:  33. h3 Qb7 34. Qe6+ Kb8 35. Bh2+
+Move:  h3  (ply 65 )
+Time Taken:  6.42
+
+AlphaUX   clock White 0:54.6  Black 0:31.2
+Stockfish clock White 0:36.0  Black 0:51.8
+
+Evaluation:  +0.50  (engine's view; White's view +50)
+Depth:  18
+Positions Analyzed:  3565513
+Average Static Analysis Speed:  1660695
+PV:  34. Qe6+ Kb8 35. Bh2+ Ka8 36. Nb6+ Ka7 37. Rae4 Rd2
+Move:  Qe6+  (ply 67 )
+Time Taken:  2.148
+
+AlphaUX   clock White 0:54.5  Black 0:29.7
+Stockfish clock White 0:35.1  Black 0:50.5
+
+Evaluation:  +0.13  (engine's view; White's view +13)
+Depth:  18
+Positions Analyzed:  9546337
+Average Static Analysis Speed:  1572189
+PV:  35. Bh2+ Ka8 36. Nb6+ Ka7 37. Rae4 Rd2 38. Bg1 f5
+Move:  Bh2+  (ply 69 )
+Time Taken:  6.074
+
+AlphaUX   clock White 0:50.4  Black 0:27.7
+Stockfish clock White 0:30.2  Black 0:48.8
+
+Evaluation:  +0.00  (engine's view; White's view 0)
+Depth:  18
+Positions Analyzed:  7818972
+Average Static Analysis Speed:  1658318
+PV:  36. Nb6+ Ka7 37. N6c4 Ka8
+Move:  Nb6+  (ply 71 )
+Time Taken:  4.717
+
+AlphaUX   clock White 0:47.7  Black 0:25.2
+Stockfish clock White 0:26.7  Black 0:50.6
+
+Evaluation:  +0.00  (engine's view; White's view 0)
+Depth:  18
+Positions Analyzed:  4962194
+Average Static Analysis Speed:  1666284
+PV:  37. N6c4 Rd4 38. Nb6 Rd2 39. Nc8+ Ka8 40. Nb6+ Ka7
+Move:  N6c4  (ply 73 )
+Time Taken:  2.98
+
+AlphaUX   clock White 0:46.7  Black 0:26.1
+Stockfish clock White 0:24.9  Black 0:49.8
+
+Evaluation:  -0.96  (engine's view; White's view -96)
+Depth:  19
+Positions Analyzed:  11676063
+Average Static Analysis Speed:  1617407
+PV:  38. Ka2 Qd7 39. Kb1 Qxe6 40. Rxe6 Bxa4 41. Nxa4 Rd1+
+Move:  Ka2  (ply 75 )
+Time Taken:  7.221
+
+AlphaUX   clock White 0:41.5  Black 0:24.6
+Stockfish clock White 0:18.9  Black 0:46.5
+
+Evaluation:  -0.31  (engine's view; White's view -31)
+Depth:  19
+Positions Analyzed:  5242302
+Average Static Analysis Speed:  1573792
+PV:  39. Qg4 g6 40. Qg1 Qc8 41. Re2 Bxa4 42. Nxa4 Qc6
+Move:  Qg4  (ply 77 )
+Time Taken:  3.334
+
+AlphaUX   clock White 0:40.2  Black 0:20.4
+Stockfish clock White 0:16.8  Black 0:46.0
+
+Evaluation:  -0.31  (engine's view; White's view -31)
+Depth:  16
+Positions Analyzed:  2259426
+Average Static Analysis Speed:  1522524
+PV:  40. Qg1 Qc8
+Move:  Qg1  (ply 79 )
+Time Taken:  1.486
+
+AlphaUX   clock White 0:40.7  Black 0:19.2
+Stockfish clock White 0:16.6  Black 0:45.2
+
+Evaluation:  -0.61  (engine's view; White's view -61)
+Depth:  18
+Positions Analyzed:  4327544
+Average Static Analysis Speed:  1245694
+PV:  41. Nxa4 Qc6 42. Nab6 Rg8 43. Qe3 Rg7 44. h4 Rf7
+Move:  Nxa4  (ply 81 )
+Time Taken:  3.476
+
+AlphaUX   clock White 0:39.2  Black 0:17.6
+Stockfish clock White 0:14.2  Black 0:44.5
+
+Evaluation:  -0.51  (engine's view; White's view -51)
+Depth:  18
+Positions Analyzed:  6982807
+Average Static Analysis Speed:  1088682
+PV:  42. Qf2 f5 43. Ne5 Qd5 44. Nc4 f4 45. Re5 Qd1
+Move:  Qf2  (ply 83 )
+Time Taken:  6.417
+
+AlphaUX   clock White 0:34.8  Black 0:16.1
+Stockfish clock White 0:09.0  Black 0:41.1
+
+Evaluation:  -0.57  (engine's view; White's view -57)
+Depth:  19
+Positions Analyzed:  12695809
+Average Static Analysis Speed:  1571457
+PV:  43. Qe2 Nf4
+Move:  Qe2  (ply 85 )
+Time Taken:  8.081
+
+AlphaUX   clock White 0:28.7  Black 0:11.8
+Stockfish clock White 0:02.1  Black 0:38.7
+
+Evaluation:  -0.73  (engine's view; White's view -73)
+Depth:  18
+Positions Analyzed:  3029558
+Average Static Analysis Speed:  1555214
+PV:  44. Qe8 Qxe8 45. Rxe8 Nxh3 46. Bc7 Kb7
+Move:  Qe8  (ply 87 )
+Time Taken:  1.95
+
+AlphaUX   clock White 0:28.8  Black 0:08.6
+Stockfish clock White 0:01.4  Black 0:34.6
+
+Evaluation:  -0.61  (engine's view; White's view -61)
+Depth:  18
+Positions Analyzed:  1230978
+Average Static Analysis Speed:  1495720
+PV:  45. Rxe8 Nxh3 46. Rc8 Nf4 47. Nxc5 Bxc5
+Move:  Rxe8  (ply 89 )
+Time Taken:  0.824
+
+AlphaUX   clock White 0:29.9  Black 0:03.8
+Stockfish clock White 0:01.8  Black 0:34.1
+
+Evaluation:  -0.87  (engine's view; White's view -87)
+Depth:  19
+Positions Analyzed:  4190837
+Average Static Analysis Speed:  1555618
+PV:  46. Rc8 Nf4 47. Nxc5 Bxc5 48. Rxh8 h5 49. Rh7+ Kb8
+Move:  Rc8  (ply 91 )
+Time Taken:  2.696
+
+AlphaUX   clock White 0:29.2  Black 0:02.5
+Stockfish clock White 0:00.3  Black 0:33.2
+
+Evaluation:  -0.85  (engine's view; White's view -85)
+Depth:  20
+Positions Analyzed:  24432427
+Average Static Analysis Speed:  1560180
+PV:  47. Nxc5 Bxc5 48. Rxh8 h5 49. Rc8 Bb4 50. Rc7+ Ka8
+Move:  Nxc5  (ply 93 )
+Time Taken:  15.663
+
+AlphaUX   clock White 0:15.6  Black 0:00.7
+Stockfish clock White 0:00.0  Black 0:32.0
+
+Evaluation:  -0.85  (engine's view; White's view -85)
+Depth:  20
+Positions Analyzed:  2286849
+Average Static Analysis Speed:  1623029
+PV:  48. Rxh8 h5 49. Rc8
+Move:  Rxh8  (ply 95 )
+Time Taken:  1.41
+
+AlphaUX   clock White 0:16.2  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:31.4
+
+Evaluation:  -1.58  (engine's view; White's view -158)
+Depth:  19
+Positions Analyzed:  6261863
+Average Static Analysis Speed:  1616381
+PV:  49. Rh7+ Kb8 50. Rf7 g5
+Move:  Rh7+  (ply 97 )
+Time Taken:  3.875
+
+AlphaUX   clock White 0:14.3  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:30.2
+
+Evaluation:  -1.28  (engine's view; White's view -128)
+Depth:  19
+Positions Analyzed:  11667885
+Average Static Analysis Speed:  1579088
+PV:  50. Rc7 Ne6 51. Rf7 Rd1 52. b4 Rh1 53. bxc5 Rxh2+
+Move:  Rc7  (ply 99 )
+Time Taken:  7.391
+
+AlphaUX   clock White 0:08.9  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:29.2
+
+Evaluation:  -1.34  (engine's view; White's view -134)
+Depth:  17
+Positions Analyzed:  2679429
+Average Static Analysis Speed:  1616060
+PV:  51. Nb6+ Kb8 52. Rd7 Re4 53. Nd5
+Move:  Nb6+  (ply 101 )
+Time Taken:  1.66
+
+AlphaUX   clock White 0:09.2  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:31.2
+
+Evaluation:  -1.64  (engine's view; White's view -164)
+Depth:  18
+Positions Analyzed:  2326827
+Average Static Analysis Speed:  1709645
+PV:  52. Rd7 Re4 53. Nd5 g5 54. Nxb4 Rxb4 55. Rd6 Kb7
+Move:  Rd7  (ply 103 )
+Time Taken:  1.363
+
+AlphaUX   clock White 0:09.9  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:31.1
+
+Evaluation:  -1.65  (engine's view; White's view -165)
+Depth:  17
+Positions Analyzed:  1579319
+Average Static Analysis Speed:  1727920
+PV:  53. Nd5 Bd2 54. Bxf4+ Bxf4 55. Rg7 Re2+ 56. Ka3 Bd6+
+Move:  Nd5  (ply 105 )
+Time Taken:  0.916
+
+AlphaUX   clock White 0:11.0  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:30.0
+
+Evaluation:  -1.34  (engine's view; White's view -134)
+Depth:  19
+Positions Analyzed:  4870501
+Average Static Analysis Speed:  1606365
+PV:  54. Nxb4 Rxb4 55. Rd6 Kb7 56. Rxf6 Re4 57. Ka3 Ne6
+Move:  Nxb4  (ply 107 )
+Time Taken:  3.034
+
+AlphaUX   clock White 0:09.9  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:28.7
+
+Evaluation:  -1.46  (engine's view; White's view -146)
+Depth:  18
+Positions Analyzed:  1744223
+Average Static Analysis Speed:  1730379
+PV:  55. Rd6 Rb5 56. Rxf6
+Move:  Rd6  (ply 109 )
+Time Taken:  1.009
+
+AlphaUX   clock White 0:10.9  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:23.7
+
+Evaluation:  -1.44  (engine's view; White's view -144)
+Depth:  17
+Positions Analyzed:  2766773
+Average Static Analysis Speed:  1668741
+PV:  56. Rxf6 h4 57. Ka3 Rb5 58. Bxf4 gxf4 59. Rf7+ Kc6
+Move:  Rxf6  (ply 111 )
+Time Taken:  1.66
+
+AlphaUX   clock White 0:11.3  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:23.6
+
+Evaluation:  -1.25  (engine's view; White's view -125)
+Depth:  18
+Positions Analyzed:  2189898
+Average Static Analysis Speed:  1735259
+PV:  57. Rg6 Rb5 58. Rg7+ Kc8 59. Kb2 Nb4 60. Rc7+ Kd8
+Move:  Rg6  (ply 113 )
+Time Taken:  1.264
+
+AlphaUX   clock White 0:12.0  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:22.7
+
+Evaluation:  -1.18  (engine's view; White's view -118)
+Depth:  17
+Positions Analyzed:  1953071
+Average Static Analysis Speed:  1288305
+PV:  58. Rg7+ Kc8 59. Kb2 Nb4 60. Kc3 h4 61. Kd4 Rxa5
+Move:  Rg7+  (ply 115 )
+Time Taken:  1.519
+
+AlphaUX   clock White 0:12.5  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:22.8
+
+Evaluation:  -1.18  (engine's view; White's view -118)
+Depth:  16
+Positions Analyzed:  1002603
+Average Static Analysis Speed:  1029366
+PV:  59. Kb2 Nb4 60. Kc3 h4 61. Rg8+ Kd7 62. Rg6 Nd5+
+Move:  Kb2  (ply 117 )
+Time Taken:  0.976
+
+AlphaUX   clock White 0:13.5  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:22.7
+
+Evaluation:  -1.19  (engine's view; White's view -119)
+Depth:  17
+Positions Analyzed:  3359111
+Average Static Analysis Speed:  992351
+PV:  60. Rc7+ Kd8 61. Ra7 Nc4+ 62. Kc3 Nxa5 63. Rxa6 Rxb3+
+Move:  Rc7+  (ply 119 )
+Time Taken:  3.388
+
+AlphaUX   clock White 0:12.1  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:24.6
+
+Evaluation:  -1.38  (engine's view; White's view -138)
+Depth:  17
+Positions Analyzed:  3162643
+Average Static Analysis Speed:  945201
+PV:  61. Ra7 Nc4+ 62. Kc3 Nxa5 63. Rxa6 Rxb3+ 64. Kd4 Rb5
+Move:  Ra7  (ply 121 )
+Time Taken:  3.349
+
+AlphaUX   clock White 0:10.8  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:23.2
+
+Evaluation:  -1.64  (engine's view; White's view -164)
+Depth:  17
+Positions Analyzed:  2349047
+Average Static Analysis Speed:  1539349
+PV:  62. Kc3 Nxa5 63. b4 Nc6 64. Rxa6 Kd7 65. Ra4 Rf5
+Move:  Kc3  (ply 123 )
+Time Taken:  1.528
+
+AlphaUX   clock White 0:11.2  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:22.3
+
+Evaluation:  -1.76  (engine's view; White's view -176)
+Depth:  16
+Positions Analyzed:  1534700
+Average Static Analysis Speed:  1668152
+PV:  63. b4 Nc6 64. Rxa6 Kd7 65. Ra4 Rf5 66. Ra2 h4
+Move:  b4  (ply 125 )
+Time Taken:  0.922
+
+AlphaUX   clock White 0:12.3  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:22.4
+
+Evaluation:  -1.87  (engine's view; White's view -187)
+Depth:  19
+Positions Analyzed:  3934945
+Average Static Analysis Speed:  1562105
+PV:  64. Rxa6 Kd7 65. Bg1 h4 66. Bc5 h3 67. Ra2
+Move:  Rxa6  (ply 127 )
+Time Taken:  2.521
+
+AlphaUX   clock White 0:11.8  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:21.4
+
+Evaluation:  -2.01  (engine's view; White's view -201)
+Depth:  18
+Positions Analyzed:  4865000
+Average Static Analysis Speed:  1594559
+PV:  65. Ra2 Rxb4 66. Rd2+ Ke8 67. Rd6 Rb1
+Move:  Ra2  (ply 129 )
+Time Taken:  3.052
+
+AlphaUX   clock White 0:10.7  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:18.2
+
+Evaluation:  -2.01  (engine's view; White's view -201)
+Depth:  17
+Positions Analyzed:  410147
+Average Static Analysis Speed:  1046293
+PV:  66. Rd2+ Ke8
+Move:  Rd2+  (ply 131 )
+Time Taken:  8.565
+
+AlphaUX   clock White 0:04.2  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:18.2
+
+Evaluation:  -2.54  (engine's view; White's view -254)
+Depth:  14
+Positions Analyzed:  759433
+Average Static Analysis Speed:  1155910
+PV:  67. Rg2 Rb5 68. Rf2 Ne7 69. Kc4 Rb1 70. Rf6 h4
+Move:  Rg2  (ply 133 )
+Time Taken:  0.66
+
+AlphaUX   clock White 0:05.5  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:17.6
+
+Evaluation:  -3.06  (engine's view; White's view -306)
+Depth:  16
+Positions Analyzed:  3514919
+Average Static Analysis Speed:  1328891
+PV:  68. Bg3 Ra4 69. Kd3 Kf7 70. Ke3 Ra3+ 71. Kf2 Kg6
+Move:  Bg3  (ply 135 )
+Time Taken:  4.386
+
+AlphaUX   clock White 0:03.1  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:17.0
+
+Evaluation:  -3.23  (engine's view; White's view -323)
+Depth:  16
+Positions Analyzed:  2876834
+Average Static Analysis Speed:  1669665
+PV:  69. Kb3 Re4 70. Kc3 Kf7 71. Rd2 Re3+ 72. Rd3 Rxd3+
+Move:  Kb3  (ply 137 )
+Time Taken:  1.725
+
+AlphaUX   clock White 0:03.4  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:17.1
+
+Evaluation:  -3.26  (engine's view; White's view -326)
+Depth:  16
+Positions Analyzed:  691023
+Average Static Analysis Speed:  1771853
+PV:  70. Kc3 Kf7 71. Kd3 Ra4
+Move:  Kc3  (ply 139 )
+Time Taken:  0.392
+
+AlphaUX   clock White 0:05.0  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:17.0
+
+Evaluation:  -3.26  (engine's view; White's view -326)
+Depth:  17
+Positions Analyzed:  1357662
+Average Static Analysis Speed:  1725110
+PV:  71. Kd3 Ra4 72. Ke3 Ra3+
+Move:  Kd3  (ply 141 )
+Time Taken:  0.789
+
+AlphaUX   clock White 0:06.2  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:17.0
+
+Evaluation:  -3.27  (engine's view; White's view -327)
+Depth:  16
+Positions Analyzed:  1111967
+Average Static Analysis Speed:  1710718
+PV:  72. Ke3 Nd4 73. Rb2 h4 74. Bc7 Kg6 75. Kf2 Nf3
+Move:  Ke3  (ply 143 )
+Time Taken:  0.652
+
+AlphaUX   clock White 0:07.6  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:16.2
+
+Evaluation:  -3.12  (engine's view; White's view -312)
+Depth:  16
+Positions Analyzed:  1200508
+Average Static Analysis Speed:  1598545
+PV:  73. Rb2 h4 74. Be5 Nf3 75. Bh8 Kg6 76. Rb5 Rc4
+Move:  Rb2  (ply 145 )
+Time Taken:  0.753
+
+AlphaUX   clock White 0:08.8  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:15.8
+
+Evaluation:  -3.22  (engine's view; White's view -322)
+Depth:  15
+Positions Analyzed:  717989
+Average Static Analysis Speed:  1527636
+PV:  74. Kf2 Kg6 75. Be5 Kg5 76. Bc7 h4 77. Kg2 Ra1
+Move:  Kf2  (ply 147 )
+Time Taken:  0.472
+
+AlphaUX   clock White 0:10.3  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:15.3
+
+Evaluation:  -3.28  (engine's view; White's view -328)
+Depth:  16
+Positions Analyzed:  1472458
+Average Static Analysis Speed:  1548325
+PV:  75. Be5 Re4 76. Bc7 Kg6 77. Kg2 Rc4 78. Bd8 Rc3
+Move:  Be5  (ply 149 )
+Time Taken:  0.953
+
+AlphaUX   clock White 0:11.4  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:14.9
+
+Evaluation:  -3.35  (engine's view; White's view -335)
+Depth:  16
+Positions Analyzed:  2214013
+Average Static Analysis Speed:  1525853
+PV:  76. Rb8 Ra2+ 77. Kg1 g3 78. Rg8+ Kh5 79. Bf6 Ne3
+Move:  Rb8  (ply 151 )
+Time Taken:  9.087
+
+AlphaUX   clock White 0:04.3  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:15.3
+
+Evaluation:  -3.03  (engine's view; White's view -303)
+Depth:  16
+Positions Analyzed:  1232274
+Average Static Analysis Speed:  1504608
+PV:  77. Rg8+ Kf7 78. Rh8 Ke6 79. Bh2 Ra2+ 80. Kg1 Ra1+
+Move:  Rg8+  (ply 153 )
+Time Taken:  0.821
+
+AlphaUX   clock White 0:05.5  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:14.8
+
+Evaluation:  -4.35  (engine's view; White's view -435)
+Depth:  16
+Positions Analyzed:  1408376
+Average Static Analysis Speed:  1496680
+PV:  78. Rh8 Ke6 79. Re8+ Kd5 80. Bc7 Ra2+ 81. Kg1 g3
+Move:  Rh8  (ply 155 )
+Time Taken:  0.943
+
+AlphaUX   clock White 0:06.5  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:14.3
+
+Evaluation:  -4.54  (engine's view; White's view -454)
+Depth:  18
+Positions Analyzed:  1645590
+Average Static Analysis Speed:  1462746
+PV:  79. Re8+ Kd5 80. Bc7 Ra2+ 81. Kg1 g3 82. Re1 Kd4
+Move:  Re8+  (ply 157 )
+Time Taken:  1.128
+
+AlphaUX   clock White 0:07.4  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:13.8
+
+Evaluation:  -4.54  (engine's view; White's view -454)
+Depth:  18
+Positions Analyzed:  1164397
+Average Static Analysis Speed:  1366663
+PV:  80. Bc7 Ra2+ 81. Kg1 g3 82. Re1 Kd4 83. Bb8 Rg2+
+Move:  Bc7  (ply 159 )
+Time Taken:  0.854
+
+AlphaUX   clock White 0:08.6  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:12.7
+
+Evaluation:  -4.54  (engine's view; White's view -454)
+Depth:  16
+Positions Analyzed:  280812
+Average Static Analysis Speed:  1210396
+PV:  81. Kg1 g3 82. Re1
+Move:  Kg1  (ply 161 )
+Time Taken:  0.234
+
+AlphaUX   clock White 0:10.3  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:12.6
+
+Evaluation:  -5.90  (engine's view; White's view -590)
+Depth:  18
+Positions Analyzed:  2134114
+Average Static Analysis Speed:  1498675
+PV:  82. Kf1 Nf3 83. Re3 h2 84. Bxh2 Rxh2 85. Ra3 Rc2
+Move:  Kf1  (ply 163 )
+Time Taken:  1.427
+
+AlphaUX   clock White 0:10.9  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:11.9
+
+Evaluation:  -6.01  (engine's view; White's view -601)
+Depth:  19
+Positions Analyzed:  2738224
+Average Static Analysis Speed:  1629895
+PV:  83. Rd8+ Kc6 84. Bg3 h2 85. Bxh2 Nxh2+ 86. Kg1 Nf3+
+Move:  Rd8+  (ply 165 )
+Time Taken:  1.682
+
+AlphaUX   clock White 0:11.2  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:12.0
+
+Evaluation:  -6.01  (engine's view; White's view -601)
+Depth:  19
+Positions Analyzed:  2236998
+Average Static Analysis Speed:  1892553
+PV:  84. Bg3 h2 85. Bxh2
+Move:  Bg3  (ply 167 )
+Time Taken:  1.184
+
+AlphaUX   clock White 0:12.0  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:11.6
+
+Evaluation:  -6.01  (engine's view; White's view -601)
+Depth:  19
+Positions Analyzed:  790352
+Average Static Analysis Speed:  2090878
+PV:  85. Bxh2 Nxh2+ 86. Kg1 Nf3+ 87. Kf1 g3 88. Rd6+ Kc5
+Move:  Bxh2  (ply 169 )
+Time Taken:  0.38
+
+AlphaUX   clock White 0:13.7  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:12.0
+
+Evaluation:  -6.35  (engine's view; White's view -635)
+Depth:  21
+Positions Analyzed:  2181103
+Average Static Analysis Speed:  2087179
+PV:  86. Kg1 Kc5 87. Rc8+ Kd4 88. Rh8 Nf3+ 89. Kf1 g3
+Move:  Kg1  (ply 171 )
+Time Taken:  1.047
+
+AlphaUX   clock White 0:14.6  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:11.6
+
+Evaluation:  -6.35  (engine's view; White's view -635)
+Depth:  21
+Positions Analyzed:  1703648
+Average Static Analysis Speed:  2218291
+PV:  87. Kf1 g3 88. Rd6+ Kc5 89. Rc6+ Kd5 90. Rd6+ Kc4
+Move:  Kf1  (ply 173 )
+Time Taken:  0.77
+
+AlphaUX   clock White 0:15.8  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:11.2
+
+Evaluation:  -9.07  (engine's view; White's view -907)
+Depth:  25
+Positions Analyzed:  11214372
+Average Static Analysis Speed:  2397257
+PV:  88. Rc8+ Kd5 89. Rd8+ Ke4 90. Re8+ Ne5 91. Kg1 g2
+Move:  Rc8+  (ply 175 )
+Time Taken:  4.68
+
+AlphaUX   clock White 0:13.2  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:12.9
+
+Evaluation:  -9.07  (engine's view; White's view -907)
+Depth:  25
+Positions Analyzed:  841618
+Average Static Analysis Speed:  2364095
+PV:  89. Rd8+ Ke4 90. Re8+ Ne5 91. Kg1 g2 92. Kh2 Kf4
+Move:  Rd8+  (ply 177 )
+Time Taken:  0.358
+
+AlphaUX   clock White 0:14.8  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:14.9
+
+Evaluation:  -9.07  (engine's view; White's view -907)
+Depth:  24
+Positions Analyzed:  645959
+Average Static Analysis Speed:  2383612
+PV:  90. Re8+ Ne5 91. Kg1 g2 92. Kh2 Kf4 93. Rf8+ Ke3
+Move:  Re8+  (ply 179 )
+Time Taken:  0.273
+
+AlphaUX   clock White 0:16.5  Black 0:00.0
+Stockfish clock White 0:00.0  Black 0:16.9
+
+Evaluation:  mate -13  (engine's view; White's view #-13)
+Depth:  21
+Positions Analyzed:  22708145
+Average Static Analysis Speed:  1937224
+PV:  91. Kg1 Rc2 92. Kf1 g2+ 93. Kg1 Kf4 94. Rf8+ Kg3
+Move:  Kg1  (ply 181 )
+Time Taken:  11.724
+
+AlphaUX   clock White 0:06.8  Black 0:00.0
+Engine resigns (score #-13)
+[Event "?"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "White"]
+[Black "Black"]
+[Result "*"]
+[FEN "rnbq1bnr/pppppppp/8/k7/3K4/8/PPPPPPPP/RNBQ1BNR w - - 0 1"]
+[SetUp "1"]
+
+1. Kc3 Nf6 2. d4 e6 3. b3 a6 4. a4 Kb6 5. Kb2 Ka7 6. Nf3 b6 7. Ne5 Qe8 8. a5 b5 9. f3 d5 10. e4 dxe4 11. c4 bxc4 12. fxe4 Nxe4 13. Be3 Nd7 14. Bxc4 Ndf6 15. Nd2 Nd6 16. d5+ Kb8 17. dxe6 Nxc4+ 18. Ndxc4 Bxe6 19. Bd4 Qb5 20. Re1 Kb7 21. Qf3+ Bd5 22. Qf4 Nh5 23. Qc1 f6 24. Nd3 Rd8 25. Ra4 Bc6 26. Qc3 Qg5 27. Ka1 Bb5 28. Bg1 Qg6 29. Ndb2 Qxg2 30. Qe3 c5 31. Qe6 Qd5 32. Qb6+ Kc8 33. h3 Qb7 34. Qe6+ Kb8 35. Bh2+ Ka8 36. Nb6+ Ka7 37. N6c4 Bc6 38. Ka2 Qd7 39. Qg4 g6 40. Qg1 Bxa4 41. Nxa4 Qc6 42. Qf2 Rd4 43. Qe2 Nf4 44. Qe8 Qxe8 45. Rxe8 Nxh3 46. Rc8 Nf4 47. Nxc5 Bxc5 48. Rxh8 h5 49. Rh7+ Ka8 50. Rc7 Bb4 51. Nb6+ Kb8 52. Rd7 Re4 53. Nd5 g5 54. Nxb4 Rxb4 55. Rd6 Kb7 56. Rxf6 Nd5 57. Rg6 Rb5 58. Rg7+ Kc8 59. Kb2 Ne3 60. Rc7+ Kd8 61. Ra7 Nc4+ 62. Kc3 Nxa5 63. b4 Nc6 64. Rxa6 Kd7 65. Ra2 Rxb4 66. Rd2+ Ke8 67. Rg2 g4 68. Bg3 Ra4 69. Kb3 Re4 70. Kc3 Kf7 71. Kd3 Ra4 72. Ke3 Nd4 73. Rb2 Nf5+ 74. Kf2 h4 75. Be5 Kg6 76. Rb8 h3 77. Rg8+ Kf7 78. Rh8 Ke6 79. Re8+ Kd5 80. Bc7 Ra2+ 81. Kg1 Nh4 82. Kf1 Nf3 83. Rd8+ Kc6 84. Bg3 h2 85. Bxh2 Nxh2+ 86. Kg1 Nf3+ 87. Kf1 g3 88. Rc8+ Kd5 89. Rd8+ Ke4 90. Re8+ Ne5 *
+

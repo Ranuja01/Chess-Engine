@@ -2574,3 +2574,143 @@ Qxc5 Ng6 48. Qd4 Nf4 49. Qxa4 Kh7 50. Qc2 Qe3 51. Rd1 h5 52. c4 h4 53. h3 Kg6
 54. c5 g4 55. e5+ Kg5 56. Qd2 Qxe5 57. Rf1 gxh3 58. Qxf4+ Qxf4 59. Rxf4 hxg2+
 60. Kxg2 Kxf4 61. c6 h3+ 62. Kxh3 Kg5 63. c7 e5 64. Kg3 Kf6 65. c8=Q Ke7 66.
 Qc6 Kf7 67. Kg4 Ke7 68. Kf5 *
+
+[Event "#67 · 12-30 · gen 7.15 (1+0) vs Stockfish 1.1 (1+0, 1 thread), engine vs engine in the UI · win (checkmate)"]
+[Site "ChessUI (local)"]
+[Date "2026.12.30"]
+[Round "67"]
+[White "Stockfish 1.1 JA (1+0, Threads 1)"]
+[Black "AlphaUX gen 7.15 (1+0)"]
+[Result "0-1"]
+[TimeControl "60"]
+[Termination "checkmate, 83...Qb4#"]
+[AlphaUXBuild "AlphaUX (v2 gen 7.15), production build_uci/chess_engine_uci = chess_engine_uci_g715tt (md5 969a2aab1bfc, bench 253 / 18,832,674); shipped defaults, no knobs; launched as bash selfplay/play_ui.sh, own book on - recorded at play time"]
+[AlphaUXTime "1 minute, no increment, under the time manager: book to 13...Re8, then 0.003-2.6 s a move at depth 12-22 through move 48; 10.3 s left at the end, 70 M positions in all. Stockfish's own clock: 4.5 s left"]
+[OpponentSettings "Stockfish 1.1 (the UI's STOCKFISH_FILE_PATH, the Windows build stockfish_11_x64_ja.exe through WSL), 60 s no increment, Threads 1"]
+[Odds "none (standard start)"]
+[OurSide "Black"]
+[Outcome "win: checkmate. Same colours and clock as the loss in #66. AlphaUX's own evals (Black's view): +0.1 to +0.4 from move 14 to 31; -0.13 at 32...Qf4, which trades queens and the a6 bishop for a knight; +0.30 after 38.Rxh6 Rxd5, +0.92 at 40...Rae6 with White's rook away on h4, +1.53 after 42...Rxe1+, +2.97 once the a5 and b3 pawns were traded and the b-pawn ran, +5.1 at 50...b2, won from there"]
+[Confidence "side, opponent, time and build from the session log; result: checkmate on the board"]
+[OwnerNote "a win at 1 min + 0"]
+[Played "2026-12-30 20:49"]
+[Pasted "2026-12-30 ~20:53 EST"]
+[Session "67bae43d"]
+[Source "ui_games/logs/2026-12-30_2049.log"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. d3 Nf6 5. Nc3 a6 6. O-O O-O 7. Bg5 h6 8. Bxf6
+Qxf6 9. Nd5 Qd8 10. c3 d6 11. d4 Ba7 12. Ne3 exd4 13. cxd4 Re8 14. Qb3 Qe7 15.
+Nd5 Qd7 16. Qd3 Na5 17. Rfe1 Nxc4 18. Qxc4 c6 19. Nc3 b5 20. Qd3 Bb7 21. a3 a5
+22. Rac1 Qd8 23. a4 b4 24. Ne2 c5 25. d5 Qf6 26. b3 Bb6 27. Ng3 Ba6 28. Qd2
+Rac8 29. Qe3 Rb8 30. Qd2 Ra8 31. e5 dxe5 32. Ne4 Qf4 33. Nxc5 Qxd2 34. Nxd2
+Red8 35. Nxa6 Rxa6 36. Rxe5 Bd4 37. Rh5 g6 38. Rxh6 Rxd5 39. Ne4 Re5 40. Rh4
+Rae6 41. Nd2 Re1+ 42. Rxe1 Rxe1+ 43. Nf1 Bc3 44. Rg4 Rb1 45. Rg5 Rxb3 46. Rxa5
+Rb1 47. Rc5 Bg7 48. Rc8+ Kh7 49. g3 b3 50. Rb8 b2 51. a5 Ra1 52. Kg2 b1=Q 53.
+Rxb1 Rxb1 54. Ne3 Rb4 55. h3 Ra4 56. Kf3 Rxa5 57. Nc4 Ra2 58. Ne3 Kh6 59. Ng4+
+Kh5 60. Ne3 Bd4 61. Nd1 Rd2 62. Ne3 Kg5 63. g4 Kh4 64. Nc4 Rxf2+ 65. Ke4 Bb2
+66. Ke3 Kg3 67. g5 Bc1+ 68. Ke4 Bxg5 69. h4 Bxh4 70. Kd5 f5 71. Ke5 f4 72. Kd4
+Re2 73. Kd3 f3 74. Na5 Bg5 75. Nc4 Kg2 76. Kd4 f2 77. Kc5 f1=Q 78. Kd4 Qf5 79.
+Nd6 Rd2+ 80. Kc3 Qa5+ 81. Kc4 Be7 82. Kb3 Bxd6 83. Kc4 Qb4# 0-1
+
+[Event "#68 · 12-30 · gen 7.15 (3+2) vs Stockfish 1.1 (3+2, 1 thread), engine vs engine in the UI · win (checkmate)"]
+[Site "ChessUI (local)"]
+[Date "2026.12.30"]
+[Round "68"]
+[White "AlphaUX gen 7.15 (3+2)"]
+[Black "Stockfish 1.1 JA (3+2, Threads 1)"]
+[Result "1-0"]
+[TimeControl "180+2"]
+[Termination "checkmate, 83.Rb8#"]
+[AlphaUXBuild "AlphaUX (v2 gen 7.15), production build_uci/chess_engine_uci = chess_engine_uci_g715tt (md5 969a2aab1bfc, bench 253 / 18,832,674); shipped defaults, no knobs; launched as bash selfplay/play_ui.sh, own book on - recorded at play time"]
+[AlphaUXTime "a real 3+2 clock under the time manager: book to 7.Be3, then up to 16.3 s a move (22.Ng5), median depth 19 and 524 M positions in all; lowest clock 6.2 s, after 76.h8=Q"]
+[OpponentSettings "Stockfish 1.1 (the UI's STOCKFISH_FILE_PATH, the Windows build stockfish_11_x64_ja.exe through WSL), 180 s + 2 s, Threads 1"]
+[Odds "none (standard start)"]
+[OurSide "White"]
+[Outcome "win: checkmate, from an Alekhine. AlphaUX's own evals: +0.8 to +1.3 from move 8 to 21; +0.64 after 21...Nxf4, a pawn its lines at moves 19-21 did not show, then down to -0.22 at 31.Nxd4; level to move 42; +0.72 at 44.Rxd6+ after 43...Rd6 (it expected 43...Kf5), +1.21 at 45.Ra1, and the a-pawn decided: +2.8 at 56.Ke2, +5.1 at 62.Rxf4"]
+[Confidence "side, opponent, time and build from the session log and the UI file; result: checkmate on the board"]
+[OwnerNote "3+2 game"]
+[Played "2026-12-30 21:05"]
+[Pasted "2026-12-30 ~21:19 EST"]
+[Session "67bae43d"]
+[Source "ui_games/logs/2026-12-30_2105.log"]
+
+1. e4 Nf6 2. e5 Nd5 3. d4 c5 4. dxc5 e6 5. c4 Ne7 6. Nc3 Ng6 7. Be3 Nxe5 8. Nb5
+Nbc6 9. Be2 b6 10. f4 Ng6 11. Nf3 bxc5 12. O-O Be7 13. Nd6+ Bxd6 14. Qxd6 Qe7
+15. Rad1 Bb7 16. Qc7 d5 17. Qxe7+ Ncxe7 18. cxd5 Bxd5 19. Bb5+ Bc6 20. Bxc6+
+Nxc6 21. Bxc5 Nxf4 22. Ng5 e5 23. Rd6 Nd8 24. g3 h6 25. Ne4 Nfe6 26. Ba3 f6 27.
+Rd5 Nc6 28. Nd6+ Kf8 29. Nf5+ Kg8 30. Rd6 Ncd4 31. Nxd4 Nxd4 32. Bc5 Nb5 33.
+Rd7 Rc8 34. Be3 a5 35. Rf2 Rc6 36. a4 Nd6 37. Ra7 Ne4 38. Re2 Rc4 39. Rxa5 Kf7
+40. Ra7+ Ke6 41. a5 g5 42. Re1 Rd8 43. Ra6+ Rd6 44. Rxd6+ Nxd6 45. Ra1 f5 46.
+a6 Rc8 47. a7 Ra8 48. Ra6 Kd7 49. Kf1 f4 50. Bf2 h5 51. gxf4 gxf4 52. Ke2 Ne4
+53. Bg1 Nd6 54. Kf3 Nc4 55. Ra4 Nd2+ 56. Ke2 Nb3 57. Rb4 Nd4+ 58. Bxd4 exd4 59.
+Rxd4+ Kc6 60. Ra4 Kb7 61. Kf3 Kc8 62. Rxf4 Kb7 63. Rf7+ Kb6 64. Kg3 Kc5 65. Kh4
+Kd4 66. Kxh5 Rg8 67. Rb7 Ra8 68. h4 Ke5 69. Rf7 Ke6 70. Kg6 Kd5 71. h5 Ke5 72.
+Kg7 Kd5 73. h6 Ke5 74. h7 Ke6 75. Rb7 Rc8 76. h8=Q Rxh8 77. Kxh8 Kf6 78. a8=Q
+Ke5 79. Qa4 Kd6 80. Qa5 Ke6 81. Rb6+ Kd7 82. Qa7+ Kc8 83. Rb8# 1-0
+
+[Event "#69 · 12-30 · gen 7.15 (3+2) vs the owner, Alien Gambit accepted (6...Kxf7) · win (checkmate)"]
+[Site "ChessUI (local)"]
+[Date "2026.12.30"]
+[Round "69"]
+[White "AlphaUX gen 7.15 (3+2)"]
+[Black "The owner (human)"]
+[Result "1-0"]
+[TimeControl "180+2"]
+[Termination "checkmate, 17.Bg6#"]
+[AlphaUXBuild "AlphaUX (v2 gen 7.15), production build_uci/chess_engine_uci = chess_engine_uci_g715tt (md5 969a2aab1bfc, bench 253 / 18,832,674); shipped defaults, no engine knobs; launched as selfplay/play_ui.sh UI_SIDE=black UI_CLOCK=180+2 UI_FEN=..., own book on - recorded at play time"]
+[AlphaUXTime "a real 3+2 clock for the engine; the human side is not timed"]
+[OpponentSettings "a human, untimed"]
+[Odds "custom FEN: the Alien Gambit, White a knight down for a pawn, Black's king on f7"]
+[OurSide "White"]
+[Outcome "win: checkmate in 11 moves. AlphaUX's own evals: -1.14 at 7.Nf3, -0.09 at 11.c4, +0.66 at 12.Qc2, +1.34 at 13.Rae1, +2.11 at 14.Ne5, +3.79 at 15.Ba5+"]
+[Analysis "SF18 depth 20 (Black's view): start +1.99, 8...Qa5+ +0.49, 12.Qc2 -0.25, 12...Ke7? -2.71, 14...Qxd4? -4.58, 15...b6? -7.45, 16...Ke8 mate"]
+[Confidence "side, build, time and opponent from the session log; result: checkmate on the board"]
+[OwnerNote "i tried playing it. As you can see, I am no grandmaster haha"]
+[Played "2026-12-30 21:26"]
+[Pasted "2026-12-30 ~21:32 EST"]
+[Session "67bae43d"]
+[Source "ui_games/logs/2026-12-30_2126.log"]
+[FEN "rnbq1b1r/pp2pkp1/2p2n1p/8/3P4/8/PPP2PPP/R1BQKBNR w KQ - 0 7"]
+[SetUp "1"]
+
+7. Nf3 Nbd7 8. Bd3 Qa5+ 9. Bd2 Qd5 10. O-O e6 11. c4 Qd6 12. Qc2 Ke7 13. Rae1
+Kd8 14. Ne5 Qxd4 15. Ba5+ b6 16. Nxc6+ Ke8 17. Bg6# 1-0
+
+[Event "#70 · 12-30 · gen 7.15 (3+2) vs Stockfish 1.1 (3+2, 1 thread), kings start on d4 and a5, engine vs engine in the UI · loss (resigned)"]
+[Site "ChessUI (local)"]
+[Date "2026.12.30"]
+[Round "70"]
+[White "AlphaUX gen 7.15 (3+2)"]
+[Black "Stockfish 1.1 JA (3+2, Threads 1)"]
+[Result "0-1"]
+[TimeControl "180+2"]
+[Termination "AlphaUX resigned after 90...Ne5, seeing mate in 13"]
+[AlphaUXBuild "AlphaUX (v2 gen 7.15), production build_uci/chess_engine_uci = chess_engine_uci_g715tt (md5 969a2aab1bfc, bench 253 / 18,832,674); shipped defaults, no knobs; launched as bash selfplay/play_ui.sh, own book on - recorded at play time"]
+[AlphaUXTime "a real 3+2 clock under the time manager, out of book from move 1; lowest clock 3.1 s"]
+[OpponentSettings "Stockfish 1.1 (the UI's STOCKFISH_FILE_PATH, the Windows build stockfish_11_x64_ja.exe through WSL), 180 s + 2 s, Threads 1"]
+[Odds "custom FEN, equal material: White's king on d4, Black's on a5, no castling"]
+[OurSide "White"]
+[Outcome "loss: AlphaUX resigned at #-13. Its own evals: +0.2 to +0.8 from move 1 to 20 (+0.79 at 18.Ndxc4), 0.00 at 22.Qf4, -1.46 at 26.Qc3, 0.00 at 29.Ndb2, +0.91 at 31.Qe6, +0.42 at 33.h3, 0.00 at 37.N6c4, -0.96 at 38.Ka2, -1.3 to -2.0 in the ending"]
+[Analysis "SF18 depth 17-20 (White's view; AlphaUX's own eval in brackets): 15.Nd2 +0.16 [+0.47]; 18.Ndxc4 -0.54 [+0.79]; 19.Bd4 -1.12 [+0.53]; 21.Qf3+ -1.50 [+0.20]; 22.Qf4 -1.98 [0.00]; Stockfish 1.1 gave it back with 23...f6 (-0.45), 28...Qg6 (+0.18) and 30...c5 (+1.17); 33.h3? +0.37 [+0.42] missed 33.Rd1 (+1.44); 38.Ka2? -0.63 [-0.96] where 38.Rb4 kept +0.74; 51.Nb6+ -3.05, handed back by 52...Re4 (-1.15)"]
+[Confidence "side, opponent, time and build from the session log; result: AlphaUX's resignation"]
+[OwnerNote "It was a hard fought loss, starting from a weird opening"]
+[Played "2026-12-30 21:47"]
+[Pasted "2026-12-30 ~22:01 EST"]
+[Session "67bae43d"]
+[Source "ui_games/logs/2026-12-30_2147.log"]
+[FEN "rnbq1bnr/pppppppp/8/k7/3K4/8/PPPPPPPP/RNBQ1BNR w - - 0 1"]
+[SetUp "1"]
+
+1. Kc3 Nf6 2. d4 e6 3. b3 a6 4. a4 Kb6 5. Kb2 Ka7 6. Nf3 b6 7. Ne5 Qe8 8. a5 b5
+9. f3 d5 10. e4 dxe4 11. c4 bxc4 12. fxe4 Nxe4 13. Be3 Nd7 14. Bxc4 Ndf6 15.
+Nd2 Nd6 16. d5+ Kb8 17. dxe6 Nxc4+ 18. Ndxc4 Bxe6 19. Bd4 Qb5 20. Re1 Kb7 21.
+Qf3+ Bd5 22. Qf4 Nh5 23. Qc1 f6 24. Nd3 Rd8 25. Ra4 Bc6 26. Qc3 Qg5 27. Ka1 Bb5
+28. Bg1 Qg6 29. Ndb2 Qxg2 30. Qe3 c5 31. Qe6 Qd5 32. Qb6+ Kc8 33. h3 Qb7 34.
+Qe6+ Kb8 35. Bh2+ Ka8 36. Nb6+ Ka7 37. N6c4 Bc6 38. Ka2 Qd7 39. Qg4 g6 40. Qg1
+Bxa4 41. Nxa4 Qc6 42. Qf2 Rd4 43. Qe2 Nf4 44. Qe8 Qxe8 45. Rxe8 Nxh3 46. Rc8
+Nf4 47. Nxc5 Bxc5 48. Rxh8 h5 49. Rh7+ Ka8 50. Rc7 Bb4 51. Nb6+ Kb8 52. Rd7 Re4
+53. Nd5 g5 54. Nxb4 Rxb4 55. Rd6 Kb7 56. Rxf6 Nd5 57. Rg6 Rb5 58. Rg7+ Kc8 59.
+Kb2 Ne3 60. Rc7+ Kd8 61. Ra7 Nc4+ 62. Kc3 Nxa5 63. b4 Nc6 64. Rxa6 Kd7 65. Ra2
+Rxb4 66. Rd2+ Ke8 67. Rg2 g4 68. Bg3 Ra4 69. Kb3 Re4 70. Kc3 Kf7 71. Kd3 Ra4
+72. Ke3 Nd4 73. Rb2 Nf5+ 74. Kf2 h4 75. Be5 Kg6 76. Rb8 h3 77. Rg8+ Kf7 78. Rh8
+Ke6 79. Re8+ Kd5 80. Bc7 Ra2+ 81. Kg1 Nh4 82. Kf1 Nf3 83. Rd8+ Kc6 84. Bg3 h2
+85. Bxh2 Nxh2+ 86. Kg1 Nf3+ 87. Kf1 g3 88. Rc8+ Kd5 89. Rd8+ Ke4 90. Re8+ Ne5 *

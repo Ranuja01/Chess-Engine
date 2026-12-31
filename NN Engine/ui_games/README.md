@@ -41,7 +41,7 @@ The UI only prints a game's PGN to its terminal, so nothing was saved before 11-
 
 ## Index
 
-All 66 games in `ui_games.pgn`, in local play order (the time is when the owner pasted the game, minutes after it ended, or when it started for games recorded at play time, 55 onward). Settings were recovered from the Claude Code transcripts on 11-18; the Confidence column says for each field whether it was stated for that game, carried from a run of games, inferred, or unknown.
+All 70 games in `ui_games.pgn`, in local play order (the time is when the owner pasted the game, minutes after it ended, or when it started for games recorded at play time, 55 onward). Settings were recovered from the Claude Code transcripts on 11-18; the Confidence column says for each field whether it was stated for that game, carried from a run of games, inferred, or unknown.
 
 | # | local date/time | AlphaUX build | AlphaUX time | opponent + settings | our side | odds/start | moves | result | confidence | owner's words |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -111,6 +111,10 @@ All 66 games in `ui_games.pgn`, in local play order (the time is when the owner 
 | 64 | 2026-12-17 15:53 EST | v2 gen 7.13, production g713pgo (bench 254 / 20,379,868), shipped defaults | 10 s, no increment | Stockfish 1.1 JA, Threads 1, 10+0, engine vs engine in the UI | Black | standard start | 58 | draw (1/2-1/2, fivefold repetition) | stated (recorded at play time; collected by hand after a Ctrl+C) | here's a 10 +0 game which drew |
 | 65 | 2026-12-17 15:58 EST | v2 gen 7.13, production g713pgo (bench 254 / 20,379,868), shipped defaults | 180 s, no increment | Stockfish 1.1 JA, Threads 1, 3+0, engine vs engine in the UI | Black | standard start (book to 8...Kxd8, the Berlin endgame) | 81 | win (0-1, checkmate) | stated (recorded at play time; collected by hand after a Ctrl+C) | a win at 180 + 0 |
 | 66 | 2026-12-17 16:06 EST | v2 gen 7.13, production g713pgo (bench 254 / 20,379,868), shipped defaults | 60 s, no increment | Stockfish 1.1 JA, Threads 1, 1+0, engine vs engine in the UI | Black | standard start (book to 4...Nxe4; Berlin with 5.Qe2) | 68 | loss (1-0, AlphaUX resigned at #-3) | stated (recorded at play time; collected by hand) | loss at 60 + 0 |
+| 67 | 2026-12-30 20:49 EST | v2 gen 7.15, production g715tt (bench 253 / 18,832,674), shipped defaults | 60 s, no increment | Stockfish 1.1 JA, Threads 1, 1+0, engine vs engine in the UI | Black | standard start (book to 13...Re8) | 83 | win (0-1, checkmate) | stated (recorded at play time) | a win at 1 min + 0 |
+| 68 | 2026-12-30 21:05 EST | v2 gen 7.15, production g715tt (bench 253 / 18,832,674), shipped defaults | 3+2 clock | Stockfish 1.1 JA, Threads 1, 3+2, engine vs engine in the UI | White | standard start (Alekhine, book to 7.Be3) | 83 | win (1-0, checkmate) | stated (recorded at play time) | 3+2 game |
+| 69 | 2026-12-30 21:26 EST | v2 gen 7.15, production g715tt (bench 253 / 18,832,674), shipped defaults | 3+2 clock | the owner (human, untimed) | White | custom FEN: Alien Gambit accepted, White a knight down for a pawn | 17 | win (1-0, checkmate) | stated (recorded at play time) | i tried playing it. As you can see, I am no grandmaster haha |
+| 70 | 2026-12-30 21:47 EST | v2 gen 7.15, production g715tt (bench 253 / 18,832,674), shipped defaults | 3+2 clock | Stockfish 1.1 JA, Threads 1, 3+2, engine vs engine in the UI | White | custom FEN: kings on d4 and a5, equal material | 90 | loss (0-1, AlphaUX resigned at #-13) | stated (recorded at play time) | It was a hard fought loss, starting from a weird opening |
 
 ## Old round to new round
 

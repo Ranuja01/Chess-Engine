@@ -18,8 +18,12 @@ to 3 by the evaluation, and try it only when the evaluation is at beta or above.
 clock Berserk's games lost by a one-move error fall from 17 to 11 in 100, ours stay at 10 and 9 (`MIDDLEGAME-LOSSES-READING.md`).
 **What speaks against it:** iterations 15 and 16 are already in the games that tuned everything; the longer legs at 40+0.4 gained with this form in place; the cheap null move
 is a real source of our depth, so a deeper one costs plies. The link to the Berserk result is a guess until measured.
+**A second reader's objections** (`audits-2026-12-31/SKEPTIC-2027-01-01.md` section 1), accepted: the losses that grow at the slow clock are the slow ones (10 to 15 in 100), not
+the one-move errors; about two thirds of the fall is games we no longer win because Berserk errs less, for which no fault of ours is needed; our lead on the test sets shrinks already
+between 25,000 and 249,000 nodes, where our form is still the usual one. So: about one chance in six that this is the main cause of the fall, a little over one in three that
+the switch gains at 60+0.6. Worth a count and perhaps games; not a premise to plan on.
 
-**Switch** (branch `null-depth`, 7d4ed8a, off by default): `NULL_DEEP=1` never more than 5 plies; `=2` 5 plies and one more for every 3 plies of remaining depth above 12.
+**Switch** (branch `null-depth`, 561d2e8, off by default): `NULL_DEEP=1` never more than 5 plies; `=2` 5 plies and one more for every 3 plies of remaining depth above 12.
 Both equal today's search where `depth_limit` is 14 or less (it counts the extensions of the path).
 
 ## 2. Where a null move is allowed
@@ -36,7 +40,8 @@ October and never played. Its looser sister (`=1`, any piece) read -1.4 +- 17.9 
 no gain shown, slightly against. The two rules belong together: endings have the deepest iterations, so a null move allowed there with today's target is mostly "pass, then quiescence".
 
 ## 3. Screens (queue #374, no games)
-At the top of `selfplay/_queue_374.sh`, with forecasts and rules, written before any run: the share of deep null cuts that fail when searched with 5 plies less; nodes to a depth;
+At the top of `selfplay/_queue_374.sh`, with forecasts and rules, written before any run: the deep null cuts searched again with 5 plies less, and where that no
+longer cuts, the node in full without a null move (only if that fails low was the cut wrong; the first version counted mere changes as wrong); nodes to a depth;
 WAC and STS at 1M and 2.2M nodes a move (the slow clock's budget) for both forms, the endings rule, both together, and Berserk; five positions from lost games.
 
 ## 4. Then, games

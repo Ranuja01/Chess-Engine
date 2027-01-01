@@ -1,15 +1,18 @@
 #!/bin/bash
-# 2027-01-01, queue #374: HOW DEEP THE NULL SEARCH GOES, build and screens only, no games (branch null-depth, 7d4ed8a). Design, tables and forecasts:
+# 2027-01-01, queue #374: HOW DEEP THE NULL SEARCH GOES, build and screens only, no games (branch null-depth, 561d2e8). Design, tables and forecasts:
 # dev_notes/active/NULL-DEPTH-DESIGN-2027-01-01.md. The null search's target stays at ply 9 from iteration 14 on.
 #   d1 NULL_DEEP=1 (never more than 5 plies lost)   d2 NULL_DEEP=2 (5, and one more for every 3 plies of remaining depth above 12)
 #   n  NULL_NPM_GUARD=3 (a null move with a rook or two minors, whatever the number of pawns)   nd = n + d1
 #  1 Build: the match binary and a counting one.   2 Gates: switches off = gen 7.15; d1 and d2 at depth 10 should be the same search.
-#  3 Count (depth 18 and 20, 60 middlegames): of the null cuts that lost more than 5 plies, how many fail when searched with 5, by remaining depth.
+#  3 Count (depth 18 and 20, 60 middlegames drawn from the slow Berserk games and the positions of the lost ones that were read): the null cuts that lost
+#    more than 5 plies are searched again with 5; where that no longer cuts, the node itself is searched in full without a null move. If it then fails
+#    low, the cut was WRONG. Apart: first null search a quiescence search, or a real one.
 #  4 Nodes to depth 16 / 18 / 20 (middlegames: base d1 d2; light endings: base n nd).   5 WAC and STS300 at 1M and 2.2M nodes.   6 Five lost positions.
-# REGISTERED (before any run): wrong cuts 6% at remaining depth 8 to 12 (2 ... 15), rising with it; nodes to depth 18 d1 +40% (+15 ... +100), d2 a little
-#   less; WAC at 2.2M d1 +2 (-5 ... +8); n in light endings: nodes to depth 18 -25% (-50 ... 0).
-# RULES: below 3% wrong at every remaining depth = the form is sound and d1, d2 close. WAC down by 10 or more over the two budgets = that arm closes.
-#   Otherwise the arm plays; which games, and in what order with #372, is decided after reading this.
+# REGISTERED (before any run): at remaining depth 8 and more, 6% of the cuts change (2 ... 15) and 1% are wrong (0.2 ... 3); nodes to depth 18 d1 +40%
+#   (+15 ... +100), d2 a little less; WAC at 2.2M d1 +2 (-5 ... +8); n in light endings: nodes to depth 18 -25% (-50 ... 0).
+# RULES (changed before any run, after a second reader's objections): read the WRONG cuts at remaining depth 8 and more, depth 20, all positions, at least
+#   1,000 searched again. Under 0.5% = the shallow target is sound, d1 and d2 close as items of their own. 2% and more = slow games. Between = only together
+#   with the endings rule. More than +60% nodes to depth 18 = d1 is too dear in that form. WAC down by 10 or more over the two budgets = that arm closes.
 # Waits for #370. #372 is held by q372.pause until this file ends. HOLDS: gaming.pause before each stage. Stop: touch /mnt/e/chess_data/q374.stop.
 ND="/mnt/c/Users/Kumodth/OneDrive/Desktop/Programming/Chess Engine/Chess-Engine/NN Engine"
 PY=/home/ranuja/anaconda3/bin/python
@@ -65,19 +68,25 @@ if [ ! -e "$W/gates_ok" ]; then
 	[ "$(res g_base)" = "solved 253/300 nodes 18832674" ] || abort "with the switches off this is not gen 7.15: [$(res g_base)]"
 	touch "$W/gates_ok"
 fi
+[ -e "$W/g_aud" ] || fd "$AUD" "${ADD[base]}" diagnostics/suites/wac_uci.txt 10 g_aud
+say "at depth 10 the base makes $(grep -h 'cuts that lost' "$W/g_aud" | awk '{print $NF}') such cuts (extended paths): only they can part d1 and d2 from the base"
 for a in base d1 d2 n nd c; do say "WAC depth 10, $a: $(res g_$a) ($(pct "$(nod g_$a)" "$(nod g_base)"))"; done
 
 # ── 3 the count ──────────────────────────────────────────────────────────────────────────────────────────────────────────
-split -n l/6 -d -a 1 "$W/mid60.txt" "$W/mid_part"
+split -n l/6 -d -a 1 "$W/mid60.txt" "$W/mid_part"; split -n l/2 -d -a 1 "$W/lost.txt" "$W/lost_part"
 for d in 18 20; do
 	if [ ! -e "$W/audit${d}_ok" ]; then
 		quiet_wait "the count at depth $d"; stopped "the count at depth $d"
-		for p in 0 1 2 3 4 5; do echo "$AUD|${ADD[base]}|$W/mid_part$p|$d|a${d}_$p"; done | run6
+		for p in mid_part0 mid_part1 mid_part2 mid_part3 mid_part4 mid_part5 lost_part0 lost_part1; do echo "$AUD|${ADD[base]}|$W/$p|$d|a${d}_$p"; done | run6
 		touch "$W/audit${d}_ok"
 	fi
-	say "depth $d, null cuts that lost more than 5 plies, searched again with 5:"
-	grep -h '^\[null_audit\] rd=' "$W"/a${d}_[0-5] | sed 's/[a-z]*=//g' | awk '{n[$2] += $3; w[$2] += $4; f[$2] += $5} END {for (k = 7; k < 32; ++k) if (n[k]) printf "remaining %2d: %6d searched again, %5.1f%% below beta, %5.1f%% by a pawn or more\n", k, n[k], 100 * w[k] / n[k], 100 * f[k] / n[k]}' | show
-	say "such cuts in all: $(grep -h 'cuts that lost' "$W"/a${d}_[0-5] | awk '{s += $NF} END {print s}') of $(grep -hoE 'nodes [0-9]+ time' "$W"/a${d}_[0-5] | awk '{s += $2} END {print s}') nodes"
+	say "depth $d, null cuts that lost more than 5 plies, searched again:"
+	grep -h '^\[null_audit\] first=' "$W"/a${d}_* | sed 's/[a-z]*=//g' | awk '
+		{ k = $2 " " $3; n[k] += $4; l[k] += $5; w[k] += $6; f[k] += $7; if ($3 >= 8) { N[$2] += $4; L[$2] += $5; X[$2] += $6; F[$2] += $7 } }
+		function line(t, n, l, w, f) { if (n) printf "%-34s %7d cuts · change %5.1f%% · wrong %5.2f%% · by a pawn or more %5.2f%%\n", t, n, 100 * l / n, 100 * w / n, 100 * f / n }
+		END { for (q = 0; q < 2; ++q) for (i = 7; i < 32; ++i) { k = q " " i; line((q ? "real search" : "quiescence ") ", remaining " i, n[k], l[k], w[k], f[k]) }
+			line("quiescence, remaining 8 and more", N[0], L[0], X[0], F[0]); line("real search, 8 and more", N[1], L[1], X[1], F[1]); line("ALL, remaining 8 and more", N[0] + N[1], L[0] + L[1], X[0] + X[1], F[0] + F[1]) }' | show
+	say "such cuts in all: $(grep -h 'cuts that lost' "$W"/a${d}_* | awk '{s += $NF} END {print s}') of $(grep -hoE 'nodes [0-9]+ time' "$W"/a${d}_* | awk '{s += $2} END {print s}') nodes"
 done
 
 # ── 4 nodes to a depth ───────────────────────────────────────────────────────────────────────────────────────────────────

@@ -50,4 +50,5 @@ For this one a small script is allowed (one process, under a minute a run, a han
 | `ENDINGS-READING.md` | why are we hopeful, late and slow with few pieces? | the null move is refused in most endings (counted: 71% at phase 5 to 8, 96% at 3 to 4) |
 | `ORDERING-AND-ROOT-READING.md` | the parts nobody had read: move order, move cache, quiescence, root | a reused cache slot keeps the last position's cut-off index (confirmed); quiescence and root sound |
 | `NODE-COST-READING.md` | what does a node cost outside the evaluation? | check tests and correction keys are computed two or three times; the floor with few pieces is tables and board copies |
+| `SKEPTIC-2027-01-01.md` | what is wrong with the other eight, and in which order? | the null-depth story is over-fitted, the count was mislabelled (repaired); measure what the three Berserk legs mean first |
 | `RETUNE-PLAN-REVIEW.md` | does the retune plan hold? | the early test favoured today's tables by construction; result only; a list of code changes for steps 1 and 2 |

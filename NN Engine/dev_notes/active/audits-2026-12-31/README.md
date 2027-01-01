@@ -39,3 +39,15 @@ evaluation is weaker than it looks. These jobs look for the reason in our own co
 | `WHO-SAW-IT-FIRST.md` | our 1,200 rating games against Stockfish 1.1 and 1.5.1 (`E:\chess_data\r366\`): when a game turned, which engine's score moved first, by how much, and in what kind of position were we late? |
 
 For this one a small script is allowed (one process, under a minute a run, a handful of runs); still no engine and no build.
+
+## Added 2027-01-01 (same rules)
+| report | question | answer in one line |
+|---|---|---|
+| `BERSERK-MATCH-READING.md` | level at equal nodes, +50 at 10+0.1, behind at 60+0.6: why? | the fall is real and sits in the middlegame; clock handling or scaling with nodes, not separable from these games |
+| `MIDDLEGAME-LOSSES-READING.md` | what happens in those lost games? | with more time Berserk stops making one-move errors and we do not; the rest are slow losses in quiet, queenless positions |
+| `INHERITED-RULES-AUDIT.md` | which rules of the first search still decide something? | the null search's depth table ends at 14; light endings have their own flat reduction; the continuation table is halved by node count |
+| `SCALING-AUDIT.md` | what changes its behaviour with a longer clock? | the null search first of all; the rest is mostly sound |
+| `ENDINGS-READING.md` | why are we hopeful, late and slow with few pieces? | the null move is refused in most endings (counted: 71% at phase 5 to 8, 96% at 3 to 4) |
+| `ORDERING-AND-ROOT-READING.md` | the parts nobody had read: move order, move cache, quiescence, root | a reused cache slot keeps the last position's cut-off index (confirmed); quiescence and root sound |
+| `NODE-COST-READING.md` | what does a node cost outside the evaluation? | check tests and correction keys are computed two or three times; the floor with few pieces is tables and board copies |
+| `RETUNE-PLAN-REVIEW.md` | does the retune plan hold? | the early test favoured today's tables by construction; result only; a list of code changes for steps 1 and 2 |

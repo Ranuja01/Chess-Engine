@@ -325,3 +325,16 @@ choice: `CAPT_LMR_HIST_BAR`.
   1 and 8 of 100 games at 60+0.6 (`a1.5.1_s36655`, `_s36654`), in blocked pawn endings and dead draws. Whether a path then really passes ply 63 is not shown, and there has been no crash,
   but writes past four arrays would be silent. The one-line guard (`depth_limit + 2 < MAX_PLY` in the singular gate) belongs in the next build.
 - F3, F4, F7 and F8 are single-knob ideas of a few Elo each: into the next search block, not games of their own. F6 and F9 with the next hygiene build.
+
+**2027-01-01: F1 and F2 counted, both closed without a match** (bar written before: above a few percent). A counting copy of the engine with the same bench (18,832,674); each table entry written by a reverse-futility return is
+marked when the write is taken. Patch: `E:\chess_data\q373\counting.patch`.
+| | WAC, depth 10 | game100, depth 10 | 8 self-play games, 250k nodes | 4 games against SF 1.1, 1.25M nodes |
+|---|---|---|---|---|
+| F1: singular tests resting on a static entry | 2.8% | 0.7% | **1.9%** | **3.4%** |
+| … share of all multi-cuts | 4.7% | 1.0% | 2.4% | 4.8% |
+| F2: stored move met but not first in the list | 0.02% | 0.02% | **0.7%** | **0.5%** |
+| … and then pruned or reduced | 0.000% | 0.001% | 0.25% | 0.13% |
+
+- F1: static entries are half of all writes, as suspected, but they rarely hold a move, and the test asks for one. It grows with the nodes (1.9 to 3.4%); look again if the time control of our tests goes up a lot.
+- F2: where the stored move is not first it cuts less than half as often as where it is (27 to 42% against 72 to 77%), so these are mostly stale moves, and protecting them would protect little.
+- F5 (the ply limit) is written: branch `r50-fade`, same bench.

@@ -1,6 +1,6 @@
 # The fifty-move fade and two drawn endings (2027-01-01)
 
-Branch `r50-fade` (8731442, worktree `E:\chess_data\wt_fade`): written, compiles, **not built and not tested**. All switches are off by default. From `SCORE-VS-RESULT-2026-12-31.md` §3.
+Branch `r50-fade` (8731442, worktree `E:\chess_data\wt_fade`): **queue #372**, waits for #370. All switches are off by default; with them off the build is gen 7.15 (checked). From `SCORE-VS-RESULT-2026-12-31.md` §3.
 
 ## 1. What and why
 | switch | what it does | why |
@@ -24,10 +24,10 @@ because capturing it takes the pawn off the rook file. Checked against the publi
 ## 2. How it will be judged, written before any build
 1. **Gates.** Switches off = 253 / 18,832,674. Each switch changes a search that reaches its case. No lazy estimate may settle nothing (`failed to cut 0`). Mirror test of the eval with both ending switches on.
 2. **The fade is played where it acts**, since it does nothing in most games: 2,000 games an arm from positions of our own match games with the clock at 10 to 40 and a score between 0.7 and 3.0, both colours, one position a game, none from the
-   seeds of the score reading's outside set. ⚠️ First check that fastchess keeps the clock of an opening position; if it does not, the starts are useless for this and the fade goes straight to ordinary games.
+   seeds of the score reading's outside set. fastchess 1.8.2 keeps the clock of an opening position (checked). The starts: `diagnostics/starts_from_games.py`, 1,000 with a mean clock of 15 and a mean lead of 1.56; 43% of their source games were drawn.
    - Expected: `w` +6 (−6 … +18), `s` +8 (−6 … +22). The better one goes on if its 95% lower bound is above zero.
    - Then 4,000 ordinary games: +3 (−5 … +11), to show that it does no harm (z > −1). Pooled outside judges as always, and the owner's yes.
-3. **The two endings** go together by the hygiene rule: 2,000 games from light endings (bishops only, at most one each), then z > −1 in self-play and outside. Expected +2 (−6 … +10) on those starts and nothing in ordinary games.
+3. **The two endings** go together by the hygiene rule: 1,756 games from 878 light endings (bishops only, at most one each), then z > −1 in self-play and outside. Expected +2 (−6 … +10) on those starts and nothing in ordinary games.
 4. The speed profile must show the fade as free (an integer multiply and a divide at each static eval).
 
 **If the fade is level where it acts** it is closed: our search then already finds the progress by itself, and the reading was about drawn positions. **Order with the retune:** the fade is settled first, since it changes what the scores of the rows mean.

@@ -56,3 +56,25 @@ played (`RFP_THREAT_GATE`, -5.8 / -30.0). In tune block 3 both runs moved the st
 - **The pair:** guard 2 with today's step, and guard 2 with a **bolder** step (`RFP_IMPROVING_PCT 150`): the guard should be what makes the bolder cut affordable. The bolder step without the guard is the control.
 - **Registered (before any build):** guard 2 alone: nodes +1% (0 ... +3), Elo +1 (-6 ... +8). Step 150 alone: nodes -4% (-8 ... -1), -2 (-10 ... +6). Both: nodes -3% (-6 ... 0), **+4 (-5 ... +12)**.
 - **Before games:** the counters say how often the step decides a cut and how often a threat stands there. Under 3% held, the guard cannot matter and is closed without games.
+
+## 6. Results (2027-01-01, queue #369, log `E:\chess_data\q369.log`): no form reaches the games
+Gates passed (switches off = gen 7.15 on three sets; no lazy estimate settled nothing). The rule written before the build: a form that solves more than 10 fewer WAC positions, summed over 25k / 100k / 249k nodes, is out.
+
+| arm | nodes at depth 10: WAC / STS300 / game100 | WAC at equal nodes (sum) | STS300 at equal nodes (sum, resolves ±150) | time on game100 |
+|---|---|---|---|---|
+| bit 1, reverse futility | −2.6 / −9.3 / +3.0% | −5 −8 −3 (**−16**) | −43 | |
+| bit 2, stand-pat from the q-cache | +0.7 / −1.5 / +0.4% | −2 | +61 | |
+| bit 4, stand-pat from the main table | +4.1 / −0.4 / +0.6% | −2 | −44 | |
+| bit 8, child futility | +3.6 / +0.5 / +2.2% | −2 | −16 | |
+| bits 1+2+8 (11) | −1.5 / −8.7 / −1.3% | −3 −6 −7 (**−16**) | −57 | 1.003 |
+| all four (15) | −1.3 / −5.8 / −1.0% | −2 −11 −7 (**−20**) | −94 | 1.019 |
+| step 150 alone | +4.8 / +3.3 / +0.8% | −3 | +39 | |
+| guard 2 with today's step | +1.6 / +1.6 / +9.8% | +4 | +85 | 1.125 |
+| step 150 with the guard | +4.7 / +5.9 / +3.3% | −10 −2 −1 (**−13**) | −93 | 1.035 |
+
+- **The stored score: the loss is all in bit 1.** At reverse futility the stored score made 22,880 cuts on 100 positions and undid 242: it almost only adds cuts, on a margin that was tuned on the plain eval. In the other three places it is harmless and does
+  little. Nodes were expected at −1 to −3% for each bit; only STS300 shows more than that.
+- **Parked with its partner, as section 4 says:** the margins of reverse futility (and child futility), in a 2×2, when the margins are opened next (retune plan, step 9). Bits 2 and 8 alone are clean but too small for 4,000 games to see (+2 and +1 expected); they go into that test.
+- **The guard:** it refuses 5.8% of the cuts that the improving step alone decides, so it is not idle. The pair (bolder step + guard) is out by the same rule, and its tree is larger, not smaller: a bolder step does not save nodes here (+4.8 / +3.3 / +0.8%
+  alone, where −4% was expected). The guard with today's step solves a little more at equal nodes and costs 12% more time on game100. Nothing there for games: **closed** for the bolder step, and the guard waits with the margins.
+- ⚠️ The first start stopped at its own gate: the counter run lacked `Debug=true`, without which the engine prints no counters. Repaired and repeated.

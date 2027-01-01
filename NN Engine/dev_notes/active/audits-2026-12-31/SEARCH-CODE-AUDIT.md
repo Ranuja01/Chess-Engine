@@ -336,5 +336,5 @@ marked when the write is taken. Patch: `E:\chess_data\q373\counting.patch`.
 | … and then pruned or reduced | 0.000% | 0.001% | 0.25% | 0.13% |
 
 - F1: static entries are half of all writes, as suspected, but they rarely hold a move, and the test asks for one. It grows with the nodes (1.9 to 3.4%); look again if the time control of our tests goes up a lot.
-- F2: where the stored move is not first it cuts less than half as often as where it is (27 to 42% against 72 to 77%), so these are mostly stale moves, and protecting them would protect little.
+- F2: where the stored move is not first it cuts far less often than where it is (20 to 42% against 70 to 78%), so these are mostly stale moves, and protecting them would protect little.
 - F5 (the ply limit) is written: branch `r50-fade`, same bench.

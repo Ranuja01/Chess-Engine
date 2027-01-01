@@ -556,3 +556,26 @@ From the full CCRL 40/15 list (`computerchess.org.uk/ccrl/4040/rating_list_all.h
     New Year absolute read uses 1.4 / 1.5.1 / 2.0.1 at a longer TC with ~600 games each.
     **12-23: the script is `selfplay/_queue_366_rating.sh`** (60+0.6; SF 1.1 on #304's and #321's seeds, so three generations are paired, then
     1.5.1, and 1.4 when there is time; predictions in its header; launched by hand with production's bench as `FP`).
+
+## 2027-01-01 — THE RATING: GEN 7.15 ≈ 2904 CCRL 40/15, THREE ANCHORS AT 60+0.6 (queue #366)
+The production binary (gen 7.15, the speed build of 12-27, bench 253 / 18,832,674), even time, one thread each, 600 games an anchor.
+1,800 games: 0 warnings, 0 stalls, 0 time forfeits, 0 unfinished.
+
+| anchor (CCRL 40/15) | AlphaUX | Elo (95%) | registered | ⇒ rating (statistical 95%) | depth ours / theirs | NPS ours / theirs |
+|---|---|---|---|---|---|---|
+| SF 1.1 (2760 ±20, interpolated) | +337 −102 =161, 69.6% | **+143.8** (+117.2 … +172.0) | +95 (+55 … +135) ✗ above | **2903** (2877 … 2932) | 17.6 / 15.8 | 1.51M / 1.77M |
+| SF 1.4 (2866 ±16) | +242 −170 =188, 56.0% | **+41.9** (+20.4 … +63.7) | −10 (−55 … +35) ✗ above | **2907** (2886 … 2929) | 17.8 / 16.0 | 1.57M / 1.74M |
+| SF 1.5.1 (2911 ±20) | +190 −208 =202, 48.5% | **−10.4** (−33.9 … +12.9) | −55 (−100 … −10) inside, at its upper edge | **2900** (2877 … 2923) | 17.5 / 16.0 | 1.29M / 1.53M |
+
+- **The headline: 2904** (2887 … 2921, statistical and anchor errors together), registered 2855 (2820 … 2890): **above the band**. CCRL's time control and
+  hardware against ours is another ±50 that no error bar here holds.
+- The three anchors agree within 7 Elo, so the rating does not hang on the interpolated 2760 of SF 1.1 any more.
+- Pentanomials [14, 33, 64, 82, 107], [21, 49, 104, 89, 37], [41, 70, 82, 80, 27]. Batches of 100: SF 1.1 73.0 / 76.0 / 64.5 / 69.5 / 71.5 / 63.0%;
+  SF 1.4 59.0 / 56.5 / 53.0 / 57.0 / 56.5 / 54.0%; SF 1.5.1 51.5 / 43.0 / 49.5 / 53.0 / 50.0 / 44.0%.
+- **Paired on SF 1.1's openings:** +98.3 over gen 7.11 (registered +50, +10 … +90: above), +148.4 over gen 7.8.
+- **How much of the self-play gains carried over.** Gen 7.12 to 7.15 sum to +102.9 in self-play at 10+0.1 and +79.4 at 40+0.4, and the speed build
+  adds perhaps 10. Against SF 1.1 it is +98 (about ±35): nearly all of it. Up to gen 7.11 it was about two thirds, and the forecast had assumed that again.
+- SF 1.5.1's leg ran on a busier box: both engines were about 15% slower than in the other two legs, in step, so the match stays fair.
+- What it says about the depth: against SF 1.1 we went from 0.8 plies behind (gen 7.11) to 1.8 ahead. By kind of position:
+  `active/audits-2026-12-31/WHO-SAW-IT-FIRST.md` (the lead is gone once few pieces are left).
+- Reproduce: `selfplay/_queue_366_rating.sh` with `ANCHORS="1.1 1.5.1 1.4"` (log `/mnt/e/chess_data/q366.log`, PGNs `/mnt/e/chess_data/r366/`).

@@ -77,7 +77,8 @@ Square vacancy 66%, Open files and diagonals 65%, AKPC 61%, Offer of simplificat
 a/b/c pawns 60%, AT 58%.
 
 **Real play** (#351, 10+0.1, UHO, gen 7.13 in its own self-play): depth 13.5-13.6, 1.55-1.57 M nps, 0.224 s a move.
-Strength: about 2835-2845 CCRL (estimated, REFERENCE-BENCH-LADDER). Gen 4 beat v1 by +178 / +199 at equal time; the
+Strength: gen 7.15 measured at **≈ 2904 CCRL 40/15** on 2027-01-01 (three anchors, 1,800 games; gen 7.13, the build of this table, was estimated at
+2835-2845 and never measured; REFERENCE-BENCH-LADDER). Gen 4 beat v1 by +178 / +199 at equal time; the
 self-play gains since then are in TIMELINE.
 
 ## ⭐⭐⭐⭐⭐ CURRENT ENGINE: v2 gen 7.15 + PGO, speed build of 2026-12-27 14:22 (owner), the build `chess_engine_uci_g715tt` (before it: gen 7.15 `g715` 12-24; gen 7.14 `g714` 12-21; gen 7.13 `g713m` 12-20 and `g713pgo` 12-16; gen 7.12 `g712pgo` 12-12; gen 7.11 `g711pgo` 12-09; gen 7.10 `g710pgo` 11-30; gen 7.9 `g79pgo` 11-29;

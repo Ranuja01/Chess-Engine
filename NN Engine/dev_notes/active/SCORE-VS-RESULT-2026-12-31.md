@@ -79,6 +79,7 @@ So +1.00 with queens off and some pieces left is nearly honest; a light ending i
 | middlegame and up | 100% | 96% | 94% | 89% ± 11 | 76% ± 15 | 69% ± 21 | | |
 
 The same in all three sets and for small and large leads. **Our evaluation has no input for this count**; Stockfish (since 2019), Weiss, Texel and Reckless all let the score fade with it.
+⚠️ This is what a *stalled* score is worth, not what a reset clock gives back: the positions that stall are those where nothing can be done. Other engines fade far more mildly (80 to 87% left at 40), and so should we.
 
 **Followed labels for the side that has something** are real and small: ahead in material −9 cp, rook against a minor −8 cp. A passed pawn on the 6th or 7th reads −10 in self-play and +2 against the
 outside engines, so it is not followed.

@@ -11,6 +11,7 @@
 # RULES: leg E plays e15, unless e15 takes more than 1.02 of e11's time and has the lower WAC sum: then e11. A form with a WAC sum < -10 is out.
 #   Leg G plays when the guard refuses at least 3% of the cuts the step alone decides, and gb's WAC sum is >= -10. A gain needs the self-play 95% lower
 #   bound > 0, then pooled outside z > -1, SF18 > -1 sigma, SF1.1 not negative, and the owner's yes. Level = parked with its partner (the margins).
+# 2027-01-01 06:48: the first start stopped at its own gate: the counter run lacked Debug=true, so nothing was printed to read. Repaired and relaunched.
 # Waits for #371 (which waits for #366). HOLDS: gaming.pause or q369.pause before each stage, pinned round, games chunk and judge leg (a guard interrupts running games within
 #   ~15 s; finished games are kept). Stop: touch /mnt/e/chess_data/q369.stop. Never edit this file or its binary while it waits or runs. Resume: relaunch.
 ND="/mnt/c/Users/Kumodth/OneDrive/Desktop/Programming/Chess Engine/Chess-Engine/NN Engine"
@@ -82,7 +83,8 @@ if [ ! -e "$W/gates_ok" ]; then
 	quiet_wait "the gates"; stopped "the gates"
 	fpx() {  # arm, set, knobs, binary, output
 		local t=""; [ $2 = wac ] || t=" $SETS/$2.txt 10"
-		printf 'setoption name Knobs value %s\nbench%s\nquit\n' "$3" "$t" | nice -n 10 "$4" > "$W/$5_$1_$2" 2>&1
+		local d=""; [ "$5" = c ] && d='setoption name Debug value true\n'      # the counters are printed only with Debug on
+		printf "${d}setoption name Knobs value %s\nbench%s\nquit\n" "$3" "$t" | nice -n 10 "$4" > "$W/$5_$1_$2" 2>&1
 	}
 	export -f fpx; export W SETS
 	{ for x in wac sts300 game100; do

@@ -29,6 +29,7 @@ data on disk. Every result is cached to disk, so a re-run costs no network.
 ⚠️ Be a good citizen: modest samples, a small delay, cache everything.
 
   pyrun diagnostics/_draw_oracle.py [ARM=v1|v2|lone_minor] [N=60] [CASES=a,b] [SEED=] [EDGE=0|1] [SHORT=12] [DELAY=0.25]
+  (ARM=wrong_bishop: a bishop and rook pawns that cannot win, the defender with pawns; the mirror of eval_v2.cpp wrong_bishop_corner.)
   (ARM=lone_minor: SF11's one-directional generic rule over LM_SIGS -- a false positive is a win for the CAPPED side.)
 
 Exit 0 = no LONG false positive in any case tested. Exit 1 = a rule discards a win beyond the horizon.
@@ -425,6 +426,79 @@ def lone_minor_main(rng, wanted):
 EDGE_SQ = [0, 1, 8, 9, 7, 6, 15, 14, 56, 57, 48, 49, 63, 62, 55, 54]
 
 
+# ---------------------------------------------------------------- ARM=wrong_bishop (2027-01-01)
+# POT_V2_WIN_WRONGB caps the side with the bishop only, so a false positive is a tablebase win for THAT side. Positions are made where
+# the rule speaks (White has the bishop; the board is colour-symmetric), and apart from them the ones its last condition leaves out
+# (a defender's pawn on the next file ahead of the rook pawn), where SF11's KBPsK still says draw.
+def wrong_bishop_position(rng, own, theirs):
+    """A legal position with White's K + B + `own` rook pawns on one file against K + `theirs` pawns, Black's king at the corner."""
+    for _ in range(4000):
+        file_a = rng.random() < 0.5
+        corner = chess.A8 if file_a else chess.H8
+        bd = chess.Board(None)
+        taken = set()
+
+        def put(sq, piece, colour):
+            if sq in taken:
+                return False
+            taken.add(sq)
+            bd.set_piece_at(sq, chess.Piece(piece, colour))
+            return True
+
+        ok = put(rng.choice([q for q in chess.SQUARES if cheb(q, corner) <= 1]), chess.KING, chess.BLACK)
+        ok = ok and put(rng.randrange(64), chess.KING, chess.WHITE)
+        ok = ok and put(rng.choice([q for q in chess.SQUARES if is_white_square(q) != is_white_square(corner)]), chess.BISHOP, chess.WHITE)
+        for _i in range(own):
+            ok = ok and put(chess.square(0 if file_a else 7, rng.randrange(1, 7)), chess.PAWN, chess.WHITE)
+        for _i in range(theirs):
+            ok = ok and put(chess.square(rng.randrange(8), rng.randrange(1, 7)), chess.PAWN, chess.BLACK)
+        bd.turn = rng.random() < 0.5
+        if ok and bd.is_valid() and not bd.is_game_over():
+            return bd, file_a
+    return None, None
+
+
+def wrong_bishop_left_out(bd, file_a):
+    rear = min(chess.square_rank(q) for q in bd.pieces(chess.PAWN, chess.WHITE))
+    return any(chess.square_file(q) == (1 if file_a else 6) and chess.square_rank(q) > rear for q in bd.pieces(chess.PAWN, chess.BLACK))
+
+
+def wrong_bishop_main(rng):
+    print("ARM = wrong_bishop   SHORT = %d plies\n" % SHORT)
+    print("  %-10s %-34s %5s %9s %6s %9s" % ("class", "", "n", "bishop wins", "draws", "pawns win"))
+    bad = []
+    for name, own, theirs in (("BP_v_P", 1, 1), ("BP_v_PP", 1, 2), ("BP_v_PPP", 1, 3), ("BPP_v_P", 2, 1), ("BPP_v_PP", 2, 2)):
+        for left_out in (False, True):
+            n = win = draw = lost = 0
+            want = N if not left_out else N // 3
+            while n < want:
+                bd, file_a = wrong_bishop_position(rng, own, theirs)
+                if bd is None:
+                    break
+                if wrong_bishop_left_out(bd, file_a) != left_out:
+                    continue
+                cat, dtm = tb_lookup(bd.fen())
+                if cat is None or cat == "bad-fen":
+                    continue
+                n += 1
+                if cat in ("win", "loss") and (cat == "win") == (bd.turn == chess.WHITE):
+                    win += 1
+                    if not left_out:
+                        bad.append((name, dtm, bd.fen()))
+                elif cat in ("win", "loss"):
+                    lost += 1
+                else:
+                    draw += 1
+            print("  %-10s %-34s %5d %9d %6d %9d" % (name, "left out (SF11 calls it a draw)" if left_out else "the rule says draw", n, win, draw, lost), flush=True)
+    save_cache()
+    print("\n(%d new tablebase queries; cache: %s)" % (_net[0], CACHE))
+    for x in bad[:20]:
+        print("  the rule is wrong: %-10s dtm=%-4s %s" % x)
+    longs = [x for x in bad if x[1] is None or abs(x[1]) > SHORT]
+    print("%d wins among the rule's draws, %d of them beyond the horizon" % (len(bad), len(longs)))
+    return 1 if longs else 0
+
+
 def random_position(wp, bp, rng):
     """Place kings + the given pieces; return a legal Board or None.
 
@@ -797,6 +871,8 @@ def main():
     which = os.environ.get("ARM", "v1")
     if which == "lone_minor":
         return lone_minor_main(rng, wanted)
+    if which == "wrong_bishop":
+        return wrong_bishop_main(rng)
     classifier = v2_case if which == "v2" else v1_case
     print("ARM = %s  (%s)   EDGE = %s   SHORT = %d plies\n" % (
         which, "eval_v2.cpp draw_class -- the NARROWED set" if which == "v2"

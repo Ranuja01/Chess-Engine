@@ -6,11 +6,16 @@
   report   asks where the score and the results disagree:
              WHO HAS IT   a feature one side has (the bishop pair, a stuck king): how many centipawns the score is short for that side
              HOW SURE     a kind both sides share (rook endings, a locked centre): what a score there is worth against the usual
+             BY THE CLOCK how a score's worth fades with the moves since the last capture or pawn move
+             PLAINLY      what +1.00 is worth in each kind, against a middlegame score (HOW SURE compares inside a stage, this does not)
            beside a baseline that already knows the score, the stage of the game, the colour and the opponent's strength.
+  stalled  the drawn games in which one of our engines read a clear lead while the fifty-move clock ran: which material, with an example.
+           A short list of endings we take for won. Some are dead draws we do not know, some are wins we cannot make.
   selftest made-up games whose scores are exactly right except for two planted errors: both must be found, all else must read level.
 
   python diagnostics/score_vs_result.py read --out E:/chess_data/svr/a.npz --set self=E:/chess_data/r365/N_*.pgn --set sf11=E:/chess_data/r366/a1.1_*.pgn
   python diagnostics/score_vs_result.py report E:/chess_data/svr/a.npz
+  python diagnostics/score_vs_result.py stalled --jobs 3 "E:/chess_data/r366/a1.*_s*.pgn"
 
 How to read it. A label is worth following only if it is clear pooled (|z| >= 3: about 25 labels are tried), has the same sign in every
 set, and survives beside the other labels (`with the others`). The ranges treat the two games of an opening as one unit, since the
@@ -166,7 +171,7 @@ def read_file(job):
 						seen += 1
 						if (seen + games) % stride == 0:
 							stage, signed, shared = kinds(b)
-							rows.append((games, key, edge, y, cp, stage, signed, shared))
+							rows.append((games, key, edge, y, cp, stage, signed, shared, b.halfmove_clock))
 				b.push(node.move)
 			games += 1
 	return path, games, bad, rows
@@ -183,18 +188,70 @@ def read(a):
 		for p in files:
 			jobs.append((p, a.stride, a.cap, a.skip))
 			set_of[p] = len(names) - 1
-	col = {k: [] for k in ('set', 'unit', 'game', 'edge', 'y', 'cp', 'stage', 'signed', 'shared')}
+	col = {k: [] for k in ('set', 'unit', 'game', 'edge', 'y', 'cp', 'stage', 'signed', 'shared', 'clock')}
 	units, ngames = {}, 0
 	with Pool(a.jobs) as pool:
 		for path, games, bad, rows in pool.imap(read_file, jobs):
 			print(f'{os.path.basename(path)}: {games} games, {len(rows)} positions' + (f', {bad} without a result' if bad else ''), flush=True)
-			for g, key, edge, y, cp, stage, signed, shared in rows:
-				for k, v in zip(col, (set_of[path], units.setdefault((path, key), len(units)), ngames + g, edge, y, cp, stage, signed, shared)):
+			for g, key, edge, y, cp, stage, signed, shared, clock in rows:
+				for k, v in zip(col, (set_of[path], units.setdefault((path, key), len(units)), ngames + g, edge, y, cp, stage, signed, shared, clock)):
 					col[k].append(v)
 			ngames += games
 	os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
 	np.savez_compressed(a.out, names=np.array(names), **{k: np.array(v) for k, v in col.items()})
 	print(f'{len(col["y"])} positions from {ngames} games -> {a.out}')
+
+
+def material(b, lead):
+	"""'B+1 v +1': the pieces and the number of pawns of the side that leads, then of the other."""
+	import chess
+
+	def side(c):
+		o = b.occupied_co[c]
+		return ''.join(x * chess.popcount(bb & o) for x, bb in zip('QRBN', (b.queens, b.rooks, b.bishops, b.knights))) + f'+{chess.popcount(b.pawns & o)}'
+
+	text = f'{side(lead)} v {side(not lead)}'
+	w, bl = b.bishops & b.occupied_co[chess.WHITE], b.bishops & b.occupied_co[chess.BLACK]
+	if not (b.knights | b.rooks | b.queens) and chess.popcount(w) == chess.popcount(bl) == 1:
+		text += ' opposite' if bool(w & chess.BB_LIGHT_SQUARES) != bool(bl & chess.BB_LIGHT_SQUARES) else ' same colour'
+	return text
+
+
+def stalled_file(job):
+	import chess.pgn
+	from fastchess_report import COMMENT
+	path, lead, clock = job
+	found, games = [], 0
+	with open(path, encoding='utf-8', errors='replace') as f:
+		while True:
+			g = chess.pgn.read_game(f)
+			if g is None:
+				return games, found
+			games += 1
+			if g.headers.get('Result') != '1/2-1/2':
+				continue
+			b = g.board()
+			for node in g.mainline():
+				m = COMMENT.match(node.comment or '')
+				s = m.group('score') if m else None
+				if s and 'M' not in s and b.halfmove_clock >= clock and abs(float(s)) >= lead and not OTHERS.match(g.headers['White' if b.turn else 'Black']):
+					found.append((material(b, b.turn if float(s) > 0 else not b.turn), abs(float(s)), b.fen()))
+					break
+				b.push(node.move)
+
+
+def stalled(a):
+	files = sorted(p for x in a.pgn for p in glob.glob(x))
+	with Pool(a.jobs) as pool:
+		got = pool.map(stalled_file, [(p, a.lead, a.clock) for p in files], chunksize=1)
+	games, by = sum(n for n, _ in got), {}
+	for _, found in got:
+		for text, score, fen in found:
+			by.setdefault(text, []).append((score, fen))
+	total = sum(len(v) for v in by.values())
+	print(f'{games} games; drawn after we read {a.lead:.2f} or more at clock {a.clock} or more: {total} ({100 * total / max(games, 1):.1f} per 100)')
+	for text, v in sorted(by.items(), key=lambda t: -len(t[1]))[:a.top]:
+		print(f'{len(v):4d}  {text:28s} mean {sum(x for x, _ in v) / len(v):.2f}   {v[0][1]}')
 
 
 # ── the fit ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -260,6 +317,60 @@ def measure(d, least):
 	return out, w0, slope_at
 
 
+CLOCK = [0, 5, 10, 15, 21, 31, 41, 61]                         # first half-move of each step
+
+
+def by_the_clock(d, names):
+	"""A score's worth at each step of the fifty-move clock, as a share of its worth just after a capture or a pawn move."""
+	print('\nBY THE CLOCK: what a score is worth, as a share of the same score at clock 0-4 (± 95%), by half-moves since a capture or a pawn move')
+	step = np.searchsorted(CLOCK, d['clock'], 'right') - 1
+	head = [f'{a}-{b - 1}' for a, b in zip(CLOCK, CLOCK[1:])] + [f'{CLOCK[-1]}+']
+	print(f'{"":24s}' + ''.join(f'{x:>14s}' for x in head))
+	few = d['stage'] <= 1
+	cuts = [('all', few | True), ('few pieces, ending', few), ('middlegame and up', ~few), ('ahead by under 1.50', np.abs(d['cp']) < 150),
+			('ahead by 1.50 and up', np.abs(d['cp']) >= 150)] + [(x, d['set'] == i) for i, x in enumerate(names)]
+	for title, m in cuts:
+		e = {k: v[m] for k, v in d.items()}
+		X, slope_at = baseline(e)
+		st, pawns = step[m], e['cp'] / 100.0
+		steps = [k for k in range(1, len(CLOCK)) if len(np.unique(e['game'][st == k])) >= 150]
+		unit = np.unique(e['unit'], return_inverse=True)[1]
+		w, err = fit(np.column_stack([X] + [pawns * (st == k) for k in steps]), e['y'], unit)
+		worth = np.zeros(len(pawns))
+		for s, g, c in slope_at:
+			worth[(e['set'] == s) & (e['stage'] == g)] = w[c]
+		out = ['100%'] + ['-'] * (len(CLOCK) - 1)
+		for i, k in enumerate(steps):
+			u = worth[st == k].mean()
+			out[k] = f'{100 + 100 * w[X.shape[1] + i] / u:.0f}% ±{196 * err[X.shape[1] + i] / u:.0f}'
+		print(f'{title:24s}' + ''.join(f'{x:>14s}' for x in out))
+	print(f'{"positions":24s}' + ''.join(f'{(step == k).sum():14d}' for k in range(len(CLOCK))))
+
+
+def plainly(d, least):
+	"""The worth of +1.00 in each kind on its own, as a share of a middlegame score's; with and without a running clock."""
+	pawns = d['cp'] / 100.0
+
+	def slope(m):
+		if len(np.unique(d['game'][m])) < least:
+			return None
+		X = [(d['set'] == s)[m].astype(float) for s in np.unique(d['set'][m])]
+		X += [x * d['edge'][m] for x in list(X) if (x * d['edge'][m]).any()]
+		w, e = fit(np.column_stack(X + [pawns[m]]), d['y'][m], np.unique(d['unit'][m], return_inverse=True)[1])
+		return w[-1], e[-1]
+
+	mid = slope(d['stage'] == 2)[0]
+	early = d['clock'] <= 20
+	print(f'\nPLAINLY: what a score is worth against a middlegame score (there +1.00 = {100 / (1 + np.exp(-mid)):.0f}%), ± 95%')
+	print(f'{"":28s}{"all":>14s}{"clock to 20":>14s}{"clock over 20":>15s}')
+	rows = [(STAGES[g], d['stage'] == g) for g in range(len(STAGES))]
+	rows += [(f'{STAGES[g]}, queens {q}', (d['stage'] == g) & ((d['shared'][:, 0] == 1) == (q == 'off'))) for g in range(3) for q in ('on', 'off')]
+	rows += [(x, d['shared'][:, j] == 1) for j, x in enumerate(SHARED) if x != 'fifty-move count over 20']
+	for title, m in rows:
+		cells = [slope(k) for k in (m, m & early, m & ~early)]
+		print(f'{title:28s}' + ''.join(f'{"-" if c is None else f"{100 * c[0] / mid:.0f}% ±{196 * c[1] / mid:.0f}":>{w}s}' for c, w in zip(cells, (14, 14, 15))))
+
+
 def report(d, names, least):
 	ng = len(np.unique(d['game']))
 	print(f'{len(d["y"])} positions from {ng} games: ' + ', '.join(
@@ -285,6 +396,9 @@ def report(d, names, least):
 			follow = abs(v / e) >= 3 and abs(vj / ej) >= 2 and all(k not in p or p[k][3] * v > 0 for p in parts)
 			print(f'{k:36s}{n:10d}{games:7d}{scale * v:+8.0f}{scale * 1.96 * e:7.0f}{v / e:+6.1f}{scale * vj:+17.0f}{vj / ej:+6.1f}'
 				  + ''.join(f'{x:>16s}' for x in per) + ('   <- follow' if follow else ''))
+	if 'clock' in d:
+		by_the_clock(d, names)
+		plainly(d, least)
 	return pooled
 
 
@@ -347,12 +461,20 @@ def main():
 	p = sub.add_parser('report')
 	p.add_argument('npz')
 	p.add_argument('--least', type=int, default=200, help='leave out labels seen in fewer games')
+	t = sub.add_parser('stalled')
+	t.add_argument('pgn', nargs='+')
+	t.add_argument('--lead', type=float, default=2.0)
+	t.add_argument('--clock', type=int, default=30)
+	t.add_argument('--top', type=int, default=25)
+	t.add_argument('--jobs', type=int, default=1)
 	sub.add_parser('selftest')
 	a = ap.parse_args()
 	if a.cmd == 'read':
 		return read(a)
 	if a.cmd == 'selftest':
 		return selftest()
+	if a.cmd == 'stalled':
+		return stalled(a)
 	z = np.load(a.npz)
 	report({k: z[k] for k in z.files if k != 'names'}, list(z['names']), a.least)
 

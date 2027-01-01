@@ -365,3 +365,5 @@ Could not check (no runs allowed, or outside the file):
 - **F4 to F11** were not re-derived. They go where the report puts them: F4, F7, F8 and F10 into the retune, F5 and F6 with the next evaluation build, F9 into the config page.
 - **Three of these can be read from results before anything is built:** `../SCORE-VS-RESULT-2026-12-31.md` carries `opposite bishops only`, `king in the centre, cannot castle` and
   `king off its two home ranks`. F1 and F3 predict all three come out too high for the side concerned. Its expectations were written down before this audit and point the same way.
+- **2027-01-01, read from results:** F3 confirmed (an opposite-bishop score is worth 24 to 36% of a middlegame one). F1 not supported: king in the centre 4 ± 4 cp too high, king off its home ranks 1 ± 8 cp. F2 gets
+  indirect support from the trust log: at the calm level a safe check is underpaid by 0.1 to 0.2 pawn.

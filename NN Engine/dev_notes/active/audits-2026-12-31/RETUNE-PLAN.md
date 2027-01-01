@@ -364,3 +364,9 @@ The numbers quoted for November's tables, the threats grid and the piece-square 
 4. In a first look at 200 of these games 139 ended by adjudication, wins and draws together. Step 1 has to split them before the draw rule is judged.
 
 Steps 1 and 2 cost about four hours, change nothing in the engine and can stop group L before any game is spent on it. They go first.
+
+**2027-01-01: the two readings are in** (`../SCORE-VS-RESULT-2026-12-31.md` §3, `../TRUST-LOG-DESIGN-2026-12-31.md` §5). By the tables of section 8:
+- *Shared kinds promise too much:* W stays first. Scale cells for opposite bishops, minor endings, queen endings and pawns on one flank; λ = 1 on rows of those kinds. Use the values read at a clock of 20 or less, so that
+  the cells do not take over what belongs to the fade. The fifty-move fade goes to the search list and should be settled **before** the fit, since it changes what the scores of the rows mean.
+- *No king kind is marked:* K stays after T. What K should look for is in the trust log: safe checks underpaid by 0.1 to 0.3 pawn, danger without one overpaid.
+- *Trust log, nothing passes:* no change. *Bishop pair:* right within 1 cp, its cell stays frozen unless L is run.

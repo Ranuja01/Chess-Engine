@@ -32,3 +32,10 @@ evaluation is weaker than it looks. These jobs look for the reason in our own co
 - Few and right beats many. Ten findings that hold are worth more than forty that might.
 - Write as you go, section by section, so that a broken session loses little. 200 to 450 lines, plain words, no filler. Start with a summary of at most ten lines.
 - The report will be public: nothing about the author's person, habits or schedule.
+
+## Added later
+| report | question |
+|---|---|
+| `WHO-SAW-IT-FIRST.md` | our 1,200 rating games against Stockfish 1.1 and 1.5.1 (`E:\chess_data\r366\`): when a game turned, which engine's score moved first, by how much, and in what kind of position were we late? |
+
+For this one a small script is allowed (one process, under a minute a run, a handful of runs); still no engine and no build.
